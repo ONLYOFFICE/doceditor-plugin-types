@@ -123,11 +123,21 @@ const ADDED_PROPERTIES = {
   ],
 };
 
-// A plain (non-object) typedef whose own union is missing a value real code checks for -
+// A plain (non-object) typedef whose own union is wrong against what the host really does -
 // `SelectionType` is documented as `"none" | "text" | "drawing" | "slide"`, but GetSelectionType
-// can also return `"image"` in practice.
+// can also return `"image"` in practice. `ToolbarMenuItemType` is documented as `"button" | "..."`,
+// which TypeScript reads as the literal string "..."; web-apps' LayoutManager (AddToolbarMenuItem)
+// builds a button only for `"button"` and `"big-button"` and silently skips every other type -
+// the `"small-button"` its own comment mentions has no code behind it, so it is left out here.
 const TYPEDEF_TYPE_OVERRIDES = {
   SelectionType: '"none" | "text" | "drawing" | "slide" | "image"',
+  ToolbarMenuItemType: '"button" | "big-button"',
+};
+
+// A typedef whose sdkjs description belongs to some other type - `ToolbarMenuItemType` carries a
+// copy of a positioning enum's text ("the base which the relative vertical position ...").
+const TYPEDEF_DESCRIPTION_OVERRIDES = {
+  ToolbarMenuItemType: 'The toolbar menu item type. `"button"` and `"big-button"` both add the same large toolbar button; any other value adds nothing.',
 };
 
 // Same idea as the two tables above, but for methods rather than typedefs: a param's own
@@ -427,7 +437,7 @@ function extractTypedefs(doclets) {
     }
 
     typedefs[item.name] = {
-      description: item.description || '',
+      description: TYPEDEF_DESCRIPTION_OVERRIDES[item.name] || item.description || '',
       type: hasProps ? null : (TYPEDEF_TYPE_OVERRIDES[item.name] || parseType(item.type)),
       properties: merged,
     };

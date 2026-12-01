@@ -766,8 +766,8 @@
     }
   },
   "ToolbarMenuItemType": {
-    "description": "The possible values of the base which the relative vertical position of the toolbar menu item will be calculated from.",
-    "type": "\"button\" | \"...\""
+    "description": "The toolbar menu item type. `\"button\"` and `\"big-button\"` both add the same large toolbar button; any other value adds nothing.",
+    "type": "\"button\" | \"big-button\""
   },
   "ToolbarMenuMainItem": {
     "description": "The main toolbar menu item.",

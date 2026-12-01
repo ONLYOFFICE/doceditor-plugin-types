@@ -44,6 +44,10 @@ Fixed:
   editors read it only as a boolean, so a string meant "no backup".
 - `PluginWindow.attachEvent` lets the caller name the payload type, `attachEvent<T>(name, (data: T)
   => void)`. A handler with a typed parameter used to be rejected; unnamed, the payload is `unknown`.
+- `ToolbarMenuItem.type` is `"button" | "big-button"`. sdkjs documents it as `"button" | "..."`,
+  which typed as the literal string `"..."` and rejected `"big-button"`. The editor builds the same
+  large button for both values and silently skips any other, including the `"small-button"` that
+  web-apps mentions only in a comment.
 
 ## 10.0.0
 

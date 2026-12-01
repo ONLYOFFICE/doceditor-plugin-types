@@ -46635,10 +46635,10 @@ interface ToolbarMenuItem {
 }
 
 /**
- * The possible values of the base which the relative vertical position of the toolbar menu item will
- * be calculated from.
+ * The toolbar menu item type. `"button"` and `"big-button"` both add the same large toolbar button;
+ * any other value adds nothing.
  */
-type ToolbarMenuItemType = "button" | "...";
+type ToolbarMenuItemType = "button" | "big-button";
 
 /** The main toolbar menu item. */
 interface ToolbarMenuMainItem {
