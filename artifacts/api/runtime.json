@@ -192,6 +192,12 @@
         "EditorsSupport": {
           "signature": "EditorsSupport: EditorType[];"
         },
+        "autostart": {
+          "description": "Start a background plugin by itself. A background plugin bundled with the product starts\nanyway (from 9.0.4); one the user installed - from the plugin manager, say - otherwise runs\nonly after the user turns it on under Background plugins. With `autostart: true` it starts\nunless it has been stopped.\n\nStopping overrides it: turning the plugin off under Background plugins - or any close of the\nrunning background plugin, including its own `executeCommand(\"close\", \"\")` - puts it on a\nstopped list, and it stays off until turned on again. That list lives in the browser's\n`localStorage`, so another browser, another device or cleared site data starts it again.\n\nBackground variations only - `type` of `\"background\"`. Read as `autostart === true`.",
+          "optional": true,
+          "signature": "autostart?: boolean;",
+          "since": "10.0.0"
+        },
         "buttons": {
           "description": "Defaults to no buttons (an empty toolbar) when omitted - routinely omitted in practice.",
           "optional": true,
@@ -233,6 +239,12 @@
         "fixedSize": {
           "optional": true,
           "signature": "fixedSize?: boolean;"
+        },
+        "hiddenHeaderButtons": {
+          "description": "Header buttons the editor leaves out of the plugin's window or panel: `\"close\"` the window's\nclose button, `\"docked\"` the button that docks a window into a panel or undocks a panel (shown\nonly with `isCanDocked`), `\"collapse\"` the panel's collapse button. An unknown value is ignored.",
+          "optional": true,
+          "signature": "hiddenHeaderButtons?: ('close' | 'docked' | 'collapse')[];",
+          "since": "9.5.0"
         },
         "icons": {
           "description": "Some plugins use the same rich per-scale shape here as `icons2` instead of a plain path/map.",
@@ -398,7 +410,8 @@
           "signature": "attachWindowHeaderMenuClickEvent: (id: string, callback: CustomMenuClickCallback) => void;"
         },
         "button": {
-          "signature": "button: (id: number, text: string) => void;"
+          "description": "Called for the plugin's buttons and for closes. `id` is the position of a button from the\nvariation's `buttons` (`0`, `1`, ...) or `-1` for a close, with `windowId` set for a close:\n\n- closing the plugin's panel calls `button(-1, windowId)`, and the panel stays open until the\n  plugin closes itself with `executeCommand(\"close\", \"\")`;\n- closing a window the plugin opened with `Asc.PluginWindow` calls `button(-1, windowId)` with\n  that window's id - close that window, not the plugin;\n- closing the plugin's own modal window does not call it from 9.5.0: the runtime closes the\n  plugin. Earlier versions call `button(-1)`.\n\nWithout a `button` handler, any button or close closes the plugin.",
+          "signature": "button: (id: number, windowId?: string) => void;"
         },
         "callCommand": {
           "description": "Runs `command` inside the editor's process, where the global `Api` is the entry point.\n\nThe function is serialized with `Function.prototype.toString()`, so it is **not a closure**:\nnothing from the surrounding scope is visible inside it. Pass data in through\n`Asc.scope` (JSON-serialized into the command's context and readable there as `Asc.scope` or\nthe bare `scope`) rather than by capturing variables.\n\n`command`'s return value is delivered to `callback`. It must be plain data - see\n{@link CommandSerializable}; returning an `Api.*` object yields `undefined` at runtime and is\nrejected here at compile time.",

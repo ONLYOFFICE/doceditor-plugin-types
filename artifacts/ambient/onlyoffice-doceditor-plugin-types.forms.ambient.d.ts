@@ -14218,6 +14218,21 @@ interface StoreConfig {
 }
 
 interface VariationConfig {
+    /**
+     * Start a background plugin by itself. A background plugin bundled with the product starts
+     * anyway (from 9.0.4); one the user installed - from the plugin manager, say - otherwise runs
+     * only after the user turns it on under Background plugins. With `autostart: true` it starts
+     * unless it has been stopped.
+     *
+     * Stopping overrides it: turning the plugin off under Background plugins - or any close of the
+     * running background plugin, including its own `executeCommand("close", "")` - puts it on a
+     * stopped list, and it stays off until turned on again. That list lives in the browser's
+     * `localStorage`, so another browser, another device or cleared site data starts it again.
+     *
+     * Background variations only - `type` of `"background"`. Read as `autostart === true`.
+     * @since 10.0.0
+     */
+    autostart?: boolean;
     /** Defaults to no buttons (an empty toolbar) when omitted - routinely omitted in practice. */
     buttons?: ButtonConfig[];
     cryptoDisabledForExternalCloud?: string;
@@ -14229,6 +14244,13 @@ interface VariationConfig {
     EditorsSupport: EditorType[];
     events?: string[];
     fixedSize?: boolean;
+    /**
+     * Header buttons the editor leaves out of the plugin's window or panel: `"close"` the window's
+     * close button, `"docked"` the button that docks a window into a panel or undocks a panel (shown
+     * only with `isCanDocked`), `"collapse"` the panel's collapse button. An unknown value is ignored.
+     * @since 9.5.0
+     */
+    hiddenHeaderButtons?: ('close' | 'docked' | 'collapse')[];
     /** Some plugins use the same rich per-scale shape here as `icons2` instead of a plain path/map. */
     icons?: Record<string, string> | string[] | string | IconConfig[];
     icons2?: IconConfig[];
@@ -14900,7 +14922,20 @@ interface AscPlugin {
         ((eventName: string, callback: (...args: unknown[]) => void) => void);
     attachToolbarMenuClickEvent: (id: string, callback: CustomMenuClickCallback) => void;
     attachWindowHeaderMenuClickEvent: (id: string, callback: CustomMenuClickCallback) => void;
-    button: (id: number, text: string) => void;
+    /**
+     * Called for the plugin's buttons and for closes. `id` is the position of a button from the
+     * variation's `buttons` (`0`, `1`, ...) or `-1` for a close, with `windowId` set for a close:
+     *
+     * - closing the plugin's panel calls `button(-1, windowId)`, and the panel stays open until the
+     *   plugin closes itself with `executeCommand("close", "")`;
+     * - closing a window the plugin opened with `Asc.PluginWindow` calls `button(-1, windowId)` with
+     *   that window's id - close that window, not the plugin;
+     * - closing the plugin's own modal window does not call it from 9.5.0: the runtime closes the
+     *   plugin. Earlier versions call `button(-1)`.
+     *
+     * Without a `button` handler, any button or close closes the plugin.
+     */
+    button: (id: number, windowId?: string) => void;
     /**
      * Runs `command` inside the editor's process, where the global `Api` is the entry point.
      *

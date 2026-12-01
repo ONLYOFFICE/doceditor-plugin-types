@@ -1,11 +1,55 @@
 # ONLYOFFICE Document Editor Plugin API Types
 
-TypeScript type definitions for plugins that run inside the ONLYOFFICE Docs editors - the ones that
-talk to a document through `window.Asc.plugin`.
+Autocompletion and API checks for ONLYOFFICE Docs plugins - in plain JavaScript as well as
+TypeScript. Your editor learns the whole plugin API: `window.Asc.plugin`, every `executeMethod`
+name with its arguments, editor events, and the `Api` object model inside `callCommand`, per
+editor. A method that does not exist is underlined as you type instead of failing in the editor.
 
-For the official plugin API reference, guides, and examples (not TypeScript-specific), see
+Also inside: a JSON schema for `config.json`, and a machine-readable API index for tools and AI
+agents.
+
+The official plugin API reference, guides and examples are at
 [api.onlyoffice.com/docs/plugins/get-started](https://api.onlyoffice.com/docs/plugins/get-started/).
-This package only adds TypeScript types on top of that API.
+
+## Quick start for JavaScript plugins
+
+No TypeScript needed: VS Code, Cursor and other editors that read `jsconfig.json` check plain
+JavaScript against these types. In your plugin folder:
+
+```bash
+npm install --save-dev @onlyoffice/doceditor-plugin-types typescript
+```
+
+Add a `jsconfig.json` next to `config.json`. This one is for a Word plugin; use `/cell`, `/slide` or
+`/pdf` for the other editors:
+
+```json
+{
+  "compilerOptions": {
+    "checkJs": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM"],
+    "types": ["@onlyoffice/doceditor-plugin-types", "@onlyoffice/doceditor-plugin-types/word"]
+  },
+  "include": ["scripts/**/*.js"]
+}
+```
+
+Keep `module` and `moduleResolution`: a `jsconfig.json` defaults to `"classic"` resolution, which
+cannot find a scoped package, and its default `skipLibCheck` hides that failure, so nothing gets
+checked. Run the same check from the command line with `npx tsc -p jsconfig.json`.
+
+To check `config.json` as you edit it, add this line at its top:
+
+```json
+"$schema": "https://raw.githubusercontent.com/ONLYOFFICE/doceditor-plugin-types/master/schemas/config.schema.json",
+```
+
+The plugin itself needs none of this at runtime: leave `node_modules` out of the plugin folder you
+ship or submit. A plugin for several editors declares `Api` itself - see
+[Plugins that support several editors](#plugins-that-support-several-editors).
 
 ## Installation
 
@@ -13,7 +57,7 @@ This package only adds TypeScript types on top of that API.
 npm install @onlyoffice/doceditor-plugin-types
 ```
 
-## Usage
+## Usage with TypeScript
 
 Add the root package and the entry point for the editor your plugin supports to your `tsconfig.json`
 (`/word`, `/cell`, `/slide`, or `/pdf`):

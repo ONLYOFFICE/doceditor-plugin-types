@@ -144,7 +144,20 @@ interface AscPlugin {
         ((eventName: string, callback: (...args: unknown[]) => void) => void);
     attachToolbarMenuClickEvent: (id: string, callback: CustomMenuClickCallback) => void;
     attachWindowHeaderMenuClickEvent: (id: string, callback: CustomMenuClickCallback) => void;
-    button: (id: number, text: string) => void;
+    /**
+     * Called for the plugin's buttons and for closes. `id` is the position of a button from the
+     * variation's `buttons` (`0`, `1`, ...) or `-1` for a close, with `windowId` set for a close:
+     *
+     * - closing the plugin's panel calls `button(-1, windowId)`, and the panel stays open until the
+     *   plugin closes itself with `executeCommand("close", "")`;
+     * - closing a window the plugin opened with `Asc.PluginWindow` calls `button(-1, windowId)` with
+     *   that window's id - close that window, not the plugin;
+     * - closing the plugin's own modal window does not call it from 9.5.0: the runtime closes the
+     *   plugin. Earlier versions call `button(-1)`.
+     *
+     * Without a `button` handler, any button or close closes the plugin.
+     */
+    button: (id: number, windowId?: string) => void;
     /**
      * Runs `command` inside the editor's process, where the global `Api` is the entry point.
      *
