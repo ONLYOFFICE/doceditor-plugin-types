@@ -69,7 +69,7 @@
       "since": "9.4.0"
     },
     "GetParentPage": {
-      "description": "Returns the type of the ApiDrawing class.",
+      "description": "Returns the parent page of the current drawing.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetParentPage/",
       "params": [],
       "returns": {
@@ -143,6 +143,16 @@
         "type": "boolean"
       },
       "signature": "RemoveSeria(nSeria: number): boolean"
+    },
+    "ResetEmbeddedFonts": {
+      "description": "Replaces the fonts embedded in the PDF in the text of the drawing with the fonts chosen for them when the page was\nrecognized, as editing the text does. Needed before writing new text: the embedded fonts have only the source glyphs.",
+      "params": [],
+      "returns": {
+        "description": "Returns true if the drawing had text in embedded fonts.",
+        "type": "boolean"
+      },
+      "signature": "ResetEmbeddedFonts(): boolean",
+      "since": "10.0.5"
     },
     "SetAxisNumFormat": {
       "description": "Sets the specified numeric format to the axis values.",
@@ -771,7 +781,7 @@
           "type": "boolean"
         },
         {
-          "description": "Whether to show or hide the percent for the data values (works with stacked chart types).",
+          "description": "Whether to show or hide the percent for the data values (works with pie and doughnut charts only).",
           "name": "bShowPercent",
           "type": "boolean"
         }
@@ -833,7 +843,7 @@
           "type": "boolean"
         },
         {
-          "description": "Whether to show or hide the percent for the data values (works with stacked chart types).",
+          "description": "Whether to show or hide the percent for the data values (works with pie and doughnut charts only).",
           "name": "bShowPercent",
           "type": "boolean"
         }

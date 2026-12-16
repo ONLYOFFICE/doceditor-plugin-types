@@ -4,42 +4,42 @@
     "cell": {
       "classes": 95,
       "events": 1,
-      "executeMethodTypedefs": 27,
-      "executeMethods": 48,
-      "methods": 2013,
-      "typedefs": 177
+      "executeMethodTypedefs": 29,
+      "executeMethods": 49,
+      "methods": 2019,
+      "typedefs": 178
     },
     "forms": {
       "classes": 40,
       "events": 1,
-      "executeMethodTypedefs": 41,
+      "executeMethodTypedefs": 42,
       "executeMethods": 51,
-      "methods": 397,
-      "typedefs": 116
+      "methods": 402,
+      "typedefs": 117
     },
     "pdf": {
-      "classes": 93,
+      "classes": 94,
       "events": 2,
-      "executeMethodTypedefs": 31,
+      "executeMethodTypedefs": 32,
       "executeMethods": 32,
-      "methods": 1623,
-      "typedefs": 150
+      "methods": 1660,
+      "typedefs": 152
     },
     "slide": {
       "classes": 73,
       "events": 5,
-      "executeMethodTypedefs": 27,
-      "executeMethods": 63,
-      "methods": 1143,
-      "typedefs": 112
+      "executeMethodTypedefs": 30,
+      "executeMethods": 64,
+      "methods": 1154,
+      "typedefs": 113
     },
     "word": {
       "classes": 71,
-      "events": 19,
-      "executeMethodTypedefs": 43,
-      "executeMethods": 114,
+      "events": 20,
+      "executeMethodTypedefs": 44,
+      "executeMethods": 118,
       "methods": 2236,
-      "typedefs": 108
+      "typedefs": 111
     }
   },
   "howToUse": [
@@ -51,5 +51,5 @@
     "Read https://raw.githubusercontent.com/ONLYOFFICE/doceditor-plugin-types/master/AGENTS.md before working from this tree: it is what the \"agents\" field on this file, each editor index and runtime.json points at."
   ],
   "package": "@onlyoffice/doceditor-plugin-types",
-  "version": "10.0.3"
+  "version": "10.0.5"
 }

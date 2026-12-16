@@ -110,6 +110,16 @@
       "signature": "GetDataBodyRange(): ApiRange",
       "since": "8.2.0"
     },
+    "GetDataCaption": {
+      "description": "Returns the heading displayed for the Values field in the pivot table.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPivotTable/Methods/GetDataCaption/",
+      "params": [],
+      "returns": {
+        "type": "string"
+      },
+      "signature": "GetDataCaption(): string",
+      "since": "10.0.5"
+    },
     "GetDataFields": {
       "description": "Returns a collection that represents either a single pivot table data field\nor a collection of all visible data fields.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPivotTable/Methods/GetDataFields/",
@@ -497,6 +507,22 @@
       },
       "signature": "SetColumnGrand(show: boolean): void",
       "since": "8.2.0"
+    },
+    "SetDataCaption": {
+      "description": "Sets the heading displayed for the Values field in the pivot table.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPivotTable/Methods/SetDataCaption/",
+      "params": [
+        {
+          "description": "The heading for the Values field. An empty string restores the default heading.",
+          "name": "caption",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "signature": "SetDataCaption(caption: string): void",
+      "since": "10.0.5"
     },
     "SetDescription": {
       "description": "Sets the pivot table description.",

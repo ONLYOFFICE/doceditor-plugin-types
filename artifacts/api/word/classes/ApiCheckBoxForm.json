@@ -623,7 +623,7 @@
           "type": "twips"
         },
         {
-          "description": "Save position on the page (it can be a little bit slow, because it runs the document calculation).",
+          "description": "Specifies whether to keep the form position on the page.\rIf true, the position is kept (it can be a little bit slow, because it runs the document calculation).\rIf false, the form is moved to the top left corner of the page.\rIf not specified, the position is kept only if the document has already been calculated, otherwise the form is moved to the top left corner of the page.",
           "name": "keepPosition",
           "optional": true,
           "type": "boolean"

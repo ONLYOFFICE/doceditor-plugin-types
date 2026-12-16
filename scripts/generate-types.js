@@ -150,9 +150,10 @@ function docsMethodFile(docsRoot, editor, className, methodName) {
 // into `examples` for artifacts/api - one representation, both consumers.
 // Two sources, deliberately not interchangeable.
 //
-// The documentation site versions on its own cycle - its newest release is v9.2.0 while the editor
-// is on 10.0.3 - so a member added in the current editor release usually has no page there yet. Of
-// the 324 members 10.0.3 added, 22 had an example on the site and 225 had one in office-js-api,
+// The documentation site versions on its own cycle - when this was written its newest release was
+// v9.2.0 while the editor was on 10.0.3 - so a member added in the current editor release may have
+// no page there yet. Of the 324 members editor 10.0.3 added, 22 then had an example on the site and
+// 225 had one in office-js-api,
 // which is branched per editor release and is where sdkjs's own `@see` tags point.
 //
 // office-js-api does not replace the site: its Forms tree holds three classes against the site's
@@ -238,6 +239,14 @@ function cleanName(name) {
   return name ? name.replace('<anonymous>~', '').replaceAll('"', '') : name;
 }
 
+// A method assigned through a qualified path - `AscBuilder.ApiParagraph.prototype.X = function`
+// in pdf/apiBuilder.js - comes out of jsdoc named `AscBuilder.ApiParagraph#X` even though its
+// `@memberof ApiParagraph` already names the class, and that path was emitted as the member name.
+// The member is the part after the last `#`.
+function memberName(name) {
+  return name ? name.slice(name.lastIndexOf('#') + 1) : name;
+}
+
 function hasEditorTag(item, editorCode) {
   return item.tags?.some((tag) => tag.title === 'typeofeditors' && tag.value.includes(editorCode));
 }
@@ -260,7 +269,7 @@ function filterDoclets(doclets, editorCode) {
     return item.scope !== 'inner' && !item.longname?.includes('private') && hasEditorTag(item, editorCode);
   }).map((item) => ({
     ...item,
-    name: cleanName(item.name),
+    name: item.kind === 'function' || item.kind === 'method' ? memberName(cleanName(item.name)) : cleanName(item.name),
     memberof: cleanName(item.memberof),
     longname: cleanName(item.longname),
   }));

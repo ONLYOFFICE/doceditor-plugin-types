@@ -63,7 +63,7 @@
       "signature": "Fill(oFill: ApiFill): boolean"
     },
     "FitText": {
-      "description": "Changes the font size of the shape text so that the text fits the shape height.\nThe text is reduced if it does not fit the shape. If canEnlarge is true, the text is also enlarged to fill the free space of the shape.\nAll the text sizes are changed in the same proportion, the line spacing is not changed.\nThe text is never enlarged if it is not wrapped or the shape is resized to fit the text.",
+      "description": "Changes the font size of the shape text so that the text fits the shape height.\nThe text is reduced if it does not fit the shape. If canEnlarge is true, the text is also enlarged to fill the free space of the shape.\nAll the font sizes, the character spacing and the paragraph spacing are changed in the same proportion.\nThe text is never enlarged if it is not wrapped or the shape is resized to fit the text.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiShape/Methods/FitText/",
       "params": [
         {

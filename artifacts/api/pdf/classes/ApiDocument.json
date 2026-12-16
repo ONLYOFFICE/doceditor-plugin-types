@@ -185,6 +185,34 @@
       },
       "signature": "GetFieldByName(name: string): ApiField | null"
     },
+    "GetFieldsByRole": {
+      "description": "Returns a list of all fields in the document with the specified role name.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDocument/Methods/GetFieldsByRole/",
+      "params": [
+        {
+          "description": "The field role.",
+          "name": "role",
+          "type": "string"
+        }
+      ],
+      "requires": "ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.",
+      "returns": {
+        "type": "ApiField[]"
+      },
+      "signature": "GetFieldsByRole(role: string): ApiField[]",
+      "since": "10.0.5"
+    },
+    "GetFormRoles": {
+      "description": "Returns a collection of form roles.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDocument/Methods/GetFormRoles/",
+      "params": [],
+      "requires": "ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.",
+      "returns": {
+        "type": "ApiFormRoles"
+      },
+      "signature": "GetFormRoles(): ApiFormRoles",
+      "since": "10.0.5"
+    },
     "GetInternalId": {
       "description": "Returns an internal ID of the current document content.\nThe internal ID is valid only for the current editing session: it stays the same while the document is open,\nbut it is not saved to the file and can be different after the document is reopened.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDocumentContent/Methods/GetInternalId/",
@@ -307,11 +335,11 @@
       "since": "10.0.0"
     },
     "Merge": {
-      "description": "Merges pdf files to current document in specified position.",
+      "description": "Merges pdf files and images to current document in specified position.\nAn image becomes a page of its size: the size is taken from the loaded image, or updated after it has been loaded.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDocument/Methods/Merge/",
       "params": [
         {
-          "description": "page index to merge pdf files (paste to end if omitted)",
+          "description": "page index to merge files (paste to end if omitted)",
           "name": "position",
           "optional": true,
           "type": "number"
@@ -323,16 +351,16 @@
           "type": "number"
         },
         {
-          "description": "pdf files",
+          "description": "pdf files (PdfFile or Base64) and images (internet URL, Base64 encoded\rimage starting with \"data:image/\" or local path(native/desktop))",
           "name": "files",
           "optional": true,
-          "type": "PdfFile[] | Base64[]"
+          "type": "(PdfFile | Base64 | string)[]"
         }
       ],
       "returns": {
         "type": "boolean"
       },
-      "signature": "Merge(position?: number, deleteCount?: number, files?: PdfFile[] | Base64[]): boolean",
+      "signature": "Merge(position?: number, deleteCount?: number, files?: (PdfFile | Base64 | string)[]): boolean",
       "since": "10.0.0"
     },
     "Push": {

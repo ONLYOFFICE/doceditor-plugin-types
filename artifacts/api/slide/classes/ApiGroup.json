@@ -25,6 +25,18 @@
       "signature": "GetClassType(): \"group\"",
       "since": "8.3.0"
     },
+    "GetContentFit": {
+      "description": "Measures whether the content of the current drawing fits: the shape text fits its text area and the drawing is within the slide.\nThe drawing is not changed: the text is measured with the font scale saved in the shape, and autofit is not applied.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetContentFit/",
+      "params": [],
+      "requires": "ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.",
+      "returns": {
+        "description": "The measures, or null if the drawing is not added to a slide.",
+        "type": "ContentFit | null"
+      },
+      "signature": "GetContentFit(): ContentFit | null",
+      "since": "10.0.5"
+    },
     "GetHyperlink": {
       "description": "Returns the hyperlink from the current drawing object (shape or image).",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetHyperlink/",

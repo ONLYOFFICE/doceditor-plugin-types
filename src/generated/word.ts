@@ -421,6 +421,72 @@ export namespace Word {
    */
   export type RelFromV = "bottomMargin" | "insideMargin" | "topMargin" | "margin" | "outsideMargin" | "page" | "line" | "paragraph";
 
+  /** The item of the common list of review changes and comments. */
+  export interface ReviewOutlineItem {
+    /** The item type. */
+    Type: ReviewOutlineItemType;
+
+    /**
+     * The comment ID or the review change ID. The review change ID is valid until the next update of its
+     * element and is used in the MoveToReviewChange, AcceptReviewChange and RejectReviewChange methods.
+     */
+    Id: string;
+
+    /** An object which contains the comment data. Present only for comments. */
+    Data?: CommentData;
+
+    /** The author of the review change. Present only for review changes. */
+    UserName?: string;
+
+    /** The ID of the review change author. Present only for review changes. */
+    UserId?: string;
+
+    /** The timestamp of the review change. Present only for review changes. */
+    Date?: number;
+
+    /** The added or removed text. Present only for the "TextAdd" and "TextRem" types. */
+    Value?: string;
+
+    /**
+     * Specifies that the review change is a part of the moved content. Present only for such review
+     * changes.
+     */
+    MoveType?: "MoveTo" | "MoveFrom";
+  }
+
+  /**
+   * The type of the item in the common list of review changes and comments: a comment or a review change
+   * of the specified type.
+   */
+  export type ReviewOutlineItemType = "Comment" | "TextAdd" | "TextRem" | "ParaAdd" | "ParaRem" | "TextPr" | "ParaPr" | "TablePr" | "RowsAdd" | "RowsRem" | "TableRowPr" | "Unknown";
+
+  /**
+   * The update of the common list of review changes and comments. The list consists of the paragraphs
+   * and tables which contain review changes or comments and keeps them in the document order.
+   */
+  export interface ReviewOutlineUpdate {
+    /**
+     * The update type: the whole list is cleared, the element is added to the list, removed from the list,
+     * or the items of the element are changed.
+     */
+    Type: "Clear" | "Add" | "Remove" | "Change";
+
+    /** The internal ID of the paragraph or table. Absent for the "Clear" type. */
+    ElementId?: string;
+
+    /**
+     * The index of the element in the list at the moment when the update is applied. It is equal to **-1**
+     * for the "Change" type. Absent for the "Clear" type.
+     */
+    Index?: number;
+
+    /**
+     * The review changes and comments of the element in the document order. Present only for the "Add" and
+     * "Change" types.
+     */
+    Items?: ReviewOutlineItem[];
+  }
+
   /** A dictionary of users and their review changes. */
   export interface ReviewReport {
     /** The review changes grouped by username. */
@@ -1289,7 +1355,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -1598,10 +1664,14 @@ export namespace Word {
      * let fill1 = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * let fill2 = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape1 = Api.CreateShape("rect", 150 * 36000, 65 * 36000, fill1, stroke);
-     * let shape2 = Api.CreateShape("rect", 75 * 36000, 40 * 36000, fill2, stroke);
+     * let shape1 = Api.CreateShape("rect", 60 * 36000, 40 * 36000, fill1, stroke);
      * shape1.SetWrappingStyle("inFront");
+     * shape1.SetHorPosition("page", 30 * 36000);
+     * shape1.SetVerPosition("page", 40 * 36000);
+     * let shape2 = Api.CreateShape("rect", 60 * 36000, 40 * 36000, fill2, stroke);
      * shape2.SetWrappingStyle("inFront");
+     * shape2.SetHorPosition("page", 100 * 36000);
+     * shape2.SetVerPosition("page", 90 * 36000);
      * let group = Api.CreateGroup([shape1, shape2]);
      * let para = Api.CreateParagraph();
      * para.AddDrawing(group);
@@ -1726,8 +1796,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Build a math equation object and insert it into a paragraph like a text run in a document.
-     *
      * // Create the equation from a Unicode math expression string before attaching it to the paragraph.
      *
      * // Produce a reusable equation object and place it into paragraph content in a document.
@@ -2008,8 +2076,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
-     * let gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
+     * let gs1 = Api.CreateGradientStop(Api.CreateRGBColor(255, 213, 191), 0);
+     * let gs2 = Api.CreateGradientStop(Api.CreateRGBColor(255, 111, 61), 100000);
      * let fill = Api.CreateLinearGradientFill([gs1, gs2], 5400000);
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let shape = Api.CreateShape("rect", 5930900, 395605, fill, stroke);
@@ -2123,8 +2191,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Create a shadow and apply it to a shape in a document.
-     *
      * // Build an outer shadow with a color, transparency and offset, then attach it to a drawing.
      *
      * // Create a shape, create the shadow via Api.CreateShadow, and apply it with SetShadow.
@@ -2191,8 +2257,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Create a shading object and apply it to a paragraph in a document.
-     *
      * // Build the shading once with Api.CreateShd and pass it to the SetShd method in a document.
      *
      * // Shade a paragraph with a light yellow background in a document.
@@ -2307,7 +2371,7 @@ export namespace Word {
      * let tableStylePr = tableStyle.GetConditionalTableStyle("topLeftCell");
      * table.SetTableLook(true, true, true, true, true, true);
      * let tableCellPr = Api.CreateTableCellPr();
-     * tableCellPr.SetShd("clear", 0xEE, 0xEE, 0xEE);
+     * tableCellPr.SetShd(Api.CreateShd("clear", Api.Color(0xEE, 0xEE, 0xEE)));
      * tableStylePr.SetTableCellPr(tableCellPr);
      *
      * table.SetStyle(tableStyle);
@@ -2339,8 +2403,8 @@ export namespace Word {
      *
      * let tableStylePr = tableStyle.GetConditionalTableStyle("wholeTable");
      * table.SetTableLook(true, true, true, true, true, true);
-     * let tablePr = tableStylePr.GetTablePr();
-     * tablePr.SetTableBorderBottom("single", 32, 0, 51, 51, 51);
+     * let tablePr = Api.CreateTablePr();
+     * tablePr.SetTableBorderBottom("single", 32, 0, Api.Color(51, 51, 51));
      * tableStylePr.SetTablePr(tablePr);
      *
      * table.SetStyle(tableStyle);
@@ -2406,12 +2470,12 @@ export namespace Word {
      *
      * let tableStylePr = Api.CreateTableStylePr('wholeTable');
      * let tablePr = tableStyle.GetTablePr();
-     * tablePr.SetTableBorderTop("single", 4, 0, 51, 51, 51);
-     * tablePr.SetTableBorderBottom("single", 4, 0, 51, 51, 51);
-     * tablePr.SetTableBorderLeft("single", 4, 0, 51, 51, 51);
-     * tablePr.SetTableBorderRight("single", 4, 0, 51, 51, 51);
-     * tablePr.SetTableBorderInsideV("single", 4, 0, 255, 111, 61);
-     * tablePr.SetTableBorderInsideH("single", 4, 0, 255, 111, 61);
+     * tablePr.SetTableBorderTop("single", 4, 0, Api.Color(51, 51, 51));
+     * tablePr.SetTableBorderBottom("single", 4, 0, Api.Color(51, 51, 51));
+     * tablePr.SetTableBorderLeft("single", 4, 0, Api.Color(51, 51, 51));
+     * tablePr.SetTableBorderRight("single", 4, 0, Api.Color(51, 51, 51));
+     * tablePr.SetTableBorderInsideV("single", 4, 0, Api.Color(255, 111, 61));
+     * tablePr.SetTableBorderInsideH("single", 4, 0, Api.Color(255, 111, 61));
      * tableStylePr.GetTextPr().SetItalic(true);
      *
      * tableStyle.SetConditionalTableStyle(tableStylePr);
@@ -2915,8 +2979,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Merge two overlapping shapes into a single shape in a document.
-     *
      * // Build a custom shape from simple shapes with the union operation.
      *
      * // Unite a rectangle and an ellipse into one shape filled with the color of the rectangle.
@@ -3042,8 +3104,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Convert a pixel value to English metric units and display the result in a document.
-     *
      * // How do I find the English metric unit equivalent of a pixel measurement in a document?
      *
      * // Show the English metric unit value that matches a given number of pixels in a document.
@@ -3716,8 +3776,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let blockLvlSdt = Api.CreateBlockLvlSdt();
-     * blockLvlSdt.GetContent().GetElement(0).AddText("This is a block text content control with alias 'OnlyOffice'.");
-     * blockLvlSdt.SetAlias("OnlyOffice");
+     * blockLvlSdt.GetContent().GetElement(0).AddText("This is a block text content control with alias 'ONLYOFFICE'.");
+     * blockLvlSdt.SetAlias("ONLYOFFICE");
      * doc.AddElement(0, blockLvlSdt);
      * doc.GetElement(1).AddText("Alias: " + blockLvlSdt.GetAlias());
      * ```
@@ -3961,8 +4021,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read the highlight color of a content control in a document.
-     *
      * // How do I get the color assigned to a content control in a document?
      *
      * // Check what color a content control has and display its hex value in a document.
@@ -4018,7 +4076,7 @@ export namespace Word {
      *
      * // Get the XML data binding attached to a content control in a document.
      *
-     * // Inspect which XML source a content control is connected to and display its ID in a document.
+     * // Inspect the XPath linked to a content control to confirm its XML data source in a document.
      *
      * let doc = Api.GetDocument();
      * let xmlManager = doc.GetCustomXmlParts();
@@ -4037,7 +4095,7 @@ export namespace Word {
      * });
      * let dataBinding = contentControl.GetDataBinding();
      * let paragraph = Api.CreateParagraph();
-     * paragraph.AddText(dataBinding.storeItemID);
+     * paragraph.AddText(dataBinding.xpath);
      * doc.Push(paragraph);
      * ```
      */
@@ -4051,7 +4109,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the text from a content control in the form used for XML export in a document?
+     * // Get the text from a content control in the form used for XML export in a document.
      *
      * // Extract the plain text value of a content control for use in XML mapping in a document.
      *
@@ -4185,8 +4243,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Access the document content that contains a block content control.
-     *
      * // The parent is the document content that holds the block-level content control.
      *
      * // Navigate from a block content control up to its parent and count its elements.
@@ -4281,7 +4337,7 @@ export namespace Word {
      * let cell = table.GetRow(0).GetCell(0);
      * cell.AddElement(0, blockLvlSdt);
      * let parentTableCell = blockLvlSdt.GetParentTableCell();
-     * parentTableCell.SetCellBorderTop("single", 32, 0, 51, 51, 51);
+     * parentTableCell.SetCellBorderTop("single", 32, 0, Api.Color(51, 51, 51));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiBlockLvlSdt/Methods/GetParentTableCell/
@@ -4592,9 +4648,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find and highlight a word inside a content control in a document?
+     * // Look up a keyword across the content control paragraphs and match it with a RegExp.
      *
-     * // Locate specific text within a content control and apply formatting to it in a document.
+     * // Bold the second keyword match, then bold every match found by the /paragraph/g expression.
      *
      * let doc = Api.GetDocument();
      * let blockLvlSdt = Api.CreateBlockLvlSdt();
@@ -4605,7 +4661,13 @@ export namespace Word {
      * paragraph2.AddText("This is the second paragraph in the content control.");
      * blockLvlSdt.AddElement(paragraph2, 1);
      * doc.AddElement(0, blockLvlSdt);
-     * blockLvlSdt.Search("paragraph")[1].SetBold(true);
+     *
+     * let byKeyword = blockLvlSdt.Search("paragraph");
+     * byKeyword[1].SetBold(true);
+     *
+     * let byRegExp = blockLvlSdt.Search(/paragraph/g);
+     * for (let index = 0; index < byRegExp.length; index++)
+     * 	byRegExp[index].SetBold(true);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiBlockLvlSdt/Methods/Search/
@@ -4734,8 +4796,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set the tag color of a content control in a document.
-     *
      * // How do I change the tag color of a content control in a document?
      *
      * // Color-code a content control tag to categorize or identify it visually in a document.
@@ -4759,7 +4819,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I connect a content control to custom XML data in a document?
+     * // Connect a content control to custom XML data in a document.
      *
      * // Bind a content control to a specific XML field so it displays live data in a document.
      *
@@ -4985,7 +5045,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I update a content control after its linked XML data changes in a document?
+     * // Update a content control after its linked XML data changes in a document.
      *
      * // Change the value in an XML source and pull the new text into a content control in a document.
      *
@@ -5354,7 +5414,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -5387,7 +5447,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      *     [200, 240, 280],
      *     [250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595);
@@ -5468,7 +5528,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("comboBarLine", [
+     * let chart = Api.CreateChart("ComboColumnClusteredLine", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -5476,11 +5536,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * let allSeries = chart.GetAllSeries();
      * let series, seriesType;
@@ -5501,6 +5561,27 @@ export namespace Word {
      * Returns whether the drawing object is allowed to overlap other drawing objects.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for getting the allow overlap state of a shape in a text document.
+     *
+     * // Create a shape, enable overlap and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetWrappingStyle("square");
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetAllowOverlap(true);
+     * let docContent = drawing.GetContent();
+     * let allowOverlap = drawing.GetAllowOverlap();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Allow overlap: " + allowOverlap);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetAllowOverlap/
      */
@@ -5524,12 +5605,12 @@ export namespace Word {
      * 	[250, 260, 280]
      * ], ['Projected Revenue', 'Estimated Costs'], [2014, 2015, 2016], 4051300, 2347595, 24);
      *
-     * const solidGrey = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
-     * const solidOrange = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const solidGrey = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * const solidOrange = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(solidGrey, 0, false);
      * chart.SetSeriesFill(solidOrange, 1, false);
      * const chartType = chart.GetChartType();
-     * chart.SetTitle('This chart is of the ' + chartType + ' type', 14);
+     * chart.SetTitle('This chart is of the ' + chartType + ' type', 28);
      *
      * firstParagraph.AddDrawing(chart);
      * ```
@@ -5549,7 +5630,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -5557,11 +5638,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * let classType = chart.GetClassType();
      * paragraph = Api.CreateParagraph();
@@ -5586,7 +5667,7 @@ export namespace Word {
      * let firstParagraph = doc.GetElement(0);
      *
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(100, 150, 200));
+     * const fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * const drawing = Api.CreateShape("rect", 100 * 36000, 20 * 36000, fill, stroke);
      * firstParagraph.AddDrawing(drawing);
      *
@@ -5607,6 +5688,25 @@ export namespace Word {
      * @returns The description of the current drawing, or null if not set.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Needed when reading the alternative text of a drawing.
+     *
+     * // Create a drawing, set its description, and read it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetDescription("My Drawing Description");
+     * let description = drawing.GetDescription();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing description: " + description);
+     * doc.AddElement(0, paragraph);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetDescription/
      */
     GetDescription(): string | null;
@@ -5615,6 +5715,26 @@ export namespace Word {
      * Gets the fill formatting properties from the current graphic object.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // GetFill returns the ApiFill applied to any graphic object, or null when the object has no fill.
+     *
+     * // Read back the fill type of a filled rectangle and write it into the document.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(96, 125, 139));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * let currentFill = drawing.GetFill();
+     * if (currentFill) {
+     * 	let resultParagraph = Api.CreateParagraph();
+     * 	resultParagraph.AddText("Drawing fill type: " + currentFill.GetType());
+     * 	doc.Push(resultParagraph);
+     * }
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetFill/
      */
@@ -5635,7 +5755,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
      * paragraph.AddDrawing(drawing);
@@ -5712,6 +5832,26 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // GetLine returns the ApiStroke applied to any graphic object, or null when no outline is set.
+     *
+     * // Read back the outline width of a drawing and write it into the document.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * let currentLine = drawing.GetLine();
+     * if (currentLine) {
+     * 	let resultParagraph = Api.CreateParagraph();
+     * 	resultParagraph.AddText("Drawing outline width (EMU): " + currentLine.GetWidth());
+     * 	doc.Push(resultParagraph);
+     * }
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetLine/
      */
     GetLine(): ApiStroke | null;
@@ -5720,6 +5860,26 @@ export namespace Word {
      * Returns whether the aspect ratio of the drawing is locked.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for getting the lock aspect ratio state of a shape in a text document.
+     *
+     * // Create a shape, lock its aspect ratio and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetLockAspect(true);
+     * paragraph.AddDrawing(drawing);
+     * let docContent = drawing.GetContent();
+     * let lockAspect = drawing.GetLockAspect();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Aspect ratio locked: " + lockAspect);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetLockAspect/
      */
@@ -5800,7 +5960,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -5808,11 +5968,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * let copyChart = chart.Copy();
      * paragraph.AddDrawing(copyChart);
@@ -5983,7 +6143,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -5991,11 +6151,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * let copyChart = chart.Copy();
      * paragraph.AddDrawing(copyChart);
@@ -6079,7 +6239,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("comboBarLine", [
+     * let chart = Api.CreateChart("ComboColumnClusteredLine", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -6087,11 +6247,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * let series = chart.GetSeries(0);
      * let seriesType = series.GetChartType();
@@ -6109,6 +6269,31 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Retrieve the shadow applied to one shape and apply the same shadow to another.
+     *
+     * // Set a shadow on the first shape, read it with GetShadow, and apply it to a second shape.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
+     * paragraph.AddDrawing(shape);
+     * shape.SetWrappingStyle("inFront");
+     * shape.SetHorPosition("page", 30 * 36000);
+     * shape.SetVerPosition("page", 30 * 36000);
+     * shape.SetShadow(Api.CreateShadow({ color: Api.RGB(0, 0, 0), transparency: 0.4, offsetX: 3, offsetY: 3 }));
+     * const shadow = shape.GetShadow();
+     * const shape2 = Api.CreateShape("ellipse", 100 * 36000, 50 * 36000, fill, stroke);
+     * paragraph.AddDrawing(shape2);
+     * shape2.SetWrappingStyle("inFront");
+     * shape2.SetHorPosition("page", 30 * 36000);
+     * shape2.SetVerPosition("page", 90 * 36000);
+     * shape2.SetShadow(shadow);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetShadow/
      */
     GetShadow(): ApiShadow | null;
@@ -6118,6 +6303,23 @@ export namespace Word {
      * Creates a text body if the drawing does not yet have one.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Returns null for drawings that are not shapes, such as images or charts.
+     *
+     * // Add a shape with text, get its text range, then apply bold formatting to it.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.GetContent().GetElement(0).AddText("ONLYOFFICE Document Builder");
+     * const range = drawing.GetTextRange();
+     * range.SetBold(true);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetTextRange/
      */
@@ -6146,7 +6348,7 @@ export namespace Word {
      * 	24
      * );
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle('Financial Overview', 13);
+     * chart.SetTitle('Financial Overview', 26);
      *
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
@@ -6171,8 +6373,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read the chart type using the chart type name in a document.
-     *
      * // Useful for confirming a chart's type before applying type-specific formatting in a document.
      *
      * // Confirm a chart's type at runtime by showing its name in the chart title in a document.
@@ -6231,6 +6431,27 @@ export namespace Word {
      * Checks whether the drawing has an associated text body.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Returns true if the shape already contains a text body, false otherwise.
+     *
+     * // Add a shape, check HasTextContent, add text to the shape and check it again.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * const hasTextContentBefore = drawing.HasTextContent();
+     * drawing.GetContent().GetElement(0).AddText("Sample");
+     * const resultParagraph = Api.CreateParagraph();
+     * resultParagraph.AddText("Before adding text: HasTextContent() === " + hasTextContentBefore);
+     * resultParagraph.AddLineBreak();
+     * resultParagraph.AddText("After adding text: HasTextContent() === " + drawing.HasTextContent());
+     * doc.Push(resultParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/HasTextContent/
      */
@@ -6330,7 +6551,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -6411,7 +6632,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I select a shape or group of shapes in a document?
+     * // Choose a single shape or build a multi-shape selection in a document.
      *
      * // Control which shapes are highlighted by combining replace and additive selection modes in a document.
      *
@@ -6453,6 +6674,27 @@ export namespace Word {
      * @param bOverlap - Specifies whether this drawing object can overlap other drawing objects.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for allowing a drawing to overlap other drawings in a text document.
+     *
+     * // Create a shape, enable overlap and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetWrappingStyle("square");
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetAllowOverlap(true);
+     * let docContent = drawing.GetContent();
+     * let allowOverlap = drawing.GetAllowOverlap();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Allow overlap: " + allowOverlap);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetAllowOverlap/
      */
     SetAllowOverlap(bOverlap: boolean): void;
@@ -6465,8 +6707,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Format the numbers displayed on a chart axis in a document.
-     *
      * // How do I control how axis values are formatted on a chart in a document?
      *
      * // Display axis labels with a fixed decimal precision to improve chart readability in a document.
@@ -6503,7 +6743,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -6528,8 +6768,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set the text properties for all chart data labels in a document.
-     *
      * const doc = Api.GetDocument();
      * const paragraph = doc.GetElement(0);
      *
@@ -6576,7 +6814,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -6609,7 +6847,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -6642,7 +6880,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -6665,6 +6903,25 @@ export namespace Word {
      * @param description - The description to set for the current drawing.
      * @returns Returns true if the operation is successful, false otherwise.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for assigning the alternative text of a drawing.
+     *
+     * // Create a drawing and set its description.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetDescription("My Drawing Description");
+     * let description = drawing.GetDescription();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing description: " + description);
+     * doc.AddElement(0, paragraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetDescription/
      */
@@ -6770,6 +7027,21 @@ export namespace Word {
      * @param oFill - The fill type used to fill the graphic object.
      * @returns returns false if param is invalid or not supported for the current graphic object.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The SetFill method works for any graphic object, including images and groups, not only shapes.
+     *
+     * // Add a rectangle to a document and fill it with a solid blue-grey color.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, Api.CreateNoFill(), stroke);
+     * paragraph.AddDrawing(drawing);
+     * let fill = Api.CreateSolidFill(Api.RGB(96, 125, 139));
+     * drawing.SetFill(fill);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetFill/
      */
@@ -6897,7 +7169,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -6905,10 +7177,10 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetHorAxisLabelsFontSize(8);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetHorAxisLabelsFontSize(16);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -6929,7 +7201,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("scatter", [
+     * let chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -6941,10 +7213,10 @@ export namespace Word {
      * stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetMarkerFill(fill, 1, 0, true);
      * chart.SetMarkerOutLine(stroke, 1, 0, true);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetHorAxisMajorTickMark("cross");
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -6965,7 +7237,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("scatter", [
+     * let chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -6977,10 +7249,10 @@ export namespace Word {
      * stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetMarkerFill(fill, 1, 0, true);
      * chart.SetMarkerOutLine(stroke, 1, 0, true);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetHorAxisMinorTickMark("out");
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -7002,7 +7274,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7010,10 +7282,10 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetHorAxisOrientation(false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -7034,7 +7306,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7042,10 +7314,10 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetHorAxisTickLabelPosition("high");
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -7068,7 +7340,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7076,11 +7348,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -7151,7 +7423,7 @@ export namespace Word {
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The next blue shape is aligned next to the left margin horizontally by 10% percent.");
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
+     * fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
      * stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * drawing = Api.CreateShape("rect", 1908000, 1404000, fill, stroke);
      * drawing.SetDistances(457200, 457200, 457200, 0);
@@ -7178,7 +7450,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7208,7 +7480,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7216,10 +7488,10 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetLegendFontSize(12);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetLegendFontSize(24);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -7240,7 +7512,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7270,7 +7542,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7278,11 +7550,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -7297,6 +7569,22 @@ export namespace Word {
      * @returns returns false if param is invalid or not supported for the current graphic object.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // SetLine is the base method for the outline and works for any graphic object, not only shapes.
+     *
+     * // Add a rectangle to a document and give it a dark solid outline.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * let outline = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
+     * drawing.SetLine(outline);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetLine/
      */
     SetLine(stroke: ApiStroke): boolean;
@@ -7307,6 +7595,26 @@ export namespace Word {
      * @param bAspect - Specifies whether the aspect ratio of this drawing is locked.
      * @returns Returns `true` if the lock aspect was successfully set, otherwise returns `false`.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for locking the aspect ratio of a shape in a text document.
+     *
+     * // Create a shape, lock its aspect ratio and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetLockAspect(true);
+     * paragraph.AddDrawing(drawing);
+     * let docContent = drawing.GetContent();
+     * let lockAspect = drawing.GetLockAspect();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Aspect ratio locked: " + lockAspect);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetLockAspect/
      */
@@ -7357,7 +7665,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7365,11 +7673,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * let stroke = Api.CreateStroke(1 * 15000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetMajorHorizontalGridlines(stroke);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -7390,7 +7698,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7398,11 +7706,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * let stroke = Api.CreateStroke(1 * 15000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetMajorVerticalGridlines(stroke);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -7427,7 +7735,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("scatter", [
+     * let chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7463,7 +7771,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("scatter", [
+     * let chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7493,7 +7801,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7501,11 +7809,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * let stroke = Api.CreateStroke(1 * 150, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetMinorHorizontalGridlines(stroke);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -7526,7 +7834,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7534,11 +7842,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * let stroke = Api.CreateStroke(1 * 10000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetMinorVerticalGridlines(stroke);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -7627,7 +7935,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7657,7 +7965,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7685,8 +7993,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set the text properties for a specific chart point data label in a document.
-     *
      * const doc = Api.GetDocument();
      * const paragraph = doc.GetElement(0);
      *
@@ -7739,8 +8045,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
-     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(65, 113, 156)));
+     * let fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
+     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.RGB(65, 113, 156)));
      * let drawing = Api.CreateShape("rect", 1 * 36000, 1 * 36000, fill, stroke);
      * drawing.SetWrappingStyle("inFront");
      * drawing.SetVerPosition("page", 50 * 36000);
@@ -7774,8 +8080,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 250, 0));
-     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(65, 113, 156)));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 250, 0));
+     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.RGB(65, 113, 156)));
      * let drawing = Api.CreateShape("rect", 1 * 36000, 1 * 36000, fill, stroke);
      * drawing.SetWrappingStyle("inFront");
      * drawing.SetVerPosition("page", 50 * 36000);
@@ -7839,7 +8145,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      *   [200, 240, 280],
      *   [250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7869,7 +8175,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7899,7 +8205,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7938,7 +8244,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7971,7 +8277,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7995,6 +8301,24 @@ export namespace Word {
      * @returns returns false if the graphic object does not support shadow.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Give a shape a soft offset shadow so it appears lifted off the page.
+     *
+     * // Create a shape, build a shadow, and set it on the drawing with SetShadow.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * paragraph.AddDrawing(shape);
+     * shape.SetWrappingStyle("inFront");
+     * shape.SetHorPosition("page", 30 * 36000);
+     * shape.SetVerPosition("page", 30 * 36000);
+     * shape.SetShadow(Api.CreateShadow({ color: Api.RGB(64, 64, 64), transparency: 0.3, offsetX: 4, offsetY: 4 }));
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetShadow/
      */
     SetShadow(shadow: ApiShadow | null): boolean;
@@ -8007,7 +8331,8 @@ export namespace Word {
      * @param bShowCatName - Whether to show or hide the source table row names used for the data which the chart will be
      *   build from.
      * @param bShowVal - Whether to show or hide the chart data values.
-     * @param bShowPercent - Whether to show or hide the percent for the data values (works with stacked chart types).
+     * @param bShowPercent - Whether to show or hide the percent for the data values (works with pie and doughnut charts
+     *   only).
      *
      * @example
      * ```js
@@ -8017,7 +8342,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -8025,11 +8350,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -8047,8 +8372,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Display the data table beneath a chart in a document.
-     *
      * // Add the source values as a grid below the plot area, including the legend keys.
      *
      * // Turn on the data table with legend keys for a 3D bar chart in a document.
@@ -8084,7 +8407,8 @@ export namespace Word {
      * @param bShowCatName - Whether to show or hide the source table row names used for the data which the chart will be
      *   build from.
      * @param bShowVal - Whether to show or hide the chart data values.
-     * @param bShowPercent - Whether to show or hide the percent for the data values (works with stacked chart types).
+     * @param bShowPercent - Whether to show or hide the percent for the data values (works with pie and doughnut charts
+     *   only).
      *
      * @example
      * ```js
@@ -8094,7 +8418,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -8102,10 +8426,10 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetShowPointDataLabel(1, 0, false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -8163,7 +8487,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -8171,11 +8495,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -8196,7 +8520,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -8206,7 +8530,7 @@ export namespace Word {
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * fill = Api.CreateSolidFill(Api.RGB(128, 128, 128));
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetTitleFill(fill);
      * ```
      *
@@ -8227,7 +8551,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -8237,7 +8561,7 @@ export namespace Word {
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetTitleOutLine(stroke);
      * ```
      *
@@ -8296,7 +8620,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -8304,10 +8628,10 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetVerAxisOrientation(false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -8330,7 +8654,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -8338,11 +8662,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -8385,7 +8709,7 @@ export namespace Word {
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The next blue shape is aligned vertically by 50% relative to the page.");
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
+     * fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
      * stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * drawing = Api.CreateShape("rect", 1908000, 1404000, fill, stroke);
      * drawing.SetDistances(457200, 457200, 457200, 0);
@@ -8412,7 +8736,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -8420,10 +8744,10 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetVertAxisLabelsFontSize(8);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetVertAxisLabelsFontSize(16);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -8444,7 +8768,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("scatter", [
+     * let chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -8456,10 +8780,10 @@ export namespace Word {
      * stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetMarkerFill(fill, 1, 0, true);
      * chart.SetMarkerOutLine(stroke, 1, 0, true);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetVertAxisMajorTickMark("cross");
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -8480,7 +8804,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("scatter", [
+     * let chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -8492,10 +8816,10 @@ export namespace Word {
      * stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetMarkerFill(fill, 1, 0, true);
      * chart.SetMarkerOutLine(stroke, 1, 0, true);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetVertAxisMinorTickMark("out");
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -8516,7 +8840,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -8524,10 +8848,10 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetVertAxisTickLabelPosition("high");
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -8621,7 +8945,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("scatter", [
+     * let chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -8676,7 +9000,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I deselect a single drawing without clearing the whole selection in a document?
+     * // Deselect a single drawing without clearing the whole selection in a document.
      *
      * // Fine-tune a multi-shape selection by excluding one specific shape in a document.
      *
@@ -8737,7 +9061,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("comboBarLine", [
+     * let chart = Api.CreateChart("ComboColumnClusteredLine", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -8745,18 +9069,18 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * let series = chart.GetSeries(0);
      * let seriesType = series.GetChartType();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Old Series Type = " + seriesType);
      * doc.Push(paragraph);
-     * series.ChangeChartType("area");
+     * series.ChangeChartType("Area");
      * seriesType = series.GetChartType();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("New Series Type = " + seriesType);
@@ -8779,7 +9103,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("comboBarLine", [
+     * let chart = Api.CreateChart("ComboColumnClusteredLine", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -8787,11 +9111,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * let series = chart.GetSeries(0);
      * let seriesType = series.GetChartType();
@@ -8815,7 +9139,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("comboBarLine", [
+     * let chart = Api.CreateChart("ComboColumnClusteredLine", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -8823,11 +9147,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * let series = chart.GetSeries(0);
      * let classType = series.GetClassType();
@@ -8846,8 +9170,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read the chart type name of a specific data series in a document.
-     *
      * // Useful for confirming which chart type a specific data series uses in a document.
      *
      * // Verify the type assigned to a series before deciding whether to change it in a document.
@@ -8891,18 +9213,23 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I clear the content of a form in a document?
+     * // How do I reset a checkbox back to its unchecked state in a document?
      *
-     * // Reset a filled-in form field to blank so it is ready for new input in a document.
+     * // Remove a previously selected answer from a radio button group so the form appears blank again in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetText("John Smith");
-     * textForm.Clear();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.SetChecked(true);
+     * checkBoxForm.Clear();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document was cleared.");
+     * paragraph.AddText("The second form from this document was cleared.");
      * doc.Push(paragraph);
      * ```
      *
@@ -8915,17 +9242,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I copy a form field in a document?
+     * // How do I reuse a checkbox form by making an identical copy of it in a document?
      *
-     * // Reuse an existing form by placing an identical copy elsewhere on the same paragraph.
+     * // Add a second radio button with the same settings as the first without recreating it from scratch in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let copyTextForm = textForm.Copy();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * let copyCheckBoxForm = checkBoxForm.Copy();
      * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyTextForm);
+     * paragraph.AddElement(copyCheckBoxForm);
+     * paragraph.AddText(" Single");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/Copy/
@@ -8944,9 +9273,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I delete a form field in a document?
+     * // How do I permanently delete a checkbox from the document in a document?
      *
-     * // Clean up a document by removing one of several inserted checkbox forms.
+     * // Clean up a form by removing an unwanted radio button after it is no longer needed in a document.
      *
      * const doc = Api.GetDocument();
      * const checkBoxForm = Api.CreateCheckBoxForm({
@@ -8955,13 +9284,16 @@ export namespace Word {
      * 	'placeholder': 'Marital status',
      * 	'radio': true
      * });
+     *
      * let paragraph = doc.GetElement(0);
      * paragraph.AddElement(checkBoxForm);
      * paragraph.AddText(' Married');
+     *
      * let copyCheckBoxForm = checkBoxForm.Copy();
      * paragraph.AddLineBreak();
      * paragraph.AddElement(copyCheckBoxForm);
      * paragraph.AddText(' Single');
+     *
      * checkBoxForm.Delete();
      * ```
      *
@@ -8985,16 +9317,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the border color of a form field in a document?
+     * // How do I find out what color is applied to the border of a checkbox in a document?
      *
-     * // Verify a custom border color by reading its RGB values back after applying it.
+     * // Inspect the border color after styling a checkbox form to confirm the value was applied correctly in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.RGB(255, 111, 61));
-     * let borderColor = textForm.GetBorderColor();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * checkBoxForm.SetBorderColor(Api.RGB(255, 111, 61));
+     * let borderColor = checkBoxForm.GetBorderColor();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Border color (RGB): (" + borderColor.r + ", " + borderColor.g + ", " + borderColor.b + ")");
      * doc.Push(paragraph);
@@ -9108,15 +9441,22 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the key of a form field in a document?
+     * // How do I read the identifying key of a checkbox form in a document?
      *
-     * // Confirm the grouping key of a combo box by reading it back and displaying it.
+     * // Confirm which key a checkbox belongs to when managing grouped form fields in a document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 1");
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let key = comboBoxForm.GetFormKey();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 2");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * let key = checkBoxForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -9131,15 +9471,20 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the type of a form field in a document?
+     * // How do I find out what type a particular form field is in a document?
      *
-     * // Distinguish one form from another by printing its type identifier next to it.
+     * // Verify that a form field is the expected type before applying type-specific settings in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let formType = textForm.GetFormType();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * let formType = checkBoxForm.GetFormType();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form type: " + formType);
      * doc.Push(paragraph);
@@ -9228,15 +9573,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the internal ID of a form field in a document?
+     * // How do I get the internal identifier of a checkbox form in a document?
      *
-     * // Uniquely track a form by reading its auto-assigned internal identifier.
+     * // Track a specific checkbox across operations by reading its system-assigned identifier in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let internalId = textForm.GetInternalId();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * let internalId = checkBoxForm.GetInternalId();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Internal id: " + internalId);
      * doc.Push(paragraph);
@@ -9309,6 +9655,20 @@ export namespace Word {
      * @returns returns null if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The parent is the paragraph that directly contains the form.
+     *
+     * // Navigate from a text form up to its parent paragraph and make it bold.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let parent = form.GetParent();
+     * parent.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetParent/
      */
     GetParent(): ParagraphLikeContainer | null;
@@ -9320,16 +9680,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the placeholder text of a form field in a document?
+     * // How do I retrieve the placeholder text of a checkbox form in a document?
      *
-     * // Confirm a hint label by retrieving the placeholder text after setting it on a form.
+     * // Verify the hint text shown inside an unfilled checkbox form before sharing a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
-     * let placeholderText = textForm.GetPlaceholderText();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * checkBoxForm.SetPlaceholderText("Marital status");
+     * let placeholderText = checkBoxForm.GetPlaceholderText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Placeholder text: " + placeholderText);
      * doc.Push(paragraph);
@@ -9344,6 +9705,23 @@ export namespace Word {
      *
      * @returns returns -1 if the form has no parent.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The position is the form's index within its parent paragraph.
+     *
+     * // Read a form's position within its paragraph and report it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText("Field: ");
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let position = form.GetPosInParent();
+     * let report = Api.CreateParagraph();
+     * report.AddText("The form is at position " + position + ".");
+     * doc.Push(report);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetPosInParent/
      */
@@ -9386,32 +9764,22 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the role of a form field in a document?
+     * // How do I find out the role of a checkbox form in a document?
      *
-     * // Assign a custom role to a form, then read it back to verify the assignment.
+     * // Determine the purpose or permission level of a checkbox form field before processing it in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 1");
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 2");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * let role = checkBoxForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -9428,30 +9796,24 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the tag of a form field in a document?
+     * // How do I retrieve the tag value of a checkbox form in a document?
      *
-     * // Label a form with a custom tag, then retrieve it to confirm it was stored correctly.
+     * // Use a checkbox form's tag to categorize or identify the field during automated processing in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tag" : "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 1");
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"tag" : "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 2");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * let tag = checkBoxForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -9464,15 +9826,22 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I read the current value typed into a form in a document?
+     * // How do I read the text stored inside a checkbox form in a document?
      *
-     * // Extract the raw content of a filled-in text field to use or display elsewhere in a document.
+     * // Capture a checkbox form's text value to display or compare its content in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 1");
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let text = textForm.GetText();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 2");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * let text = checkBoxForm.GetText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form text: " + text);
      * doc.Push(paragraph);
@@ -9490,21 +9859,28 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I access the font and style settings of a form field in a document?
+     * // How do I change the font style of a checkbox form's text in a document?
      *
-     * // Retrieve the current text properties of a form so they can be adjusted and reapplied in a document.
+     * // Apply bold and italic formatting to a checkbox form by reading and updating its text properties in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 1");
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 2");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
-     * let formTextPr = textForm.GetTextPr();
+     * checkBoxForm.SetTextPr(textPr);
+     * let formTextPr = checkBoxForm.GetTextPr();
      * formTextPr.SetItalic(true);
-     * textForm.SetTextPr(formTextPr);
+     * checkBoxForm.SetTextPr(formTextPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetTextPr/
@@ -9516,17 +9892,23 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I read the instructional hint shown when a user hovers over a form field in a document?
+     * // How do I retrieve the tooltip hint shown when hovering over a checkbox form in a document?
      *
-     * // Display the tooltip message of a drop-down form to verify what guidance is shown to the user in a document.
+     * // Verify the guidance message displayed to users when they point to a checkbox form in a document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let tipText = comboBoxForm.GetTipText();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.SetTipText("Specify your marital status");
+     * let tipText = checkBoxForm.GetTipText();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tip text: " + tipText);
+     * paragraph.AddText("Tip text: " + tipText);
      * doc.Push(paragraph);
      * ```
      *
@@ -9571,17 +9953,26 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the surrounding shape of a form field so I can adjust its border or position in a document?
+     * // How do I access the container shape of a fixed-size form in a document?
      *
-     * // Apply a custom outline to the wrapper shape of a form field to make it stand out visually in a document.
+     * // Apply a custom outline to the shape frame surrounding each checkbox form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let shape = textForm.GetWrapperShape();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * checkBoxForm.ToFixed(1 * 240, 1 * 240);
+     * let shape = checkBoxForm.GetWrapperShape();
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
+     * shape.SetOutLine(stroke);
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.ToFixed(1 * 240, 1 * 240);
+     * shape = checkBoxForm.GetWrapperShape();
+     * stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * shape.SetOutLine(stroke);
      * ```
      *
@@ -9625,24 +10016,24 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I tell if a form field has been filled out in a document?
+     * // How do I tell if a checkbox form is filled in a document?
      *
-     * // Verify the fill status of multiple form fields to determine which ones still need input in a document.
+     * // Compare the filled status of two checkboxes where only one has been selected in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm1 = Api.CreateTextForm({"key": "Name1", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": false, "multiLine": false, "autoFit": false});
+     * let checkBoxForm1 = Api.CreateCheckBoxForm({"key": "Option1", "tip": "Select this option", "required": false, "placeholder": "Option"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm1);
-     * let textForm2 = Api.CreateTextForm({"key": "Name2", "tip": "Enter your last name", "required": true, "placeholder": "Last name", "comb": false, "multiLine": false, "autoFit": false});
-     * paragraph.AddElement(textForm2);
-     * textForm2.SetText("Smith");
-     * let filled1 = textForm1.IsFilled();
-     * let filled2 = textForm2.IsFilled();
+     * paragraph.AddElement(checkBoxForm1);
+     * let checkBoxForm2 = Api.CreateCheckBoxForm({"key": "Option2", "tip": "Select this option", "required": false, "placeholder": "Option"});
+     * paragraph.AddElement(checkBoxForm2);
+     * checkBoxForm2.SetChecked(true);
+     * let filled1 = checkBoxForm1.IsFilled();
+     * let filled2 = checkBoxForm2.IsFilled();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first text form is filled: " + filled1);
+     * paragraph.AddText("The first checkbox form is filled: " + filled1);
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The second text form is filled: " + filled2);
+     * paragraph.AddText("The second checkbox form is filled: " + filled2);
      * doc.Push(paragraph);
      * ```
      *
@@ -9655,18 +10046,24 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find out if a form field is locked to a specific size in a document?
+     * // How do I check if a checkbox form is fixed-size in a document?
      *
-     * // Confirm the fixed-size status of a form field before deciding whether layout adjustments are needed in a document.
+     * // Confirm that a form converted to fixed dimensions reports its fixed state correctly in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * checkBoxForm.ToFixed(2 * 240, 1 * 240);
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.ToFixed(2 * 240, 1 * 240);
+     * let fixed = checkBoxForm.IsFixed();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document is fixed: " + fixed);
+     * paragraph.AddText("The second form from this document has a fixed size: " + fixed);
      * doc.Push(paragraph);
      * ```
      *
@@ -9707,17 +10104,23 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I check if a form field must be filled out before the document is submitted in a document?
+     * // How do I check if a checkbox form is required in a document?
      *
-     * // Confirm whether a form field is required so the result can be shown to the reader in a document.
+     * // Enforce mandatory selection by verifying the required flag on a form field in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.SetRequired(true);
+     * let required = checkBoxForm.IsRequired();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document is required: " + required);
+     * paragraph.AddText("The second form from this document is required: " + required);
      * doc.Push(paragraph);
      * ```
      *
@@ -9814,15 +10217,21 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I fill a form field with a specific background color in a document?
+     * // How do I set the background color of a checkbox form in a document?
      *
-     * // Color the background of a form field to make it visually distinct from surrounding text in a document.
+     * // Style multiple radio-button checkboxes with a matching fill color in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * checkBoxForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetBackgroundColor/
@@ -9837,15 +10246,22 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I change the border color of a form field in a document?
+     * // How do I change the border color of a checkbox form in a document?
      *
-     * // Style the outline of a form field with a specific color to draw attention to it in a document.
+     * // Visually distinguish checkboxes by combining a colored border with a contrasting background fill in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * checkBoxForm.SetBorderColor(Api.HexColor('#FF6F3D'));
+     * checkBoxForm.SetBackgroundColor(Api.HexColor('#FFFF00'));
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.SetBorderColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetBorderColor/
@@ -9956,18 +10372,24 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I set the key that identifies a form field in a document?
+     * // How do I set a unique identifier on a checkbox form in a document?
      *
-     * // Label a form field with a custom key so it can be referenced or grouped with related fields in a document.
+     * // Label multiple checkbox forms with distinct keys and read back the key to verify the assignment in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 1");
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetFormKey("Personal information");
-     * let key = textForm.GetFormKey();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 2");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * let formKey = checkBoxForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form key: " + key);
+     * paragraph.AddText("Form key: " + formKey);
      * doc.Push(paragraph);
      * ```
      *
@@ -10104,15 +10526,27 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add hint text inside an empty form field in a document?
+     * // How do I add hint text that appears inside a form field in a document?
      *
-     * // Display a prompt inside a field before the user fills it in.
+     * // Give each form field a descriptive placeholder so users understand what to fill in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 1");
+     * checkBoxForm.SetPlaceholderText("Form 1");
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 2");
+     * checkBoxForm.SetPlaceholderText("Form 2");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * let formKey = checkBoxForm.GetFormKey();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Form key: " + formKey);
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetPlaceholderText/
@@ -10158,18 +10592,23 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I make a form field mandatory in a document?
+     * // How do I make a form field required so it cannot be skipped in a document?
      *
-     * // Ensure a field must be filled before the document form is submitted.
+     * // Enforce that respondents must interact with a checkbox before submitting a form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetRequired(true);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.SetRequired(true);
+     * let isRequired = checkBoxForm.IsRequired();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document is required: " + required);
+     * paragraph.AddText("The second form from this document is required: " + isRequired);
      * doc.Push(paragraph);
      * ```
      *
@@ -10185,32 +10624,26 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I associate a form field with a specific role in a document?
+     * // How do I restrict a form field to a specific group of users in a document?
      *
-     * // Restrict which signers or participants are responsible for a given field.
+     * // Control who is responsible for filling each checkbox by attaching a role to it in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Visitor");
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 1");
+     * checkBoxForm.SetRole("Visitor");
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 2");
+     * checkBoxForm.SetRole("Visitor");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * let role = checkBoxForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -10228,30 +10661,26 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I attach a label or identifier to a form field in a document?
+     * // How do I label a form field with a custom tag for later retrieval in a document?
      *
-     * // Organize or reference form fields programmatically using custom tags.
+     * // Store a searchable identifier on each checkbox so forms can be grouped or found programmatically in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 1");
+     * checkBoxForm.SetTag("Marital status");
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 2");
+     * checkBoxForm.SetTag("Marital status");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * let tag = checkBoxForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -10269,18 +10698,28 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I change the font size and style of text inside a form field in a document?
+     * // How do I change the text appearance of a form field in a document?
      *
-     * // Make form field text bold and larger to improve readability.
+     * // Style a checkbox form with custom font properties so it stands out visually in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(checkBoxForm);
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
+     * checkBoxForm.SetTextPr(textPr);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.SetTipText("Specify your marital status");
+     * let tipText = checkBoxForm.GetTipText();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Tip text: " + tipText);
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetTextPr/
@@ -10294,16 +10733,21 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add a tooltip that appears when hovering over a form field in a document?
+     * // How do I display a helpful hint when a user hovers over a form field in a document?
      *
-     * // Give users helpful instructions that appear when they hover over a field.
+     * // Guide respondents by attaching an instructional tooltip to each checkbox in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetTipText("Enter your first name");
-     * let tipText = textForm.GetTipText();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.SetTipText("Specify your marital status");
+     * let tipText = checkBoxForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Tip text: " + tipText);
      * doc.Push(paragraph);
@@ -10342,24 +10786,31 @@ export namespace Word {
      *
      * @param width - The wrapper shape width measured in twentieths of a point (1/1440 of an inch).
      * @param height - The wrapper shape height measured in twentieths of a point (1/1440 of an inch).
-     * @param keepPosition - Save position on the page (it can be a little bit slow, because it runs the document
-     *   calculation).
-     * @default keepPosition = false
+     * @param keepPosition - Specifies whether to keep the form position on the page. If true, the position is kept (it can
+     *   be a little bit slow, because it runs the document calculation). If false, the form is moved to
+     *   the top left corner of the page. If not specified, the position is kept only if the document has
+     *   already been calculated, otherwise the form is moved to the top left corner of the page.
      *
      * @example
      * ```js
-     * // How do I set a specific width and height for a form field in a document?
+     * // How do I lock the dimensions of a form field so it does not resize in a document?
      *
-     * // Lock a form's dimensions so layout does not shift when content changes.
+     * // Prevent layout shifts by giving a checkbox form a precise fixed width and height in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * checkBoxForm.ToFixed(2 * 240, 1 * 240);
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.ToFixed(2 * 240, 1 * 240);
+     * let isFixed = checkBoxForm.IsFixed();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
+     * paragraph.AddText("The second form from this document has a fixed size: " + isFixed);
      * doc.Push(paragraph);
      * ```
      *
@@ -10375,26 +10826,28 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I switch a form field from fixed size to inline positioning in a document?
+     * // How do I remove fixed dimensions from a form field so it flows with the text in a document?
      *
-     * // Allow a form field to flow with surrounding text instead of occupying a fixed block.
+     * // Restore natural text flow by switching a checkbox form from fixed to inline mode in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let copyForm = textForm.Copy();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * checkBoxForm.ToFixed(2 * 240, 1 * 240);
+     * let copyForm = checkBoxForm.Copy();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddElement(copyForm);
+     * paragraph.AddText(" Single");
      * doc.Push(paragraph);
      * copyForm.ToInline();
-     * let fixed = textForm.IsFixed();
-     * let fixedCopy = copyForm.IsFixed();
+     * let isFixed = checkBoxForm.IsFixed();
+     * let isFixedCopy = copyForm.IsFixed();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
+     * paragraph.AddText("The first form from this document has a fixed size: " + isFixed);
      * paragraph.AddLineBreak();
-     * paragraph.AddText("The second form from this document has a fixed size: " + fixedCopy);
+     * paragraph.AddText("The second form from this document has a fixed size: " + isFixedCopy);
      * doc.Push(paragraph);
      * ```
      *
@@ -10621,8 +11074,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read the luminance shift stored in a theme color in a document.
-     *
      * // A theme color may be lightened or darkened; the shift is kept next to the theme name.
      *
      * // Write the shift and the resulting color of a lightened accent into the document.
@@ -10745,16 +11196,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I clear the content of a form in a document?
+     * // How do I reset a combo box form field to its empty state in a document?
      *
-     * // Reset a filled-in form field to blank so it is ready for new input in a document.
+     * // Remove a previously entered answer from a combo box so the field shows its placeholder again in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetText("John Smith");
-     * textForm.Clear();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.SetText("John Smith");
+     * comboBoxForm.Clear();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document was cleared.");
      * doc.Push(paragraph);
@@ -10769,17 +11220,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I copy a form field in a document?
+     * // How do I create a copy of an existing combo box form field in a document?
      *
-     * // Reuse an existing form by placing an identical copy elsewhere on the same paragraph.
+     * // Reuse a configured combo box by cloning it so both fields share the same options in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let copyTextForm = textForm.Copy();
+     * paragraph.AddElement(comboBoxForm);
+     * let copyComboBoxForm = comboBoxForm.Copy();
      * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyTextForm);
+     * paragraph.AddElement(copyComboBoxForm);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/Copy/
@@ -10798,25 +11249,36 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I delete a form field in a document?
+     * // How do I permanently delete a combo box form field in a document?
      *
-     * // Clean up a document by removing one of several inserted checkbox forms.
+     * // Keep a copy of a form field and delete the original to leave only the duplicate in a document.
      *
      * const doc = Api.GetDocument();
-     * const checkBoxForm = Api.CreateCheckBoxForm({
-     * 	'key': 'Marital status',
-     * 	'tip': 'Specify your marital status',
-     * 	'placeholder': 'Marital status',
-     * 	'radio': true
-     * });
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(checkBoxForm);
-     * paragraph.AddText(' Married');
-     * let copyCheckBoxForm = checkBoxForm.Copy();
-     * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyCheckBoxForm);
-     * paragraph.AddText(' Single');
-     * checkBoxForm.Delete();
+     * paragraph.AddText('Original combo box form: ');
+     *
+     * const comboBoxForm = Api.CreateComboBoxForm({
+     * 	'key': 'Personal information',
+     * 	'tip': 'Choose your country',
+     * 	'placeholder': 'Country',
+     * 	'editable': false,
+     * 	'autoFit': false,
+     * 	'items': ['Latvia', 'USA', 'UK']
+     * });
+     * paragraph.AddElement(comboBoxForm);
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Copy of the form: ');
+     * doc.Push(paragraph);
+     *
+     * const comboBoxFormCopy = comboBoxForm.Copy();
+     * paragraph.AddElement(comboBoxFormCopy);
+     *
+     * comboBoxForm.Delete();
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('The original combo box form has been deleted, but the copy remains.');
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/Delete/
@@ -10839,16 +11301,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the border color of a form field in a document?
+     * // How do I find out what border color a combo box form has in a document?
      *
-     * // Verify a custom border color by reading its RGB values back after applying it.
+     * // Confirm that a custom border color was applied correctly by reading it back from the form.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.RGB(255, 111, 61));
-     * let borderColor = textForm.GetBorderColor();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.SetBorderColor(Api.RGB(255, 111, 61));
+     * let borderColor = comboBoxForm.GetBorderColor();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Border color (RGB): (" + borderColor.r + ", " + borderColor.g + ", " + borderColor.b + ")");
      * doc.Push(paragraph);
@@ -10888,9 +11350,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the key of a form field in a document?
+     * // How do I retrieve the key of a combo box form in a document?
      *
-     * // Confirm the grouping key of a combo box by reading it back and displaying it.
+     * // Verify that the correct key was set on a combo box by reading it back and displaying it.
      *
      * let doc = Api.GetDocument();
      * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
@@ -10911,15 +11373,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the type of a form field in a document?
+     * // How do I find out what type a combo box form is in a document?
      *
-     * // Distinguish one form from another by printing its type identifier next to it.
+     * // Distinguish a combo box from other form types by checking the type string it returns.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let formType = textForm.GetFormType();
+     * paragraph.AddElement(comboBoxForm);
+     * let formType = comboBoxForm.GetFormType();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form type: " + formType);
      * doc.Push(paragraph);
@@ -10970,15 +11432,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the internal ID of a form field in a document?
+     * // How do I get the internal identifier of a combo box form in a document?
      *
-     * // Uniquely track a form by reading its auto-assigned internal identifier.
+     * // Use the identifier to reference or track a specific combo box form programmatically.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let internalId = textForm.GetInternalId();
+     * paragraph.AddElement(comboBoxForm);
+     * let internalId = comboBoxForm.GetInternalId();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Internal id: " + internalId);
      * doc.Push(paragraph);
@@ -11050,6 +11512,20 @@ export namespace Word {
      * @returns returns null if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The parent is the paragraph that directly contains the form.
+     *
+     * // Navigate from a text form up to its parent paragraph and make it bold.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let parent = form.GetParent();
+     * parent.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetParent/
      */
     GetParent(): ParagraphLikeContainer | null;
@@ -11061,16 +11537,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the placeholder text of a form field in a document?
+     * // How do I find out what placeholder text a combo box form displays in a document?
      *
-     * // Confirm a hint label by retrieving the placeholder text after setting it on a form.
+     * // Confirm the instructional hint text is set correctly by reading it back from the form.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
-     * let placeholderText = textForm.GetPlaceholderText();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.SetPlaceholderText("Country");
+     * let placeholderText = comboBoxForm.GetPlaceholderText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Placeholder text: " + placeholderText);
      * doc.Push(paragraph);
@@ -11086,6 +11562,23 @@ export namespace Word {
      * @returns returns -1 if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The position is the form's index within its parent paragraph.
+     *
+     * // Read a form's position within its paragraph and report it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText("Field: ");
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let position = form.GetPosInParent();
+     * let report = Api.CreateParagraph();
+     * report.AddText("The form is at position " + position + ".");
+     * doc.Push(report);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetPosInParent/
      */
     GetPosInParent(): number;
@@ -11097,32 +11590,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the role of a form field in a document?
+     * // How do I check the role of a combo box form in a document?
      *
-     * // Assign a custom role to a form, then read it back to verify the assignment.
+     * // Determine the purpose of a combo box within a form by inspecting its assigned role.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(comboBoxForm);
+     * let role = comboBoxForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -11139,30 +11615,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the tag of a form field in a document?
+     * // How do I retrieve the tag of a combo box form in a document?
      *
-     * // Label a form with a custom tag, then retrieve it to confirm it was stored correctly.
+     * // Verify that the expected tag value is stored on the form for lookup or filtering purposes.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let comboBoxForm = Api.CreateComboBoxForm({"tag" : "Country", "key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(comboBoxForm);
+     * let tag = comboBoxForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -11175,15 +11638,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I read the current value typed into a form in a document?
+     * // How do I get the text currently shown in a combo box form in a document?
      *
-     * // Extract the raw content of a filled-in text field to use or display elsewhere in a document.
+     * // Check what value a user has selected or entered by reading the combo box text.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let text = textForm.GetText();
+     * paragraph.AddElement(comboBoxForm);
+     * let text = comboBoxForm.GetText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form text: " + text);
      * doc.Push(paragraph);
@@ -11201,21 +11664,21 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I access the font and style settings of a form field in a document?
+     * // How do I access the text formatting settings of a combo box form in a document?
      *
-     * // Retrieve the current text properties of a form so they can be adjusted and reapplied in a document.
+     * // Modify the combo box text style by first reading its existing properties and then updating them.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(comboBoxForm);
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
-     * let formTextPr = textForm.GetTextPr();
+     * comboBoxForm.SetTextPr(textPr);
+     * let formTextPr = comboBoxForm.GetTextPr();
      * formTextPr.SetItalic(true);
-     * textForm.SetTextPr(formTextPr);
+     * comboBoxForm.SetTextPr(formTextPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetTextPr/
@@ -11227,9 +11690,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I read the instructional hint shown when a user hovers over a form field in a document?
+     * // How do I retrieve the tooltip message shown on a combo box in a document?
      *
-     * // Display the tooltip message of a drop-down form to verify what guidance is shown to the user in a document.
+     * // Confirm that the hint text set on a form field matches the expected prompt in a document.
      *
      * let doc = Api.GetDocument();
      * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
@@ -11282,16 +11745,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the surrounding shape of a form field so I can adjust its border or position in a document?
+     * // How do I get the shape that wraps a combo box form field in a document?
      *
-     * // Apply a custom outline to the wrapper shape of a form field to make it stand out visually in a document.
+     * // Apply a colored outline to the frame surrounding a combo box to make it stand out in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let shape = textForm.GetWrapperShape();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.ToFixed(7 * 240, 2 * 240);
+     * let shape = comboBoxForm.GetWrapperShape();
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * shape.SetOutLine(stroke);
      * ```
@@ -11332,24 +11795,24 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I tell if a form field has been filled out in a document?
+     * // How do I tell if a combo box form field has been filled in a document?
      *
-     * // Verify the fill status of multiple form fields to determine which ones still need input in a document.
+     * // Compare an empty combo box against a populated one to verify their fill status in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm1 = Api.CreateTextForm({"key": "Name1", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": false, "multiLine": false, "autoFit": false});
+     * let comboBoxForm1 = Api.CreateComboBoxForm({"key": "Country1", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": true, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm1);
-     * let textForm2 = Api.CreateTextForm({"key": "Name2", "tip": "Enter your last name", "required": true, "placeholder": "Last name", "comb": false, "multiLine": false, "autoFit": false});
-     * paragraph.AddElement(textForm2);
-     * textForm2.SetText("Smith");
-     * let filled1 = textForm1.IsFilled();
-     * let filled2 = textForm2.IsFilled();
+     * paragraph.AddElement(comboBoxForm1);
+     * let comboBoxForm2 = Api.CreateComboBoxForm({"key": "Country2", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": true, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * paragraph.AddElement(comboBoxForm2);
+     * comboBoxForm2.SetText("Latvia");
+     * let filled1 = comboBoxForm1.IsFilled();
+     * let filled2 = comboBoxForm2.IsFilled();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first text form is filled: " + filled1);
+     * paragraph.AddText("The first combobox form is filled: " + filled1);
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The second text form is filled: " + filled2);
+     * paragraph.AddText("The second combobox form is filled: " + filled2);
      * doc.Push(paragraph);
      * ```
      *
@@ -11362,16 +11825,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find out if a form field is locked to a specific size in a document?
+     * // How do I check if a combo box form is locked to a fixed frame in a document?
      *
-     * // Confirm the fixed-size status of a form field before deciding whether layout adjustments are needed in a document.
+     * // Confirm that converting a combo box to fixed mode is reflected when reading its state in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.ToFixed(7 * 240, 2 * 240);
+     * let fixed = comboBoxForm.IsFixed();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is fixed: " + fixed);
      * doc.Push(paragraph);
@@ -11386,15 +11849,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I check if a form field must be filled out before the document is submitted in a document?
+     * // How do I check if a combo box form must be filled out before submitting a document?
      *
-     * // Confirm whether a form field is required so the result can be shown to the reader in a document.
+     * // Read the required flag on a form field to enforce completion rules in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(comboBoxForm);
+     * let required = comboBoxForm.IsRequired();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is required: " + required);
      * doc.Push(paragraph);
@@ -11513,15 +11976,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I fill a form field with a specific background color in a document?
+     * // How do I change the fill color of a combo box form in a document?
      *
-     * // Color the background of a form field to make it visually distinct from surrounding text in a document.
+     * // Highlight a combo box by giving it a distinct background tint to draw attention in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetBackgroundColor/
@@ -11536,15 +11999,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I change the border color of a form field in a document?
+     * // How do I change the outline color of a combo box form in a document?
      *
-     * // Style the outline of a form field with a specific color to draw attention to it in a document.
+     * // Make a combo box visually distinct by giving its border a specific color in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.SetBorderColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetBorderColor/
@@ -11558,16 +12021,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I set the key that identifies a form field in a document?
+     * // How do I label a combo box form with a key so it can be referenced later in a document?
      *
-     * // Label a form field with a custom key so it can be referenced or grouped with related fields in a document.
+     * // Tag a form field with a custom key and then read it back to confirm the assignment in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetFormKey("Personal information");
-     * let key = textForm.GetFormKey();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.SetFormKey("Personal information");
+     * let key = comboBoxForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -11668,15 +12131,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add hint text inside an empty form field in a document?
+     * // How do I add placeholder text to a combo box form in a document?
      *
-     * // Display a prompt inside a field before the user fills it in.
+     * // Guide users on what to select by displaying hint text inside an empty combo box in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.SetPlaceholderText("Country");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetPlaceholderText/
@@ -11690,16 +12153,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I make a form field mandatory in a document?
+     * // How do I make a combo box form required in a document?
      *
-     * // Ensure a field must be filled before the document form is submitted.
+     * // Enforce that a user must fill in a combo box before submitting a form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetRequired(true);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.SetRequired(true);
+     * let required = comboBoxForm.IsRequired();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is required: " + required);
      * doc.Push(paragraph);
@@ -11717,32 +12180,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I associate a form field with a specific role in a document?
+     * // How do I assign a role to a combo box form in a document?
      *
-     * // Restrict which signers or participants are responsible for a given field.
+     * // Restrict a combo box to a specific participant role so only that role can fill it in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * comboBoxForm.SetRole("Customer");
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(comboBoxForm);
+     * let role = comboBoxForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -11760,30 +12209,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I attach a label or identifier to a form field in a document?
+     * // How do I attach a tag to a combo box form in a document?
      *
-     * // Organize or reference form fields programmatically using custom tags.
+     * // Label a combo box with a custom identifier so it can be found and referenced later in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * comboBoxForm.SetTag("Country");
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(comboBoxForm);
+     * let tag = comboBoxForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -11826,18 +12263,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I change the font size and style of text inside a form field in a document?
+     * // How do I apply text formatting to a combo box form in a document?
      *
-     * // Make form field text bold and larger to improve readability.
+     * // Make the combo box text bold and larger to highlight it visually in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(comboBoxForm);
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
+     * comboBoxForm.SetTextPr(textPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetTextPr/
@@ -11851,16 +12288,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add a tooltip that appears when hovering over a form field in a document?
+     * // How do I set tooltip text on a combo box form in a document?
      *
-     * // Give users helpful instructions that appear when they hover over a field.
+     * // Provide users with extra guidance by showing a hint when they hover over a combo box in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetTipText("Enter your first name");
-     * let tipText = textForm.GetTipText();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.SetTipText("Choose your country");
+     * let tipText = comboBoxForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Tip text: " + tipText);
      * doc.Push(paragraph);
@@ -11902,24 +12339,25 @@ export namespace Word {
      *
      * @param width - The wrapper shape width measured in twentieths of a point (1/1440 of an inch).
      * @param height - The wrapper shape height measured in twentieths of a point (1/1440 of an inch).
-     * @param keepPosition - Save position on the page (it can be a little bit slow, because it runs the document
-     *   calculation).
-     * @default keepPosition = false
+     * @param keepPosition - Specifies whether to keep the form position on the page. If true, the position is kept (it can
+     *   be a little bit slow, because it runs the document calculation). If false, the form is moved to
+     *   the top left corner of the page. If not specified, the position is kept only if the document has
+     *   already been calculated, otherwise the form is moved to the top left corner of the page.
      *
      * @example
      * ```js
-     * // How do I set a specific width and height for a form field in a document?
+     * // How do I give a combo box form a fixed size in a document?
      *
-     * // Lock a form's dimensions so layout does not shift when content changes.
+     * // Lock the dimensions of a combo box so it does not resize when content changes in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.ToFixed(7 * 240, 2 * 240);
+     * let isFixed = comboBoxForm.IsFixed();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
+     * paragraph.AddText("The first form from this document has a fixed size: " + isFixed);
      * doc.Push(paragraph);
      * ```
      *
@@ -11935,26 +12373,26 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I switch a form field from fixed size to inline positioning in a document?
+     * // How do I change a combo box form to an inline form in a document?
      *
-     * // Allow a form field to flow with surrounding text instead of occupying a fixed block.
+     * // Switch a fixed-size combo box back to inline flow so it sits naturally within a paragraph in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let copyForm = textForm.Copy();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.ToFixed(7 * 240, 2 * 240);
+     * let copyForm = comboBoxForm.Copy();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddElement(copyForm);
      * doc.Push(paragraph);
      * copyForm.ToInline();
-     * let fixed = textForm.IsFixed();
-     * let fixedCopy = copyForm.IsFixed();
+     * let isFixed = comboBoxForm.IsFixed();
+     * let isFixedCopy = copyForm.IsFixed();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
+     * paragraph.AddText("The first form from this document has a fixed size: " + isFixed);
      * paragraph.AddLineBreak();
-     * paragraph.AddText("The second form from this document has a fixed size: " + fixedCopy);
+     * paragraph.AddText("The second form from this document has a fixed size: " + isFixedCopy);
      * doc.Push(paragraph);
      * ```
      *
@@ -12782,18 +13220,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I clear the content of a form in a document?
+     * // How do I clear all elements out of a complex form in a document?
      *
-     * // Reset a filled-in form field to blank so it is ready for new input in a document.
+     * // Reset a complex form to an empty state by stripping every field it contains.
      *
-     * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let doc = Api.GetDocument()
+     * let complexForm = Api.CreateComplexForm({"key": "Complex", "tip": "Insert here other forms", "required": true, "placeholder": "Complex form"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetText("John Smith");
-     * textForm.Clear();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document was cleared.");
+     * paragraph.AddElement(complexForm);
+     * let checkBox = Api.CreateCheckBoxForm()
+     * checkBox.SetChecked(true);
+     * complexForm.Add(checkBox);
+     * complexForm.Clear();
      * doc.Push(paragraph);
      * ```
      *
@@ -12831,17 +13269,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I copy a form field in a document?
+     * // How do I copy a complex form to reuse it in a document?
      *
-     * // Reuse an existing form by placing an identical copy elsewhere on the same paragraph.
+     * // Create an identical second form from an existing one to repeat the same input structure.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
+     * complexForm.Add('Text');
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let copyTextForm = textForm.Copy();
+     * paragraph.AddElement(complexForm);
+     * let copyComplexForm = complexForm.Copy();
      * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyTextForm);
+     * paragraph.AddElement(copyComplexForm);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/Copy/
@@ -12860,25 +13299,33 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I delete a form field in a document?
+     * // How do I remove a complex form from a document?
      *
-     * // Clean up a document by removing one of several inserted checkbox forms.
+     * // Eliminate an unwanted form while keeping any copies that were made beforehand.
      *
      * const doc = Api.GetDocument();
-     * const checkBoxForm = Api.CreateCheckBoxForm({
-     * 	'key': 'Marital status',
-     * 	'tip': 'Specify your marital status',
-     * 	'placeholder': 'Marital status',
-     * 	'radio': true
-     * });
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(checkBoxForm);
-     * paragraph.AddText(' Married');
-     * let copyCheckBoxForm = checkBoxForm.Copy();
-     * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyCheckBoxForm);
-     * paragraph.AddText(' Single');
-     * checkBoxForm.Delete();
+     * paragraph.AddText('Original complex form: ');
+     *
+     * const complexForm = Api.CreateComplexForm({
+     * 	'key': 'Complex form',
+     * 	'tip': 'Enter data',
+     * 	'placeholder': 'Complex form'
+     * });
+     * paragraph.AddElement(complexForm);
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Copy of the form: ');
+     * doc.Push(paragraph);
+     *
+     * const complexFormCopy = complexForm.Copy();
+     * paragraph.AddElement(complexFormCopy);
+     *
+     * complexForm.Delete();
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('The original complex form has been deleted, but the copy remains.');
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/Delete/
@@ -12901,16 +13348,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the border color of a form field in a document?
+     * // How do I retrieve the border color of a complex form in a document?
      *
-     * // Verify a custom border color by reading its RGB values back after applying it.
+     * // Inspect the RGB values of a form's border to verify or display its current styling.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex", "tip": "Insert here other forms"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.RGB(255, 111, 61));
-     * let borderColor = textForm.GetBorderColor();
+     * paragraph.AddElement(complexForm);
+     * complexForm.SetBorderColor(Api.RGB(255, 111, 61));
+     * let borderColor = complexForm.GetBorderColor();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Border color (RGB): (" + borderColor.r + ", " + borderColor.g + ", " + borderColor.b + ")");
      * doc.Push(paragraph);
@@ -12950,15 +13397,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the key of a form field in a document?
+     * // How do I get the key of a complex form in a document?
      *
-     * // Confirm the grouping key of a combo box by reading it back and displaying it.
+     * // Read a form's identifier to reference or validate it by its assigned key value.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let key = comboBoxForm.GetFormKey();
+     * paragraph.AddElement(complexForm);
+     * let key = complexForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -12973,15 +13420,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the type of a form field in a document?
+     * // How do I find out what type a form is in a document?
      *
-     * // Distinguish one form from another by printing its type identifier next to it.
+     * // Identify whether a form belongs to a specific category before processing it in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let formType = textForm.GetFormType();
+     * paragraph.AddElement(complexForm);
+     * let formType = complexForm.GetFormType();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form type: " + formType);
      * doc.Push(paragraph);
@@ -13032,15 +13479,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the internal ID of a form field in a document?
+     * // How do I retrieve the internal ID assigned to a form in a document?
      *
-     * // Uniquely track a form by reading its auto-assigned internal identifier.
+     * // Track or reference a specific form programmatically using its unique internal ID in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex", "tip": "Insert here other forms"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let internalId = textForm.GetInternalId();
+     * paragraph.AddElement(complexForm);
+     * let internalId = complexForm.GetInternalId();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Internal id: " + internalId);
      * doc.Push(paragraph);
@@ -13083,6 +13530,20 @@ export namespace Word {
      * @returns returns null if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The parent is the paragraph that directly contains the form.
+     *
+     * // Navigate from a text form up to its parent paragraph and make it bold.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let parent = form.GetParent();
+     * parent.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetParent/
      */
     GetParent(): ParagraphLikeContainer | null;
@@ -13094,16 +13555,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the placeholder text of a form field in a document?
+     * // How do I get the placeholder text displayed inside a form in a document?
      *
-     * // Confirm a hint label by retrieving the placeholder text after setting it on a form.
+     * // Verify that the correct hint text appears in a form before distributing the document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
-     * let placeholderText = textForm.GetPlaceholderText();
+     * paragraph.AddElement(complexForm);
+     * complexForm.SetPlaceholderText("Start adding forms and text");
+     * let placeholderText = complexForm.GetPlaceholderText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Placeholder text: " + placeholderText);
      * doc.Push(paragraph);
@@ -13119,6 +13580,23 @@ export namespace Word {
      * @returns returns -1 if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The position is the form's index within its parent paragraph.
+     *
+     * // Read a form's position within its paragraph and report it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText("Field: ");
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let position = form.GetPosInParent();
+     * let report = Api.CreateParagraph();
+     * report.AddText("The form is at position " + position + ".");
+     * doc.Push(report);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetPosInParent/
      */
     GetPosInParent(): number;
@@ -13130,32 +13608,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the role of a form field in a document?
+     * // How do I check which role is assigned to a form in a document?
      *
-     * // Assign a custom role to a form, then read it back to verify the assignment.
+     * // Confirm that a form is linked to the correct signer or respondent role before sending the document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1", "role" : "Customer"});
+     * complexForm.Add("Name");
+     * paragraph.AddElement(complexForm);
+     * let role = complexForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -13201,30 +13665,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the tag of a form field in a document?
+     * // How do I retrieve the tag assigned to a form in a document?
      *
-     * // Label a form with a custom tag, then retrieve it to confirm it was stored correctly.
+     * // Use the tag to identify or group related forms when processing them programmatically in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1", "tag": "Custom tag"});
+     * paragraph.AddElement(complexForm);
+     * let tag = complexForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -13237,15 +13688,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I read the current value typed into a form in a document?
+     * // How do I read the text entered across all parts of a form in a document?
      *
-     * // Extract the raw content of a filled-in text field to use or display elsewhere in a document.
+     * // Capture the assembled text from a multi-part form to display or validate it in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
+     * complexForm.Add(Api.CreateTextForm({"placeholder" : "username"}));
+     * complexForm.Add("@onlyoffice.com");
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let text = textForm.GetText();
+     * paragraph.AddElement(complexForm);
+     * let text = complexForm.GetText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form text: " + text);
      * doc.Push(paragraph);
@@ -13263,21 +13716,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I access the font and style settings of a form field in a document?
+     * // How do I get the text properties of a form so I can change its style in a document?
      *
-     * // Retrieve the current text properties of a form so they can be adjusted and reapplied in a document.
+     * // Apply bold or resize text by first obtaining the form's text properties object in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let textPr = Api.CreateTextPr();
+     * paragraph.AddElement(complexForm);
+     * let textPr = complexForm.GetTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
-     * let formTextPr = textForm.GetTextPr();
-     * formTextPr.SetItalic(true);
-     * textForm.SetTextPr(formTextPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetTextPr/
@@ -13289,15 +13738,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I read the instructional hint shown when a user hovers over a form field in a document?
+     * // How do I retrieve the tooltip that guides users filling in a form in a document?
      *
-     * // Display the tooltip message of a drop-down form to verify what guidance is shown to the user in a document.
+     * // Confirm the correct instructional hint is set on a form before sharing the document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex", "tip": "Insert here other forms"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let tipText = comboBoxForm.GetTipText();
+     * paragraph.AddElement(complexForm);
+     * let tipText = complexForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form tip text: " + tipText);
      * doc.Push(paragraph);
@@ -13346,18 +13795,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the surrounding shape of a form field so I can adjust its border or position in a document?
+     * // How do I reposition or resize a fixed-size form frame in a document?
      *
-     * // Apply a custom outline to the wrapper shape of a form field to make it stand out visually in a document.
+     * // Move a form to an exact location on the page by accessing and adjusting its wrapper shape in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let shape = textForm.GetWrapperShape();
-     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
-     * shape.SetOutLine(stroke);
+     * paragraph.AddElement(complexForm);
+     * complexForm.ToFixed(7 * 240, 2 * 240);
+     * let shape = complexForm.GetWrapperShape();
+     * shape.SetHorPosition("page", 50 * 36000);
+     * shape.SetVerPosition("page", 50 * 36000);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetWrapperShape/
@@ -13371,24 +13820,25 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I tell if a form field has been filled out in a document?
+     * // How do I check if a complex form has been completely filled out in a document?
      *
-     * // Verify the fill status of multiple form fields to determine which ones still need input in a document.
+     * // Validate that a user has entered data in every required part of a form before submitting the document.
      *
      * let doc = Api.GetDocument();
-     * let textForm1 = Api.CreateTextForm({"key": "Name1", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": false, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Email", "tip": "Enter your email", "placeholder": "Email"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm1);
-     * let textForm2 = Api.CreateTextForm({"key": "Name2", "tip": "Enter your last name", "required": true, "placeholder": "Last name", "comb": false, "multiLine": false, "autoFit": false});
-     * paragraph.AddElement(textForm2);
-     * textForm2.SetText("Smith");
-     * let filled1 = textForm1.IsFilled();
-     * let filled2 = textForm2.IsFilled();
+     * paragraph.AddElement(complexForm);
+     * let textForm = Api.CreateTextForm({"placeholder" : "name"});
+     * complexForm.Add(textForm);
+     * complexForm.Add("@mail");
+     * let filledBefore = complexForm.IsFilled();
+     * textForm.SetText("john.smith");
+     * let filledAfter = complexForm.IsFilled();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first text form is filled: " + filled1);
+     * paragraph.AddText("The complex form is filled before entering text: " + filledBefore);
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The second text form is filled: " + filled2);
+     * paragraph.AddText("The complex form is filled after entering text: " + filledAfter);
      * doc.Push(paragraph);
      * ```
      *
@@ -13401,18 +13851,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find out if a form field is locked to a specific size in a document?
+     * // How do I determine if a form is fixed in size in a document?
      *
-     * // Confirm the fixed-size status of a form field before deciding whether layout adjustments are needed in a document.
+     * // Verify the fixed-size status of a form before adjusting its layout.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(complexForm);
+     * let isFixed = complexForm.IsFixed();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document is fixed: " + fixed);
+     * paragraph.AddText("Complex form is fixed: " + isFixed);
      * doc.Push(paragraph);
      * ```
      *
@@ -13425,15 +13874,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I check if a form field must be filled out before the document is submitted in a document?
+     * // How do I find out if a form must be filled out in a document?
      *
-     * // Confirm whether a form field is required so the result can be shown to the reader in a document.
+     * // Confirm a form's required status before submitting or processing the document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1", "required": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(complexForm);
+     * let required = complexForm.IsRequired();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is required: " + required);
      * doc.Push(paragraph);
@@ -13532,15 +13981,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I fill a form field with a specific background color in a document?
+     * // How do I change the background color of a form in a document?
      *
-     * // Color the background of a form field to make it visually distinct from surrounding text in a document.
+     * // Apply a custom fill color to a form to match a document's visual style.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(complexForm);
+     * complexForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetBackgroundColor/
@@ -13555,15 +14004,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I change the border color of a form field in a document?
+     * // How do I change the border color of a form in a document?
      *
-     * // Style the outline of a form field with a specific color to draw attention to it in a document.
+     * // Apply a custom border color to a form to highlight it within the document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(complexForm);
+     * complexForm.SetBorderColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetBorderColor/
@@ -13577,16 +14026,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I set the key that identifies a form field in a document?
+     * // How do I set or update the key of a form in a document?
      *
-     * // Label a form field with a custom key so it can be referenced or grouped with related fields in a document.
+     * // Link a form to a specific identifier so it can be referenced or grouped with related fields.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetFormKey("Personal information");
-     * let key = textForm.GetFormKey();
+     * paragraph.AddElement(complexForm);
+     * complexForm.SetFormKey("Complex2");
+     * let key = complexForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -13665,15 +14114,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add hint text inside an empty form field in a document?
+     * // How do I add instructional placeholder text to a form in a document?
      *
-     * // Display a prompt inside a field before the user fills it in.
+     * // Guide users by displaying a hint inside an empty form before they begin filling it in.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
+     * paragraph.AddElement(complexForm);
+     * complexForm.SetPlaceholderText("Start adding forms and text");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetPlaceholderText/
@@ -13689,17 +14138,13 @@ export namespace Word {
      * ```js
      * // How do I make a form field mandatory in a document?
      *
-     * // Ensure a field must be filled before the document form is submitted.
+     * // Enforce that a form must be completed before the document can be submitted.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
+     * complexForm.SetRequired(true);
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetRequired(true);
-     * let required = textForm.IsRequired();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document is required: " + required);
-     * doc.Push(paragraph);
+     * paragraph.AddElement(complexForm);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetRequired/
@@ -13714,32 +14159,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I associate a form field with a specific role in a document?
+     * // How do I set the role of a form in a document?
      *
-     * // Restrict which signers or participants are responsible for a given field.
+     * // Restrict form filling to a specific group of participants by assigning a named role.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
+     * complexForm.Add("Name");
+     * paragraph.AddElement(complexForm);
+     * complexForm.SetRole("Customer");
+     * let role = complexForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -13757,30 +14189,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I attach a label or identifier to a form field in a document?
+     * // How do I label a form with a tag in a document?
      *
-     * // Organize or reference form fields programmatically using custom tags.
+     * // Organize or categorize forms by tagging them for later lookup or processing.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
+     * complexForm.SetTag("Custom tag")
+     * paragraph.AddElement(complexForm);
+     * let tag = complexForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -13798,18 +14218,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I change the font size and style of text inside a form field in a document?
+     * // How do I set the font style and size of text inside a form in a document?
      *
-     * // Make form field text bold and larger to improve readability.
+     * // Control the visual appearance of form text by specifying bold, size, and other character styles.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(complexForm);
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
+     * complexForm.SetTextPr(textPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetTextPr/
@@ -13823,16 +14243,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add a tooltip that appears when hovering over a form field in a document?
+     * // How do I add a helpful tip that appears when a user hovers over a form in a document?
      *
-     * // Give users helpful instructions that appear when they hover over a field.
+     * // Provide context or instructions to users through a tooltip shown on a form field.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetTipText("Enter your first name");
-     * let tipText = textForm.GetTipText();
+     * paragraph.AddElement(complexForm);
+     * complexForm.SetTipText("Insert here other forms");
+     * let tipText = complexForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Tip text: " + tipText);
      * doc.Push(paragraph);
@@ -13870,25 +14290,22 @@ export namespace Word {
      *
      * @param width - The wrapper shape width measured in twentieths of a point (1/1440 of an inch).
      * @param height - The wrapper shape height measured in twentieths of a point (1/1440 of an inch).
-     * @param keepPosition - Save position on the page (it can be a little bit slow, because it runs the document
-     *   calculation).
-     * @default keepPosition = false
+     * @param keepPosition - Specifies whether to keep the form position on the page. If true, the position is kept (it can
+     *   be a little bit slow, because it runs the document calculation). If false, the form is moved to
+     *   the top left corner of the page. If not specified, the position is kept only if the document has
+     *   already been calculated, otherwise the form is moved to the top left corner of the page.
      *
      * @example
      * ```js
-     * // How do I set a specific width and height for a form field in a document?
+     * // How do I set a fixed size for a complex form in a document?
      *
-     * // Lock a form's dimensions so layout does not shift when content changes.
+     * // Lock the dimensions of a form so it no longer resizes to fit its content in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
-     * doc.Push(paragraph);
+     * paragraph.AddElement(complexForm);
+     * complexForm.ToFixed(7 * 240, 2 * 240);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/ToFixed/
@@ -13903,26 +14320,27 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I switch a form field from fixed size to inline positioning in a document?
+     * // How do I switch a complex form from fixed size to inline in a document?
      *
-     * // Allow a form field to flow with surrounding text instead of occupying a fixed block.
+     * // Remove fixed dimensions from a copied form so it flows with the surrounding text in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
+     * complexForm.Add('Complex form');
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let copyForm = textForm.Copy();
+     * paragraph.AddElement(complexForm);
+     * complexForm.ToFixed(7 * 240, 2 * 240);
+     * let copyForm = complexForm.Copy();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddElement(copyForm);
      * doc.Push(paragraph);
      * copyForm.ToInline();
-     * let fixed = textForm.IsFixed();
-     * let fixedCopy = copyForm.IsFixed();
+     * let isFixed = complexForm.IsFixed();
+     * let isFixedCopy = copyForm.IsFixed();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
+     * paragraph.AddText("The first form from this document has a fixed size: " + isFixed);
      * paragraph.AddLineBreak();
-     * paragraph.AddText("The second form from this document has a fixed size: " + fixedCopy);
+     * paragraph.AddText("The second form from this document has a fixed size: " + isFixedCopy);
      * doc.Push(paragraph);
      * ```
      *
@@ -15251,6 +15669,29 @@ export namespace Word {
      * @returns Returns false if the custom property does not exist.
      * @since 10.0.3
      *
+     * @example
+     * ```js
+     * // Delete a custom property by its name from a document.
+     *
+     * // The other custom properties stay unchanged, and false is returned when no property has the given name.
+     *
+     * // Add two custom properties, delete one of them and write the results into the document.
+     *
+     * const doc = Api.GetDocument();
+     * const customProps = doc.GetCustomProperties();
+     * customProps.Add("Client", "ONLYOFFICE");
+     * customProps.Add("Status", "Draft");
+     *
+     * const isStatusDeleted = customProps.Delete("Status");
+     * const isReviewerDeleted = customProps.Delete("Reviewer");
+     *
+     * const paragraph = doc.GetElement(0);
+     * paragraph.AddText("Status deleted: " + isStatusDeleted);
+     * paragraph.AddText("\nReviewer deleted: " + isReviewerDeleted);
+     * paragraph.AddText("\nStatus: " + customProps.Get("Status"));
+     * paragraph.AddText("\nClient: " + customProps.Get("Client"));
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiCustomProperties/Methods/Delete/
      */
     Delete(name: string): boolean;
@@ -15259,6 +15700,29 @@ export namespace Word {
      * Deletes all custom properties from the document.
      *
      * @since 10.0.3
+     *
+     * @example
+     * ```js
+     * // Delete all custom properties from a document.
+     *
+     * // The core document properties, such as the title, are not affected.
+     *
+     * // Add three custom properties and a title, delete all custom properties and write the values before and after into the document.
+     *
+     * const doc = Api.GetDocument();
+     * const core = doc.GetCore();
+     * const customProps = doc.GetCustomProperties();
+     * core.SetTitle("Quarterly report");
+     * customProps.Add("Client", "ONLYOFFICE");
+     * customProps.Add("Pages", 12);
+     * customProps.Add("Approved", true);
+     *
+     * const paragraph = doc.GetElement(0);
+     * paragraph.AddText("Before: " + customProps.Get("Client") + ", " + customProps.Get("Pages") + ", " + customProps.Get("Approved"));
+     * customProps.DeleteAll();
+     * paragraph.AddText("\nAfter: " + customProps.Get("Client") + ", " + customProps.Get("Pages") + ", " + customProps.Get("Approved"));
+     * paragraph.AddText("\nTitle: " + core.GetTitle());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiCustomProperties/Methods/DeleteAll/
      */
@@ -15335,13 +15799,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I insert a child node into a custom XML node in a document?
+     * // Insert a child node into a custom XML node in a document.
      *
      * // Extend stored XML data by nesting a new element under an existing node in a document.
      *
      * let doc = Api.GetDocument();
      * let xmlManager = doc.GetCustomXmlParts();
-     * let xml = xmlManager.Add("<content xmlns='http://example'><text>Hello World!</text></content>");
+     * let xml = xmlManager.Add("<content xmlns='http://example.com'><text>Hello World!</text></content>");
      * let rootNode = xml.GetNodes("/content")[0];
      * let textNode = rootNode.Add("text");
      * let classType = textNode.GetClassType();
@@ -15362,7 +15826,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I delete a custom XML node in a document?
+     * // Delete a custom XML node in a document.
      *
      * // Clean up stored XML by eliminating an unwanted element from the tree in a document.
      *
@@ -15391,7 +15855,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I delete an attribute from a custom XML node in a document?
+     * // Delete an attribute from a custom XML node in a document.
      *
      * // Strip unwanted metadata from an XML element by dropping one of its attributes in a document.
      *
@@ -15431,7 +15895,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get a single attribute value from a custom XML node in a document?
+     * // Get a single attribute value from a custom XML node in a document.
      *
      * // Look up stored metadata on an XML element by fetching one of its named attributes in a document.
      *
@@ -15470,7 +15934,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I list every attribute on a custom XML node in a document?
+     * // List every attribute on a custom XML node in a document.
      *
      * // Inspect the full set of metadata attached to an XML element by reading all its attributes in a document.
      *
@@ -15506,7 +15970,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the class type of a custom XML node in a document?
+     * // Get the class type of a custom XML node in a document.
      *
      * // Confirm what kind of object a node is before working with it programmatically in a document.
      *
@@ -15542,7 +16006,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the name of a custom XML node in a document?
+     * // Get the name of a custom XML node in a document.
      *
      * // Identify which element you are working with by reading its tag name in a document.
      *
@@ -15573,7 +16037,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the value of a custom XML node in a document?
+     * // Get the value of a custom XML node in a document.
      *
      * // Read raw data out of a specific XML element to use or display it in a document.
      *
@@ -15609,7 +16073,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I retrieve matching child nodes from a custom XML node in a document?
+     * // Retrieve matching child nodes from a custom XML node in a document.
      *
      * // Traverse embedded XML data by querying for a set of elements under a given node in a document.
      *
@@ -15647,7 +16111,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the parent node of a custom XML node in a document?
+     * // Get the parent node of a custom XML node in a document.
      *
      * // Move up the XML tree from a child element to find its containing node in a document.
      *
@@ -15686,7 +16150,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the text from a custom XML node in a document?
+     * // Get the text from a custom XML node in a document.
      *
      * // Collect all readable text nested inside an XML element, including child nodes, in a document.
      *
@@ -15715,7 +16179,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find the location of a node in embedded XML data in a document?
+     * // Find the location of a node in embedded XML data in a document.
      *
      * // Read a node's position to navigate or reference it programmatically in a document.
      *
@@ -15747,7 +16211,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I extract the raw XML content of a node embedded in a document?
+     * // Extract the raw XML content of a node embedded in a document.
      *
      * // Inspect or export a node's full markup when working with structured data in a document.
      *
@@ -15786,7 +16250,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I attach extra metadata to a node in the XML data stored in a document?
+     * // Attach extra metadata to a node in the XML data stored in a document.
      *
      * // Tag a node with a category or label so it can be filtered or identified later in a document.
      *
@@ -15827,7 +16291,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I overwrite the content of a node in the embedded XML data in a document?
+     * // Overwrite the content of a node in the embedded XML data in a document.
      *
      * // Refresh a node's payload with updated markup when the stored data changes in a document.
      *
@@ -15864,7 +16328,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I update the plain text inside a node in the XML data stored in a document?
+     * // Update the plain text inside a node in the XML data stored in a document.
      *
      * // Correct or refresh the human-readable values in structured XML fields in a document.
      *
@@ -15904,7 +16368,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I substitute an entire node's XML structure in the data stored in a document?
+     * // Substitute an entire node's XML structure in the data stored in a document.
      *
      * // Swap in revised markup for a node when its schema or content needs a full overhaul in a document.
      *
@@ -15945,7 +16409,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I change the value of an attribute that already exists on a node in a document?
+     * // Change the value of an attribute that already exists on a node in a document.
      *
      * // Correct outdated metadata on a node without removing and re-adding the attribute in a document.
      *
@@ -15993,14 +16457,14 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I delete one of the XML data blocks stored inside a document?
+     * // Delete one of the XML data blocks stored inside a document.
      *
      * // Clean up stale or unwanted structured data by removing it from the document entirely.
      *
      * let doc = Api.GetDocument();
      * let xmlManager = doc.GetCustomXmlParts();
-     * let xml1 = xmlManager.Add("<user xmlns='http://example'>John</user>");
-     * let xml2 = xmlManager.Add("<customer xmlns='http://example'>Alex</customer>");
+     * let xml1 = xmlManager.Add("<user xmlns='http://example.com'>John</user>");
+     * let xml2 = xmlManager.Add("<customer xmlns='http://example.com'>Alex</customer>");
      * xml1.Delete();
      * let count = xmlManager.GetCount();
      * let xmlParts = xmlManager.GetAll();
@@ -16025,13 +16489,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I strip an unwanted attribute from an XML element stored in a document?
+     * // Strip an unwanted attribute from an XML element stored in a document.
      *
      * // Clean up obsolete metadata on an element without altering the rest of the XML in a document.
      *
      * let doc = Api.GetDocument();
      * let xmlManager = doc.GetCustomXmlParts();
-     * let xml = xmlManager.Add("<content xmlns='http://example' version='1.0'></content>");
+     * let xml = xmlManager.Add("<content xmlns='http://example.com' version='1.0'></content>");
      * let deletionSuccess = xml.DeleteAttribute('/content', 'version');
      * let infoParagraph = Api.CreateParagraph();
      * infoParagraph.AddText("Xml string representation: " + xml.GetXml());
@@ -16051,13 +16515,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I delete a specific element from the XML data stored in a document?
+     * // Delete a specific element from the XML data stored in a document.
      *
      * // Trim unnecessary child nodes from structured content to keep the stored data lean in a document.
      *
      * let doc = Api.GetDocument();
      * let xmlManager = doc.GetCustomXmlParts();
-     * let xml = xmlManager.Add("<content xmlns='http://example'><text>example_text</text><firstNode>text inside first node</firstNode></content>");
+     * let xml = xmlManager.Add("<content xmlns='http://example.com'><text>example_text</text><firstNode>text inside first node</firstNode></content>");
      * xml.DeleteElement("/content/firstNode");
      * let infoParagraph = Api.CreateParagraph();
      * infoParagraph.AddText("Xml string representation after deletion: " + xml.GetXml());
@@ -16078,13 +16542,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the value of a specific attribute from an XML element stored in a document?
+     * // Get the value of a specific attribute from an XML element stored in a document.
      *
      * // Extract a metadata value from structured XML so it can be displayed or validated in a document.
      *
      * let doc = Api.GetDocument();
      * let xmlManager = doc.GetCustomXmlParts();
-     * let xml = xmlManager.Add("<content xmlns='http://example' version='1.0'></content>");
+     * let xml = xmlManager.Add("<content xmlns='http://example.com' version='1.0'></content>");
      * let version = xml.GetAttribute("/content", "version");
      * let infoParagraph = Api.CreateParagraph();
      * infoParagraph.AddText("The version attribute is: " + version);
@@ -16100,13 +16564,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I identify what kind of object a custom XML part is in a document?
+     * // Identify what kind of object a custom XML part is in a document.
      *
      * // Verify the object type before performing type-specific operations in a document.
      *
      * let doc = Api.GetDocument();
      * let xmlManager = doc.GetCustomXmlParts();
-     * let xml = xmlManager.Add("<content xmlns='http://example' version='1.0'></content>");
+     * let xml = xmlManager.Add("<content xmlns='http://example.com' version='1.0'></content>");
      * let classType = xml.GetClassType();
      * let paragraph = Api.CreateParagraph();
      * paragraph.AddText("Class type: " + classType);
@@ -16122,13 +16586,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the ID assigned to a custom XML part in a document?
+     * // Get the ID assigned to a custom XML part in a document.
      *
      * // Store or reference a custom XML part by its ID for later lookup in a document.
      *
      * let doc = Api.GetDocument();
      * let xmlManager = doc.GetCustomXmlParts();
-     * let xml = xmlManager.Add("<content xmlns='http://example'></content>");
+     * let xml = xmlManager.Add("<content xmlns='http://example.com'></content>");
      * let xmlId = xml.GetId();
      * let paragraph = Api.CreateParagraph();
      * paragraph.AddText("Custom XML ID: " + xmlId);
@@ -16148,7 +16612,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I retrieve specific nodes from a custom XML part in a document?
+     * // Retrieve specific nodes from a custom XML part in a document.
      *
      * // Extract node text and attributes to read structured data stored in a document.
      *
@@ -16183,7 +16647,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I export or inspect the raw XML of a custom XML part in a document?
+     * // Export or inspect the raw XML of a custom XML part in a document.
      *
      * // Serialize the entire XML structure to display or process its contents in a document.
      *
@@ -16217,13 +16681,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I attach an attribute to an existing XML element in a document?
+     * // Attach an attribute to an existing XML element in a document.
      *
      * // Extend an XML node with extra metadata by inserting a named attribute in a document.
      *
      * let doc = Api.GetDocument();
      * let xmlManager = doc.GetCustomXmlParts();
-     * let xml = xmlManager.Add("<content xmlns='http://example'></content>");
+     * let xml = xmlManager.Add("<content xmlns='http://example.com'></content>");
      * let insertionSuccess = xml.InsertAttribute("/content", "version", "1.0");
      * let paragraph = Api.CreateParagraph();
      * paragraph.AddText("XML string representation: " + xml.GetXml());
@@ -16246,13 +16710,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I insert an XML element at a specific position within a custom XML part in a document?
+     * // Insert an XML element at a specific position within a custom XML part in a document.
      *
      * // Build up an XML structure incrementally by appending or prepending elements in a document.
      *
      * let doc = Api.GetDocument();
      * let xmlManager = doc.GetCustomXmlParts();
-     * let xml = xmlManager.Add("<content xmlns='http://example'></content>");
+     * let xml = xmlManager.Add("<content xmlns='http://example.com'></content>");
      * xml.InsertElement("/content", "<text>example_text</text>");
      * xml.InsertElement("/content", "<firstNode>text inside first node</firstNode>", 0);
      * let infoParagraph = Api.CreateParagraph();
@@ -16275,13 +16739,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I update an attribute on an XML node within a custom XML part in a document?
+     * // Update an attribute on an XML node within a custom XML part in a document.
      *
      * // Modify stored metadata by overwriting an attribute value in place in a document.
      *
      * let doc = Api.GetDocument();
      * let xmlManager = doc.GetCustomXmlParts();
-     * let xml = xmlManager.Add("<content xmlns='http://example' version='1.0'></content>");
+     * let xml = xmlManager.Add("<content xmlns='http://example.com' version='1.0'></content>");
      * xml.UpdateAttribute("/content", "version", "2.0");
      * let version = xml.GetAttribute("/content", "version");
      * let infoParagraph = Api.CreateParagraph();
@@ -16303,13 +16767,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I update an existing XML element within a custom XML part in a document?
+     * // Update an existing XML element within a custom XML part in a document.
      *
      * // Overwrite a child element with new markup to reflect changed data in a document.
      *
      * let doc = Api.GetDocument();
      * let xmlManager = doc.GetCustomXmlParts();
-     * let xml = xmlManager.Add("<content xmlns='http://example'><text>Example</text></content>");
+     * let xml = xmlManager.Add("<content xmlns='http://example.com'><text>Example</text></content>");
      * xml.UpdateElement("/content/", "<user>John</user>");
      * let infoParagraph = Api.CreateParagraph();
      * infoParagraph.AddText("Xml string representaion: " + xml.GetXml());
@@ -16337,13 +16801,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add a custom XML part with specific content to a document?
+     * // Add a custom XML part with specific content to a document.
      *
-     * // Embed structured XML data into a document to store metadata alongside the content in a document.
+     * // Embed structured XML data to store metadata alongside the content in a document.
      *
      * let doc = Api.GetDocument();
      * let xmlManager = doc.GetCustomXmlParts();
-     * let newXml = xmlManager.Add("<content xmlns='http://example' version='1.0'></content>");
+     * let newXml = xmlManager.Add("<content xmlns='http://example.com' version='1.0'></content>");
      * let infoParagraph = Api.CreateParagraph();
      * infoParagraph.AddText("New XML part added: " + newXml.GetXml());
      * doc.Push(infoParagraph);
@@ -16361,7 +16825,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I retrieve all custom XML parts at once in a document?
+     * // Retrieve all custom XML parts at once in a document.
      *
      * // Iterate over every embedded XML part to audit or process stored data in a document.
      *
@@ -16392,21 +16856,22 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I look up custom XML parts by their namespace in a document?
+     * // Find a custom XML part using its unique ID in a document.
      *
-     * // Filter all embedded XML parts to those belonging to a specific schema in a document.
+     * // Display the retrieved XML part's content in a document.
      *
      * let doc = Api.GetDocument();
      * let xmlManager = doc.GetCustomXmlParts();
-     * let xmlText = "<content xmlns='http://example.com'><text>Example XML</text></content>";
-     * let xml = xmlManager.Add(xmlText);
-     * let namespace = "http://example.com";
-     * let xmlParts = xmlManager.GetByNamespace(namespace);
-     * let infoParagraph = Api.CreateParagraph();
-     * xmlParts.forEach(part => {
-     *     infoParagraph.AddText("XML part: " + part.GetXml());
-     * });
-     * doc.Push(infoParagraph);
+     * let xml = xmlManager.Add("<inventory xmlns='http://example.com'><item>Book</item></inventory>");
+     * let id = xml.GetId();
+     * let retrievedXml = xmlManager.GetById(id);
+     * let paragraph = Api.CreateParagraph();
+     * if (retrievedXml) {
+     *     paragraph.AddText("Found XML part: " + retrievedXml.GetXml());
+     * } else {
+     *     paragraph.AddText("XML part not found");
+     * }
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiCustomXmlParts/Methods/GetById/
@@ -16422,7 +16887,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I filter custom XML parts by namespace in a document?
+     * // Filter custom XML parts by namespace in a document.
      *
      * // Narrow down embedded XML data to only the parts belonging to a given namespace in a document.
      *
@@ -16448,7 +16913,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the class type of a custom XML parts object in a document?
+     * // Get the class type of a custom XML parts object in a document.
      *
      * // Confirm the object kind before calling type-specific operations on the XML manager in a document.
      *
@@ -16472,7 +16937,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find the total number of custom XML parts in a document?
+     * // Find the total number of custom XML parts in a document.
      *
      * // Verify that all expected XML data blocks were added by checking the part count in a document.
      *
@@ -16502,16 +16967,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I clear the content of a form in a document?
+     * // How do I reset a date form to its empty state in a document?
      *
-     * // Reset a filled-in form field to blank so it is ready for new input in a document.
+     * // Remove a previously set date value so the form field appears blank again in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
+     * dateForm.SetTime(new Date().getTime());
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetText("John Smith");
-     * textForm.Clear();
+     * paragraph.AddElement(dateForm);
+     * dateForm.Clear();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document was cleared.");
      * doc.Push(paragraph);
@@ -16526,17 +16991,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I copy a form field in a document?
+     * // How do I create an identical copy of a date form in a document?
      *
-     * // Reuse an existing form by placing an identical copy elsewhere on the same paragraph.
+     * // Reuse the same date field settings without reconfiguring them by copying the form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
+     * dateForm.SetTime(new Date().getTime());
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let copyTextForm = textForm.Copy();
+     * paragraph.AddElement(dateForm);
+     * let copyDateForm = dateForm.Copy();
      * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyTextForm);
+     * paragraph.AddElement(copyDateForm);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/Copy/
@@ -16555,25 +17021,35 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I delete a form field in a document?
+     * // How do I remove a date form from a document?
      *
-     * // Clean up a document by removing one of several inserted checkbox forms.
+     * // Keep only a copied version of a date field by deleting the original form in a document.
      *
      * const doc = Api.GetDocument();
-     * const checkBoxForm = Api.CreateCheckBoxForm({
-     * 	'key': 'Marital status',
-     * 	'tip': 'Specify your marital status',
-     * 	'placeholder': 'Marital status',
-     * 	'radio': true
-     * });
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(checkBoxForm);
-     * paragraph.AddText(' Married');
-     * let copyCheckBoxForm = checkBoxForm.Copy();
-     * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyCheckBoxForm);
-     * paragraph.AddText(' Single');
-     * checkBoxForm.Delete();
+     * paragraph.AddText('Original date form: ');
+     *
+     * const dateForm = Api.CreateDateForm({
+     * 	'key': 'Birth date',
+     * 	'tip': 'Enter your birth date',
+     * 	'placeholder': 'Date',
+     * 	'format': 'dd.MM.yyyy',
+     * 	'lang': 'en-US'
+     * });
+     * paragraph.AddElement(dateForm);
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Copy of the form: ');
+     * doc.Push(paragraph);
+     *
+     * const dateFormCopy = dateForm.Copy();
+     * paragraph.AddElement(dateFormCopy);
+     *
+     * dateForm.Delete();
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('The original date form has been deleted, but the copy remains');
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/Delete/
@@ -16596,16 +17072,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the border color of a form field in a document?
+     * // How do I get the border color of a date form in a document?
      *
-     * // Verify a custom border color by reading its RGB values back after applying it.
+     * // Verify that a custom border color was applied correctly by reading it back from a date form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.RGB(255, 111, 61));
-     * let borderColor = textForm.GetBorderColor();
+     * paragraph.AddElement(dateForm);
+     * dateForm.SetBorderColor(Api.RGB(255, 111, 61));
+     * let borderColor = dateForm.GetBorderColor();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Border color (RGB): (" + borderColor.r + ", " + borderColor.g + ", " + borderColor.b + ")");
      * doc.Push(paragraph);
@@ -16672,15 +17148,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the key of a form field in a document?
+     * // How do I get the key of a date form in a document?
      *
-     * // Confirm the grouping key of a combo box by reading it back and displaying it.
+     * // Look up a form by its identifier by reading the key from a date form in a document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let key = comboBoxForm.GetFormKey();
+     * paragraph.AddElement(dateForm);
+     * let key = dateForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -16695,15 +17171,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the type of a form field in a document?
+     * // How do I get the form type of a date form in a document?
      *
-     * // Distinguish one form from another by printing its type identifier next to it.
+     * // Distinguish a date form from other field types by reading its form type in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let formType = textForm.GetFormType();
+     * paragraph.AddElement(dateForm);
+     * let formType = dateForm.GetFormType();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form type: " + formType);
      * doc.Push(paragraph);
@@ -16780,15 +17256,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the internal ID of a form field in a document?
+     * // How do I get the internal ID assigned to a date form in a document?
      *
-     * // Uniquely track a form by reading its auto-assigned internal identifier.
+     * // Use the identifier to distinguish one date form from another when multiple forms exist.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let internalId = textForm.GetInternalId();
+     * paragraph.AddElement(dateForm);
+     * let internalId = dateForm.GetInternalId();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Internal id: " + internalId);
      * doc.Push(paragraph);
@@ -16857,6 +17333,20 @@ export namespace Word {
      * @returns returns null if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The parent is the paragraph that directly contains the form.
+     *
+     * // Navigate from a text form up to its parent paragraph and make it bold.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let parent = form.GetParent();
+     * parent.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetParent/
      */
     GetParent(): ParagraphLikeContainer | null;
@@ -16868,16 +17358,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the placeholder text of a form field in a document?
+     * // How do I get the placeholder text shown in a date form in a document?
      *
-     * // Confirm a hint label by retrieving the placeholder text after setting it on a form.
+     * // Confirm the hint text after updating it to ensure it reflects the new value.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
-     * let placeholderText = textForm.GetPlaceholderText();
+     * paragraph.AddElement(dateForm);
+     * dateForm.SetPlaceholderText("08.13.2011");
+     * let placeholderText = dateForm.GetPlaceholderText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Placeholder text: " + placeholderText);
      * doc.Push(paragraph);
@@ -16893,6 +17383,23 @@ export namespace Word {
      * @returns returns -1 if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The position is the form's index within its parent paragraph.
+     *
+     * // Read a form's position within its paragraph and report it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText("Field: ");
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let position = form.GetPosInParent();
+     * let report = Api.CreateParagraph();
+     * report.AddText("The form is at position " + position + ".");
+     * doc.Push(report);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetPosInParent/
      */
     GetPosInParent(): number;
@@ -16904,32 +17411,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the role of a form field in a document?
+     * // How do I find the role assigned to a date form in a document?
      *
-     * // Assign a custom role to a form, then read it back to verify the assignment.
+     * // Display the role to understand the form's purpose within the document structure.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(dateForm);
+     * let role = dateForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -16946,30 +17436,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the tag of a form field in a document?
+     * // How do I retrieve the tag associated with a date form in a document?
      *
-     * // Label a form with a custom tag, then retrieve it to confirm it was stored correctly.
+     * // Use the tag value to identify or group related forms by a custom label.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let dateForm = Api.CreateDateForm({"tag" : "Hello", "key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(dateForm);
+     * let tag = dateForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -16982,15 +17459,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I read the current value typed into a form in a document?
+     * // How do I read the text value stored inside a date form in a document?
      *
-     * // Extract the raw content of a filled-in text field to use or display elsewhere in a document.
+     * // Output the raw string to check what date value the form currently holds.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let text = textForm.GetText();
+     * paragraph.AddElement(dateForm);
+     * let text = dateForm.GetText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form text: " + text);
      * doc.Push(paragraph);
@@ -17008,21 +17485,21 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I access the font and style settings of a form field in a document?
+     * // How do I get the text properties applied to a date form in a document?
      *
-     * // Retrieve the current text properties of a form so they can be adjusted and reapplied in a document.
+     * // Modify the retrieved properties to further adjust the form's appearance, such as adding italic style.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(dateForm);
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
-     * let formTextPr = textForm.GetTextPr();
+     * dateForm.SetTextPr(textPr);
+     * let formTextPr = dateForm.GetTextPr();
      * formTextPr.SetItalic(true);
-     * textForm.SetTextPr(formTextPr);
+     * dateForm.SetTextPr(formTextPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetTextPr/
@@ -17061,15 +17538,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I read the instructional hint shown when a user hovers over a form field in a document?
+     * // How do I get the tooltip message shown for a date form in a document?
      *
-     * // Display the tooltip message of a drop-down form to verify what guidance is shown to the user in a document.
+     * // Output the tip text to verify what guidance is displayed when a user hovers over the form.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let tipText = comboBoxForm.GetTipText();
+     * paragraph.AddElement(dateForm);
+     * let tipText = dateForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form tip text: " + tipText);
      * doc.Push(paragraph);
@@ -17115,16 +17592,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the surrounding shape of a form field so I can adjust its border or position in a document?
+     * // How do I get the shape that wraps a fixed-size date form in a document?
      *
-     * // Apply a custom outline to the wrapper shape of a form field to make it stand out visually in a document.
+     * // Apply a colored border to the wrapper shape to visually highlight the form's frame.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let shape = textForm.GetWrapperShape();
+     * paragraph.AddElement(dateForm);
+     * dateForm.ToFixed(10 * 240, 2 * 240);
+     * let shape = dateForm.GetWrapperShape();
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * shape.SetOutLine(stroke);
      * ```
@@ -17140,24 +17617,24 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I tell if a form field has been filled out in a document?
+     * // How do I tell if a date form contains a date in a document?
      *
-     * // Verify the fill status of multiple form fields to determine which ones still need input in a document.
+     * // Verify that an empty date form and a populated one return different fill statuses in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm1 = Api.CreateTextForm({"key": "Name1", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": false, "multiLine": false, "autoFit": false});
+     * let dateForm1 = Api.CreateDateForm({"key": "Date1", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm1);
-     * let textForm2 = Api.CreateTextForm({"key": "Name2", "tip": "Enter your last name", "required": true, "placeholder": "Last name", "comb": false, "multiLine": false, "autoFit": false});
-     * paragraph.AddElement(textForm2);
-     * textForm2.SetText("Smith");
-     * let filled1 = textForm1.IsFilled();
-     * let filled2 = textForm2.IsFilled();
+     * paragraph.AddElement(dateForm1);
+     * let dateForm2 = Api.CreateDateForm({"key": "Date2", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
+     * paragraph.AddElement(dateForm2);
+     * dateForm2.SetTime(new Date().getTime());
+     * let filled1 = dateForm1.IsFilled();
+     * let filled2 = dateForm2.IsFilled();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first text form is filled: " + filled1);
+     * paragraph.AddText("The first date form is filled: " + filled1);
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The second text form is filled: " + filled2);
+     * paragraph.AddText("The second date form is filled: " + filled2);
      * doc.Push(paragraph);
      * ```
      *
@@ -17170,16 +17647,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find out if a form field is locked to a specific size in a document?
+     * // How do I find out if a date form is set to a fixed size in a document?
      *
-     * // Confirm the fixed-size status of a form field before deciding whether layout adjustments are needed in a document.
+     * // Confirm that locking a date form to specific dimensions marks it as fixed in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(dateForm);
+     * dateForm.ToFixed(10 * 240, 2 * 240);
+     * let fixed = dateForm.IsFixed();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is fixed: " + fixed);
      * doc.Push(paragraph);
@@ -17194,15 +17671,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I check if a form field must be filled out before the document is submitted in a document?
+     * // How do I determine if a date form must be filled out in a document?
      *
-     * // Confirm whether a form field is required so the result can be shown to the reader in a document.
+     * // Confirm that a required date form reports its mandatory status correctly in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(dateForm);
+     * let required = dateForm.IsRequired();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is required: " + required);
      * doc.Push(paragraph);
@@ -17299,15 +17776,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I fill a form field with a specific background color in a document?
+     * // How do I apply a custom background color to a date form in a document?
      *
-     * // Color the background of a form field to make it visually distinct from surrounding text in a document.
+     * // Give a date form a distinctive fill color to make it stand out visually in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(dateForm);
+     * dateForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetBackgroundColor/
@@ -17322,15 +17799,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I change the border color of a form field in a document?
+     * // How do I change the border color of a date form in a document?
      *
-     * // Style the outline of a form field with a specific color to draw attention to it in a document.
+     * // Highlight a date form with a colored outline to draw attention to it in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(dateForm);
+     * dateForm.SetBorderColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetBorderColor/
@@ -17371,16 +17848,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I set the key that identifies a form field in a document?
+     * // How do I set or update the key of a date form in a document?
      *
-     * // Label a form field with a custom key so it can be referenced or grouped with related fields in a document.
+     * // Rename a date form's key and confirm the new value is stored correctly in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetFormKey("Personal information");
-     * let key = textForm.GetFormKey();
+     * paragraph.AddElement(dateForm);
+     * dateForm.SetFormKey("Date form key");
+     * let key = dateForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -17514,15 +17991,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add hint text inside an empty form field in a document?
+     * // How do I add hint text to an empty date form in a document?
      *
-     * // Display a prompt inside a field before the user fills it in.
+     * // Replace the default prompt inside a date form with custom guidance text in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
+     * paragraph.AddElement(dateForm);
+     * dateForm.SetPlaceholderText("Your placeholder");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetPlaceholderText/
@@ -17536,16 +18013,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I make a form field mandatory in a document?
+     * // How do I make a date form mandatory in a document?
      *
-     * // Ensure a field must be filled before the document form is submitted.
+     * // Enable the required flag on a date form and confirm the setting is active in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": false, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetRequired(true);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(dateForm);
+     * dateForm.SetRequired(true);
+     * let required = dateForm.IsRequired();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is required: " + required);
      * doc.Push(paragraph);
@@ -17563,32 +18040,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I associate a form field with a specific role in a document?
+     * // How do I assign a role to a date form in a document?
      *
-     * // Restrict which signers or participants are responsible for a given field.
+     * // Restrict form access by linking it to a named role in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(dateForm);
+     * roles.Add("Customer");
+     * dateForm.SetRole("Customer");
+     * let role = dateForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -17606,30 +18069,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I attach a label or identifier to a form field in a document?
+     * // How do I attach a tag to a date form in a document?
      *
-     * // Organize or reference form fields programmatically using custom tags.
+     * // Label a date form with a custom identifier for later retrieval in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let dateForm = Api.CreateDateForm({"tag" : "Hello", "key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(dateForm);
+     * dateForm.SetTag("DateTime");
+     * let tag = dateForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -17647,18 +18098,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I change the font size and style of text inside a form field in a document?
+     * // How do I apply bold and larger font to a date form in a document?
      *
-     * // Make form field text bold and larger to improve readability.
+     * // Customize the appearance of a date form by changing its font size and weight in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(dateForm);
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
+     * dateForm.SetTextPr(textPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetTextPr/
@@ -17699,16 +18150,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add a tooltip that appears when hovering over a form field in a document?
+     * // How do I set a tooltip hint on a date form in a document?
      *
-     * // Give users helpful instructions that appear when they hover over a field.
+     * // Guide users by displaying a helpful hint when they hover over a date form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetTipText("Enter your first name");
-     * let tipText = textForm.GetTipText();
+     * paragraph.AddElement(dateForm);
+     * dateForm.SetTipText("Enter your date");
+     * let tipText = dateForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Tip text: " + tipText);
      * doc.Push(paragraph);
@@ -17746,22 +18197,23 @@ export namespace Word {
      *
      * @param width - The wrapper shape width measured in twentieths of a point (1/1440 of an inch).
      * @param height - The wrapper shape height measured in twentieths of a point (1/1440 of an inch).
-     * @param keepPosition - Save position on the page (it can be a little bit slow, because it runs the document
-     *   calculation).
-     * @default keepPosition = false
+     * @param keepPosition - Specifies whether to keep the form position on the page. If true, the position is kept (it can
+     *   be a little bit slow, because it runs the document calculation). If false, the form is moved to
+     *   the top left corner of the page. If not specified, the position is kept only if the document has
+     *   already been calculated, otherwise the form is moved to the top left corner of the page.
      *
      * @example
      * ```js
-     * // How do I set a specific width and height for a form field in a document?
+     * // How do I give a date form a fixed width and height in a document?
      *
-     * // Lock a form's dimensions so layout does not shift when content changes.
+     * // Lock the dimensions of a date form so it does not resize with its content in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(dateForm);
+     * dateForm.ToFixed(10 * 240, 2 * 240);
+     * let fixed = dateForm.IsFixed();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
      * doc.Push(paragraph);
@@ -17779,21 +18231,21 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I switch a form field from fixed size to inline positioning in a document?
+     * // How do I change a fixed-size date form back to inline in a document?
      *
-     * // Allow a form field to flow with surrounding text instead of occupying a fixed block.
+     * // Switch a date form from fixed dimensions to flow naturally with surrounding text in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let copyForm = textForm.Copy();
+     * paragraph.AddElement(dateForm);
+     * dateForm.ToFixed(10 * 240, 2 * 240);
+     * let copyForm = dateForm.Copy();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddElement(copyForm);
      * doc.Push(paragraph);
      * copyForm.ToInline();
-     * let fixed = textForm.IsFixed();
+     * let fixed = dateForm.IsFixed();
      * let fixedCopy = copyForm.IsFixed();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
@@ -17996,21 +18448,22 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add a paragraph to a content container in a document?
+     * // How do I add a paragraph at a chosen index in a document?
      *
-     * // Replace the default content of a shape by clearing it and placing a custom paragraph inside in a document.
+     * // Build a paragraph with text runs and place it before existing content in a document.
      *
      * let doc = Api.GetDocument();
-     * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
-     * paragraph.AddDrawing(drawing);
-     * let docContent = drawing.GetDocContent();
-     * docContent.RemoveAllElements();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("We removed all elements from the shape and added a new paragraph inside it.");
-     * docContent.AddElement(0, paragraph);
+     * let paragraph = Api.CreateParagraph();
+     * let run = Api.CreateRun();
+     * run.AddText("Number of paragraph elements at this point: ");
+     * run.AddTabStop();
+     * run.AddText("" + paragraph.GetElementsCount());
+     * run.AddLineBreak();
+     * paragraph.AddElement(run);
+     * run.AddText("Number of paragraph elements after we added a text run: ");
+     * run.AddTabStop();
+     * run.AddText("" + paragraph.GetElementsCount());
+     * doc.AddElement(0, paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocumentContent/Methods/AddElement/
@@ -18153,9 +18606,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I build a table of contents based on heading styles in a document?
+     * // Build the heading outline, then add an anchor paragraph where the table of contents should appear.
      *
-     * // Configure page numbers, leader dots, and outline depth when inserting a table of contents in a document.
+     * // Insert the table of contents so it replaces the anchor range.
      *
      * let doc = Api.GetDocument();
      * let newDocumentStyle = doc.GetStyle("Heading 1");
@@ -18167,8 +18620,11 @@ export namespace Word {
      * paragraph.SetStyle(newDocumentStyle);
      * paragraph.AddText("Heading 2");
      * doc.Push(paragraph);
-     * let tocPr = {"ShowPageNums": true, "RightAlgn": true, "LeaderType": "dot", "FormatAsLinks": true, "BuildFrom": {"OutlineLvls": 9}, "TocStyle": "standard"};
-     * doc.AddTableOfContents(tocPr);
+     * let anchor = Api.CreateParagraph();
+     * anchor.AddText("Table of contents goes here");
+     * doc.Push(anchor);
+     * let tocPr = {"ShowPageNums": true, "RightAlgn": true, "LeaderType": "dot", "FormatAsLinks": true, "BuildFrom": {"OutlineLvlStart": 1, "OutlineLvls": 9}, "TocStyle": "standard"};
+     * doc.AddTableOfContents(tocPr, anchor.GetRange());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocument/Methods/AddTableOfContents/
@@ -18190,29 +18646,32 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I build a table of figures based on chart captions in a document?
+     * // Add a captioned chart, then add an anchor paragraph where the table of figures should appear.
      *
-     * // Configure page numbers, leader dots, and label numbers when inserting a table of figures in a document.
+     * // Insert the table of figures so it replaces the anchor range.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let drawing = Api.CreateChart("bar3D", [
+     * let drawing = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * drawing.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * drawing.SetHorAxisTitle("Year", 11);
+     * drawing.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * drawing.SetHorAxisTitle("Year", 22);
      * drawing.SetLegendPos("bottom");
      * drawing.SetShowDataLabels(false, false, true, false);
-     * drawing.SetTitle("Financial Overview", 13);
+     * drawing.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * drawing.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * drawing.SetSeriesFill(fill, 1, false);
      * paragraph.AddDrawing(drawing);
      * paragraph.AddCaption(" - Financial Overview", "Figure", false, "Arabic", false, undefined, "hyphen");
+     * let anchor = Api.CreateParagraph();
+     * anchor.AddText("Table of figures goes here");
+     * doc.Push(anchor);
      * let tofPr = {"ShowPageNums": true, "RightAlgn": true, "LeaderType": "dot", "FormatAsLinks": true, "BuildFrom": "Figure", "LabelNumber": true, "TofStyle": "distinctive"};
-     * doc.AddTableOfFigures(tofPr);
+     * doc.AddTableOfFigures(tofPr, anchor.GetRange());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocument/Methods/AddTableOfFigures/
@@ -18473,8 +18932,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Retrieve the table that currently contains the cursor in a document.
-     *
      * // GetActiveTable returns an ApiTable object when the cursor is inside a table, or null otherwise.
      *
      * // Create a table, move the cursor into it, then get the active table to read its row count.
@@ -18557,36 +19014,38 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I access every chart inside a content container in a document?
+     * // How do I access every chart in a document so I can modify a specific one in a document?
      *
-     * // Apply custom gridline styling to the first chart found inside a shape in a document.
+     * // Style a particular chart after gathering the full list of chart objects already placed in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
-     * paragraph.AddDrawing(shape);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart1 = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
-     * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 95 * 36000, 70 * 36000, 24);
-     * fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
-     * chart.SetSeriesFill(fill, 0, false);
+     * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
+     * paragraph.AddDrawing(chart1);
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * chart1.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetLegendPos("bottom");
-     * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddDrawing(chart);
-     * let docContent = shape.GetDocContent();
-     * docContent.AddElement(0, paragraph);
-     * let charts = docContent.GetAllCharts();
-     * stroke = Api.CreateStroke(1 * 150, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
-     * charts[0].SetMinorHorizontalGridlines(stroke);
+     * chart1.SetSeriesFill(fill, 1, false);
+     * let chart2 = Api.CreateChart("3DColumnClustered", [
+     * 	[200, 240, 280],
+     * 	[250, 260, 280]
+     * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
+     * fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * chart2.SetSeriesFill(fill, 0, false);
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * chart2.SetSeriesFill(fill, 1, false);
+     * chart2.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart2.SetHorAxisTitle("Year", 22);
+     * chart2.SetLegendPos("bottom");
+     * chart2.SetShowDataLabels(false, false, true, false);
+     * chart2.SetTitle("Financial Overview", 26);
+     * paragraph.AddDrawing(chart2);
+     * let charts = doc.GetAllCharts();
+     * let stroke = Api.CreateStroke(1 * 150, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
+     * charts[1].SetMinorHorizontalGridlines(stroke);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocumentContent/Methods/GetAllCharts/
@@ -18650,35 +19109,34 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I collect every drawing object from a content container in a document?
+     * // How do I collect every drawing object present in a document?
      *
-     * // Change the fill color of the first drawing object found inside a shape in a document.
+     * // Apply a new fill color to the first drawing when you need to highlight it visually.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let gs1 = Api.CreateGradientStop(Api.RGB(51, 51, 51), 0);
+     * let gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
+     * let fill = Api.CreateLinearGradientFill([gs1, gs2], 5400000);
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
-     * paragraph.AddDrawing(shape);
-     * let chart = Api.CreateChart("bar3D", [
+     * let drawing1 = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing1);
+     * let drawing2 = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
-     * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 95 * 36000, 70 * 36000, 24);
+     * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
      * fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
-     * chart.SetSeriesFill(fill, 0, false);
+     * drawing2.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetLegendPos("bottom");
-     * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddDrawing(chart);
-     * let docContent = shape.GetDocContent();
-     * docContent.AddElement(0, paragraph);
-     * let drawings = docContent.GetAllDrawingObjects();
-     * fill = Api.CreateSolidFill(Api.RGB(128, 128, 128));
+     * drawing2.SetSeriesFill(fill, 1, false);
+     * drawing2.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * drawing2.SetHorAxisTitle("Year", 22);
+     * drawing2.SetLegendPos("bottom");
+     * drawing2.SetShowDataLabels(false, false, true, false);
+     * drawing2.SetTitle("Financial Overview", 26);
+     * paragraph.AddDrawing(drawing2);
+     * let drawings = doc.GetAllDrawingObjects();
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * drawings[0].Fill(fill);
      * ```
      *
@@ -18738,23 +19196,26 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get every image from a content container in a document?
+     * // How do I collect every image object present in a document?
      *
-     * // Read the class type of the first image found inside a shape and display it as text in a document.
+     * // Check the class type of the first image to verify what kind of object was inserted.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape = Api.CreateShape('rect', 100 * 36000, 100 * 36000, fill, stroke);
-     * paragraph.AddDrawing(shape);
-     * paragraph = Api.CreateParagraph();
-     * const logoUrl = 'https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png';
-     * let image = Api.CreateImage(logoUrl, 95 * 36000, 45 * 36000);
-     * paragraph.AddDrawing(image);
-     * let docContent = shape.GetDocContent();
-     * docContent.AddElement(0, paragraph);
-     * let images = docContent.GetAllImages();
+     *
+     * let image1 = Api.CreateImage(
+     * 	'https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png',
+     * 	60 * 36000, 60 * 36000
+     * );
+     * paragraph.AddDrawing(image1);
+     *
+     * let image2 = Api.CreateImage(
+     * 	'https://static.onlyoffice.com/assets/docs/samples/img/presentation_sky.png',
+     * 	130 * 36000, 90 * 36000
+     * );
+     * paragraph.AddDrawing(image2);
+     *
+     * let images = doc.GetAllImages();
      * let classType = images[0].GetClassType();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText('Class type: ' + classType);
@@ -18802,27 +19263,20 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I access every OLE object inside a content container in a document?
+     * // How do I collect every OLE object present in a document?
      *
-     * // Read the application ID of the first OLE object and print it as a paragraph in a document.
+     * // Read the application ID of the first OLE object to identify which external app it belongs to.
      *
      * let doc = Api.GetDocument();
-     * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
-     * paragraph.AddDrawing(shape);
      * let oleObject = Api.CreateOleObject(
      * 	'https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png',
      * 	150 * 36000, 150 * 36000,
      * 	'https://youtu.be/SKGz4pmnpgY',
      * 	'asc.{38E022EA-AD92-45FC-B22B-49DF39746DB4}'
      * );
-     * paragraph = Api.CreateParagraph();
+     * let paragraph = doc.GetElement(0);
      * paragraph.AddDrawing(oleObject);
-     * let docContent = shape.GetDocContent();
-     * docContent.AddElement(0, paragraph);
-     * let oleObjects = docContent.GetAllOleObjects();
+     * let oleObjects = doc.GetAllOleObjects();
      * let appId = oleObjects[0].GetApplicationId();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText('The application ID for the current OLE object: ' + appId);
@@ -18838,23 +19292,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get every paragraph inside a shape or content area in a document?
+     * // How do I collect every paragraph present in a document?
      *
-     * // Bold the first paragraph found inside a shape to highlight it in a document.
+     * // Make the first paragraph bold to visually distinguish it from the rest of the content.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
-     * paragraph.AddDrawing(shape);
-     * let docContent = shape.GetDocContent();
-     * paragraph = docContent.GetElement(0);
      * paragraph.AddText("Paragraph 1");
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Paragraph 2");
-     * docContent.Push(paragraph);
-     * let paragraphs = docContent.GetAllParagraphs();
+     * doc.AddElement(1, paragraph);
+     * let paragraphs = doc.GetAllParagraphs();
      * paragraphs[0].SetBold(true);
      * ```
      *
@@ -18867,30 +19315,23 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I collect every shape from a content container in a document?
+     * // How do I collect every shape object present in a document?
      *
-     * // Read the class type of the first shape and write it as text at the bottom of the shape in a document.
+     * // Change the fill color of the second shape to distinguish it from the others.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * let gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
+     * let gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
+     * let fill = Api.CreateLinearGradientFill([gs1, gs2], 5400000);
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape1 = Api.CreateShape("rect", 95 * 36000, 85 * 36000, fill, stroke);
-     * paragraph.AddDrawing(shape1);
-     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape2 = Api.CreateShape("ellipse", 90 * 36000, 80 * 36000, fill, stroke);
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddDrawing(shape2);
-     * let docContent = shape1.GetDocContent();
-     * docContent.AddElement(0, paragraph);
-     * let shapes = docContent.GetAllShapes();
-     * docContent = shapes[0].GetDocContent();
-     * let classType = shapes[0].GetClassType();
-     * paragraph = docContent.GetElement(0);
-     * paragraph.AddText("Class Type = " + classType);
-     * paragraph.SetColor(Api.HexColor('#333333'));
-     * shapes[0].SetVerticalTextAlign("bottom");
+     * let drawing1 = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing1);
+     * let drawing2 = Api.CreateShape("wave", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing2);
+     * let drawings = doc.GetAllShapes();
+     * fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * drawings[1].Fill(fill);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocumentContent/Methods/GetAllShapes/
@@ -18927,25 +19368,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get every table inside a shape or content area in a document?
+     * // How do I collect every table present in a document?
      *
-     * // Write text into the first cell of the first table found inside a shape in a document.
+     * // Insert text into the first cell of the first table to populate it with initial content.
      *
      * let doc = Api.GetDocument();
-     * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
-     * paragraph.AddDrawing(shape);
-     * let docContent = shape.GetDocContent();
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
      * table.SetStyle(tableStyle);
-     * docContent.Push(table);
-     * let tables = docContent.GetAllTables();
-     * paragraph = Api.CreateParagraph();
+     * doc.Push(table);
+     * let tables = doc.GetAllTables();
+     * let paragraph = Api.CreateParagraph();
      * paragraph.AddText("This is just a sample text in the first cell.");
      * let cell = tables[0].GetCell(0, 0);
      * tables[0].AddElement(cell, 0, paragraph);
@@ -19180,36 +19615,30 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get an array of all elements stored in a document content in a document?
+     * // How do I access every element in a document by its position in a document?
      *
-     * // Access individual paragraphs, tables, and controls by their position after listing all content elements.
+     * // Style individual paragraphs, tables, and content controls by iterating the element array in a document.
      *
      * let doc = Api.GetDocument();
-     * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
-     * paragraph.AddDrawing(shape);
-     * let docContent = shape.GetDocContent();
-     * paragraph = Api.CreateParagraph();
+     * let paragraph = Api.CreateParagraph();
      * paragraph.AddText("This paragraph is the first document element.");
-     * docContent.AddElement(0, paragraph);
+     * doc.AddElement(0, paragraph);
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(2, 2);
      * table.SetWidth("percent", 100);
      * table.SetStyle(tableStyle);
-     * docContent.AddElement(1, table);
+     * doc.AddElement(1, table);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("This table is the second document element.");
-     * let cell = table.GetCell(0, 0);
+     * let cell = table.GetCell(0,0);
      * table.AddElement(cell, 0, paragraph);
      * let blockLvlSdt = Api.CreateBlockLvlSdt();
      * blockLvlSdt.GetContent().GetElement(0).AddText("This block text content control is the third document element.");
-     * docContent.AddElement(2, blockLvlSdt);
-     * let docElements = docContent.GetContent(false);
+     * doc.AddElement(2, blockLvlSdt);
+     * let docElements = doc.GetContent(false);
      * docElements[0].SetBold(true);
-     * docElements[1].SetBackgroundColor(Api.HexColor('#EBEBEB'));
+     * docElements[1].SetBackgroundColor(Api.HexColor('#FF6F3D'));
      * docElements[2].Search("block text content control")[0].SetBold(true);
      * ```
      *
@@ -19262,7 +19691,7 @@ export namespace Word {
      * let blockLvlSdt = Api.CreateBlockLvlSdt();
      * blockLvlSdt.GetContent().GetElement(0).AddText("This is a block text content control.");
      * doc.AddElement(0, blockLvlSdt);
-     * doc.SetControlsHighlight(255, 239, 191);
+     * doc.SetControlsHighlight(Api.RGB(255, 239, 191));
      * let highlight = doc.GetControlsHighlight();
      * let paragraph = Api.CreateParagraph();
      * paragraph.AddText("The controls highlight color is: " + highlight.GetHex());
@@ -19351,17 +19780,14 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the content control that is active at the cursor position in a document?
+     * // How do I get the active content control at the cursor position in a document?
      *
-     * // Verify which control is selected before applying conditional formatting or reading its contents.
+     * // Check which control the user is interacting with by reading the current selection in a document.
      *
      * const doc = Api.GetDocument();
      *
-     * const blockSdt = Api.CreateBlockLvlSdt();
-     * blockSdt.GetContent().GetElement(0).AddText('Content inside the control.');
-     * doc.AddElement(0, blockSdt);
-     *
-     * blockSdt.Select();
+     * const inlineSdt = doc.AddCheckBoxContentControl();
+     * inlineSdt.Select();
      * const currentCC = doc.GetCurrentContentControl();
      *
      * const paragraph = Api.CreateParagraph();
@@ -19432,27 +19858,14 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the active paragraph inside a document content container in a document?
+     * // How do I get the paragraph at the current cursor position in a document?
      *
-     * // Append text to whichever paragraph is focused without referencing it by index.
+     * // Apply bold formatting to the paragraph the user is actively editing in a document.
      *
      * const doc = Api.GetDocument();
-     * const paragraph = doc.GetElement(0);
-     *
-     * const rgb = Api.CreateRGBColor(100, 150, 200);
-     * const fill = Api.CreateSolidFill(rgb);
-     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const drawing = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
-     * paragraph.AddDrawing(drawing);
-     *
-     * const docContent = drawing.GetDocContent();
-     * docContent.RemoveAllElements();
-     * const newParagraph = Api.CreateParagraph();
-     * newParagraph.AddText("This is a new paragraph inside the shape.");
-     * docContent.Push(newParagraph);
-     *
-     * const currentParagraph = docContent.GetCurrentParagraph();
-     * currentParagraph.AddText("(Current paragraph detected!)");
+     * const paragraph = doc.GetCurrentParagraph();
+     * paragraph.AddText('This is current paragraph');
+     * paragraph.SetBold(true);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocumentContent/Methods/GetCurrentParagraph/
@@ -19466,28 +19879,23 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the active text run inside a document content container in a document?
+     * // How do I get the run the cursor is currently inside in a document?
      *
-     * // Insert text into the focused run without needing to locate it by paragraph index.
+     * // Style only the specific run being edited without affecting the rest of the paragraph in a document.
      *
-     * const doc = Api.GetDocument();
-     * const paragraph = doc.GetElement(0);
-     *
-     * const rgb = Api.CreateRGBColor(100, 150, 200);
-     * const fill = Api.CreateSolidFill(rgb);
-     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const drawing = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
-     * paragraph.AddDrawing(drawing);
-     *
-     * const docContent = drawing.GetDocContent();
-     * const currentParagraph = docContent.GetCurrentParagraph();
-     *
-     * const newRun = Api.CreateRun();
-     * newRun.AddText("<NEW_RUN />");
-     * currentParagraph.AddElement(newRun);
-     *
-     * const currentRun = docContent.GetCurrentRun();
-     * currentRun.AddText("<CURRENT_RUN />");
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText("This is paragraph with example run: ");
+     * let run = Api.CreateRun();
+     * run.AddText('EXAMPLE RUN');
+     * run.SetBold(true);
+     * paragraph.AddElement(run);
+     * run.MoveCursorToPos(0);
+     * let currentRun = doc.GetCurrentRun();
+     * currentRun.SetItalic(true);
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("The current run was set to Bold and Italic");
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocumentContent/Methods/GetCurrentRun/
@@ -19624,7 +20032,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add and look up custom XML data stored inside a document?
+     * // Add and look up custom XML data stored inside a document.
      *
      * // Store structured XML payloads within a document and confirm they can be fetched back by identifier in a document.
      *
@@ -19763,42 +20171,32 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I walk through every element in a document content with a visitor in a document?
+     * // How do I traverse all paragraphs and gather their text in a document?
      *
-     * // Count paragraphs and tables automatically without iterating element indexes by hand.
+     * // Aggregate paragraph content into a summary paragraph without iterating elements manually in a document.
      *
      * const doc = Api.GetDocument();
      *
      * const p1 = doc.GetElement(0);
-     * p1.AddText('First paragraph.');
+     * p1.AddText('Text from the first paragraph.');
      *
      * const p2 = Api.CreateParagraph();
-     * p2.AddText('Second paragraph.');
+     * p2.AddText('Document visitor example.');
      * doc.Push(p2);
      *
-     * const table = Api.CreateTable(2, 2);
-     * table.GetCell(0, 0).GetContent().GetElement(0).AddText('Cell A1');
-     * table.GetCell(1, 1).GetContent().GetElement(0).AddText('Cell B2');
-     * doc.Push(table);
-     *
-     * let paragraphCount = 0;
-     * let tableCount = 0;
-     *
+     * const texts = [];
      * const visitor = doc.GetDocumentVisitor();
-     * visitor.Paragraph = function () {
-     * 	paragraphCount += 1;
-     * 	return false;
-     * };
-     * visitor.Table = function () {
-     * 	tableCount += 1;
+     * visitor.Text = function (text) {
+     * 	texts.push(text);
      * 	return false;
      * };
      * visitor.Traverse(false);
      *
      * const resultParagraph = Api.CreateParagraph();
-     * resultParagraph.AddText('Paragraphs found: ' + paragraphCount + ' (including paragraphs inside tables)');
-     * resultParagraph.AddLineBreak();
-     * resultParagraph.AddText('Tables found: ' + tableCount);
+     * resultParagraph.AddText('Collected text:\n');
+     * texts.forEach(function (text) {
+     * 	resultParagraph.AddText(' - ' + text + '\n');
+     * });
      * doc.Push(resultParagraph);
      * ```
      *
@@ -19852,15 +20250,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get a single element at a known position inside a document content in a document?
+     * // How do I retrieve a specific element by position in a document?
      *
-     * // Add text to a header paragraph by fetching it directly through its position index.
+     * // Target the first paragraph directly by index to insert a text run in a document.
      *
      * let doc = Api.GetDocument();
-     * let section = doc.GetFinalSection();
-     * let docContent = section.GetHeader("default", true);
-     * let paragraph = docContent.GetElement(0);
-     * paragraph.AddText("This is the text in the default header");
+     * let paragraph = doc.GetElement(0);
+     * let run = Api.CreateRun();
+     * run.AddText("This is just a sample text. Nothing special.");
+     * paragraph.AddElement(run);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocumentContent/Methods/GetElement/
@@ -19874,6 +20272,25 @@ export namespace Word {
      * @returns returns -1 if the element is not a direct child of the current document content.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The index reflects the position of a specific element inside the document content.
+     *
+     * // Locate a paragraph within the document content and report its index.
+     *
+     * let doc = Api.GetDocument();
+     * let first = Api.CreateParagraph();
+     * first.AddText("First paragraph");
+     * doc.Push(first);
+     * let second = Api.CreateParagraph();
+     * second.AddText("Second paragraph");
+     * doc.Push(second);
+     * let index = doc.GetElementIndex(second);
+     * let report = Api.CreateParagraph();
+     * report.AddText("The second paragraph is at index " + index + ".");
+     * doc.Push(report);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocumentContent/Methods/GetElementIndex/
      */
     GetElementIndex(element: DocumentElement): number;
@@ -19883,22 +20300,23 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the total number of elements in a document content in a document?
+     * // How do I check how many elements exist at different points while building a document?
      *
-     * // Check how many elements a shape holds after modifying its content programmatically.
+     * // Track the element count dynamically as new paragraphs are pushed into a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
-     * paragraph.AddDrawing(drawing);
-     * let docContent = drawing.GetDocContent();
-     * docContent.RemoveAllElements();
-     * paragraph = docContent.GetElement(0);
-     * paragraph.AddText("We removed all elements from the shape and added a new paragraph inside it.");
+     * paragraph.AddText("Number of document elements at this point: ");
+     * paragraph.AddTabStop();
+     * paragraph.AddText("" + doc.GetElementsCount());
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Number of elements inside the shape: " + docContent.GetElementsCount());
+     * paragraph.AddText("Now we add one more paragraph and push it.");
+     * doc.Push(paragraph);
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Number of document elements after we added the second paragraph ");
+     * paragraph.AddText("but before we push the third one: ");
+     * paragraph.AddTabStop();
+     * paragraph.AddText("" + doc.GetElementsCount());
      * doc.Push(paragraph);
      * ```
      *
@@ -20045,7 +20463,7 @@ export namespace Word {
      * checkBox.SetChecked(true);
      * paragraph1.Push(checkBox);
      * let textForm = Api.CreateTextForm({key: "CompanyName"});
-     * textForm.SetText("OnlyOffice");
+     * textForm.SetText("ONLYOFFICE");
      * paragraph1.Push(textForm);
      *
      * let paragraph = Api.CreateParagraph();
@@ -20185,7 +20603,7 @@ export namespace Word {
      * checkBox.SetChecked(true);
      * paragraph1.Push(checkBox);
      * let textForm = Api.CreateTextForm({key: "CompanyName"});
-     * textForm.SetText("OnlyOffice");
+     * textForm.SetText("ONLYOFFICE");
      * paragraph1.Push(textForm);
      *
      * let text = JSON.stringify(doc.GetFormsData());
@@ -20214,7 +20632,7 @@ export namespace Word {
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
      * let paragraph = doc.GetElement(0);
      * paragraph.AddElement(textForm);
-     * doc.SetFormsHighlight(191, 219, 254);
+     * doc.SetFormsHighlight(Api.RGB(191, 219, 254));
      * let highlight = doc.GetFormsHighlight();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The forms highlight color is: " + highlight.GetHex());
@@ -20235,23 +20653,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the internal identifier assigned to a document content in a document?
+     * // How do I read the internal ID assigned to a document?
      *
-     * // Display the internal ID inside a shape to track or reference that content container later.
+     * // Display the document ID as text to confirm it is accessible in a document.
      *
      * const doc = Api.GetDocument();
      * const paragraph = doc.GetElement(0);
      *
-     * const fill = Api.CreateSolidFill(Api.RGB(70, 130, 180));
-     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const drawing = Api.CreateShape('rect', Api.MillimetersToEmus(100), Api.MillimetersToEmus(60), fill, stroke);
-     * paragraph.AddDrawing(drawing);
-     *
-     * const docContent = drawing.GetContent();
-     * const internalId = docContent.GetInternalId();
-     *
-     * const shapeParagraph = docContent.GetElement(0);
-     * shapeParagraph.AddText('Document content internal ID: ' + internalId);
+     * const internalId = doc.GetInternalId();
+     * paragraph.AddText('Document internal ID: ' + internalId);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocumentContent/Methods/GetInternalId/
@@ -20554,8 +20964,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Return the collection of all tables of contents in the document.
-     *
      * // Build a heading and insert a table of contents into the document.
      *
      * // Get the tables of contents collection and read how many it holds.
@@ -20585,8 +20993,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Return the collection of all tables of figures in the document.
-     *
      * // Add a captioned figure and an anchor paragraph where the table of figures appears.
      *
      * // Get the tables of figures collection and add a table of figures replacing the anchor range.
@@ -20802,14 +21208,18 @@ export namespace Word {
      * let fill1 = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * let fill2 = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape1 = Api.CreateShape("rect", 150 * 36000, 65 * 36000, fill1, stroke);
-     * let shape2 = Api.CreateShape("rect", 75 * 36000, 40 * 36000, fill2, stroke);
-     * shape1.SetWrappingStyle("inFront");
-     * shape2.SetWrappingStyle("inFront");
+     * let shape1 = Api.CreateShape("rect", 60 * 36000, 40 * 36000, fill1, stroke);
+     * let shape2 = Api.CreateShape("rect", 60 * 36000, 40 * 36000, fill2, stroke);
      * let paragraph = Api.CreateParagraph();
      * paragraph.AddDrawing(shape1);
      * paragraph.AddDrawing(shape2);
      * doc.Push(paragraph);
+     * shape1.SetWrappingStyle("inFront");
+     * shape1.SetHorPosition("page", 30 * 36000);
+     * shape1.SetVerPosition("page", 40 * 36000);
+     * shape2.SetWrappingStyle("inFront");
+     * shape2.SetHorPosition("page", 100 * 36000);
+     * shape2.SetVerPosition("page", 90 * 36000);
      * doc.GroupDrawings([shape1, shape2]);
      * ```
      *
@@ -20866,15 +21276,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add multiple paragraphs at once to a document?
+     * // Consecutive inline items are automatically grouped into one new paragraph.
      *
-     * // Programmatically place pre-built content blocks into the document without appending them one by one.
+     * // All element types — block-level, string literals, and runs — are accepted in the same array.
      *
      * let doc = Api.GetDocument();
-     * let paragraph = doc.GetElement(0);
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("This is a sample text. It was inserted here.");
-     * doc.InsertContent([paragraph]);
+     * let para = Api.CreateParagraph();
+     * para.AddText("Block paragraph");
+     * let run = Api.CreateRun();
+     * run.AddText(" and a run");
+     * doc.InsertContent([para, "Plain string", run]);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocument/Methods/InsertContent/
@@ -21206,8 +21617,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Move the cursor into the footer of the current page and type text there.
-     *
      * // Switch the document into the footer editing mode so the following input goes to the footer.
      *
      * // Enter text that appears in the page footer instead of the main document body.
@@ -21230,8 +21639,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Move the cursor into the header of the current page and type text there.
-     *
      * // Switch the document into the header editing mode so the following input goes to the header.
      *
      * // Enter text that appears in the page header instead of the main document body.
@@ -21253,8 +21660,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Return the cursor from the header or footer back to the main document content.
-     *
      * // Leave the header/footer editing mode after adding text so the next input goes to the document body.
      *
      * // Enter text into the main document again once the cursor has left the footer.
@@ -21386,8 +21791,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Move the cursor to the next cell of a table in a document.
-     *
      * // Navigate between adjacent table cells without selecting a cell directly.
      *
      * // Add text at the cursor position after moving to the next cell in a document.
@@ -21415,8 +21818,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Move the cursor to the previous cell of a table in a document.
-     *
      * // Navigate between adjacent table cells without selecting a cell directly.
      *
      * // Add text at the cursor position after moving back to the previous cell in a document.
@@ -21442,22 +21843,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add a paragraph at the end of a shape's content in a document?
+     * // How do I add multiple paragraphs one after another in a document?
      *
-     * // Clear a shape's existing content and place a fresh paragraph inside it to replace all prior text.
+     * // Build a sequence of numbered paragraphs by pushing each one onto the document in a document.
      *
-     * let doc = Api.GetDocument();
-     * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
-     * paragraph.AddDrawing(drawing);
-     * let docContent = drawing.GetDocContent();
-     * docContent.RemoveAllElements();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.SetJc("left");
-     * paragraph.AddText("We removed all elements from the shape and added a new paragraph inside it.");
-     * docContent.Push(paragraph);
+     * const doc = Api.GetDocument();
+     *
+     * const paragraphCount = 5;
+     * for (let i = 0; i < paragraphCount; i++) {
+     * 	const newParagraph = Api.CreateParagraph();
+     * 	newParagraph.AddText("This is " + (i + 1) + " paragraph.");
+     * 	doc.Push(newParagraph);
+     * }
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocumentContent/Methods/Push/
@@ -21503,22 +21900,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I delete every element inside a shape's content block in a document?
+     * // How do I clear every element out of a document?
      *
-     * // Reset a shape's interior to an empty state before inserting new content.
+     * // Start fresh by wiping all existing content before adding new paragraphs in a document.
      *
      * let doc = Api.GetDocument();
-     * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
-     * paragraph.AddDrawing(drawing);
-     * let docContent = drawing.GetDocContent();
-     * docContent.RemoveAllElements();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.SetJc("left");
-     * paragraph.AddText("We removed all elements from the shape and added a new paragraph inside it.");
-     * docContent.AddElement(0, paragraph);
+     * doc.RemoveAllElements();
+     * let paragraph = Api.CreateParagraph();
+     * paragraph.AddText("This is the first paragraph. ");
+     * paragraph.AddText("We removed all document elements (including the first paragraph, created by default). ");
+     * paragraph.AddText("This paragraph now took its place.");
+     * doc.AddElement(0, paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocumentContent/Methods/RemoveAllElements/
@@ -21532,29 +21924,22 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I remove one paragraph at a given index from a shape's content in a document?
+     * // How do I delete a specific paragraph by its index in a document?
      *
-     * // Prune a numbered list of paragraphs inside a shape by targeting the unwanted entry's position.
+     * // Target and drop one paragraph out of several without affecting the rest in a document.
      *
      * let doc = Api.GetDocument();
-     * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let drawing = Api.CreateShape("rect", 3212465, 1926590, fill, stroke);
-     * paragraph.AddDrawing(drawing);
-     * let docContent = drawing.GetDocContent();
-     * docContent.RemoveAllElements();
-     * paragraph = docContent.GetElement(0);
-     * paragraph.AddText("This is paragraph #1.");
-     * for (let i = 1; i < 5; ++i) {
-     * 	paragraph = Api.CreateParagraph();
-     * 	paragraph.AddText("This is paragraph #" + (i + 1) + ".");
-     * 	docContent.Push(paragraph);
+     * let paragraph0 = doc.GetElement(0);
+     * paragraph0.AddText("This is paragraph #1.");
+     * for (let i = 0; i < 4; ++i) {
+     * 	let paragraph = Api.CreateParagraph();
+     * 	paragraph.AddText("This is paragraph #" + (i + 2) + ".");
+     * 	doc.Push(paragraph);
      * }
-     * docContent.RemoveElement(2);
-     * paragraph = Api.CreateParagraph();
+     * doc.RemoveElement(2);
+     * let paragraph = Api.CreateParagraph();
      * paragraph.AddText("We removed paragraph #3, check that out above.");
-     * docContent.Push(paragraph);
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocumentContent/Methods/RemoveElement/
@@ -21726,7 +22111,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let oldDrawing = Api.CreateChart("bar3D", [
+     * let oldDrawing = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -21763,9 +22148,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find every match of a string and format a specific result in a document?
+     * // Combine a keyword lookup with a RegExp that matches every numbered label.
      *
-     * // Collect search results by keyword and style the second match to highlight it in a document.
+     * // Bold the second keyword match, then bold each label found by the /№\d+/g expression.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
@@ -21773,8 +22158,13 @@ export namespace Word {
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("This is paragraph №2.");
      * doc.Push(paragraph);
-     * let searchResults = doc.Search("paragraph");
-     * searchResults[1].SetBold(true);
+     *
+     * let byKeyword = doc.Search("paragraph");
+     * byKeyword[1].SetBold(true);
+     *
+     * let byRegExp = doc.Search(/№\d+/g);
+     * for (let index = 0; index < byRegExp.length; index++)
+     * 	byRegExp[index].SetBold(true);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDocument/Methods/Search/
@@ -22016,7 +22406,7 @@ export namespace Word {
      *
      * doc.SetFormsData([
      *     {key: "BestCompany", value: true},
-     *     {key: "CompanyName", value: "OnlyOffice"}
+     *     {key: "CompanyName", value: "ONLYOFFICE"}
      * ]);
      * ```
      *
@@ -22204,7 +22594,7 @@ export namespace Word {
      * let paragraph4 = Api.CreateParagraph();
      * paragraph4.AddText("There is an example of two heading levels.");
      * doc.Push(paragraph4);
-     * let html = Api.ConvertDocument("html", false, false, false, true);
+     * let html = doc.ToHtml(false, false, false, true);
      * let paragraph5 = Api.CreateParagraph();
      * paragraph5.AddLineBreak();
      * paragraph5.AddText("HTML").SetBold(true);
@@ -22396,15 +22786,15 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * paragraph.AddCaption(" - Financial Overview", "Figure", false, "Arabic", false, undefined, "hyphen");
      * let tofPr = {"ShowPageNums": true, "RightAlgn": true, "LeaderType": "dot", "FormatAsLinks": true, "BuildFrom": "Figure", "LabelNumber": true, "TofStyle": "distinctive"};
@@ -22509,7 +22899,7 @@ export namespace Word {
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
      * paragraph.AddDrawing(shape);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 95 * 36000, 70 * 36000, 24);
@@ -22517,11 +22907,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddDrawing(chart);
      * let docContent = shape.GetDocContent();
@@ -22550,7 +22940,7 @@ export namespace Word {
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
      * paragraph.AddDrawing(shape);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 95 * 36000, 70 * 36000, 24);
@@ -22558,11 +22948,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddDrawing(chart);
      * let docContent = shape.GetDocContent();
@@ -22863,7 +23253,7 @@ export namespace Word {
      * const doc = Api.GetDocument();
      * const paragraph = doc.GetElement(0);
      *
-     * const rgb = Api.CreateRGBColor(100, 150, 200);
+     * const rgb = Api.RGB(100, 150, 200);
      * const fill = Api.CreateSolidFill(rgb);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const drawing = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
@@ -22897,7 +23287,7 @@ export namespace Word {
      * const doc = Api.GetDocument();
      * const paragraph = doc.GetElement(0);
      *
-     * const rgb = Api.CreateRGBColor(100, 150, 200);
+     * const rgb = Api.RGB(100, 150, 200);
      * const fill = Api.CreateSolidFill(rgb);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const drawing = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
@@ -23001,8 +23391,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Determine the index of an element within the document content.
-     *
      * // The index reflects the position of a specific element inside the document content.
      *
      * // Locate a paragraph within the document content and report its index.
@@ -23953,8 +24341,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Find the first paragraph that mentions a word and stop the document visitor there.
-     *
      * // How do I stop walking a document as soon as the first match is found?
      *
      * // Add three paragraphs, stop at the first one containing the search word, make it bold and report how many paragraphs were visited.
@@ -24478,8 +24864,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Return whether the drawing is allowed to overlap other drawing objects in a document.
-     *
      * // Useful for getting the allow overlap state of a shape in a text document.
      *
      * // Create a shape, enable overlap and display the result.
@@ -24541,7 +24925,7 @@ export namespace Word {
      * let firstParagraph = doc.GetElement(0);
      *
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(100, 150, 200));
+     * const fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * const drawing = Api.CreateShape("rect", 100 * 36000, 20 * 36000, fill, stroke);
      * firstParagraph.AddDrawing(drawing);
      *
@@ -24564,8 +24948,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the description of a drawing in a document.
-     *
      * // Needed when reading the alternative text of a drawing.
      *
      * // Create a drawing, set its description, and read it back.
@@ -24594,8 +24976,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the fill formatting properties from a drawing object through the base ApiDrawing interface in a document.
-     *
      * // GetFill returns the ApiFill applied to any graphic object, or null when the object has no fill.
      *
      * // Read back the fill type of a filled rectangle and write it into the document.
@@ -24633,7 +25013,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
      * paragraph.AddDrawing(drawing);
@@ -24712,8 +25092,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the outline of a drawing object through the base ApiDrawing interface in a document.
-     *
      * // GetLine returns the ApiStroke applied to any graphic object, or null when no outline is set.
      *
      * // Read back the outline width of a drawing and write it into the document.
@@ -24743,8 +25121,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Return whether the aspect ratio of the drawing is locked in a document.
-     *
      * // Useful for getting the lock aspect ratio state of a shape in a text document.
      *
      * // Create a shape, lock its aspect ratio and display the result.
@@ -25039,8 +25415,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read the shadow of a drawing and reuse it in a document.
-     *
      * // Retrieve the shadow applied to one shape and apply the same shadow to another.
      *
      * // Set a shadow on the first shape, read it with GetShadow, and apply it to a second shape.
@@ -25076,8 +25450,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the range covering the whole text of a shape and make it bold in a document.
-     *
      * // Returns null for drawings that are not shapes, such as images or charts.
      *
      * // Add a shape with text, get its text range, then apply bold formatting to it.
@@ -25105,8 +25477,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the title of a drawing in a document.
-     *
      * // Needed when reading the alternative text title of a drawing.
      *
      * // Create a drawing, set its title, and read it back.
@@ -25163,8 +25533,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Check whether a shape has an associated text body before and after adding text in a document.
-     *
      * // Returns true if the shape already contains a text body, false otherwise.
      *
      * // Add a shape, check HasTextContent, add text to the shape and check it again.
@@ -25369,7 +25737,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I select a shape or group of shapes in a document?
+     * // Choose a single shape or build a multi-shape selection in a document.
      *
      * // Control which shapes are highlighted by combining replace and additive selection modes in a document.
      *
@@ -25413,8 +25781,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set whether the drawing is allowed to overlap other drawing objects in a document.
-     *
      * // Useful for allowing a drawing to overlap other drawings in a text document.
      *
      * // Create a shape, enable overlap and display the result.
@@ -25450,8 +25816,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set the description of a drawing in a document.
-     *
      * // Useful for assigning the alternative text of a drawing.
      *
      * // Create a drawing and set its description.
@@ -25576,8 +25940,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set a solid fill on a drawing object through the base ApiDrawing interface in a document.
-     *
      * // The SetFill method works for any graphic object, including images and groups, not only shapes.
      *
      * // Add a rectangle to a document and fill it with a solid blue-grey color.
@@ -25767,7 +26129,7 @@ export namespace Word {
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The next blue shape is aligned next to the left margin horizontally by 10% percent.");
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
+     * fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
      * stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * drawing = Api.CreateShape("rect", 1908000, 1404000, fill, stroke);
      * drawing.SetDistances(457200, 457200, 457200, 0);
@@ -25790,8 +26152,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set the outline of a drawing object through the base ApiDrawing interface in a document.
-     *
      * // SetLine is the base method for the outline and works for any graphic object, not only shapes.
      *
      * // Add a rectangle to a document and give it a dark solid outline.
@@ -25819,8 +26179,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set whether the aspect ratio of the drawing is locked in a document.
-     *
      * // Useful for locking the aspect ratio of a shape in a text document.
      *
      * // Create a shape, lock its aspect ratio and display the result.
@@ -25959,8 +26317,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
-     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(65, 113, 156)));
+     * let fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
+     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.RGB(65, 113, 156)));
      * let drawing = Api.CreateShape("rect", 1 * 36000, 1 * 36000, fill, stroke);
      * drawing.SetWrappingStyle("inFront");
      * drawing.SetVerPosition("page", 50 * 36000);
@@ -25994,8 +26352,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 250, 0));
-     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(65, 113, 156)));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 250, 0));
+     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.RGB(65, 113, 156)));
      * let drawing = Api.CreateShape("rect", 1 * 36000, 1 * 36000, fill, stroke);
      * drawing.SetWrappingStyle("inFront");
      * drawing.SetVerPosition("page", 50 * 36000);
@@ -26054,8 +26412,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Apply an outer shadow to a drawing in a document.
-     *
      * // Give a shape a soft offset shadow so it appears lifted off the page.
      *
      * // Create a shape, build a shadow, and set it on the drawing with SetShadow.
@@ -26120,8 +26476,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set the title of a drawing in a document.
-     *
      * // Useful for assigning the alternative text title of a drawing.
      *
      * // Create a drawing and set its title.
@@ -26215,7 +26569,7 @@ export namespace Word {
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The next blue shape is aligned vertically by 50% relative to the page.");
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
+     * fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
      * stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * drawing = Api.CreateShape("rect", 1908000, 1404000, fill, stroke);
      * drawing.SetDistances(457200, 457200, 457200, 0);
@@ -26335,7 +26689,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I deselect a single drawing without clearing the whole selection in a document?
+     * // Deselect a single drawing without clearing the whole selection in a document.
      *
      * // Fine-tune a multi-shape selection by excluding one specific shape in a document.
      *
@@ -26388,8 +26742,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Remove a drop cap and merge its letter back into the paragraph in a document.
-     *
      * // Remove the drop cap of a paragraph and restore its original text in a document.
      *
      * // Delete the drop cap of a paragraph and merge the decorative letter back into the text in a document.
@@ -26413,8 +26765,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the class type of a drop cap object in a document.
-     *
      * // Determine the class type of a drop cap object in a document.
      *
      * // Read the "dropCap" class type from a drop cap created for a paragraph in a document.
@@ -26443,8 +26793,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read the distance between a drop cap and the paragraph text in a document.
-     *
      * // Find out the gap between a drop cap and the paragraph text in a document.
      *
      * // Retrieve the horizontal distance between the drop cap and the paragraph text in a document.
@@ -26472,8 +26820,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read the number of lines a drop cap spans in a document.
-     *
      * // Find out how many lines the drop cap of a paragraph drops down in a document.
      *
      * // Retrieve the line count that the drop cap of a paragraph occupies in a document.
@@ -26502,8 +26848,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Access the parent paragraph from which the drop cap was created in a document.
-     *
      * // Format the parent paragraph, such as its text color, in a document.
      *
      * // Get the parent paragraph and set its text color to red in a document.
@@ -26528,8 +26872,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read the type of a drop cap in a document.
-     *
      * // Check whether a drop cap is placed in the text or in the margin in a document.
      *
      * // Retrieve the current drop cap type from a paragraph drop cap in a document.
@@ -26559,8 +26901,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set the distance between a drop cap and the paragraph text in a document.
-     *
      * // Add spacing between a drop cap and the surrounding paragraph text in a document.
      *
      * // Increase the horizontal gap between the decorative initial letter and the paragraph text in a document.
@@ -26586,8 +26926,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set the font family of a drop cap letter in a document.
-     *
      * // Use a different font for the drop cap letter of a paragraph in a document.
      *
      * // Apply a specific font family to the decorative initial letter of a paragraph in a document.
@@ -26612,8 +26950,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set the number of lines a drop cap spans in a document.
-     *
      * // Control how many lines the drop cap of a paragraph drops down in a document.
      *
      * // Resize the decorative initial letter so that it occupies the specified number of text lines in a document.
@@ -26640,8 +26976,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Change the type of a drop cap between in-text and in-margin in a document.
-     *
      * // Move a drop cap from the text into the margin in a document.
      *
      * // Switch an existing in-text drop cap to an in-margin drop cap in a document.
@@ -26699,8 +27033,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read the color back from the fill of a shape in a document.
-     *
      * // How do I find out which color a shape is filled with in a document?
      *
      * // Inspect the color of a solid fill and tell it apart from a gradient, which has no single color, in a document.
@@ -26736,8 +27068,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read back the transparency of a shape's fill in a document.
-     *
      * // Find out how transparent a shape's fill is in a document.
      *
      * // Check the transparency that was applied to a shape's fill in a document.
@@ -26774,7 +27104,7 @@ export namespace Word {
      * let paragraph = doc.GetElement(0);
      *
      * // Solid fill
-     * let solidFill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
+     * let solidFill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let shape1 = Api.CreateShape("rect", 50 * 36000, 30 * 36000, solidFill, stroke);
      * paragraph.AddDrawing(shape1);
@@ -26783,8 +27113,8 @@ export namespace Word {
      * paragraph.AddLineBreak();
      *
      * // Gradient fill
-     * let gs1 = Api.CreateGradientStop(Api.CreateRGBColor(255, 213, 191), 0);
-     * let gs2 = Api.CreateGradientStop(Api.CreateRGBColor(255, 111, 61), 100000);
+     * let gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
+     * let gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
      * let gradientFill = Api.CreateLinearGradientFill([gs1, gs2], 5400000);
      * let shape2 = Api.CreateShape("rect", 50 * 36000, 30 * 36000, gradientFill, stroke);
      * paragraph.AddDrawing(shape2);
@@ -26812,8 +27142,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Make a shape's fill semi-transparent in a document.
-     *
      * // Adjust how see-through a shape's fill is in a document.
      *
      * // Fade a shape's solid fill so the content behind it shows through in a document.
@@ -27145,8 +27473,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Access the element that directly contains a form.
-     *
      * // The parent is the paragraph that directly contains the form.
      *
      * // Navigate from a text form up to its parent paragraph and make it bold.
@@ -27197,8 +27523,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Determine the index of a form within its parent element.
-     *
      * // The position is the form's index within its parent paragraph.
      *
      * // Read a form's position within its paragraph and report it back.
@@ -27931,9 +28255,10 @@ export namespace Word {
      *
      * @param width - The wrapper shape width measured in twentieths of a point (1/1440 of an inch).
      * @param height - The wrapper shape height measured in twentieths of a point (1/1440 of an inch).
-     * @param keepPosition - Save position on the page (it can be a little bit slow, because it runs the document
-     *   calculation).
-     * @default keepPosition = false
+     * @param keepPosition - Specifies whether to keep the form position on the page. If true, the position is kept (it can
+     *   be a little bit slow, because it runs the document calculation). If false, the form is moved to
+     *   the top left corner of the page. If not specified, the position is kept only if the document has
+     *   already been calculated, otherwise the form is moved to the top left corner of the page.
      *
      * @example
      * ```js
@@ -28547,16 +28872,23 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape1 = Api.CreateShape("rect", 60 * 36000, 60 * 36000, fill, stroke);
-     * let shape2 = Api.CreateShape("ellipse", 60 * 36000, 60 * 36000, fill, stroke);
+     * let shape1 = Api.CreateShape("rect", 40 * 36000, 40 * 36000, fill, stroke);
      * shape1.SetWrappingStyle("inFront");
+     * shape1.SetHorPosition("page", 30 * 36000);
+     * shape1.SetVerPosition("page", 40 * 36000);
+     * let shape2 = Api.CreateShape("ellipse", 40 * 36000, 40 * 36000, fill, stroke);
      * shape2.SetWrappingStyle("inFront");
+     * shape2.SetHorPosition("page", 90 * 36000);
+     * shape2.SetVerPosition("page", 40 * 36000);
      * let group = Api.CreateGroup([shape1, shape2]);
      * let paragraph = doc.GetElement(0);
      * paragraph.AddDrawing(group);
      *
      * let copyGroup = group.Copy();
      * paragraph.AddDrawing(copyGroup);
+     * copyGroup.SetWrappingStyle("inFront");
+     * copyGroup.SetHorPosition("page", 30 * 36000);
+     * copyGroup.SetVerPosition("page", 120 * 36000);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiGroup/Methods/Copy/
@@ -28624,6 +28956,27 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for getting the allow overlap state of a shape in a text document.
+     *
+     * // Create a shape, enable overlap and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetWrappingStyle("square");
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetAllowOverlap(true);
+     * let docContent = drawing.GetContent();
+     * let allowOverlap = drawing.GetAllowOverlap();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Allow overlap: " + allowOverlap);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetAllowOverlap/
      */
     GetAllowOverlap(): boolean;
@@ -28680,7 +29033,7 @@ export namespace Word {
      * let firstParagraph = doc.GetElement(0);
      *
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(100, 150, 200));
+     * const fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * const drawing = Api.CreateShape("rect", 100 * 36000, 20 * 36000, fill, stroke);
      * firstParagraph.AddDrawing(drawing);
      *
@@ -28701,6 +29054,25 @@ export namespace Word {
      * @returns The description of the current drawing, or null if not set.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Needed when reading the alternative text of a drawing.
+     *
+     * // Create a drawing, set its description, and read it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetDescription("My Drawing Description");
+     * let description = drawing.GetDescription();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing description: " + description);
+     * doc.AddElement(0, paragraph);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetDescription/
      */
     GetDescription(): string | null;
@@ -28709,6 +29081,26 @@ export namespace Word {
      * Gets the fill formatting properties from the current graphic object.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // GetFill returns the ApiFill applied to any graphic object, or null when the object has no fill.
+     *
+     * // Read back the fill type of a filled rectangle and write it into the document.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(96, 125, 139));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * let currentFill = drawing.GetFill();
+     * if (currentFill) {
+     * 	let resultParagraph = Api.CreateParagraph();
+     * 	resultParagraph.AddText("Drawing fill type: " + currentFill.GetType());
+     * 	doc.Push(resultParagraph);
+     * }
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetFill/
      */
@@ -28729,7 +29121,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
      * paragraph.AddDrawing(drawing);
@@ -28806,6 +29198,26 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // GetLine returns the ApiStroke applied to any graphic object, or null when no outline is set.
+     *
+     * // Read back the outline width of a drawing and write it into the document.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * let currentLine = drawing.GetLine();
+     * if (currentLine) {
+     * 	let resultParagraph = Api.CreateParagraph();
+     * 	resultParagraph.AddText("Drawing outline width (EMU): " + currentLine.GetWidth());
+     * 	doc.Push(resultParagraph);
+     * }
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetLine/
      */
     GetLine(): ApiStroke | null;
@@ -28814,6 +29226,26 @@ export namespace Word {
      * Returns whether the aspect ratio of the drawing is locked.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for getting the lock aspect ratio state of a shape in a text document.
+     *
+     * // Create a shape, lock its aspect ratio and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetLockAspect(true);
+     * paragraph.AddDrawing(drawing);
+     * let docContent = drawing.GetContent();
+     * let lockAspect = drawing.GetLockAspect();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Aspect ratio locked: " + lockAspect);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetLockAspect/
      */
@@ -29089,6 +29521,31 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Retrieve the shadow applied to one shape and apply the same shadow to another.
+     *
+     * // Set a shadow on the first shape, read it with GetShadow, and apply it to a second shape.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
+     * paragraph.AddDrawing(shape);
+     * shape.SetWrappingStyle("inFront");
+     * shape.SetHorPosition("page", 30 * 36000);
+     * shape.SetVerPosition("page", 30 * 36000);
+     * shape.SetShadow(Api.CreateShadow({ color: Api.RGB(0, 0, 0), transparency: 0.4, offsetX: 3, offsetY: 3 }));
+     * const shadow = shape.GetShadow();
+     * const shape2 = Api.CreateShape("ellipse", 100 * 36000, 50 * 36000, fill, stroke);
+     * paragraph.AddDrawing(shape2);
+     * shape2.SetWrappingStyle("inFront");
+     * shape2.SetHorPosition("page", 30 * 36000);
+     * shape2.SetVerPosition("page", 90 * 36000);
+     * shape2.SetShadow(shadow);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetShadow/
      */
     GetShadow(): ApiShadow | null;
@@ -29099,6 +29556,23 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Returns null for drawings that are not shapes, such as images or charts.
+     *
+     * // Add a shape with text, get its text range, then apply bold formatting to it.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.GetContent().GetElement(0).AddText("ONLYOFFICE Document Builder");
+     * const range = drawing.GetTextRange();
+     * range.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetTextRange/
      */
     GetTextRange(): ApiRange | null;
@@ -29108,6 +29582,25 @@ export namespace Word {
      *
      * @returns The title of the current drawing, or null if not set.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Needed when reading the alternative text title of a drawing.
+     *
+     * // Create a drawing, set its title, and read it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetTitle("My Drawing Title");
+     * let title = drawing.GetTitle();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing title: " + title);
+     * doc.AddElement(0, paragraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetTitle/
      */
@@ -29145,6 +29638,27 @@ export namespace Word {
      * Checks whether the drawing has an associated text body.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Returns true if the shape already contains a text body, false otherwise.
+     *
+     * // Add a shape, check HasTextContent, add text to the shape and check it again.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * const hasTextContentBefore = drawing.HasTextContent();
+     * drawing.GetContent().GetElement(0).AddText("Sample");
+     * const resultParagraph = Api.CreateParagraph();
+     * resultParagraph.AddText("Before adding text: HasTextContent() === " + hasTextContentBefore);
+     * resultParagraph.AddLineBreak();
+     * resultParagraph.AddText("After adding text: HasTextContent() === " + drawing.HasTextContent());
+     * doc.Push(resultParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/HasTextContent/
      */
@@ -29294,7 +29808,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I select a shape or group of shapes in a document?
+     * // Choose a single shape or build a multi-shape selection in a document.
      *
      * // Control which shapes are highlighted by combining replace and additive selection modes in a document.
      *
@@ -29336,6 +29850,27 @@ export namespace Word {
      * @param bOverlap - Specifies whether this drawing object can overlap other drawing objects.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for allowing a drawing to overlap other drawings in a text document.
+     *
+     * // Create a shape, enable overlap and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetWrappingStyle("square");
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetAllowOverlap(true);
+     * let docContent = drawing.GetContent();
+     * let allowOverlap = drawing.GetAllowOverlap();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Allow overlap: " + allowOverlap);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetAllowOverlap/
      */
     SetAllowOverlap(bOverlap: boolean): void;
@@ -29346,6 +29881,25 @@ export namespace Word {
      * @param description - The description to set for the current drawing.
      * @returns Returns true if the operation is successful, false otherwise.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for assigning the alternative text of a drawing.
+     *
+     * // Create a drawing and set its description.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetDescription("My Drawing Description");
+     * let description = drawing.GetDescription();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing description: " + description);
+     * doc.AddElement(0, paragraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetDescription/
      */
@@ -29451,6 +30005,21 @@ export namespace Word {
      * @param oFill - The fill type used to fill the graphic object.
      * @returns returns false if param is invalid or not supported for the current graphic object.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The SetFill method works for any graphic object, including images and groups, not only shapes.
+     *
+     * // Add a rectangle to a document and fill it with a solid blue-grey color.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, Api.CreateNoFill(), stroke);
+     * paragraph.AddDrawing(drawing);
+     * let fill = Api.CreateSolidFill(Api.RGB(96, 125, 139));
+     * drawing.SetFill(fill);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetFill/
      */
@@ -29628,7 +30197,7 @@ export namespace Word {
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The next blue shape is aligned next to the left margin horizontally by 10% percent.");
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
+     * fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
      * stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * drawing = Api.CreateShape("rect", 1908000, 1404000, fill, stroke);
      * drawing.SetDistances(457200, 457200, 457200, 0);
@@ -29649,6 +30218,22 @@ export namespace Word {
      * @returns returns false if param is invalid or not supported for the current graphic object.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // SetLine is the base method for the outline and works for any graphic object, not only shapes.
+     *
+     * // Add a rectangle to a document and give it a dark solid outline.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * let outline = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
+     * drawing.SetLine(outline);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetLine/
      */
     SetLine(stroke: ApiStroke): boolean;
@@ -29659,6 +30244,26 @@ export namespace Word {
      * @param bAspect - Specifies whether the aspect ratio of this drawing is locked.
      * @returns Returns `true` if the lock aspect was successfully set, otherwise returns `false`.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for locking the aspect ratio of a shape in a text document.
+     *
+     * // Create a shape, lock its aspect ratio and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetLockAspect(true);
+     * paragraph.AddDrawing(drawing);
+     * let docContent = drawing.GetContent();
+     * let lockAspect = drawing.GetLockAspect();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Aspect ratio locked: " + lockAspect);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetLockAspect/
      */
@@ -29780,8 +30385,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
-     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(65, 113, 156)));
+     * let fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
+     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.RGB(65, 113, 156)));
      * let drawing = Api.CreateShape("rect", 1 * 36000, 1 * 36000, fill, stroke);
      * drawing.SetWrappingStyle("inFront");
      * drawing.SetVerPosition("page", 50 * 36000);
@@ -29815,8 +30420,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 250, 0));
-     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(65, 113, 156)));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 250, 0));
+     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.RGB(65, 113, 156)));
      * let drawing = Api.CreateShape("rect", 1 * 36000, 1 * 36000, fill, stroke);
      * drawing.SetWrappingStyle("inFront");
      * drawing.SetVerPosition("page", 50 * 36000);
@@ -29873,6 +30478,24 @@ export namespace Word {
      * @returns returns false if the graphic object does not support shadow.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Give a shape a soft offset shadow so it appears lifted off the page.
+     *
+     * // Create a shape, build a shadow, and set it on the drawing with SetShadow.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * paragraph.AddDrawing(shape);
+     * shape.SetWrappingStyle("inFront");
+     * shape.SetHorPosition("page", 30 * 36000);
+     * shape.SetVerPosition("page", 30 * 36000);
+     * shape.SetShadow(Api.CreateShadow({ color: Api.RGB(64, 64, 64), transparency: 0.3, offsetX: 4, offsetY: 4 }));
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetShadow/
      */
     SetShadow(shadow: ApiShadow | null): boolean;
@@ -29918,6 +30541,25 @@ export namespace Word {
      * @param title - The title to set for the current drawing.
      * @returns Returns true if the operation is successful, false otherwise.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for assigning the alternative text title of a drawing.
+     *
+     * // Create a drawing and set its title.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetTitle("My Drawing Title");
+     * let title = drawing.GetTitle();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing title: " + title);
+     * doc.AddElement(0, paragraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetTitle/
      */
@@ -29995,7 +30637,7 @@ export namespace Word {
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The next blue shape is aligned vertically by 50% relative to the page.");
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
+     * fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
      * stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * drawing = Api.CreateShape("rect", 1908000, 1404000, fill, stroke);
      * drawing.SetDistances(457200, 457200, 457200, 0);
@@ -30117,32 +30759,38 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I ungroup shapes that were combined into a group in a document?
+     * // Keep the original group intact and split its copy into drawings to compare grouped and ungrouped side by side.
      *
-     * // Release a group so each shape can be moved or edited independently in a document.
+     * // Ungroup the copy so its drawings become individually editable next to the untouched original group.
      *
-     * let doc = Api.GetDocument();
-     * let paragraph = doc.GetElement(0);
-     * let fill1 = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * let fill2 = Api.CreateSolidFill(Api.RGB(111, 255, 61));
-     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape1 = Api.CreateShape("rect", 3212465, 963295, fill1, stroke);
-     * let shape2 = Api.CreateShape("rect", 1606232, 481647, fill2, stroke);
-     * shape1.SetWrappingStyle("inFront");
-     * shape2.SetWrappingStyle("inFront");
-     * shape2.SetHorPosition("page", 1606232);
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     *
+     * const fill1 = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const fill2 = Api.CreateSolidFill(Api.RGB(61, 155, 255));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     *
+     * const shape1 = Api.CreateShape("rect", 40 * 36000, 25 * 36000, fill1, stroke);
      * paragraph.AddDrawing(shape1);
+     * shape1.SetWrappingStyle("inFront");
+     * shape1.SetHorPosition("page", 20 * 36000);
+     * shape1.SetVerPosition("page", 20 * 36000);
+     *
+     * const shape2 = Api.CreateShape("ellipse", 40 * 36000, 25 * 36000, fill2, stroke);
      * paragraph.AddDrawing(shape2);
-     * let group = doc.GroupDrawings([shape1, shape2]);
-     * let docContent1 = shape1.GetContent();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Shapes are ungrouped");
-     * docContent1.AddElement(0, paragraph);
-     * let docContent2 = shape2.GetContent();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Shapes are ungrouped");
-     * docContent2.AddElement(0, paragraph);
-     * group.Ungroup();
+     * shape2.SetWrappingStyle("inFront");
+     * shape2.SetHorPosition("page", 20 * 36000);
+     * shape2.SetVerPosition("page", 55 * 36000);
+     *
+     * const group = doc.GroupDrawings([shape1, shape2]);
+     * if (group) {
+     * 	const copy = group.Copy();
+     * 	paragraph.AddDrawing(copy);
+     * 	copy.SetWrappingStyle("inFront");
+     * 	copy.SetHorPosition("page", 90 * 36000);
+     * 	copy.SetVerPosition("page", 20 * 36000);
+     * 	copy.Ungroup();
+     * }
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiGroup/Methods/Ungroup/
@@ -30156,7 +30804,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I deselect a single drawing without clearing the whole selection in a document?
+     * // Deselect a single drawing without clearing the whole selection in a document.
      *
      * // Fine-tune a multi-shape selection by excluding one specific shape in a document.
      *
@@ -30212,9 +30860,9 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let run = Api.CreateRun();
-     * run.AddText("ONLYOFFICE Document Builder");
+     * run.AddText("Visit ONLYOFFICE for developers");
      * paragraph.AddElement(run);
-     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com/docbuilder/basic");
+     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com");
      * let classType = hyperlink.GetClassType();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Class type: " + classType);
@@ -30236,8 +30884,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("ONLYOFFICE Document Builder");
-     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com/docbuilder/basic");
+     * paragraph.AddText("Visit ONLYOFFICE for developers");
+     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com");
      * let displayedText = hyperlink.GetDisplayedText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Displayed text: " + displayedText);
@@ -30262,12 +30910,12 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let run1 = Api.CreateRun();
-     * run1.AddText("Api Document Builder.");
+     * run1.AddText("Visit ONLYOFFICE");
      * paragraph.AddElement(run1, 0);
      * let run2 = Api.CreateRun();
-     * run2.AddText(" ONLYOFFICE for developers");
+     * run2.AddText(" for developers");
      * paragraph.AddElement(run2, 1);
-     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com/docbuilder/basic");
+     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com");
      * let element = hyperlink.GetElement(1);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Element text: " + element.GetText());
@@ -30290,12 +30938,12 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let run1 = Api.CreateRun();
-     * run1.AddText("Api Document Builder.");
+     * run1.AddText("Visit ONLYOFFICE");
      * paragraph.AddElement(run1, 0);
      * let run2 = Api.CreateRun();
-     * run2.AddText(" ONLYOFFICE for developers");
+     * run2.AddText(" for developers");
      * paragraph.AddElement(run2, 1);
-     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com/docbuilder/basic");
+     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com");
      * let elementsCount = hyperlink.GetElementsCount();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Number of elements in hyperlink: " + elementsCount);
@@ -30320,10 +30968,10 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let run = Api.CreateRun();
-     * run.AddText("ONLYOFFICE Document Builder");
+     * run.AddText("Visit ONLYOFFICE for developers");
      * paragraph.AddElement(run);
-     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com/docbuilder/basic");
-     * hyperlink.SetLink("https://api.onlyoffice.com/");
+     * let hyperlink = paragraph.AddHyperlink("https://www.onlyoffice.com");
+     * hyperlink.SetLink("https://api.onlyoffice.com");
      * let linkedText = hyperlink.GetLinkedText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Linked text: " + linkedText);
@@ -30343,8 +30991,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Access the element that directly contains a hyperlink.
-     *
      * // The parent is the paragraph that directly contains the hyperlink.
      *
      * // Navigate from a hyperlink up to its parent paragraph and make it bold.
@@ -30369,8 +31015,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Determine the index of a hyperlink within its parent element.
-     *
      * // The position is the hyperlink's index within its parent paragraph.
      *
      * // Read a hyperlink's position within its paragraph and report it back.
@@ -30403,8 +31047,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("Api Document Builder");
-     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com/docbuilder/basic");
+     * paragraph.AddText("Visit ONLYOFFICE for developers");
+     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com");
      * let range = hyperlink.GetRange(0, 2);
      * range.SetBold(true);
      * ```
@@ -30425,9 +31069,9 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let run = Api.CreateRun();
-     * run.AddText("ONLYOFFICE Document Builder");
+     * run.AddText("Visit ONLYOFFICE for developers");
      * paragraph.AddElement(run);
-     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com/docbuilder/basic");
+     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com");
      * hyperlink.SetScreenTipText("ONLYOFFICE for developers");
      * let screenTipText = hyperlink.GetScreenTipText();
      * paragraph = Api.CreateParagraph();
@@ -30500,12 +31144,12 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("Api Document Builder");
+     * paragraph.AddText("Visit ONLYOFFICE for developers");
      * paragraph.SetColor(Api.HexColor('#FF6F3D'));
      * let copyParagraph = paragraph.Copy();
      * doc.Push(copyParagraph);
-     * let hyperlink = paragraph.AddHyperlink("http://api.teamlab.info/docbuilder/basic");
-     * let copyHyperlink = copyParagraph.AddHyperlink("http://api.teamlab.info/docbuilder/basic");
+     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com");
+     * let copyHyperlink = copyParagraph.AddHyperlink("https://api.onlyoffice.com");
      * copyHyperlink.SetDefaultStyle();
      * ```
      *
@@ -30527,10 +31171,10 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let run = Api.CreateRun();
-     * run.AddText("ONLYOFFICE Document Builder");
+     * run.AddText("Visit ONLYOFFICE for developers");
      * paragraph.AddElement(run);
-     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com/docbuilder/basic");
-     * hyperlink.SetDisplayedText("Api ONLYOFFICE DocBuilder");
+     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com");
+     * hyperlink.SetDisplayedText("ONLYOFFICE API reference");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiHyperlink/Methods/SetDisplayedText/
@@ -30551,10 +31195,10 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let run = Api.CreateRun();
-     * run.AddText("ONLYOFFICE Document Builder");
+     * run.AddText("Visit ONLYOFFICE for developers");
      * paragraph.AddElement(run);
-     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com/docbuilder/basic");
-     * hyperlink.SetLink("https://api.onlyoffice.com/");
+     * let hyperlink = paragraph.AddHyperlink("https://www.onlyoffice.com");
+     * hyperlink.SetLink("https://api.onlyoffice.com");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiHyperlink/Methods/SetLink/
@@ -30575,9 +31219,9 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let run = Api.CreateRun();
-     * run.AddText("ONLYOFFICE Document Builder");
+     * run.AddText("Visit ONLYOFFICE for developers");
      * paragraph.AddElement(run);
-     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com/docbuilder/basic");
+     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com");
      * hyperlink.SetScreenTipText("ONLYOFFICE for developers");
      * let screenTipText = hyperlink.GetScreenTipText();
      * paragraph = Api.CreateParagraph();
@@ -30733,6 +31377,27 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for getting the allow overlap state of a shape in a text document.
+     *
+     * // Create a shape, enable overlap and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetWrappingStyle("square");
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetAllowOverlap(true);
+     * let docContent = drawing.GetContent();
+     * let allowOverlap = drawing.GetAllowOverlap();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Allow overlap: " + allowOverlap);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetAllowOverlap/
      */
     GetAllowOverlap(): boolean;
@@ -30776,7 +31441,7 @@ export namespace Word {
      * let firstParagraph = doc.GetElement(0);
      *
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(100, 150, 200));
+     * const fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * const drawing = Api.CreateShape("rect", 100 * 36000, 20 * 36000, fill, stroke);
      * firstParagraph.AddDrawing(drawing);
      *
@@ -30797,6 +31462,25 @@ export namespace Word {
      * @returns The description of the current drawing, or null if not set.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Needed when reading the alternative text of a drawing.
+     *
+     * // Create a drawing, set its description, and read it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetDescription("My Drawing Description");
+     * let description = drawing.GetDescription();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing description: " + description);
+     * doc.AddElement(0, paragraph);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetDescription/
      */
     GetDescription(): string | null;
@@ -30805,6 +31489,26 @@ export namespace Word {
      * Gets the fill formatting properties from the current graphic object.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // GetFill returns the ApiFill applied to any graphic object, or null when the object has no fill.
+     *
+     * // Read back the fill type of a filled rectangle and write it into the document.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(96, 125, 139));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * let currentFill = drawing.GetFill();
+     * if (currentFill) {
+     * 	let resultParagraph = Api.CreateParagraph();
+     * 	resultParagraph.AddText("Drawing fill type: " + currentFill.GetType());
+     * 	doc.Push(resultParagraph);
+     * }
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetFill/
      */
@@ -30825,7 +31529,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
      * paragraph.AddDrawing(drawing);
@@ -30902,6 +31606,26 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // GetLine returns the ApiStroke applied to any graphic object, or null when no outline is set.
+     *
+     * // Read back the outline width of a drawing and write it into the document.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * let currentLine = drawing.GetLine();
+     * if (currentLine) {
+     * 	let resultParagraph = Api.CreateParagraph();
+     * 	resultParagraph.AddText("Drawing outline width (EMU): " + currentLine.GetWidth());
+     * 	doc.Push(resultParagraph);
+     * }
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetLine/
      */
     GetLine(): ApiStroke | null;
@@ -30910,6 +31634,26 @@ export namespace Word {
      * Returns whether the aspect ratio of the drawing is locked.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for getting the lock aspect ratio state of a shape in a text document.
+     *
+     * // Create a shape, lock its aspect ratio and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetLockAspect(true);
+     * paragraph.AddDrawing(drawing);
+     * let docContent = drawing.GetContent();
+     * let lockAspect = drawing.GetLockAspect();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Aspect ratio locked: " + lockAspect);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetLockAspect/
      */
@@ -31259,6 +32003,31 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Retrieve the shadow applied to one shape and apply the same shadow to another.
+     *
+     * // Set a shadow on the first shape, read it with GetShadow, and apply it to a second shape.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
+     * paragraph.AddDrawing(shape);
+     * shape.SetWrappingStyle("inFront");
+     * shape.SetHorPosition("page", 30 * 36000);
+     * shape.SetVerPosition("page", 30 * 36000);
+     * shape.SetShadow(Api.CreateShadow({ color: Api.RGB(0, 0, 0), transparency: 0.4, offsetX: 3, offsetY: 3 }));
+     * const shadow = shape.GetShadow();
+     * const shape2 = Api.CreateShape("ellipse", 100 * 36000, 50 * 36000, fill, stroke);
+     * paragraph.AddDrawing(shape2);
+     * shape2.SetWrappingStyle("inFront");
+     * shape2.SetHorPosition("page", 30 * 36000);
+     * shape2.SetVerPosition("page", 90 * 36000);
+     * shape2.SetShadow(shadow);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetShadow/
      */
     GetShadow(): ApiShadow | null;
@@ -31269,6 +32038,23 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Returns null for drawings that are not shapes, such as images or charts.
+     *
+     * // Add a shape with text, get its text range, then apply bold formatting to it.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.GetContent().GetElement(0).AddText("ONLYOFFICE Document Builder");
+     * const range = drawing.GetTextRange();
+     * range.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetTextRange/
      */
     GetTextRange(): ApiRange | null;
@@ -31278,6 +32064,25 @@ export namespace Word {
      *
      * @returns The title of the current drawing, or null if not set.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Needed when reading the alternative text title of a drawing.
+     *
+     * // Create a drawing, set its title, and read it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetTitle("My Drawing Title");
+     * let title = drawing.GetTitle();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing title: " + title);
+     * doc.AddElement(0, paragraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetTitle/
      */
@@ -31315,6 +32120,27 @@ export namespace Word {
      * Checks whether the drawing has an associated text body.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Returns true if the shape already contains a text body, false otherwise.
+     *
+     * // Add a shape, check HasTextContent, add text to the shape and check it again.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * const hasTextContentBefore = drawing.HasTextContent();
+     * drawing.GetContent().GetElement(0).AddText("Sample");
+     * const resultParagraph = Api.CreateParagraph();
+     * resultParagraph.AddText("Before adding text: HasTextContent() === " + hasTextContentBefore);
+     * resultParagraph.AddLineBreak();
+     * resultParagraph.AddText("After adding text: HasTextContent() === " + drawing.HasTextContent());
+     * doc.Push(resultParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/HasTextContent/
      */
@@ -31464,7 +32290,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I select a shape or group of shapes in a document?
+     * // Choose a single shape or build a multi-shape selection in a document.
      *
      * // Control which shapes are highlighted by combining replace and additive selection modes in a document.
      *
@@ -31506,6 +32332,27 @@ export namespace Word {
      * @param bOverlap - Specifies whether this drawing object can overlap other drawing objects.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for allowing a drawing to overlap other drawings in a text document.
+     *
+     * // Create a shape, enable overlap and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetWrappingStyle("square");
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetAllowOverlap(true);
+     * let docContent = drawing.GetContent();
+     * let allowOverlap = drawing.GetAllowOverlap();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Allow overlap: " + allowOverlap);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetAllowOverlap/
      */
     SetAllowOverlap(bOverlap: boolean): void;
@@ -31516,6 +32363,25 @@ export namespace Word {
      * @param description - The description to set for the current drawing.
      * @returns Returns true if the operation is successful, false otherwise.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for assigning the alternative text of a drawing.
+     *
+     * // Create a drawing and set its description.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetDescription("My Drawing Description");
+     * let description = drawing.GetDescription();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing description: " + description);
+     * doc.AddElement(0, paragraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetDescription/
      */
@@ -31621,6 +32487,21 @@ export namespace Word {
      * @param oFill - The fill type used to fill the graphic object.
      * @returns returns false if param is invalid or not supported for the current graphic object.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The SetFill method works for any graphic object, including images and groups, not only shapes.
+     *
+     * // Add a rectangle to a document and fill it with a solid blue-grey color.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, Api.CreateNoFill(), stroke);
+     * paragraph.AddDrawing(drawing);
+     * let fill = Api.CreateSolidFill(Api.RGB(96, 125, 139));
+     * drawing.SetFill(fill);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetFill/
      */
@@ -31798,7 +32679,7 @@ export namespace Word {
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The next blue shape is aligned next to the left margin horizontally by 10% percent.");
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
+     * fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
      * stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * drawing = Api.CreateShape("rect", 1908000, 1404000, fill, stroke);
      * drawing.SetDistances(457200, 457200, 457200, 0);
@@ -31819,6 +32700,22 @@ export namespace Word {
      * @returns returns false if param is invalid or not supported for the current graphic object.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // SetLine is the base method for the outline and works for any graphic object, not only shapes.
+     *
+     * // Add a rectangle to a document and give it a dark solid outline.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * let outline = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
+     * drawing.SetLine(outline);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetLine/
      */
     SetLine(stroke: ApiStroke): boolean;
@@ -31829,6 +32726,26 @@ export namespace Word {
      * @param bAspect - Specifies whether the aspect ratio of this drawing is locked.
      * @returns Returns `true` if the lock aspect was successfully set, otherwise returns `false`.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for locking the aspect ratio of a shape in a text document.
+     *
+     * // Create a shape, lock its aspect ratio and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetLockAspect(true);
+     * paragraph.AddDrawing(drawing);
+     * let docContent = drawing.GetContent();
+     * let lockAspect = drawing.GetLockAspect();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Aspect ratio locked: " + lockAspect);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetLockAspect/
      */
@@ -31950,8 +32867,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
-     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(65, 113, 156)));
+     * let fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
+     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.RGB(65, 113, 156)));
      * let drawing = Api.CreateShape("rect", 1 * 36000, 1 * 36000, fill, stroke);
      * drawing.SetWrappingStyle("inFront");
      * drawing.SetVerPosition("page", 50 * 36000);
@@ -31985,8 +32902,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 250, 0));
-     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(65, 113, 156)));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 250, 0));
+     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.RGB(65, 113, 156)));
      * let drawing = Api.CreateShape("rect", 1 * 36000, 1 * 36000, fill, stroke);
      * drawing.SetWrappingStyle("inFront");
      * drawing.SetVerPosition("page", 50 * 36000);
@@ -32043,6 +32960,24 @@ export namespace Word {
      * @returns returns false if the graphic object does not support shadow.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Give a shape a soft offset shadow so it appears lifted off the page.
+     *
+     * // Create a shape, build a shadow, and set it on the drawing with SetShadow.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * paragraph.AddDrawing(shape);
+     * shape.SetWrappingStyle("inFront");
+     * shape.SetHorPosition("page", 30 * 36000);
+     * shape.SetVerPosition("page", 30 * 36000);
+     * shape.SetShadow(Api.CreateShadow({ color: Api.RGB(64, 64, 64), transparency: 0.3, offsetX: 4, offsetY: 4 }));
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetShadow/
      */
     SetShadow(shadow: ApiShadow | null): boolean;
@@ -32088,6 +33023,25 @@ export namespace Word {
      * @param title - The title to set for the current drawing.
      * @returns Returns true if the operation is successful, false otherwise.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for assigning the alternative text title of a drawing.
+     *
+     * // Create a drawing and set its title.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetTitle("My Drawing Title");
+     * let title = drawing.GetTitle();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing title: " + title);
+     * doc.AddElement(0, paragraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetTitle/
      */
@@ -32165,7 +33119,7 @@ export namespace Word {
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The next blue shape is aligned vertically by 50% relative to the page.");
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
+     * fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
      * stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * drawing = Api.CreateShape("rect", 1908000, 1404000, fill, stroke);
      * drawing.SetDistances(457200, 457200, 457200, 0);
@@ -32285,7 +33239,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I deselect a single drawing without clearing the whole selection in a document?
+     * // Deselect a single drawing without clearing the whole selection in a document.
      *
      * // Fine-tune a multi-shape selection by excluding one specific shape in a document.
      *
@@ -32674,7 +33628,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the data binding of an inline content control in a document?
+     * // Get the data binding of an inline content control in a document.
      *
      * // Inspect the XML store reference linked to a content control to confirm its data source in a document.
      *
@@ -32713,7 +33667,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I retrieve the XML-mapped data from an inline content control in a document?
+     * // Retrieve the XML-mapped data from an inline content control in a document.
      *
      * // Output the raw control value to verify what would be written to a bound XML store in a document.
      *
@@ -32825,8 +33779,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Determine the index of an element inside an inline content control.
-     *
      * // The index reflects the position of a run within the inline content control.
      *
      * // Locate a run placed inside an inline content control and report its index.
@@ -33013,8 +33965,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Access the element that directly contains an inline content control.
-     *
      * // The parent is the paragraph that directly contains the inline content control.
      *
      * // Navigate from an inline content control up to its parent paragraph and make it bold.
@@ -33142,7 +34092,7 @@ export namespace Word {
      * let cell = table.GetRow(0).GetCell(0);
      * cell.AddElement(0, paragraph);
      * let parentTableCell = inlineLvlSdt.GetParentTableCell();
-     * parentTableCell.SetShd("clear", Api.HexColor('#FF6F3D'));
+     * parentTableCell.SetShd(Api.CreateShd("clear", Api.HexColor('#FF6F3D')));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiInlineLvlSdt/Methods/GetParentTableCell/
@@ -33181,8 +34131,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Determine the index of an inline content control within its parent.
-     *
      * // The position is the inline content control's index within its parent paragraph.
      *
      * // Read an inline content control's position within its paragraph and report it.
@@ -33825,7 +34773,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I link an inline content control to an XML data source in a document?
+     * // Link an inline content control to an XML data source in a document.
      *
      * // Populate a content control automatically from structured XML stored inside the document.
      *
@@ -34014,7 +34962,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let contentControl = doc.AddPictureContentControl();
-     * contentControl.SetPicture('https://upload.wikimedia.org/wikipedia/commons/e/eb/Ash_Tree_-_geograph.org.uk_-_590710.jpg');
+     * contentControl.SetPicture('https://static.onlyoffice.com/assets/docs/samples/img/presentation_sky.png');
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiInlineLvlSdt/Methods/SetPicture/
@@ -34161,7 +35109,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I sync an inline content control with changed XML data in a document?
+     * // Sync an inline content control with changed XML data in a document.
      *
      * // Bind a content control to an XML node so that edits to the XML are reflected automatically in a document.
      *
@@ -34210,8 +35158,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Identify the object type of a math equation in a document.
-     *
      * // Find out what kind of object a formula is in a document.
      *
      * // Confirm the category a math equation belongs to in a document.
@@ -34239,8 +35185,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Access the element that directly contains a math equation.
-     *
      * // The parent is the paragraph that directly contains the math equation.
      *
      * // Navigate from a math equation up to its parent paragraph and make it italic.
@@ -34266,8 +35210,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Determine the index of a math equation within its parent element.
-     *
      * // The position is the math equation's index within its parent paragraph.
      *
      * // Read a math equation's position within its paragraph and report it back.
@@ -34295,8 +35237,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read the text representation of a math equation, either as unicode linear text or as LaTeX, in a document.
-     *
      * // Get the formula of an equation back as plain text or as LaTeX in a document.
      *
      * // Build a fraction equation, then read it back both as unicode text and as LaTeX.
@@ -34659,7 +35599,7 @@ export namespace Word {
      *     const headingLvlStyle = doc.CreateStyle("Heading " + (nLvl + 1));
      *     const textPr = headingLvlStyle.GetTextPr();
      *     textPr.SetBold(true);
-     *     textPr.SetColor(nLvl*125, 0, 0, false);
+     *     textPr.SetColor(Api.RGB(nLvl*125, 0, 0));
      *     headings.push(headingLvlStyle);
      * }
      *
@@ -34996,6 +35936,27 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for getting the allow overlap state of a shape in a text document.
+     *
+     * // Create a shape, enable overlap and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetWrappingStyle("square");
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetAllowOverlap(true);
+     * let docContent = drawing.GetContent();
+     * let allowOverlap = drawing.GetAllowOverlap();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Allow overlap: " + allowOverlap);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetAllowOverlap/
      */
     GetAllowOverlap(): boolean;
@@ -35069,7 +36030,7 @@ export namespace Word {
      * let firstParagraph = doc.GetElement(0);
      *
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(100, 150, 200));
+     * const fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * const drawing = Api.CreateShape("rect", 100 * 36000, 20 * 36000, fill, stroke);
      * firstParagraph.AddDrawing(drawing);
      *
@@ -35118,6 +36079,25 @@ export namespace Word {
      * @returns The description of the current drawing, or null if not set.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Needed when reading the alternative text of a drawing.
+     *
+     * // Create a drawing, set its description, and read it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetDescription("My Drawing Description");
+     * let description = drawing.GetDescription();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing description: " + description);
+     * doc.AddElement(0, paragraph);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetDescription/
      */
     GetDescription(): string | null;
@@ -35126,6 +36106,26 @@ export namespace Word {
      * Gets the fill formatting properties from the current graphic object.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // GetFill returns the ApiFill applied to any graphic object, or null when the object has no fill.
+     *
+     * // Read back the fill type of a filled rectangle and write it into the document.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(96, 125, 139));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * let currentFill = drawing.GetFill();
+     * if (currentFill) {
+     * 	let resultParagraph = Api.CreateParagraph();
+     * 	resultParagraph.AddText("Drawing fill type: " + currentFill.GetType());
+     * 	doc.Push(resultParagraph);
+     * }
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetFill/
      */
@@ -35146,7 +36146,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
      * paragraph.AddDrawing(drawing);
@@ -35223,6 +36223,26 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // GetLine returns the ApiStroke applied to any graphic object, or null when no outline is set.
+     *
+     * // Read back the outline width of a drawing and write it into the document.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * let currentLine = drawing.GetLine();
+     * if (currentLine) {
+     * 	let resultParagraph = Api.CreateParagraph();
+     * 	resultParagraph.AddText("Drawing outline width (EMU): " + currentLine.GetWidth());
+     * 	doc.Push(resultParagraph);
+     * }
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetLine/
      */
     GetLine(): ApiStroke | null;
@@ -35231,6 +36251,26 @@ export namespace Word {
      * Returns whether the aspect ratio of the drawing is locked.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for getting the lock aspect ratio state of a shape in a text document.
+     *
+     * // Create a shape, lock its aspect ratio and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetLockAspect(true);
+     * paragraph.AddDrawing(drawing);
+     * let docContent = drawing.GetContent();
+     * let lockAspect = drawing.GetLockAspect();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Aspect ratio locked: " + lockAspect);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetLockAspect/
      */
@@ -35506,6 +36546,31 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Retrieve the shadow applied to one shape and apply the same shadow to another.
+     *
+     * // Set a shadow on the first shape, read it with GetShadow, and apply it to a second shape.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
+     * paragraph.AddDrawing(shape);
+     * shape.SetWrappingStyle("inFront");
+     * shape.SetHorPosition("page", 30 * 36000);
+     * shape.SetVerPosition("page", 30 * 36000);
+     * shape.SetShadow(Api.CreateShadow({ color: Api.RGB(0, 0, 0), transparency: 0.4, offsetX: 3, offsetY: 3 }));
+     * const shadow = shape.GetShadow();
+     * const shape2 = Api.CreateShape("ellipse", 100 * 36000, 50 * 36000, fill, stroke);
+     * paragraph.AddDrawing(shape2);
+     * shape2.SetWrappingStyle("inFront");
+     * shape2.SetHorPosition("page", 30 * 36000);
+     * shape2.SetVerPosition("page", 90 * 36000);
+     * shape2.SetShadow(shadow);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetShadow/
      */
     GetShadow(): ApiShadow | null;
@@ -35516,6 +36581,23 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Returns null for drawings that are not shapes, such as images or charts.
+     *
+     * // Add a shape with text, get its text range, then apply bold formatting to it.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.GetContent().GetElement(0).AddText("ONLYOFFICE Document Builder");
+     * const range = drawing.GetTextRange();
+     * range.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetTextRange/
      */
     GetTextRange(): ApiRange | null;
@@ -35525,6 +36607,25 @@ export namespace Word {
      *
      * @returns The title of the current drawing, or null if not set.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Needed when reading the alternative text title of a drawing.
+     *
+     * // Create a drawing, set its title, and read it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetTitle("My Drawing Title");
+     * let title = drawing.GetTitle();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing title: " + title);
+     * doc.AddElement(0, paragraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetTitle/
      */
@@ -35562,6 +36663,27 @@ export namespace Word {
      * Checks whether the drawing has an associated text body.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Returns true if the shape already contains a text body, false otherwise.
+     *
+     * // Add a shape, check HasTextContent, add text to the shape and check it again.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * const hasTextContentBefore = drawing.HasTextContent();
+     * drawing.GetContent().GetElement(0).AddText("Sample");
+     * const resultParagraph = Api.CreateParagraph();
+     * resultParagraph.AddText("Before adding text: HasTextContent() === " + hasTextContentBefore);
+     * resultParagraph.AddLineBreak();
+     * resultParagraph.AddText("After adding text: HasTextContent() === " + drawing.HasTextContent());
+     * doc.Push(resultParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/HasTextContent/
      */
@@ -35711,7 +36833,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I select a shape or group of shapes in a document?
+     * // Choose a single shape or build a multi-shape selection in a document.
      *
      * // Control which shapes are highlighted by combining replace and additive selection modes in a document.
      *
@@ -35752,6 +36874,27 @@ export namespace Word {
      *
      * @param bOverlap - Specifies whether this drawing object can overlap other drawing objects.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for allowing a drawing to overlap other drawings in a text document.
+     *
+     * // Create a shape, enable overlap and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetWrappingStyle("square");
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetAllowOverlap(true);
+     * let docContent = drawing.GetContent();
+     * let allowOverlap = drawing.GetAllowOverlap();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Allow overlap: " + allowOverlap);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetAllowOverlap/
      */
@@ -35817,6 +36960,25 @@ export namespace Word {
      * @param description - The description to set for the current drawing.
      * @returns Returns true if the operation is successful, false otherwise.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for assigning the alternative text of a drawing.
+     *
+     * // Create a drawing and set its description.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetDescription("My Drawing Description");
+     * let description = drawing.GetDescription();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing description: " + description);
+     * doc.AddElement(0, paragraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetDescription/
      */
@@ -35922,6 +37084,21 @@ export namespace Word {
      * @param oFill - The fill type used to fill the graphic object.
      * @returns returns false if param is invalid or not supported for the current graphic object.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The SetFill method works for any graphic object, including images and groups, not only shapes.
+     *
+     * // Add a rectangle to a document and fill it with a solid blue-grey color.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, Api.CreateNoFill(), stroke);
+     * paragraph.AddDrawing(drawing);
+     * let fill = Api.CreateSolidFill(Api.RGB(96, 125, 139));
+     * drawing.SetFill(fill);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetFill/
      */
@@ -36099,7 +37276,7 @@ export namespace Word {
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The next blue shape is aligned next to the left margin horizontally by 10% percent.");
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
+     * fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
      * stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * drawing = Api.CreateShape("rect", 1908000, 1404000, fill, stroke);
      * drawing.SetDistances(457200, 457200, 457200, 0);
@@ -36120,6 +37297,22 @@ export namespace Word {
      * @returns returns false if param is invalid or not supported for the current graphic object.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // SetLine is the base method for the outline and works for any graphic object, not only shapes.
+     *
+     * // Add a rectangle to a document and give it a dark solid outline.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * let outline = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
+     * drawing.SetLine(outline);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetLine/
      */
     SetLine(stroke: ApiStroke): boolean;
@@ -36130,6 +37323,26 @@ export namespace Word {
      * @param bAspect - Specifies whether the aspect ratio of this drawing is locked.
      * @returns Returns `true` if the lock aspect was successfully set, otherwise returns `false`.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for locking the aspect ratio of a shape in a text document.
+     *
+     * // Create a shape, lock its aspect ratio and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetLockAspect(true);
+     * paragraph.AddDrawing(drawing);
+     * let docContent = drawing.GetContent();
+     * let lockAspect = drawing.GetLockAspect();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Aspect ratio locked: " + lockAspect);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetLockAspect/
      */
@@ -36251,8 +37464,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
-     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(65, 113, 156)));
+     * let fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
+     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.RGB(65, 113, 156)));
      * let drawing = Api.CreateShape("rect", 1 * 36000, 1 * 36000, fill, stroke);
      * drawing.SetWrappingStyle("inFront");
      * drawing.SetVerPosition("page", 50 * 36000);
@@ -36286,8 +37499,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 250, 0));
-     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(65, 113, 156)));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 250, 0));
+     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.RGB(65, 113, 156)));
      * let drawing = Api.CreateShape("rect", 1 * 36000, 1 * 36000, fill, stroke);
      * drawing.SetWrappingStyle("inFront");
      * drawing.SetVerPosition("page", 50 * 36000);
@@ -36344,6 +37557,24 @@ export namespace Word {
      * @returns returns false if the graphic object does not support shadow.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Give a shape a soft offset shadow so it appears lifted off the page.
+     *
+     * // Create a shape, build a shadow, and set it on the drawing with SetShadow.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * paragraph.AddDrawing(shape);
+     * shape.SetWrappingStyle("inFront");
+     * shape.SetHorPosition("page", 30 * 36000);
+     * shape.SetVerPosition("page", 30 * 36000);
+     * shape.SetShadow(Api.CreateShadow({ color: Api.RGB(64, 64, 64), transparency: 0.3, offsetX: 4, offsetY: 4 }));
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetShadow/
      */
     SetShadow(shadow: ApiShadow | null): boolean;
@@ -36389,6 +37620,25 @@ export namespace Word {
      * @param title - The title to set for the current drawing.
      * @returns Returns true if the operation is successful, false otherwise.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for assigning the alternative text title of a drawing.
+     *
+     * // Create a drawing and set its title.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetTitle("My Drawing Title");
+     * let title = drawing.GetTitle();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing title: " + title);
+     * doc.AddElement(0, paragraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetTitle/
      */
@@ -36466,7 +37716,7 @@ export namespace Word {
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The next blue shape is aligned vertically by 50% relative to the page.");
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
+     * fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
      * stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * drawing = Api.CreateShape("rect", 1908000, 1404000, fill, stroke);
      * drawing.SetDistances(457200, 457200, 457200, 0);
@@ -36586,7 +37836,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I deselect a single drawing without clearing the whole selection in a document?
+     * // Deselect a single drawing without clearing the whole selection in a document.
      *
      * // Fine-tune a multi-shape selection by excluding one specific shape in a document.
      *
@@ -36645,7 +37895,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let myStyle = doc.CreateStyle("My document style");
      * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetBetweenBorder("single", 24, 0, 255, 111, 61);
+     * paraPr.SetBetweenBorder("single", 24, 0, Api.Color(255, 111, 61));
      * let border = paraPr.GetBetweenBorder();
      * let paragraph = doc.GetElement(0);
      * paragraph.SetStyle(myStyle);
@@ -36675,7 +37925,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetBottomBorder("single", 24, 0, 255, 111, 61);
+     * paraPr.SetBottomBorder("single", 24, 0, Api.Color(255, 111, 61));
      * paragraph.AddText("This is a paragraph with a bottom border.");
      * let border = paraPr.GetBottomBorder();
      * let paragraph2 = Api.CreateParagraph();
@@ -36699,7 +37949,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let myStyle = doc.CreateStyle("My document style");
      * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetLeftBorder("single", 24, 0, 255, 111, 61);
+     * paraPr.SetLeftBorder("single", 24, 0, Api.Color(255, 111, 61));
      * let paragraph = doc.GetElement(0);
      * paragraph.SetStyle(myStyle);
      * paragraph.AddText("This is the first paragraph. ");
@@ -36933,7 +38183,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetLeftBorder("single", 24, 0, 255, 111, 61);
+     * paraPr.SetLeftBorder("single", 24, 0, Api.Color(255, 111, 61));
      * paragraph.AddText("This is a paragraph with a left border.");
      * let border = paraPr.GetLeftBorder();
      * let paragraph2 = Api.CreateParagraph();
@@ -37045,7 +38295,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetRightBorder("single", 24, 0, 255, 111, 61);
+     * paraPr.SetRightBorder("single", 24, 0, Api.Color(255, 111, 61));
      * paragraph.AddText("This is a paragraph with a right border.");
      * let border = paraPr.GetRightBorder();
      * let paragraph2 = Api.CreateParagraph();
@@ -37071,14 +38321,14 @@ export namespace Word {
      * paragraph.AddText('This is the first paragraph with a custom shading applied.');
      *
      * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetShd('clear', Api.HexColor('#ff6f3d'));
+     * paraPr.SetShd(Api.CreateShd('clear', Api.HexColor('#ff6f3d')));
      *
      * let shd = paraPr.GetShd();
      *
      * let paragraph2 = Api.CreateParagraph();
      * paragraph2.AddText('This is the second paragraph. The shading from the first paragraph is applied here.');
      * let paraPr2 = paragraph2.GetParaPr();
-     * paraPr2.SetShd(shd.Type, shd.Color);
+     * paraPr2.SetShd(shd);
      * doc.Push(paragraph2);
      * ```
      *
@@ -37275,7 +38525,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetTopBorder("single", 24, 0, 255, 111, 61);
+     * paraPr.SetTopBorder("single", 24, 0, Api.Color(255, 111, 61));
      * paragraph.AddText("This is a paragraph with a top border.");
      * let border = paraPr.GetTopBorder();
      * let paragraph2 = Api.CreateParagraph();
@@ -37334,7 +38584,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let myStyle = doc.CreateStyle("My document style");
      * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetBetweenBorder("single", 24, 0, 255, 111, 61);
+     * paraPr.SetBetweenBorder("single", 24, 0, Api.Color(255, 111, 61));
      * let paragraph = doc.GetElement(0);
      * paragraph.SetStyle(myStyle);
      * paragraph.AddText("This is the first paragraph. ");
@@ -37381,7 +38631,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let myStyle = doc.CreateStyle("My document style");
      * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetBottomBorder("single", 24, 0, 255, 111, 61);
+     * paraPr.SetBottomBorder("single", 24, 0, Api.Color(255, 111, 61));
      * let paragraph = doc.GetElement(0);
      * paragraph.SetStyle(myStyle);
      * paragraph.AddText("This is the first paragraph. ");
@@ -37696,7 +38946,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let myStyle = doc.CreateStyle("My document style");
      * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetLeftBorder("single", 24, 0, 255, 111, 61);
+     * paraPr.SetLeftBorder("single", 24, 0, Api.Color(255, 111, 61));
      * let paragraph = doc.GetElement(0);
      * paragraph.SetStyle(myStyle);
      * paragraph.AddText("This is the first paragraph. ");
@@ -37829,7 +39079,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let myStyle = doc.CreateStyle("My document style");
      * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetRightBorder("single", 24, 0, 255, 111, 61);
+     * paraPr.SetRightBorder("single", 24, 0, Api.Color(255, 111, 61));
      * let paragraph = doc.GetElement(0);
      * paragraph.SetStyle(myStyle);
      * paragraph.AddText("This is the first paragraph. ");
@@ -37856,7 +39106,7 @@ export namespace Word {
      *
      * let myStyle = doc.CreateStyle('My document style');
      * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetShd('clear', Api.RGB(255, 111, 61));
+     * paraPr.SetShd(Api.CreateShd('clear', Api.RGB(255, 111, 61)));
      *
      * let paragraph = doc.GetElement(0);
      * paragraph.AddText('This is an example of setting a shading to a paragraph.');
@@ -38093,7 +39343,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let myStyle = doc.CreateStyle("My document style");
      * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetTopBorder("single", 24, 0, 255, 111, 61);
+     * paraPr.SetTopBorder("single", 24, 0, Api.Color(255, 111, 61));
      * let paragraph = doc.GetElement(0);
      * paragraph.SetStyle(myStyle);
      * paragraph.AddText("This is the first paragraph. ");
@@ -38157,7 +39407,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let myStyle = doc.CreateStyle("My document style");
      * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetLeftBorder("single", 24, 0, 0, 255, 0);
+     * paraPr.SetLeftBorder("single", 24, 0, Api.Color(0, 255, 0));
      * let json = paraPr.ToJSON(true);
      * let paraPrFromJSON = Api.FromJSON(json);
      * let type = paraPrFromJSON.GetClassType();
@@ -38366,7 +39616,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart = Api.CreateChart("bar3D", [
+     * let chart = Api.CreateChart("3DColumnClustered", [
      *     [200, 240, 280],
      *     [250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -38374,11 +39624,11 @@ export namespace Word {
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart);
      * ```
      *
@@ -38538,9 +39788,9 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let run = Api.CreateRun();
-     * run.AddText("ONLYOFFICE Document Builder");
+     * run.AddText("Visit ONLYOFFICE for developers");
      * paragraph.AddElement(run);
-     * paragraph.AddHyperlink("https://api.onlyoffice.com/docbuilder/basic", "docbuilder");
+     * paragraph.AddHyperlink("https://api.onlyoffice.com", "docbuilder");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiParagraph/Methods/AddHyperlink/
@@ -38839,7 +40089,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let chart1 = Api.CreateChart("bar3D", [
+     * let chart1 = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -38848,7 +40098,7 @@ export namespace Word {
      * chart1.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart1.SetSeriesFill(fill, 1, false);
-     * let chart2 = Api.CreateChart("bar3D", [
+     * let chart2 = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -38856,7 +40106,7 @@ export namespace Word {
      * chart2.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart2.SetSeriesFill(fill, 1, false);
-     * chart2.SetTitle("Financial Overview", 13);
+     * chart2.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(chart2);
      * let charts = paragraph.GetAllCharts();
      * let stroke = Api.CreateStroke(1 * 150, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
@@ -38912,7 +40162,7 @@ export namespace Word {
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let drawing1 = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
      * paragraph.AddDrawing(drawing1);
-     * let drawing2 = Api.CreateChart("bar3D", [
+     * let drawing2 = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -38920,11 +40170,11 @@ export namespace Word {
      * drawing2.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * drawing2.SetSeriesFill(fill, 1, false);
-     * drawing2.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * drawing2.SetHorAxisTitle("Year", 11);
+     * drawing2.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * drawing2.SetHorAxisTitle("Year", 22);
      * drawing2.SetLegendPos("bottom");
      * drawing2.SetShowDataLabels(false, false, true, false);
-     * drawing2.SetTitle("Financial Overview", 13);
+     * drawing2.SetTitle("Financial Overview", 26);
      * paragraph.AddDrawing(drawing2);
      * let drawings = paragraph.GetAllDrawingObjects();
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -39041,7 +40291,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let myStyle = doc.CreateStyle("My document style");
      * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetBetweenBorder("single", 24, 0, 255, 111, 61);
+     * paraPr.SetBetweenBorder("single", 24, 0, Api.Color(255, 111, 61));
      * let border = paraPr.GetBetweenBorder();
      * let paragraph = doc.GetElement(0);
      * paragraph.SetStyle(myStyle);
@@ -39071,7 +40321,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetBottomBorder("single", 24, 0, 255, 111, 61);
+     * paraPr.SetBottomBorder("single", 24, 0, Api.Color(255, 111, 61));
      * paragraph.AddText("This is a paragraph with a bottom border.");
      * let border = paraPr.GetBottomBorder();
      * let paragraph2 = Api.CreateParagraph();
@@ -39138,8 +40388,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the drop cap of a paragraph to adjust its settings in a document.
-     *
      * // How do I access an existing drop cap of a paragraph to change its settings in a document?
      *
      * // Retrieve the drop cap object of a paragraph and change the number of lines it spans in a document.
@@ -39198,8 +40446,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Determine the index of an inline element inside a paragraph.
-     *
      * // The index reflects the position of a specific run within its paragraph.
      *
      * // Locate a run inside a paragraph and report its index back into the document.
@@ -39289,18 +40535,16 @@ export namespace Word {
      * ```js
      * // How do I find out how far the first line of a paragraph is indented in a document?
      *
-     * // Check the exact indent size before adjusting paragraph alignment or reusing the style elsewhere.
+     * // Verify a programmatically applied first-line indent by reading it back in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndFirstLine(1440);
-     * paragraph.AddText("This is the first paragraph with the indent of 1 inch set to the first line. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
+     * paragraph.AddText("This is a paragraph with the indent of 1 inch set to the first line. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
-     * let indFirstLine = paraPr.GetIndFirstLine();
+     * paragraph.SetIndFirstLine(1440);
+     * let indFirstLine = paragraph.GetIndFirstLine();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("First line indent: " + indFirstLine);
      * doc.Push(paragraph);
@@ -39317,20 +40561,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find out how far a paragraph is indented from the left margin in a document?
+     * // How do I find out how much a paragraph is indented from the left margin in a document?
      *
-     * // Check the left indent size before synchronizing paragraph layout across multiple styles.
+     * // Confirm a programmatically applied left indent by reading it back in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndLeft(2880);
-     * paragraph.AddText("This is the first paragraph with the indent of 2 inches set to it. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
+     * paragraph.AddText("This is a paragraph with the indent of 2 inches set to it. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
-     * let indLeft = paraPr.GetIndLeft();
+     * paragraph.SetIndLeft(2880);
+     * let indLeft = paragraph.GetIndLeft();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Left indent: " + indLeft);
      * doc.Push(paragraph);
@@ -39348,21 +40590,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find out how far a paragraph is indented from the right margin in a document?
+     * // How do I find out how much a paragraph is indented from the right margin in a document?
      *
-     * // Check the right indent size before synchronizing paragraph layout across multiple styles.
+     * // Confirm a programmatically applied right indent by reading it back in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetJc("right");
-     * paraPr.SetIndRight(2880);
-     * paragraph.AddText("This is the first paragraph with the right offset of 2 inches set to it. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
+     * paragraph.AddText("This is a paragraph with the right offset of 2 inches set to it. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
-     * let indRight = paraPr.GetIndRight();
+     * paragraph.SetJc("right");
+     * paragraph.SetIndRight(2880);
+     * let indRight = paragraph.GetIndRight();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Right indent: " + indRight);
      * doc.Push(paragraph);
@@ -39405,19 +40645,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find out how a paragraph's text is aligned in a document?
+     * // How do I find out the justification type of a paragraph in a document?
      *
-     * // Confirm the alignment type before deciding whether to unify or override it across styles.
+     * // Verify a center-aligned paragraph by printing its justification value in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
      * paragraph.AddText("This is a paragraph with the text in it aligned by the center. ");
-     * paragraph.AddText("The justification is specified in the paragraph style. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
-     * paraPr.SetJc("center");
-     * let paraJc = paraPr.GetJc();
+     * paragraph.SetJc("center");
+     * let paraJc = paragraph.GetJc();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Justification: " + paraJc);
      * doc.Push(paragraph);
@@ -39523,7 +40761,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetLeftBorder("single", 24, 0, 255, 111, 61);
+     * paraPr.SetLeftBorder("single", 24, 0, Api.Color(255, 111, 61));
      * paragraph.AddText("This is a paragraph with a left border.");
      * let border = paraPr.GetLeftBorder();
      * let paragraph2 = Api.CreateParagraph();
@@ -39623,20 +40861,20 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the outline level of a paragraph in a document?
+     * // How do I find out the outline level of a paragraph in a document?
      *
-     * // Verify the heading structure by checking outline levels across multiple paragraphs in a document.
+     * // Create paragraphs at every outline level and display each level number in a document.
      *
      * const doc = Api.GetDocument();
      * const firstParagraph = doc.GetElement(0);
-     * firstParagraph.AddText('To see outline levels, open "Headings" on the "View" tab.');
+     * firstParagraph.AddText('Outline level of this paragraph is ' + firstParagraph.GetOutlineLvl() + '.');
      *
-     * const levels = [1, 5, 8];
-     * for (let i = 0; i < levels.length; i++) {
+     * for (let levelIndex = 0; levelIndex < 9; levelIndex++) {
      * 	const paragraph = Api.CreateParagraph();
-     * 	const paraPr = paragraph.GetParaPr();
-     * 	paraPr.SetOutlineLvl(levels[i]);
-     * 	paragraph.AddText('Outline level: ' + paraPr.GetOutlineLvl());
+     * 	paragraph.SetOutlineLvl(levelIndex);
+     *
+     * 	const level = paragraph.GetOutlineLvl() + 1;
+     * 	paragraph.AddText('This is a paragraph with outline level ' + level + '.');
      * 	doc.Push(paragraph);
      * }
      * ```
@@ -39774,8 +41012,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Access the document content that contains a paragraph.
-     *
      * // The parent is the document content that holds the paragraph.
      *
      * // Navigate from a paragraph up to its parent and count the elements the parent holds.
@@ -39873,7 +41109,7 @@ export namespace Word {
      * let cell = table.GetCell(0, 0);
      * table.AddElement(cell, 0, paragraph);
      * let parentTableCell = paragraph.GetParentTableCell();
-     * parentTableCell.SetShd("clear", Api.HexColor('#FF6F3D'));
+     * parentTableCell.SetShd(Api.CreateShd("clear", Api.HexColor('#FF6F3D')));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiParagraph/Methods/GetParentTableCell/
@@ -39981,7 +41217,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetRightBorder("single", 24, 0, 255, 111, 61);
+     * paraPr.SetRightBorder("single", 24, 0, Api.Color(255, 111, 61));
      * paragraph.AddText("This is a paragraph with a right border.");
      * let border = paraPr.GetRightBorder();
      * let paragraph2 = Api.CreateParagraph();
@@ -40018,23 +41254,20 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the shading type and color of a paragraph in a document?
+     * // How do I get the shading color and type from a paragraph in a document?
      *
-     * // Reuse a paragraph's background shading by applying the retrieved values to a second paragraph in a document.
+     * // Copy the shading from one paragraph and apply the same background to another paragraph in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * paragraph.AddText('This is the first paragraph with a custom shading applied.');
+     * paragraph.SetShd(Api.CreateShd('clear', Api.HexColor('#FF6F3D')));
      *
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetShd('clear', Api.HexColor('#ff6f3d'));
-     *
-     * let shd = paraPr.GetShd();
+     * let shd = paragraph.GetShd();
      *
      * let paragraph2 = Api.CreateParagraph();
      * paragraph2.AddText('This is the second paragraph. The shading from the first paragraph is applied here.');
-     * let paraPr2 = paragraph2.GetParaPr();
-     * paraPr2.SetShd(shd.Type, shd.Color);
+     * paragraph2.SetShd(shd);
      * doc.Push(paragraph2);
      * ```
      *
@@ -40050,21 +41283,20 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the amount of spacing after a paragraph in a document?
+     * // How do I retrieve the space added after a paragraph in a document?
      *
-     * // Verify the gap between paragraphs by retrieving and printing the spacing-after measurement in a document.
+     * // Verify the exact gap set below a paragraph before displaying it as text in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph1 = doc.GetElement(0);
-     * let paraPr = paragraph1.GetParaPr();
-     * paraPr.SetSpacingAfter(1440);
      * paragraph1.AddText("This is an example of setting a space after a paragraph. ");
      * paragraph1.AddText("The second paragraph will have an offset of one inch from the top. ");
      * paragraph1.AddText("This is due to the fact that the first paragraph has this offset enabled.");
+     * paragraph1.SetSpacingAfter(1440);
      * let paragraph2 = Api.CreateParagraph();
      * paragraph2.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
      * paragraph2.AddLineBreak();
-     * let spacingAfter = paraPr.GetSpacingAfter();
+     * let spacingAfter = paragraph1.GetSpacingAfter();
      * paragraph2.AddText("Spacing after: " + spacingAfter);
      * doc.Push(paragraph2);
      * ```
@@ -40081,23 +41313,22 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the amount of spacing before a paragraph in a document?
+     * // How do I retrieve the space added before a paragraph in a document?
      *
-     * // Verify the gap above a paragraph by retrieving and printing the spacing-before measurement in a document.
+     * // Confirm the top gap of a paragraph by reading it back and appending it as text in a document.
      *
      * let doc = Api.GetDocument();
-     * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("This is an example of setting a space before a paragraph. ");
-     * paragraph.AddText("The second paragraph will have an offset of one inch from the top. ");
-     * paragraph.AddText("This is due to the fact that the second paragraph has this offset enabled.");
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingBefore(1440);
-     * paragraph.AddLineBreak();
-     * let spacingBefore = paraPr.GetSpacingBefore();
-     * paragraph.AddText("Spacing before: " + spacingBefore);
-     * doc.Push(paragraph);
+     * let paragraph1 = doc.GetElement(0);
+     * paragraph1.AddText("This is an example of setting a space before a paragraph. ");
+     * paragraph1.AddText("The second paragraph will have an offset of one inch from the top. ");
+     * paragraph1.AddText("This is due to the fact that the second paragraph has this offset enabled.");
+     * let paragraph2 = Api.CreateParagraph();
+     * paragraph2.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
+     * paragraph2.SetSpacingBefore(1440);
+     * paragraph2.AddLineBreak();
+     * let spacingBefore = paragraph2.GetSpacingBefore();
+     * paragraph2.AddText("Spacing before: " + spacingBefore);
+     * doc.Push(paragraph2);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiParaPr/Methods/GetSpacingBefore/
@@ -40109,20 +41340,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the line spacing rule of a paragraph in a document?
+     * // How do I find out which line spacing rule a paragraph uses in a document?
      *
-     * // Confirm the spacing mode in use by printing the line spacing rule after setting triple-line spacing in a document.
+     * // Display the spacing rule name alongside paragraph text to confirm the setting in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingLine(3 * 240, "auto");
+     * paragraph.SetSpacingLine(3 * 240, "auto");
      * paragraph.AddText("Paragraph 1. Spacing: 3 times of a common paragraph line spacing.");
      * paragraph.AddLineBreak();
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddLineBreak();
-     * let spacingLineRule = paraPr.GetSpacingLineRule();
+     * let spacingLineRule = paragraph.GetSpacingLineRule();
      * paragraph.AddText("Spacing line rule: " + spacingLineRule);
      * ```
      *
@@ -40137,20 +41367,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the line spacing value of a paragraph in a document?
+     * // How do I get the numeric line spacing value of a paragraph in a document?
      *
-     * // Confirm the exact spacing amount by printing the numeric line spacing value after setting triple-line spacing in a document.
+     * // Append the measured line spacing number to the paragraph to make it visible in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingLine(3 * 240, "auto");
+     * paragraph.SetSpacingLine(3 * 240, "auto");
      * paragraph.AddText("Paragraph 1. Spacing: 3 times of a common paragraph line spacing.");
      * paragraph.AddLineBreak();
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddLineBreak();
-     * let spacingLineValue = paraPr.GetSpacingLineValue();
+     * let spacingLineValue = paragraph.GetSpacingLineValue();
      * paragraph.AddText("Spacing line value: " + spacingLineValue);
      * ```
      *
@@ -40165,18 +41394,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the current style of a paragraph in a document?
+     * // How do I get the name of the style assigned to a paragraph in a document?
      *
-     * // Confirm which named style is active on a paragraph by reading and printing the style name in a document.
+     * // Apply a heading style, then retrieve and display the style name to confirm the assignment in a document.
      *
      * let doc = Api.GetDocument();
-     * let heading6Style = doc.GetStyle("Heading 6");
+     * let newDocumentStyle = doc.GetStyle("Heading 6");
      * let paragraph = doc.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetJc("center");
-     * paraPr.SetStyle(heading6Style);
+     * paragraph.SetStyle(newDocumentStyle);
      * paragraph.AddText("This is a text in a paragraph styled with the 'Heading 6' style.");
-     * let style = paraPr.GetStyle();
+     * let style = paragraph.GetStyle();
      * paragraph.AddLineBreak();
      * paragraph.AddText("Style: " + style.GetName());
      * ```
@@ -40290,7 +41517,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetTopBorder("single", 24, 0, 255, 111, 61);
+     * paraPr.SetTopBorder("single", 24, 0, Api.Color(255, 111, 61));
      * paragraph.AddText("This is a paragraph with a top border.");
      * let border = paraPr.GetTopBorder();
      * let paragraph2 = Api.CreateParagraph();
@@ -40354,15 +41581,17 @@ export namespace Word {
     InsertInContentControl(nType: number): ApiParagraph | ApiBlockLvlSdt;
 
     /**
-     * Inserts a paragraph at the specified position.
+     * Inserts a paragraph before or after the current paragraph.
      *
-     * @param paragraph - Text or paragraph.
-     * @param sPosition - The position where the text or paragraph will be inserted ("before" or "after" the paragraph
-     *   specified).
-     * @param beRNewPara - Defines if this method returns a new paragraph (true) or the current paragraph (false).
+     * Throws: Error if the current paragraph is not added to any document content.
+     *
+     * @param paragraph - The text of the new paragraph or the paragraph to insert. A new paragraph created from the text
+     *   continues the current one: it gets the same paragraph and text properties.
+     * @param sPosition - Where to insert the paragraph relative to the current one: "before" or "after". Any other value
+     *   is treated as "after".
      * @default sPosition = "after"
-     * @default beRNewPara = false
-     * @returns returns null if param paragraph is invalid.
+     * @returns The inserted paragraph, or null if the paragraph parameter is neither a string nor an
+     *   ApiParagraph.
      *
      * @example
      * ```js
@@ -40380,7 +41609,7 @@ export namespace Word {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiParagraph/Methods/InsertParagraph/
      */
-    InsertParagraph(paragraph: string | ApiParagraph, sPosition?: string, beRNewPara?: boolean): ApiParagraph | null;
+    InsertParagraph(paragraph: string | ApiParagraph, sPosition?: string): ApiParagraph | null;
 
     /**
      * Returns true if the paragraph has no content elements (only the paragraph end mark).
@@ -40389,8 +41618,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Check whether the current paragraph has no content elements.
-     *
      * // Verify that a newly created paragraph reports as empty.
      *
      * // Confirm the empty state changes once text is added.
@@ -40617,15 +41844,20 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find a specific word within a paragraph in a document?
+     * // Look up a keyword and also match every digit sequence with a RegExp in one paragraph.
      *
-     * // Highlight a search result by applying bold formatting to the found text in a document.
+     * // Bold the first keyword match, then bold each number found by the /\d+/g expression.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("This is just a sample text. This text was added to the paragraph.");
-     * let searchResults = paragraph.Search("text");
-     * searchResults[0].SetBold(true);
+     * paragraph.AddText("Sample text 1 and text 2 within the paragraph.");
+     *
+     * let byKeyword = paragraph.Search("text");
+     * byKeyword[0].SetBold(true);
+     *
+     * let byRegExp = paragraph.Search(/\d+/g);
+     * for (let index = 0; index < byRegExp.length; index++)
+     * 	byRegExp[index].SetBold(true);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiParagraph/Methods/Search/
@@ -40666,29 +41898,22 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I draw a dividing line between paragraphs that share the same style in a document?
+     * // How do I draw a dividing line between consecutive paragraphs in a document?
      *
-     * // Apply a uniform visual separator across a group of related paragraphs using a shared style.
+     * // Separate groups of related paragraphs with a styled border line for clearer visual structure in a document.
      *
      * let doc = Api.GetDocument();
-     * let myStyle = doc.CreateStyle("My document style");
-     * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetBetweenBorder("single", 24, 0, 255, 111, 61);
      * let paragraph = doc.GetElement(0);
-     * paragraph.SetStyle(myStyle);
-     * paragraph.AddText("This is the first paragraph. ");
-     * paragraph.AddText("The paragraph properties styled above set a border between paragraphs.");
+     * paragraph.AddText("This is the first paragraph. We will add a thick orange border between it and the next paragraph. ");
+     * paragraph.AddText("No additional spacing between the border and the paragraphs is added.");
+     * paragraph.SetBetweenBorder("single", 24, 0, Api.Color(255, 111, 61));
      * paragraph = Api.CreateParagraph();
-     * paragraph.SetStyle(myStyle);
-     * paragraph.AddText("This is the second paragraph. ");
-     * paragraph.AddText("No need to add anything additionally to it. ");
-     * paragraph.AddText("The borders between the paragraphs have already been set.");
+     * paragraph.AddText("This is the second paragraph. We will add a thin black border between it and the next paragraph. ");
+     * paragraph.AddText("We added additional spacing between the border and the paragraphs.");
+     * paragraph.SetBetweenBorder("single", 12, 10, Api.Color(51, 51, 51));
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
-     * paragraph.SetStyle(myStyle);
-     * paragraph.AddText("This is the third paragraph. ");
-     * paragraph.AddText("No need to add anything additionally to it. ");
-     * paragraph.AddText("The borders between the paragraphs have already been set.");
+     * paragraph.AddText("This is the third paragraph. The border can be displayed above it only, as there are no new paragraphs after it.");
      * doc.Push(paragraph);
      * ```
      *
@@ -40735,18 +41960,14 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I place a line below a paragraph using paragraph border settings in a document?
+     * // How do I add a bottom border line to a paragraph in a document?
      *
-     * // Visually separate a styled paragraph from content below it by drawing a bottom edge.
+     * // Visually separate a paragraph from the content beneath it using a styled bottom border in a document.
      *
      * let doc = Api.GetDocument();
-     * let myStyle = doc.CreateStyle("My document style");
-     * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetBottomBorder("single", 24, 0, 255, 111, 61);
      * let paragraph = doc.GetElement(0);
-     * paragraph.SetStyle(myStyle);
-     * paragraph.AddText("This is the first paragraph. ");
-     * paragraph.AddText("The paragraph properties styled above set a border below it.");
+     * paragraph.AddText("This is the first paragraph. We will add a thin orange border below it.");
+     * paragraph.SetBottomBorder("single", 8, 0, Api.Color(255, 111, 61));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiParaPr/Methods/SetBottomBorder/
@@ -40816,26 +42037,29 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I remove extra space between paragraphs that share the same style in a document?
+     * // How do I remove or keep extra space between adjacent paragraphs of the same style in a document?
      *
-     * // Keep visually grouped paragraphs compact by ignoring before/after spacing within a style.
+     * // Adjust spacing behavior so that matching paragraphs sit closer together or farther apart in a document.
      *
      * let doc = Api.GetDocument();
-     * let myStyle = doc.CreateStyle("My document style");
-     * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetContextualSpacing(true);
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("This is a paragraph with contextual spacing set to 'false' (no paragraph style is applied).");
+     * paragraph.AddText("This is a paragraph with contextual spacing set to 'false'.");
+     * paragraph.SetContextualSpacing(false);
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("This is a paragraph with contextual spacing set to 'false' (no paragraph style is applied).");
+     * paragraph.AddText("This is a paragraph with contextual spacing set to 'false'.");
+     * paragraph.SetContextualSpacing(false);
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
-     * paragraph.SetStyle(myStyle);
-     * paragraph.AddText("This is a paragraph with contextual spacing set to 'true' (paragraph style is applied).");
+     * paragraph.AddText("This is a paragraph with contextual spacing set to 'false'.");
+     * paragraph.SetContextualSpacing(false);
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
-     * paragraph.SetStyle(myStyle);
-     * paragraph.AddText("This is a paragraph with contextual spacing set to 'true' (paragraph style is applied).");
+     * paragraph.AddText("This is a paragraph with contextual spacing set to 'true'.");
+     * paragraph.SetContextualSpacing(true);
+     * doc.Push(paragraph);
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("This is a paragraph with contextual spacing set to 'true'.");
+     * paragraph.SetContextualSpacing(true);
      * doc.Push(paragraph);
      * ```
      *
@@ -40878,8 +42102,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Turn the first letter of a paragraph into a drop cap in a document.
-     *
      * // How do I make the first letter of a paragraph a large drop cap in a document?
      *
      * // Split the first letter into a decorative initial and adjust its size through the returned drop cap object.
@@ -40973,26 +42195,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I set a first-line indent for paragraphs using a paragraph style in a document?
+     * // How do I push the opening line of a paragraph inward from the left margin in a document?
      *
-     * // Give paragraphs a classic indented opening line to improve readability and visual structure.
+     * // Give a paragraph a traditional first-line indent to improve readability in a document.
      *
      * let doc = Api.GetDocument();
-     * let myStyle = doc.CreateStyle("My document style");
-     * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetIndFirstLine(1440);
      * let paragraph = doc.GetElement(0);
-     * paragraph.SetStyle(myStyle);
-     * paragraph.AddText("This is the first paragraph with the indent of 1 inch set to the first line. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
+     * paragraph.AddText("This is a paragraph with the indent of 1 inch set to the first line. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetIndFirstLine(1440);
      * paragraph = Api.CreateParagraph();
-     * paragraph.SetStyle(myStyle);
-     * paragraph.AddText("This is the second paragraph with the indent of 1 inch set to the first line. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("This is a paragraph without any indent set to the first line. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
      * doc.Push(paragraph);
@@ -41009,26 +42224,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I set a left indent on paragraphs using a paragraph style in a document?
+     * // How do I shift a paragraph away from the left margin by a specific amount in a document?
      *
-     * // Offset paragraph text from the left edge to create visual hierarchy or emphasize content.
+     * // Push a paragraph's left boundary inward to create a visual offset from surrounding text in a document.
      *
      * let doc = Api.GetDocument();
-     * let myStyle = doc.CreateStyle("My document style");
-     * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetIndLeft(2880);
      * let paragraph = doc.GetElement(0);
-     * paragraph.SetStyle(myStyle);
-     * paragraph.AddText("This is the first paragraph with the indent of 2 inches set to it. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
+     * paragraph.AddText("This is a paragraph with the indent of 2 inches set to it. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetIndLeft(2880);
      * paragraph = Api.CreateParagraph();
-     * paragraph.SetStyle(myStyle);
-     * paragraph.AddText("This is the second paragraph with the indent of 2 inches set to it. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("This is a paragraph without any indent set to it. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
      * doc.Push(paragraph);
@@ -41046,26 +42253,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I set a right indent on paragraphs using a paragraph style in a document?
+     * // How do I shift a paragraph away from the right margin by a specific amount in a document?
      *
-     * // Narrow paragraph text from the right edge to create visual emphasis or a quoted-block effect.
+     * // Narrow a paragraph from the right side to create white space or set it apart from other content in a document.
      *
      * let doc = Api.GetDocument();
-     * let myStyle = doc.CreateStyle("My document style");
-     * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetIndRight(2880);
      * let paragraph = doc.GetElement(0);
-     * paragraph.SetStyle(myStyle);
-     * paragraph.AddText("This is the first paragraph with the right offset of 2 inches set to it. ");
-     * paragraph.AddText("This offset is set by the paragraph style. No paragraph inline style is applied. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.AddText("This is a paragraph with the right offset of 2 inches set to it. ");
+     * paragraph.AddText("We also aligned the text in it by the right side. ");
+     * paragraph.AddText("This sentence is used to add lines for demonstrative purposes.");
+     * paragraph.SetJc("right");
+     * paragraph.SetIndRight(2880);
      * paragraph = Api.CreateParagraph();
-     * paragraph.SetStyle(myStyle);
-     * paragraph.AddText("This is the second paragraph with the right offset of 2 inches set to it. ");
-     * paragraph.AddText("This offset is set by the paragraph style. No paragraph inline style is applied. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("This is a paragraph without any offset set to it. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
      * doc.Push(paragraph);
@@ -41104,49 +42304,33 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I apply left, right, center, or justified alignment to paragraphs in a document?
+     * // How do I control the horizontal alignment of a paragraph in a document?
      *
-     * // Demonstrate multiple alignment styles side by side to choose the right layout for content.
+     * // Apply different text alignment options to paragraphs in a document.
      *
      * let doc = Api.GetDocument();
-     * let myStyleLeft = doc.CreateStyle("My style with left text alignment");
-     * let paraPr = myStyleLeft.GetParaPr();
-     * paraPr.SetJc("left");
-     * let myStyleRight = doc.CreateStyle("My style with right text alignment");
-     * paraPr = myStyleRight.GetParaPr();
-     * paraPr.SetJc("right");
-     * let myStyleCenter = doc.CreateStyle("My style with center text alignment");
-     * paraPr = myStyleCenter.GetParaPr();
-     * paraPr.SetJc("center");
-     * let myStyleBoth = doc.CreateStyle("My style with justify text alignment");
-     * paraPr = myStyleBoth.GetParaPr();
-     * paraPr.SetJc("both");
      * let paragraph = doc.GetElement(0);
      * paragraph.AddText("This is a paragraph with the text in it aligned by the left side. ");
-     * paragraph.AddText("The justification is specified in the paragraph style. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
-     * paragraph.SetStyle(myStyleLeft);
+     * paragraph.SetJc("left");
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("This is a paragraph with the text in it aligned by the right side. ");
-     * paragraph.AddText("The justification is specified in the paragraph style. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
-     * paragraph.SetStyle(myStyleRight);
+     * paragraph.SetJc("right");
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("This is a paragraph with the text in it aligned by the center. ");
-     * paragraph.AddText("The justification is specified in the paragraph style. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
-     * paragraph.SetStyle(myStyleCenter);
+     * paragraph.SetJc("center");
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("This is a paragraph with the text in it aligned by both sides (justified). ");
-     * paragraph.AddText("The justification is specified in the paragraph style. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
-     * paragraph.SetStyle(myStyleBoth);
+     * paragraph.SetJc("both");
      * doc.Push(paragraph);
      * ```
      *
@@ -41162,14 +42346,11 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I keep all lines of a paragraph together on one page in a document?
+     * // How do I keep all lines of a paragraph together on the same page in a document?
      *
-     * // Ensure that long paragraphs always start on a new page rather than breaking mid-content.
+     * // Force a paragraph to stay on one page instead of breaking across pages in a document.
      *
      * let doc = Api.GetDocument();
-     * let myStyle = doc.CreateStyle("My document style");
-     * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetKeepLines(true);
      * let paragraph = doc.GetElement(0);
      * paragraph.AddText("This is an example of how the paragraph tries to keep lines together. ");
      * paragraph.AddText("Scroll down to the second page to see it.");
@@ -41185,7 +42366,7 @@ export namespace Word {
      * for (let i = 0; i < 10; ++i) {
      * 	paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * }
-     * paragraph.SetStyle(myStyle);
+     * paragraph.SetKeepLines(true);
      * doc.Push(paragraph);
      * ```
      *
@@ -41205,12 +42386,9 @@ export namespace Word {
      * ```js
      * // How do I prevent a paragraph from being separated from the next paragraph in a document?
      *
-     * // Ensure two consecutive paragraphs always appear together when the page breaks.
+     * // Ensure two consecutive paragraphs always appear together on the same page in a document.
      *
      * let doc = Api.GetDocument();
-     * let myStyle = doc.CreateStyle("My document style");
-     * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetKeepNext(true);
      * let paragraph = doc.GetElement(0);
      * paragraph.AddText("This is an example of how the paragraph tries to keep together with the next paragraph. ");
      * paragraph.AddText("Scroll down to the second page to see it. ");
@@ -41219,7 +42397,7 @@ export namespace Word {
      * 	for (let i = 0; i < 10; ++i) {
      * 		paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * 	}
-     * 	paragraph.SetStyle(myStyle);
+     * 	paragraph.SetKeepNext(true);
      * 	doc.Push(paragraph);
      * }
      * paragraph = Api.CreateParagraph();
@@ -41246,8 +42424,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set the spell-check language for all text in a paragraph in a document.
-     *
      * // How do I tell the editor which language to use when checking a whole paragraph in a document?
      *
      * // Set the language of the paragraph and print it in a document.
@@ -41277,18 +42453,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I place a visible border on the left edge of a paragraph in a document?
+     * // How do I draw a vertical line on the left side of a paragraph in a document?
      *
-     * // Decorate a paragraph with a colored left-side border to make it stand out visually.
+     * // Highlight a paragraph by placing a styled border on its left side in a document.
      *
      * let doc = Api.GetDocument();
-     * let myStyle = doc.CreateStyle("My document style");
-     * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetLeftBorder("single", 24, 0, 255, 111, 61);
      * let paragraph = doc.GetElement(0);
-     * paragraph.SetStyle(myStyle);
-     * paragraph.AddText("This is the first paragraph. ");
-     * paragraph.AddText("The paragraph properties styled above set a border at its left side.");
+     * paragraph.AddText("This is the first paragraph. We will add a two point orange border at its left side. ");
+     * paragraph.AddText("The space between the left side of the paragraph and the border is 8 points. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetLeftBorder("single", 16, 8, Api.Color(255, 111, 61));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiParaPr/Methods/SetLeftBorder/
@@ -41308,15 +42483,14 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I apply a bullet or numbered list style to a paragraph in a document?
+     * // How do I link a paragraph to a particular level of a numbered or bulleted list in a document?
      *
-     * // Format a paragraph as a bulleted list item using a shared numbering definition.
+     * // Place a paragraph at a chosen depth within a list hierarchy in a document.
      *
      * let doc = Api.GetDocument();
      * let myStyle = doc.CreateStyle("My document style");
      * let paraPr = myStyle.GetParaPr();
      * let numbering = doc.CreateNumbering("bullet");
-     * paraPr.SetNumPr(numbering);
      * for (let lvl = 0; lvl < 8; ++lvl) {
      * 	let numLvl = numbering.GetLevel(lvl);
      * 	let paragraph = Api.CreateParagraph();
@@ -41327,7 +42501,8 @@ export namespace Word {
      * }
      * let paragraph = Api.CreateParagraph();
      * paragraph.SetStyle(myStyle);
-     * paragraph.AddText("This is a paragraph styled as a bulleted list.");
+     * paragraph.SetNumPr(numbering, 3);
+     * paragraph.AddText("This is a paragraph styled as level 4 of a bulleted list.");
      * doc.Push(paragraph);
      * ```
      *
@@ -41344,8 +42519,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Apply a bullet or numbered list style to paragraphs in a document.
-     *
      * // How do I create a multi-level bulleted list from a set of paragraphs in a document?
      *
      * // Turn plain paragraphs into an ordered or unordered list in a document.
@@ -41375,22 +42548,22 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I set the outline level of a paragraph in a document?
+     * // How do I mark a paragraph as a heading level for the document outline in a document?
      *
-     * // Change a paragraph's heading depth so it appears correctly in the navigation panel.
+     * // Control which paragraphs appear as headings in the navigation pane of a document.
      *
      * const doc = Api.GetDocument();
+     * const firstParagraph = doc.GetElement(0);
+     * firstParagraph.AddText('Outline level of this paragraph is ' + firstParagraph.GetOutlineLvl() + '.');
      *
-     * const paragraph = doc.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
+     * for (let levelIndex = 0; levelIndex < 9; levelIndex++) {
+     * 	const paragraph = Api.CreateParagraph();
+     * 	paragraph.SetOutlineLvl(levelIndex);
      *
-     * const levelBefore = paraPr.GetOutlineLvl();
-     * paraPr.SetOutlineLvl(8);
-     * const levelAfter = paraPr.GetOutlineLvl();
-     *
-     * let text =  'Outline level (index) for this paragraph is currently set to ' + levelAfter;
-     * text += ',\nbut originally was set to ' + levelBefore;
-     * paragraph.AddText(text);
+     * 	const level = paragraph.GetOutlineLvl() + 1;
+     * 	paragraph.AddText('This is a paragraph with outline level ' + level + '.');
+     * 	doc.Push(paragraph);
+     * }
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiParaPr/Methods/SetOutlineLvl/
@@ -41407,21 +42580,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I insert a page break before a paragraph in a document?
+     * // How do I make a paragraph begin on a fresh page in a document?
      *
-     * // Push a section of text onto a fresh page so it always begins on its own page.
+     * // Push a paragraph onto the next page by inserting a break before it in a document.
      *
      * let doc = Api.GetDocument();
-     * let myStyle = doc.CreateStyle("My document style");
-     * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetPageBreakBefore(true);
      * let paragraph = doc.GetElement(0);
      * paragraph.AddText("This is an example of setting a page break before a paragraph. ");
      * paragraph.AddText("The second paragraph will start from a new page, as it has a page break before it. ");
      * paragraph.AddText("Scroll down to the second page to see it. ");
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("This is the second paragraph and it has page break before it enabled.");
-     * paragraph.SetStyle(myStyle);
+     * paragraph.SetPageBreakBefore(true);
      * doc.Push(paragraph);
      * ```
      *
@@ -41531,18 +42701,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I place a visible border on the right edge of a paragraph in a document?
+     * // How do I place a visible border along the right edge of a paragraph in a document?
      *
-     * // Highlight a paragraph by drawing a colored line along its right margin.
+     * // Decorate a paragraph with a colored line on its right side in a document.
      *
      * let doc = Api.GetDocument();
-     * let myStyle = doc.CreateStyle("My document style");
-     * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetRightBorder("single", 24, 0, 255, 111, 61);
      * let paragraph = doc.GetElement(0);
-     * paragraph.SetStyle(myStyle);
-     * paragraph.AddText("This is the first paragraph. ");
-     * paragraph.AddText("The paragraph properties styled above set a border at its right side.");
+     * paragraph.AddText("This is the first paragraph. We will add a two point orange border at its right side. ");
+     * paragraph.AddText("The space between the right side of the paragraph and the border is 8 points. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetRightBorder("single", 16, 8, Api.Color(255, 111, 61));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiParaPr/Methods/SetRightBorder/
@@ -41592,19 +42761,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I fill the background of a paragraph with a color in a document?
+     * // How do I fill the background of a paragraph with a specific color in a document?
      *
-     * // Highlight a paragraph by setting its shading to make it visually distinct from surrounding text.
+     * // Highlight paragraph content by setting its background shade in a document.
      *
      * let doc = Api.GetDocument();
-     *
-     * let myStyle = doc.CreateStyle('My document style');
-     * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetShd('clear', Api.RGB(255, 111, 61));
-     *
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText('This is an example of setting a shading to a paragraph.');
-     * paragraph.SetStyle(myStyle);
+     * paragraph.AddText("This is an example of setting a shade to a paragraph. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.SetShd(Api.CreateShd("clear", Api.HexColor('#FF6F3D')));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiParaPr/Methods/SetShd/
@@ -41674,19 +42842,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I control the amount of space after a paragraph in a document?
+     * // How do I add extra space below a paragraph to separate it from the next one in a document?
      *
-     * // Push the next paragraph further down the page by increasing the gap below the current one.
+     * // Control the gap that follows a paragraph to improve vertical rhythm in a document.
      *
      * let doc = Api.GetDocument();
-     * let myStyle = doc.CreateStyle("My document style");
-     * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetSpacingAfter(1440);
      * let paragraph = doc.GetElement(0);
      * paragraph.AddText("This is an example of setting a space after a paragraph. ");
      * paragraph.AddText("The second paragraph will have an offset of one inch from the top. ");
      * paragraph.AddText("This is due to the fact that the first paragraph has this offset enabled.");
-     * paragraph.SetStyle(myStyle);
+     * paragraph.SetSpacingAfter(1440);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
      * doc.Push(paragraph);
@@ -41710,21 +42875,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I control the amount of space before a paragraph in a document?
+     * // How do I add extra space above a paragraph to separate it from the previous one in a document?
      *
-     * // Create a visual gap above a paragraph so it stands apart from the text above it.
+     * // Push a paragraph down from the preceding content by adjusting its top gap in a document.
      *
      * let doc = Api.GetDocument();
-     * let myStyle = doc.CreateStyle("My document style");
-     * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetSpacingBefore(1440);
      * let paragraph = doc.GetElement(0);
      * paragraph.AddText("This is an example of setting a space before a paragraph. ");
      * paragraph.AddText("The second paragraph will have an offset of one inch from the top. ");
      * paragraph.AddText("This is due to the fact that the second paragraph has this offset enabled.");
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
-     * paragraph.SetStyle(myStyle);
+     * paragraph.SetSpacingBefore(1440);
      * doc.Push(paragraph);
      * ```
      *
@@ -41746,22 +42908,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I change the line height inside a paragraph in a document?
+     * // How do I adjust the vertical distance between lines of text in a paragraph in a document?
      *
-     * // Compare different line-spacing modes — automatic, exact, and at-least — applied to separate paragraphs.
+     * // Control how tightly or loosely the lines of a paragraph are stacked in a document.
      *
      * let doc = Api.GetDocument();
-     * let myStyle1 = doc.CreateStyle("My document style #1");
-     * let paraPr = myStyle1.GetParaPr();
-     * paraPr.SetSpacingLine(3 * 240, "auto");
-     * let myStyle2 = doc.CreateStyle("My document style #2");
-     * paraPr = myStyle2.GetParaPr();
-     * paraPr.SetSpacingLine(200, "exact");
-     * let myStyle3 = doc.CreateStyle("My document style #3");
-     * paraPr = myStyle3.GetParaPr();
-     * paraPr.SetSpacingLine(400, "atLeast");
      * let paragraph = doc.GetElement(0);
-     * paragraph.SetStyle(myStyle1);
+     * paragraph.SetSpacingLine(3 * 240, "auto");
      * paragraph.AddText("Paragraph 1. Spacing: 3 times of a common paragraph line spacing.");
      * paragraph.AddLineBreak();
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
@@ -41769,7 +42922,7 @@ export namespace Word {
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
      * paragraph = Api.CreateParagraph();
-     * paragraph.SetStyle(myStyle2);
+     * paragraph.SetSpacingLine(200, "exact");
      * paragraph.AddText("Paragraph 2. Spacing: exact 10 points.");
      * paragraph.AddLineBreak();
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
@@ -41778,7 +42931,7 @@ export namespace Word {
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
-     * paragraph.SetStyle(myStyle3);
+     * paragraph.SetSpacingLine(400, "atLeast");
      * paragraph.AddText("Paragraph 3. Spacing: atLeast 20 points.");
      * paragraph.AddLineBreak();
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
@@ -41828,16 +42981,14 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I assign a built-in style such as a heading to a paragraph in a document?
+     * // How do I format a paragraph using one of the built-in styles in a document?
      *
-     * // Reuse a predefined heading style on a paragraph instead of applying formatting manually.
+     * // Give a paragraph a consistent appearance by assigning it a predefined style in a document.
      *
      * let doc = Api.GetDocument();
-     * let heading6Style = doc.GetStyle("Heading 6");
-     * let paraPr = heading6Style.GetParaPr();
-     * paraPr.SetJc("center");
+     * let newDocumentStyle = doc.GetStyle("Heading 6");
      * let paragraph = doc.GetElement(0);
-     * paragraph.SetStyle(heading6Style);
+     * paragraph.SetStyle(newDocumentStyle);
      * paragraph.AddText("This is a text in a paragraph styled with the 'Heading 6' style.");
      * ```
      *
@@ -41859,16 +43010,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I control where text jumps when pressing Tab in a document?
+     * // How do I set specific horizontal positions where tab characters jump to in a paragraph in a document?
      *
-     * // Place text at precise horizontal positions using left, center, and right tab stops in a document.
+     * // Align text at precise column positions by placing tab stops in a paragraph in a document.
      *
      * let doc = Api.GetDocument();
-     * let myStyle = doc.CreateStyle("My document style");
-     * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetTabs([1440, 4320, 7200], ["left", "center", "right"]);
      * let paragraph = doc.GetElement(0);
-     * paragraph.SetStyle(myStyle);
+     * paragraph.SetTabs([1440, 4320, 7200], ["left", "center", "right"]);
      * paragraph.AddTabStop();
      * paragraph.AddText("Custom tab - 1 inch left");
      * paragraph.AddLineBreak();
@@ -41948,18 +43096,14 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I draw a line above a paragraph in a document?
+     * // How do I add a decorative or structural border along the top of a paragraph in a document?
      *
-     * // Separate a paragraph from the content above it using a visible border line in a document.
+     * // Visually divide sections of text by placing a styled line at the top of a paragraph in a document.
      *
      * let doc = Api.GetDocument();
-     * let myStyle = doc.CreateStyle("My document style");
-     * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetTopBorder("single", 24, 0, 255, 111, 61);
      * let paragraph = doc.GetElement(0);
-     * paragraph.SetStyle(myStyle);
-     * paragraph.AddText("This is the first paragraph. ");
-     * paragraph.AddText("The paragraph properties styled above set a border above it.");
+     * paragraph.AddText("This is the first paragraph. We will add a thick orange border above it.");
+     * paragraph.SetTopBorder("single", 24, 0, Api.Color(255, 111, 61));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiParaPr/Methods/SetTopBorder/
@@ -42034,14 +43178,11 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I keep the last line of a paragraph from being stranded on the next page in a document?
+     * // How do I keep orphaned or widowed lines of a paragraph from appearing alone on a page in a document?
      *
-     * // Ensure paragraph lines stay together across page breaks for better readability in a document.
+     * // Ensure paragraph lines always flow together so no single line strays to an isolated page in a document.
      *
      * let doc = Api.GetDocument();
-     * let myStyle = doc.CreateStyle("My document style");
-     * let paraPr = myStyle.GetParaPr();
-     * paraPr.SetWidowControl(true);
      * let paragraph = doc.GetElement(0);
      * paragraph.AddText("The single line of the last paragraph on this page will be prevented from being displayed on a separate page. ");
      * for (let x = 0; x < 5; ++x) {
@@ -42052,11 +43193,11 @@ export namespace Word {
      * 	doc.Push(paragraph);
      * }
      * paragraph = Api.CreateParagraph();
-     * for (let i = 0; i < 3; ++i) {
+     * for (let i = 0; i < 4; ++i) {
      * 	paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * }
-     * paragraph.SetStyle(myStyle);
-     * paragraph.AddText("This last line would be displayed on the next page, if we had not used the set widow control method.");
+     * paragraph.SetWidowControl(true);
+     * paragraph.AddText("This last line is displayed on the next page, because we used the set widow control method set to 'true'.");
      * doc.Push(paragraph);
      * ```
      *
@@ -43198,16 +44339,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I clear the content of a form in a document?
+     * // How do I erase the contents of a picture form field in a document?
      *
-     * // Reset a filled-in form field to blank so it is ready for new input in a document.
+     * // Reset a picture form to its empty state by clearing the uploaded image in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetText("John Smith");
-     * textForm.Clear();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * pictureForm.Clear();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document was cleared.");
      * doc.Push(paragraph);
@@ -43222,17 +44363,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I copy a form field in a document?
+     * // How do I make an exact copy of a picture form field in a document?
      *
-     * // Reuse an existing form by placing an identical copy elsewhere on the same paragraph.
+     * // Reuse an existing picture form by cloning it and inserting the duplicate into a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let copyTextForm = textForm.Copy();
+     * paragraph.AddElement(pictureForm);
+     * let copyPictureForm = pictureForm.Copy();
      * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyTextForm);
+     * paragraph.AddElement(copyPictureForm);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/Copy/
@@ -43251,25 +44393,38 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I delete a form field in a document?
+     * // How do I permanently delete a picture form field from a document?
      *
-     * // Clean up a document by removing one of several inserted checkbox forms.
+     * // Discard an unwanted picture form while keeping other content intact in a document.
      *
      * const doc = Api.GetDocument();
-     * const checkBoxForm = Api.CreateCheckBoxForm({
-     * 	'key': 'Marital status',
-     * 	'tip': 'Specify your marital status',
-     * 	'placeholder': 'Marital status',
-     * 	'radio': true
-     * });
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(checkBoxForm);
-     * paragraph.AddText(' Married');
-     * let copyCheckBoxForm = checkBoxForm.Copy();
-     * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyCheckBoxForm);
-     * paragraph.AddText(' Single');
-     * checkBoxForm.Delete();
+     * paragraph.AddText('Original picture form: ');
+     *
+     * const pictureForm = Api.CreatePictureForm({
+     * 	'key': 'Photo',
+     * 	'tip': 'Upload your photo',
+     * 	'placeholder': 'Photo',
+     * });
+     * pictureForm.SetImage(
+     * 	'https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png',
+     * 	Api.MillimetersToEmus(50),
+     * 	Api.MillimetersToEmus(50)
+     * );
+     * paragraph.AddElement(pictureForm);
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Copy of the form: ');
+     * doc.Push(paragraph);
+     *
+     * const pictureFormCopy = pictureForm.Copy();
+     * paragraph.AddElement(pictureFormCopy);
+     *
+     * pictureForm.Delete();
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('The original picture form has been deleted, but the copy remains.');
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/Delete/
@@ -43292,16 +44447,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the border color of a form field in a document?
+     * // How do I find out what color the border of a picture form field is in a document?
      *
-     * // Verify a custom border color by reading its RGB values back after applying it.
+     * // Verify the border color of a picture form by retrieving its RGB values in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.RGB(255, 111, 61));
-     * let borderColor = textForm.GetBorderColor();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * pictureForm.SetBorderColor(Api.RGB(255, 111, 61));
+     * let borderColor = pictureForm.GetBorderColor();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Border color (RGB): (" + borderColor.r + ", " + borderColor.g + ", " + borderColor.b + ")");
      * doc.Push(paragraph);
@@ -43342,15 +44498,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the key of a form field in a document?
+     * // How do I find the identifier that links a picture form field to other fields in a document?
      *
-     * // Confirm the grouping key of a combo box by reading it back and displaying it.
+     * // Confirm which key is associated with a picture form field by retrieving it in a document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let key = comboBoxForm.GetFormKey();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let key = pictureForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -43365,15 +44522,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the type of a form field in a document?
+     * // How do I find out what type a picture form is in a document?
      *
-     * // Distinguish one form from another by printing its type identifier next to it.
+     * // Check which category a picture form belongs to in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let formType = textForm.GetFormType();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let formType = pictureForm.GetFormType();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form type: " + formType);
      * doc.Push(paragraph);
@@ -43448,15 +44606,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the internal ID of a form field in a document?
+     * // How do I obtain the unique identifier of a picture form in a document?
      *
-     * // Uniquely track a form by reading its auto-assigned internal identifier.
+     * // Identify a picture form by looking up its internal identifier in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let internalId = textForm.GetInternalId();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let internalId = pictureForm.GetInternalId();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Internal id: " + internalId);
      * doc.Push(paragraph);
@@ -43498,6 +44657,20 @@ export namespace Word {
      *
      * @returns returns null if the form has no parent.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The parent is the paragraph that directly contains the form.
+     *
+     * // Navigate from a text form up to its parent paragraph and make it bold.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let parent = form.GetParent();
+     * parent.SetBold(true);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetParent/
      */
@@ -43543,16 +44716,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the placeholder text of a form field in a document?
+     * // How do I find out what placeholder text a picture form displays in a document?
      *
-     * // Confirm a hint label by retrieving the placeholder text after setting it on a form.
+     * // Confirm the hint label set on a picture form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
-     * let placeholderText = textForm.GetPlaceholderText();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * pictureForm.SetPlaceholderText("Picture form");
+     * let placeholderText = pictureForm.GetPlaceholderText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Placeholder text: " + placeholderText);
      * doc.Push(paragraph);
@@ -43568,6 +44742,23 @@ export namespace Word {
      * @returns returns -1 if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The position is the form's index within its parent paragraph.
+     *
+     * // Read a form's position within its paragraph and report it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText("Field: ");
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let position = form.GetPosInParent();
+     * let report = Api.CreateParagraph();
+     * report.AddText("The form is at position " + position + ".");
+     * doc.Push(report);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetPosInParent/
      */
     GetPosInParent(): number;
@@ -43579,32 +44770,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the role of a form field in a document?
+     * // How do I find out what role a picture form has in a document?
      *
-     * // Assign a custom role to a form, then read it back to verify the assignment.
+     * // Verify which responsibility is associated with a picture form in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let role = pictureForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -43645,30 +44820,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the tag of a form field in a document?
+     * // How do I read the tag that was set on a picture form in a document?
      *
-     * // Label a form with a custom tag, then retrieve it to confirm it was stored correctly.
+     * // Look up the custom label stored with a picture form in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let pictureForm = Api.CreatePictureForm({"tag" : "Personal", "key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let tag = pictureForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -43681,16 +44844,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I read the current value typed into a form in a document?
+     * // How do I read the text stored inside a picture form in a document?
      *
-     * // Extract the raw content of a filled-in text field to use or display elsewhere in a document.
+     * // Retrieve the string value associated with a picture form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let text = textForm.GetText();
-     * paragraph = Api.CreateParagraph();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let text = pictureForm.GetText();
      * paragraph.AddText("Form text: " + text);
      * doc.Push(paragraph);
      * ```
@@ -43707,21 +44870,22 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I access the font and style settings of a form field in a document?
+     * // How do I access the text style applied to a picture form in a document?
      *
-     * // Retrieve the current text properties of a form so they can be adjusted and reapplied in a document.
+     * // Read and then adjust the typography of a picture form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
-     * let formTextPr = textForm.GetTextPr();
+     * pictureForm.SetTextPr(textPr);
+     * let formTextPr = pictureForm.GetTextPr();
      * formTextPr.SetItalic(true);
-     * textForm.SetTextPr(formTextPr);
+     * pictureForm.SetTextPr(formTextPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetTextPr/
@@ -43733,15 +44897,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I read the instructional hint shown when a user hovers over a form field in a document?
+     * // How do I find out what tooltip message a picture form shows in a document?
      *
-     * // Display the tooltip message of a drop-down form to verify what guidance is shown to the user in a document.
+     * // Confirm the hint that appears when a user hovers over a picture form in a document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let tipText = comboBoxForm.GetTipText();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let tipText = pictureForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form tip text: " + tipText);
      * doc.Push(paragraph);
@@ -43786,16 +44951,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the surrounding shape of a form field so I can adjust its border or position in a document?
+     * // How do I access the container shape of a picture form in a document?
      *
-     * // Apply a custom outline to the wrapper shape of a form field to make it stand out visually in a document.
+     * // Get the outer shape holding a picture form to adjust its layout in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let shape = textForm.GetWrapperShape();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * pictureForm.ToFixed(10 * 240, 10 * 240);
+     * let shape = pictureForm.GetWrapperShape();
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * shape.SetOutLine(stroke);
      * ```
@@ -43811,24 +44977,24 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I tell if a form field has been filled out in a document?
+     * // How do I check if a picture form has been filled with an image in a document?
      *
-     * // Verify the fill status of multiple form fields to determine which ones still need input in a document.
+     * // Verify that an image placeholder has received content before submitting a form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm1 = Api.CreateTextForm({"key": "Name1", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": false, "multiLine": false, "autoFit": false});
+     * let pictureForm1 = Api.CreatePictureForm({"key": "Photo1", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm1);
-     * let textForm2 = Api.CreateTextForm({"key": "Name2", "tip": "Enter your last name", "required": true, "placeholder": "Last name", "comb": false, "multiLine": false, "autoFit": false});
-     * paragraph.AddElement(textForm2);
-     * textForm2.SetText("Smith");
-     * let filled1 = textForm1.IsFilled();
-     * let filled2 = textForm2.IsFilled();
+     * paragraph.AddElement(pictureForm1);
+     * let pictureForm2 = Api.CreatePictureForm({"key": "Photo2", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * paragraph.AddElement(pictureForm2);
+     * pictureForm2.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let filled1 = pictureForm1.IsFilled();
+     * let filled2 = pictureForm2.IsFilled();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first text form is filled: " + filled1);
+     * paragraph.AddText("The first picture form is filled: " + filled1);
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The second text form is filled: " + filled2);
+     * paragraph.AddText("The second picture form is filled: " + filled2);
      * doc.Push(paragraph);
      * ```
      *
@@ -43841,16 +45007,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find out if a form field is locked to a specific size in a document?
+     * // How do I find out if a picture form is locked to a fixed size in a document?
      *
-     * // Confirm the fixed-size status of a form field before deciding whether layout adjustments are needed in a document.
+     * // Confirm that a picture form cannot be freely resized before processing it in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * pictureForm.ToFixed(10 * 240, 10 * 240);
+     * let fixed = pictureForm.IsFixed();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is fixed: " + fixed);
      * doc.Push(paragraph);
@@ -43890,15 +45057,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I check if a form field must be filled out before the document is submitted in a document?
+     * // How do I check if a picture form must be completed before the document is submitted in a document?
      *
-     * // Confirm whether a form field is required so the result can be shown to the reader in a document.
+     * // Confirm that a picture form is marked as obligatory so it cannot be left empty in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let required = pictureForm.IsRequired();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is required: " + required);
      * doc.Push(paragraph);
@@ -44020,15 +45188,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I fill a form field with a specific background color in a document?
+     * // How do I change the background color of a picture form in a document?
      *
-     * // Color the background of a form field to make it visually distinct from surrounding text in a document.
+     * // Give a picture form a colored background to make it stand out in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetBackgroundColor/
@@ -44043,15 +45211,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I change the border color of a form field in a document?
+     * // How do I change the border color of a picture form in a document?
      *
-     * // Style the outline of a form field with a specific color to draw attention to it in a document.
+     * // Style the outline of a picture form with a specific color to improve its appearance in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetBorderColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetBorderColor/
@@ -44065,16 +45234,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I set the key that identifies a form field in a document?
+     * // How do I label a picture form with a unique key in a document?
      *
-     * // Label a form field with a custom key so it can be referenced or grouped with related fields in a document.
+     * // Tag a picture form with a meaningful name to make it easier to locate and manage in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetFormKey("Personal information");
-     * let key = textForm.GetFormKey();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetFormKey("Personal information");
+     * let key = pictureForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -44243,15 +45413,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add hint text inside an empty form field in a document?
+     * // How do I add a hint label that appears inside an empty picture field in a document?
      *
-     * // Display a prompt inside a field before the user fills it in.
+     * // Label an unfilled picture field with descriptive placeholder text in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * pictureForm.SetPlaceholderText("Picture form");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetPlaceholderText/
@@ -44265,16 +45436,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I make a form field mandatory in a document?
+     * // How do I make filling in a picture field obligatory in a document?
      *
-     * // Ensure a field must be filled before the document form is submitted.
+     * // Enforce that a picture field must be completed before the form is finished in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetRequired(true);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetRequired(true);
+     * let required = pictureForm.IsRequired();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is required: " + required);
      * doc.Push(paragraph);
@@ -44320,32 +45492,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I associate a form field with a specific role in a document?
+     * // How do I link a picture field to a specific signer or contributor role in a document?
      *
-     * // Restrict which signers or participants are responsible for a given field.
+     * // Tie a picture field to a particular participant so only they fill it in in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Employee");
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetRole("Employee");
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let role = pictureForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -44390,30 +45549,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I attach a label or identifier to a form field in a document?
+     * // How do I label a picture field with a custom tag so I can reference it later in a document?
      *
-     * // Organize or reference form fields programmatically using custom tags.
+     * // Mark a picture field with a short keyword to make it easy to find and group in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetTag("Personal");
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let tag = pictureForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -44431,18 +45579,20 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I change the font size and style of text inside a form field in a document?
+     * // How do I change the font size and weight of the label text shown in a picture field in a document?
      *
-     * // Make form field text bold and larger to improve readability.
+     * // Style the caption text of a picture field with bold and a larger size in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetTipText("Upload your photo");
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
+     * pictureForm.SetTextPr(textPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetTextPr/
@@ -44456,16 +45606,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add a tooltip that appears when hovering over a form field in a document?
+     * // How do I provide a helpful hint that shows up when someone points at a picture field in a document?
      *
-     * // Give users helpful instructions that appear when they hover over a field.
+     * // Guide users by attaching a short instructional message to a picture field in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetTipText("Enter your first name");
-     * let tipText = textForm.GetTipText();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetTipText("Upload your photo");
+     * let tipText = pictureForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Tip text: " + tipText);
      * doc.Push(paragraph);
@@ -44503,22 +45654,24 @@ export namespace Word {
      *
      * @param width - The wrapper shape width measured in twentieths of a point (1/1440 of an inch).
      * @param height - The wrapper shape height measured in twentieths of a point (1/1440 of an inch).
-     * @param keepPosition - Save position on the page (it can be a little bit slow, because it runs the document
-     *   calculation).
-     * @default keepPosition = false
+     * @param keepPosition - Specifies whether to keep the form position on the page. If true, the position is kept (it can
+     *   be a little bit slow, because it runs the document calculation). If false, the form is moved to
+     *   the top left corner of the page. If not specified, the position is kept only if the document has
+     *   already been calculated, otherwise the form is moved to the top left corner of the page.
      *
      * @example
      * ```js
-     * // How do I set a specific width and height for a form field in a document?
+     * // How do I stop a picture field from changing its dimensions when content is added in a document?
      *
-     * // Lock a form's dimensions so layout does not shift when content changes.
+     * // Freeze the size of a picture field so it never grows or shrinks in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.ToFixed(10 * 240, 10 * 240);
+     * let fixed = pictureForm.IsFixed();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
      * doc.Push(paragraph);
@@ -44536,22 +45689,20 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I switch a form field from fixed size to inline positioning in a document?
+     * // How do I embed a picture field directly within a line of text rather than floating it in a document?
      *
-     * // Allow a form field to flow with surrounding text instead of occupying a fixed block.
+     * // Switch a picture field from a floating layout to one that flows with the text in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let copyForm = textForm.Copy();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddElement(copyForm);
-     * doc.Push(paragraph);
-     * copyForm.ToInline();
-     * let fixed = textForm.IsFixed();
-     * let fixedCopy = copyForm.IsFixed();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetTipText("Upload your photo");
+     * let copyPictureForm = pictureForm.Copy();
+     * copyPictureForm.ToInline();
+     * let fixed = pictureForm.IsFixed();
+     * let fixedCopy = copyPictureForm.IsFixed();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
      * paragraph.AddLineBreak();
@@ -45558,7 +46709,7 @@ export namespace Word {
      * let paragraph = doc.GetElement(0);
      * paragraph.AddText("ONLYOFFICE Document Builder");
      * let range = doc.GetRange(0, 24);
-     * range.SetFontSize(14);
+     * range.SetFontSize(28);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiRange/Methods/SetFontSize/
@@ -45624,8 +46775,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set the spell-check language for a range of text in a document.
-     *
      * // How do I tell the editor which language to use when checking part of a paragraph in a document?
      *
      * // Set the language of the first word and print it in a document.
@@ -45688,7 +46837,7 @@ export namespace Word {
      * let paragraph = doc.GetElement(0);
      * paragraph.AddText("ONLYOFFICE Document Builder");
      * let range = doc.GetRange(0, 24);
-     * range.SetShd("clear", Api.HexColor('#FF6F3D'));
+     * range.SetShd(Api.CreateShd("clear", Api.HexColor('#FF6F3D')));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiRange/Methods/SetShd/
@@ -46340,8 +47489,8 @@ export namespace Word {
      * textPr.SetFontSize(100);
      * textPr.SetBold(true);
      * textPr.SetCaps(true);
-     * textPr.SetOutLine(Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(255, 175, 204))));
-     * textPr.SetTextFill(Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 221)));
+     * textPr.SetOutLine(Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.RGB(255, 175, 204))));
+     * textPr.SetTextFill(Api.CreateSolidFill(Api.RGB(255, 200, 221)));
      * textPr.SetFontFamily('Comic Sans MS');
      *
      * const textArt = Api.CreateWordArt(textPr, 'ONLYOFFICE', 'textArchUp', null, null, 0, 200 * 36000, 100 * 36000);
@@ -46424,7 +47573,7 @@ export namespace Word {
      * secondRun.AddText('A text run with shd applied to it.');
      *
      * let secondRunTextPr = secondRun.GetTextPr();
-     * secondRunTextPr.SetShd('clear', Api.RGBA(255, 111, 61));
+     * secondRunTextPr.SetShd(Api.CreateShd('clear', Api.RGBA(255, 111, 61)));
      * firstParagraph.AddElement(secondRun);
      *
      * let shd = secondRunTextPr.GetShd();
@@ -46433,7 +47582,7 @@ export namespace Word {
      * let thirdRun = Api.CreateRun();
      * thirdRun.AddText('This run has the shading from the last run in the first paragraph.');
      * let thirdRunTextPr = thirdRun.GetTextPr();
-     * thirdRunTextPr.SetShd(shd.Type, shd.Color);
+     * thirdRunTextPr.SetShd(shd);
      * secondParagraph.AddElement(thirdRun);
      * doc.Push(secondParagraph);
      * ```
@@ -46609,7 +47758,7 @@ export namespace Word {
      * textPr.SetBold(true);
      * textPr.SetCaps(true);
      * textPr.SetOutLine(Api.CreateStroke(0, Api.CreateNoFill()));
-     * textPr.SetTextFill(Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61)));
+     * textPr.SetTextFill(Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * textPr.SetFontFamily('Comic Sans MS');
      *
      * const textArt = Api.CreateWordArt(textPr, 'ONLYOFFICE', 'textArchUp', null, null, 0, 200 * 36000, 100 * 36000);
@@ -47011,7 +48160,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let textPr = doc.GetDefaultTextPr();
-     * textPr.SetShd('clear', Api.HexColor('#ff6f3d'));
+     * textPr.SetShd(Api.CreateShd('clear', Api.HexColor('#ff6f3d')));
      * let paragraph = doc.GetElement(0);
      * paragraph.AddText("A sample text with the shading set to orange.");
      * ```
@@ -47124,7 +48273,7 @@ export namespace Word {
      * run.AddText("The text properties are changed and the style is added to the paragraph. ");
      * paragraph.AddElement(run);
      * run = Api.CreateRun();
-     * run.SetStyle(myNewRunStyle);
+     * run.GetTextPr().SetStyle(myNewRunStyle);
      * run.AddText("This is a text run with its own style.");
      * paragraph.AddElement(run);
      * ```
@@ -47342,7 +48491,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let run = Api.CreateRun();
-     * let drawing = Api.CreateChart("bar3D", [
+     * let drawing = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -47350,11 +48499,11 @@ export namespace Word {
      * drawing.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * drawing.SetSeriesFill(fill, 1, false);
-     * drawing.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * drawing.SetHorAxisTitle("Year", 11);
+     * drawing.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * drawing.SetHorAxisTitle("Year", 22);
      * drawing.SetLegendPos("bottom");
      * drawing.SetShowDataLabels(false, false, true, false);
-     * drawing.SetTitle("Financial Overview", 13);
+     * drawing.SetTitle("Financial Overview", 26);
      * run.AddDrawing(drawing);
      * paragraph.AddElement(run);
      * ```
@@ -47555,7 +48704,7 @@ export namespace Word {
      * let run2 = Api.CreateRun();
      * run2.AddText("This is run №2.");
      * paragraph.AddElement(run2);
-     * run1.RemoveAllElements();
+     * run1.Delete();
      * paragraph.AddLineBreak();
      * paragraph.AddText("The first run was removed from the document.");
      * ```
@@ -47966,29 +49115,36 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find out what outline border is set on styled text in a document?
+     * // How do I copy the outline style from one text run to another in a document?
      *
-     * // Reuse the border style from one text element and apply it to a shape in a document.
+     * // Transfer the stroke setting between two text runs in a document.
      *
      * const doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
      *
      * const textPr = Api.CreateTextPr();
-     * textPr.SetFontSize(100);
-     * textPr.SetBold(true);
-     * textPr.SetCaps(true);
-     * textPr.SetOutLine(Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(255, 175, 204))));
-     * textPr.SetTextFill(Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 221)));
-     * textPr.SetFontFamily('Comic Sans MS');
-     *
-     * const textArt = Api.CreateWordArt(textPr, 'ONLYOFFICE', 'textArchUp', null, null, 0, 200 * 36000, 100 * 36000);
-     * const paragraph = doc.GetElement(0);
+     * textPr.SetFontSize(30);
+     * textPr.SetFontFamily("Comic Sans MS");
+     * const textArt = Api.CreateWordArt(textPr, "<DEFAULT_COLOR />", "textWave1", null, null, 0, 1550 * 36000, 50 * 36000);
      * paragraph.AddDrawing(textArt);
      *
-     * const fill = textPr.GetTextFill();
-     * const stroke = textPr.GetOutLine();
-     * const drawing = Api.CreateShape('rect', 100 * 36000, 20 * 36000, fill, stroke);
-     * drawing.GetDocContent().GetElement(0).AddText('This is a rectangle with the same fill and outline as the WordArt text.');
-     * paragraph.AddDrawing(drawing);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 200, 221));
+     * const outline = Api.CreateStroke(0.2 * 36000, Api.CreateSolidFill(Api.RGB(255, 175, 204)));
+     *
+     * const firstRun = Api.CreateRun();
+     * firstRun.AddText("<PINK_COLOR />");
+     * firstRun.SetTextFill(fill);
+     * firstRun.SetOutLine(outline);
+     *
+     * const secondRun = Api.CreateRun();
+     * secondRun.AddText('<SAME_COLOR />');
+     * secondRun.SetTextFill(firstRun.GetTextFill());
+     * secondRun.SetOutLine(firstRun.GetOutLine());
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.Push(firstRun);
+     * paragraph.Push(secondRun);
+     * textArt.GetContent().Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiTextPr/Methods/GetOutLine/
@@ -48004,8 +49160,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Access the element that directly contains a text run.
-     *
      * // The parent is the paragraph that directly contains the text run.
      *
      * // Navigate from a run to its parent and apply italic formatting through it.
@@ -48138,7 +49292,7 @@ export namespace Word {
      * let cell = table.GetCell(0, 0);
      * table.AddElement(cell, 0, paragraph);
      * let parentTableCell = run.GetParentTableCell();
-     * parentTableCell.SetShd("clear", Api.HexColor('#FF6F3D'));
+     * parentTableCell.SetShd(Api.CreateShd("clear", Api.HexColor('#FF6F3D')));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiRun/Methods/GetParentTableCell/
@@ -48153,8 +49307,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Determine the index of a text run within its parent element.
-     *
      * // The position is the text run's index within its containing element.
      *
      * // Read a run's position within its paragraph and write it into the document.
@@ -48267,7 +49419,7 @@ export namespace Word {
      * secondRun.AddText('A text run with shd applied to it.');
      *
      * let secondRunTextPr = secondRun.GetTextPr();
-     * secondRunTextPr.SetShd('clear', Api.RGBA(255, 111, 61));
+     * secondRunTextPr.SetShd(Api.CreateShd('clear', Api.RGBA(255, 111, 61)));
      * firstParagraph.AddElement(secondRun);
      *
      * let shd = secondRunTextPr.GetShd();
@@ -48276,7 +49428,7 @@ export namespace Word {
      * let thirdRun = Api.CreateRun();
      * thirdRun.AddText('This run has the shading from the last run in the first paragraph.');
      * let thirdRunTextPr = thirdRun.GetTextPr();
-     * thirdRunTextPr.SetShd(shd.Type, shd.Color);
+     * thirdRunTextPr.SetShd(shd);
      * secondParagraph.AddElement(thirdRun);
      * doc.Push(secondParagraph);
      * ```
@@ -48473,29 +49625,36 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find out what color fills the inside of styled text in a document?
+     * // How do I copy the text fill from one run and apply it to another in a document?
      *
-     * // Reuse the fill from one text shape to paint another shape with the same color in a document.
+     * // Transfer the color fill setting between two text runs in a document.
      *
      * const doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
      *
      * const textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
-     * textPr.SetBold(true);
-     * textPr.SetCaps(true);
-     * textPr.SetOutLine(Api.CreateStroke(0, Api.CreateNoFill()));
-     * textPr.SetTextFill(Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61)));
-     * textPr.SetFontFamily('Comic Sans MS');
-     *
-     * const textArt = Api.CreateWordArt(textPr, 'ONLYOFFICE', 'textArchUp', null, null, 0, 200 * 36000, 100 * 36000);
-     * const paragraph = doc.GetElement(0);
+     * textPr.SetFontFamily("Comic Sans MS");
+     * const textArt = Api.CreateWordArt(textPr, "<DEFAULT_COLOR />", "textWave1", null, null, 0, 1550 * 36000, 50 * 36000);
      * paragraph.AddDrawing(textArt);
      *
-     * const textArtFill = textPr.GetTextFill();
-     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const drawing = Api.CreateShape("rect", 130 * 36000, 30 * 36000, textArtFill, stroke);
-     * drawing.GetDocContent().GetElement(0).AddText('This is a rectangle with the same fill as the WordArt text.');
-     * paragraph.AddDrawing(drawing);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 200, 221));
+     * const outline = Api.CreateStroke(0.2 * 36000, Api.CreateSolidFill(Api.RGB(255, 175, 204)));
+     *
+     * const firstRun = Api.CreateRun();
+     * firstRun.AddText("<PINK_COLOR />");
+     * firstRun.SetTextFill(fill);
+     * firstRun.SetOutLine(outline);
+     *
+     * const secondRun = Api.CreateRun();
+     * secondRun.AddText('<SAME_COLOR />');
+     * secondRun.SetTextFill(firstRun.GetTextFill());
+     * secondRun.SetOutLine(firstRun.GetOutLine());
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.Push(firstRun);
+     * paragraph.Push(secondRun);
+     * textArt.GetContent().Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiTextPr/Methods/GetTextFill/
@@ -49002,21 +50161,28 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I put a visible border around large styled text in a document?
+     * // How do I add an outline stroke around text characters in a document?
      *
-     * // Give artistic text a distinct edge by applying a stroke outline in a document.
+     * // Give text a defined edge by applying a colored outline in a document.
      *
      * let doc = Api.GetDocument();
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
      * textPr.SetCaps(true);
-     * textPr.SetOutLine(Api.CreateStroke(0.2 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51))));
-     * textPr.SetTextFill(Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * textPr.SetFontFamily("Comic Sans MS");
-     * let textArt = Api.CreateWordArt(textPr, "onlyoffice", "textArchUp", null, null, 0, 150 * 36000, 50 * 36000);
+     * let textArt = Api.CreateWordArt(textPr, "onlyoffice", "textWave1", null, null, 0, 1550 * 36000, 50 * 36000);
      * let paragraph = doc.GetElement(0);
      * paragraph.AddDrawing(textArt);
+     *
+     * paragraph = Api.CreateParagraph();
+     * let run = Api.CreateRun();
+     * run.AddText("is the best office suite");
+     * run.SetOutLine(Api.CreateStroke(0.2 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51))));
+     * run.SetTextFill(Api.CreateSolidFill(Api.RGB(255, 111, 61)));
+     * paragraph.Push(run);
+     * paragraph.SetJc("center");
+     * textArt.GetContent().Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiTextPr/Methods/SetOutLine/
@@ -49075,7 +50241,7 @@ export namespace Word {
      * run.AddText("This is just a sample text. ");
      * paragraph.AddElement(run);
      * run = Api.CreateRun();
-     * run.SetShd("clear", Api.HexColor('#FF6F3D'));
+     * run.SetShd(Api.CreateShd("clear", Api.HexColor('#FF6F3D')));
      * run.AddText("This is a text run with the text shading set to orange.");
      * paragraph.AddElement(run);
      * ```
@@ -49218,8 +50384,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Replace the whole text of a run in one call in a document.
-     *
      * // How do I replace the text of a run without losing its formatting in a document?
      *
      * // Swap the wording of a run while its bold, size and color stay in place in a document.
@@ -49246,21 +50410,28 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I change the fill color of decorative text in a document?
+     * // How do I change the color that fills the inside of letters in a document?
      *
-     * // Give artistic text a distinct appearance by applying a colored fill in a document.
+     * // Paint text with a custom fill so characters display a chosen color in a document.
      *
      * let doc = Api.GetDocument();
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
      * textPr.SetCaps(true);
-     * textPr.SetOutLine(Api.CreateStroke(0.2 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51))));
-     * textPr.SetTextFill(Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * textPr.SetFontFamily("Comic Sans MS");
-     * let textArt = Api.CreateWordArt(textPr, "onlyoffice", "textArchUp", null, null, 0, 150 * 36000, 50 * 36000);
+     * let textArt = Api.CreateWordArt(textPr, "onlyoffice", "textWave1", null, null, 0, 1550 * 36000, 50 * 36000);
      * let paragraph = doc.GetElement(0);
      * paragraph.AddDrawing(textArt);
+     *
+     * paragraph = Api.CreateParagraph();
+     * let run = Api.CreateRun();
+     * run.AddText("is the best office suite");
+     * run.SetOutLine(Api.CreateStroke(0.2 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51))));
+     * run.SetTextFill(Api.CreateSolidFill(Api.RGB(255, 111, 61)));
+     * paragraph.Push(run);
+     * paragraph.SetJc("center");
+     * textArt.GetContent().Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiTextPr/Methods/SetTextFill/
@@ -50417,8 +51588,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the class type of a shadow object in a document.
-     *
      * // Confirm that an object created by Api.CreateShadow reports itself as a shadow.
      *
      * // Create a shadow, apply it to a shape, and print the shadow class type inside the shape.
@@ -50449,8 +51618,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read the settings of a shadow applied to a drawing in a document.
-     *
      * // Retrieve the shadow object and inspect its transparency, offset and size.
      *
      * // Set a shadow, read its settings with GetSettings, and print the values inside the shape.
@@ -50594,7 +51761,8 @@ export namespace Word {
      * Changes the font size of the shape text so that the text fits the shape height.
      * The text is reduced if it does not fit the shape. If canEnlarge is true, the text is also enlarged
      * to fill the free space of the shape.
-     * All the text sizes are changed in the same proportion, the line spacing is not changed.
+     * All the font sizes, the character spacing and the paragraph spacing are changed in the same
+     * proportion.
      * The text is never enlarged if it is not wrapped or the shape is resized to fit the text.
      *
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
@@ -50602,6 +51770,37 @@ export namespace Word {
      * @default canEnlarge = false
      * @returns Returns true if the text fits the shape.
      * @since 10.0.3
+     *
+     * @example
+     * ```js
+     * // Fit the text of shapes in a document by changing its font size.
+     *
+     * // Reduce a long text that overflows a small shape and enlarge a short text in the same shape.
+     *
+     * // The long text fits the first shape, the short text fills the second shape, and the results are added to the document.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(61, 74, 107));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     *
+     * const longShape = Api.CreateShape("rect", Api.MillimetersToEmus(60), Api.MillimetersToEmus(30), fill, stroke);
+     * const longRun = longShape.GetDocContent().GetElement(0).AddText("The quarterly report shows steady growth in every region, with new customers in the north and a strong return rate in the south.");
+     * longRun.SetFontSize(48);
+     * paragraph.AddDrawing(longShape);
+     *
+     * const shortShape = Api.CreateShape("rect", Api.MillimetersToEmus(60), Api.MillimetersToEmus(30), fill, stroke);
+     * const shortRun = shortShape.GetDocContent().GetElement(0).AddText("Quarterly report");
+     * shortRun.SetFontSize(20);
+     * paragraph.AddDrawing(shortShape);
+     *
+     * const isLongTextFit = longShape.FitText();
+     * const isShortTextFit = shortShape.FitText(true);
+     *
+     * const resultParagraph = Api.CreateParagraph();
+     * resultParagraph.AddText("The long text fits the shape: " + isLongTextFit + ". The short text fits the shape: " + isShortTextFit + ".");
+     * doc.Push(resultParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiShape/Methods/FitText/
      */
@@ -50611,6 +51810,27 @@ export namespace Word {
      * Returns whether the drawing object is allowed to overlap other drawing objects.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for getting the allow overlap state of a shape in a text document.
+     *
+     * // Create a shape, enable overlap and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetWrappingStyle("square");
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetAllowOverlap(true);
+     * let docContent = drawing.GetContent();
+     * let allowOverlap = drawing.GetAllowOverlap();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Allow overlap: " + allowOverlap);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetAllowOverlap/
      */
@@ -50647,23 +51867,21 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I access the editable content area inside a drawing shape in a document?
+     * // How do I place text inside a drawn shape in a document?
      *
-     * // Insert a paragraph with custom text directly into a shape's content container in a document.
+     * // Insert a paragraph into the inner area of a shape in a document.
      *
-     * const doc = Api.GetDocument();
-     * let firstParagraph = doc.GetElement(0);
-     *
-     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(100, 150, 200));
-     * const drawing = Api.CreateShape("rect", 100 * 36000, 20 * 36000, fill, stroke);
-     * firstParagraph.AddDrawing(drawing);
-     *
-     * const docContent = drawing.GetContent();
-     *
-     * const shapeParagraph = Api.CreateParagraph();
-     * shapeParagraph.AddText('This is the text added to the paragraph inside the drawing using the GetContent method.');
-     * docContent.AddElement(0, shapeParagraph);
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * let docContent = drawing.GetContent();
+     * let classType = drawing.GetClassType();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Class Type = " + classType);
+     * docContent.AddElement(0, paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetContent/
@@ -50675,6 +51893,25 @@ export namespace Word {
      *
      * @returns The description of the current drawing, or null if not set.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Needed when reading the alternative text of a drawing.
+     *
+     * // Create a drawing, set its description, and read it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetDescription("My Drawing Description");
+     * let description = drawing.GetDescription();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing description: " + description);
+     * doc.AddElement(0, paragraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetDescription/
      */
@@ -50717,8 +51954,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let gs1 = Api.CreateGradientStop(Api.CreateRGBColor(255, 213, 191), 0);
-     * let gs2 = Api.CreateGradientStop(Api.CreateRGBColor(255, 111, 61), 100000);
+     * let gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
+     * let gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
      * let fill = Api.CreateLinearGradientFill([gs1, gs2], 5400000);
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
@@ -50749,7 +51986,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
      * paragraph.AddDrawing(drawing);
@@ -50857,8 +52094,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
-     * let stroke = Api.CreateStroke(2.5 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(200, 100, 0)));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(2.5 * 12700, Api.CreateSolidFill(Api.RGB(200, 100, 0)));
      * let shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
      * paragraph.AddDrawing(shape);
      * paragraph.AddLineBreak();
@@ -50887,6 +52124,26 @@ export namespace Word {
      * Returns whether the aspect ratio of the drawing is locked.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for getting the lock aspect ratio state of a shape in a text document.
+     *
+     * // Create a shape, lock its aspect ratio and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetLockAspect(true);
+     * paragraph.AddDrawing(drawing);
+     * let docContent = drawing.GetContent();
+     * let lockAspect = drawing.GetLockAspect();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Aspect ratio locked: " + lockAspect);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetLockAspect/
      */
@@ -51222,6 +52479,31 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Retrieve the shadow applied to one shape and apply the same shadow to another.
+     *
+     * // Set a shadow on the first shape, read it with GetShadow, and apply it to a second shape.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
+     * paragraph.AddDrawing(shape);
+     * shape.SetWrappingStyle("inFront");
+     * shape.SetHorPosition("page", 30 * 36000);
+     * shape.SetVerPosition("page", 30 * 36000);
+     * shape.SetShadow(Api.CreateShadow({ color: Api.RGB(0, 0, 0), transparency: 0.4, offsetX: 3, offsetY: 3 }));
+     * const shadow = shape.GetShadow();
+     * const shape2 = Api.CreateShape("ellipse", 100 * 36000, 50 * 36000, fill, stroke);
+     * paragraph.AddDrawing(shape2);
+     * shape2.SetWrappingStyle("inFront");
+     * shape2.SetHorPosition("page", 30 * 36000);
+     * shape2.SetVerPosition("page", 90 * 36000);
+     * shape2.SetShadow(shadow);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetShadow/
      */
     GetShadow(): ApiShadow | null;
@@ -51231,6 +52513,23 @@ export namespace Word {
      * Creates a text body if the drawing does not yet have one.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Returns null for drawings that are not shapes, such as images or charts.
+     *
+     * // Add a shape with text, get its text range, then apply bold formatting to it.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.GetContent().GetElement(0).AddText("ONLYOFFICE Document Builder");
+     * const range = drawing.GetTextRange();
+     * range.SetBold(true);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetTextRange/
      */
@@ -51242,6 +52541,25 @@ export namespace Word {
      * @returns The title of the current drawing, or null if not set.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Needed when reading the alternative text title of a drawing.
+     *
+     * // Create a drawing, set its title, and read it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetTitle("My Drawing Title");
+     * let title = drawing.GetTitle();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing title: " + title);
+     * doc.AddElement(0, paragraph);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetTitle/
      */
     GetTitle(): string | null;
@@ -51251,8 +52569,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read the vertical text alignment of a shape in a document.
-     *
      * // Useful for verifying vertical text placement before adjusting shape layout in a document.
      *
      * // Retrieve the current vertical alignment of a shape's inner content in a document.
@@ -51307,6 +52623,27 @@ export namespace Word {
      * Checks whether the drawing has an associated text body.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Returns true if the shape already contains a text body, false otherwise.
+     *
+     * // Add a shape, check HasTextContent, add text to the shape and check it again.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * const hasTextContentBefore = drawing.HasTextContent();
+     * drawing.GetContent().GetElement(0).AddText("Sample");
+     * const resultParagraph = Api.CreateParagraph();
+     * resultParagraph.AddText("Before adding text: HasTextContent() === " + hasTextContentBefore);
+     * resultParagraph.AddLineBreak();
+     * resultParagraph.AddText("After adding text: HasTextContent() === " + drawing.HasTextContent());
+     * doc.Push(resultParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/HasTextContent/
      */
@@ -51456,7 +52793,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I select a shape or group of shapes in a document?
+     * // Choose a single shape or build a multi-shape selection in a document.
      *
      * // Control which shapes are highlighted by combining replace and additive selection modes in a document.
      *
@@ -51498,6 +52835,27 @@ export namespace Word {
      * @param bOverlap - Specifies whether this drawing object can overlap other drawing objects.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for allowing a drawing to overlap other drawings in a text document.
+     *
+     * // Create a shape, enable overlap and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetWrappingStyle("square");
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetAllowOverlap(true);
+     * let docContent = drawing.GetContent();
+     * let allowOverlap = drawing.GetAllowOverlap();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Allow overlap: " + allowOverlap);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetAllowOverlap/
      */
     SetAllowOverlap(bOverlap: boolean): void;
@@ -51508,6 +52866,25 @@ export namespace Word {
      * @param description - The description to set for the current drawing.
      * @returns Returns true if the operation is successful, false otherwise.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for assigning the alternative text of a drawing.
+     *
+     * // Create a drawing and set its description.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetDescription("My Drawing Description");
+     * let description = drawing.GetDescription();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing description: " + description);
+     * doc.AddElement(0, paragraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetDescription/
      */
@@ -51627,7 +53004,7 @@ export namespace Word {
      * paragraph.AddLineBreak();
      * paragraph.AddText("Original shape with no fill");
      * paragraph.AddLineBreak();
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 0, 0));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 0, 0));
      * shape.SetFill(fill);
      * paragraph.AddText("Fill changed to red");
      * ```
@@ -51845,7 +53222,7 @@ export namespace Word {
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The next blue shape is aligned next to the left margin horizontally by 10% percent.");
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
+     * fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
      * stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * drawing = Api.CreateShape("rect", 1908000, 1404000, fill, stroke);
      * drawing.SetDistances(457200, 457200, 457200, 0);
@@ -51873,14 +53250,14 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
      * paragraph.AddDrawing(shape);
      * paragraph.AddLineBreak();
      * paragraph.AddText("Original shape with no border");
      * paragraph.AddLineBreak();
-     * let newStroke = Api.CreateStroke(3 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(0, 0, 255)));
+     * let newStroke = Api.CreateStroke(3 * 12700, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
      * shape.SetLine(newStroke);
      * paragraph.AddText("Border changed to 3pt blue line");
      * ```
@@ -51895,6 +53272,26 @@ export namespace Word {
      * @param bAspect - Specifies whether the aspect ratio of this drawing is locked.
      * @returns Returns `true` if the lock aspect was successfully set, otherwise returns `false`.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for locking the aspect ratio of a shape in a text document.
+     *
+     * // Create a shape, lock its aspect ratio and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetLockAspect(true);
+     * paragraph.AddDrawing(drawing);
+     * let docContent = drawing.GetContent();
+     * let lockAspect = drawing.GetLockAspect();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Aspect ratio locked: " + lockAspect);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetLockAspect/
      */
@@ -52047,8 +53444,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
-     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(65, 113, 156)));
+     * let fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
+     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.RGB(65, 113, 156)));
      * let drawing = Api.CreateShape("rect", 1 * 36000, 1 * 36000, fill, stroke);
      * drawing.SetWrappingStyle("inFront");
      * drawing.SetVerPosition("page", 50 * 36000);
@@ -52082,8 +53479,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 250, 0));
-     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(65, 113, 156)));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 250, 0));
+     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.RGB(65, 113, 156)));
      * let drawing = Api.CreateShape("rect", 1 * 36000, 1 * 36000, fill, stroke);
      * drawing.SetWrappingStyle("inFront");
      * drawing.SetVerPosition("page", 50 * 36000);
@@ -52140,6 +53537,24 @@ export namespace Word {
      * @returns returns false if the graphic object does not support shadow.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Give a shape a soft offset shadow so it appears lifted off the page.
+     *
+     * // Create a shape, build a shadow, and set it on the drawing with SetShadow.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * paragraph.AddDrawing(shape);
+     * shape.SetWrappingStyle("inFront");
+     * shape.SetHorPosition("page", 30 * 36000);
+     * shape.SetVerPosition("page", 30 * 36000);
+     * shape.SetShadow(Api.CreateShadow({ color: Api.RGB(64, 64, 64), transparency: 0.3, offsetX: 4, offsetY: 4 }));
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetShadow/
      */
     SetShadow(shadow: ApiShadow | null): boolean;
@@ -52185,6 +53600,25 @@ export namespace Word {
      * @param title - The title to set for the current drawing.
      * @returns Returns true if the operation is successful, false otherwise.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for assigning the alternative text title of a drawing.
+     *
+     * // Create a drawing and set its title.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetTitle("My Drawing Title");
+     * let title = drawing.GetTitle();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing title: " + title);
+     * doc.AddElement(0, paragraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetTitle/
      */
@@ -52262,7 +53696,7 @@ export namespace Word {
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The next blue shape is aligned vertically by 50% relative to the page.");
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
+     * fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
      * stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * drawing = Api.CreateShape("rect", 1908000, 1404000, fill, stroke);
      * drawing.SetDistances(457200, 457200, 457200, 0);
@@ -52411,7 +53845,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I deselect a single drawing without clearing the whole selection in a document?
+     * // Deselect a single drawing without clearing the whole selection in a document.
      *
      * // Fine-tune a multi-shape selection by excluding one specific shape in a document.
      *
@@ -52462,8 +53896,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Retrieve the class type of a paragraph shading in a document.
-     *
      * // Confirm that the object returned by GetShd is an ApiShd object in a document.
      *
      * // Shade a paragraph and write the class type of its shading into the paragraph.
@@ -52485,8 +53917,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Retrieve the color of a paragraph shading in a document.
-     *
      * // Read back the theme color used for a paragraph shading in a document.
      *
      * // Shade a paragraph with the accent2 theme color and write the color name into the paragraph.
@@ -52508,8 +53938,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Retrieve the type of a paragraph shading in a document.
-     *
      * // Compare a shaded paragraph with a paragraph whose shading is removed in a document.
      *
      * // Write the shading type of each paragraph into its text.
@@ -52540,18 +53968,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I clear the content of a form in a document?
+     * // How do I erase everything entered into a signature field in a document?
      *
-     * // Reset a filled-in form field to blank so it is ready for new input in a document.
+     * // Reset a signature field to its empty state in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetText("John Smith");
-     * textForm.Clear();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png");
+     * signatureForm.Clear();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document was cleared.");
+     * paragraph.AddText("The signature form has been cleared.");
      * doc.Push(paragraph);
      * ```
      *
@@ -52564,17 +53992,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I copy a form field in a document?
+     * // How do I create an identical copy of a signature field in a document?
      *
-     * // Reuse an existing form by placing an identical copy elsewhere on the same paragraph.
+     * // Reuse an existing signature field by making a duplicate of it in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
+     * signatureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png");
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let copyTextForm = textForm.Copy();
+     * paragraph.AddElement(signatureForm);
+     * let copySignatureForm = signatureForm.Copy();
      * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyTextForm);
+     * paragraph.AddElement(copySignatureForm);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/Copy/
@@ -52593,25 +54022,33 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I delete a form field in a document?
+     * // How do I permanently delete a signature field in a document?
      *
-     * // Clean up a document by removing one of several inserted checkbox forms.
+     * // Eliminate an unwanted signature field while keeping surrounding content intact in a document.
      *
      * const doc = Api.GetDocument();
-     * const checkBoxForm = Api.CreateCheckBoxForm({
-     * 	'key': 'Marital status',
-     * 	'tip': 'Specify your marital status',
-     * 	'placeholder': 'Marital status',
-     * 	'radio': true
-     * });
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(checkBoxForm);
-     * paragraph.AddText(' Married');
-     * let copyCheckBoxForm = checkBoxForm.Copy();
-     * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyCheckBoxForm);
-     * paragraph.AddText(' Single');
-     * checkBoxForm.Delete();
+     * paragraph.AddText('Original signature form: ');
+     *
+     * const signatureForm = Api.CreateSignatureForm({
+     * 	'key': 'Signature',
+     * 	'tip': 'Please sign here',
+     * 	'placeholder': 'Signature',
+     * });
+     * paragraph.AddElement(signatureForm);
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Copy of the form: ');
+     * doc.Push(paragraph);
+     *
+     * const signatureFormCopy = signatureForm.Copy();
+     * paragraph.AddElement(signatureFormCopy);
+     *
+     * signatureForm.Delete();
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('The original signature form has been deleted, but the copy remains.');
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/Delete/
@@ -52625,8 +54062,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read the background color applied to a signature field in a document.
-     *
      * // How do I find out what background color a signature field has in a document?
      *
      * // Inspect the fill color behind a signature field to use or display the value in a document.
@@ -52660,16 +54095,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the border color of a form field in a document?
+     * // How do I find out what color the border of a signature field is in a document?
      *
-     * // Verify a custom border color by reading its RGB values back after applying it.
+     * // Inspect the outline color of a signature field to use or display the value in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.RGB(255, 111, 61));
-     * let borderColor = textForm.GetBorderColor();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetBorderColor(Api.RGB(255, 111, 61));
+     * let borderColor = signatureForm.GetBorderColor();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Border color (RGB): (" + borderColor.r + ", " + borderColor.g + ", " + borderColor.b + ")");
      * doc.Push(paragraph);
@@ -52709,15 +54144,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the key of a form field in a document?
+     * // How do I find out what key is set on a signature form in a document?
      *
-     * // Confirm the grouping key of a combo box by reading it back and displaying it.
+     * // Confirm which identifier label a signature form carries in a document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let key = comboBoxForm.GetFormKey();
+     * paragraph.AddElement(signatureForm);
+     * let key = signatureForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -52732,15 +54167,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the type of a form field in a document?
+     * // How do I find out what type a signature form is set to in a document?
      *
-     * // Distinguish one form from another by printing its type identifier next to it.
+     * // Confirm the category label assigned to a signature form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let formType = textForm.GetFormType();
+     * paragraph.AddElement(signatureForm);
+     * let formType = signatureForm.GetFormType();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form type: " + formType);
      * doc.Push(paragraph);
@@ -52785,8 +54220,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Extract the image stored inside a signature form in a document.
-     *
      * // How do I retrieve the picture placed in a signature form in a document?
      *
      * // Pull the embedded image out of a signature form to reuse it in a document.
@@ -52816,15 +54249,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the internal ID of a form field in a document?
+     * // How do I find the unique internal identifier of a signature form in a document?
      *
-     * // Uniquely track a form by reading its auto-assigned internal identifier.
+     * // Capture the system-assigned identifier of a signature form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let internalId = textForm.GetInternalId();
+     * paragraph.AddElement(signatureForm);
+     * let internalId = signatureForm.GetInternalId();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Internal id: " + internalId);
      * doc.Push(paragraph);
@@ -52841,18 +54274,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find out whether a form field is locked in a document?
+     * // How do I find out if a signature form is currently locked in a document?
      *
-     * // Protect a form, then confirm the lock is active by reading the lock state.
+     * // Verify the editing restriction applied to a signature form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetLock(true);
-     * let locked = textForm.GetLock();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetLock(true);
+     * let lock = signatureForm.GetLock();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document is locked: " + locked);
+     * paragraph.AddText("The form is locked: " + lock);
      * doc.Push(paragraph);
      * ```
      *
@@ -52867,6 +54300,20 @@ export namespace Word {
      * @returns returns null if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The parent is the paragraph that directly contains the form.
+     *
+     * // Navigate from a text form up to its parent paragraph and make it bold.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let parent = form.GetParent();
+     * parent.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetParent/
      */
     GetParent(): ParagraphLikeContainer | null;
@@ -52878,16 +54325,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the placeholder text of a form field in a document?
+     * // How do I find out what placeholder text a signature form displays in a document?
      *
-     * // Confirm a hint label by retrieving the placeholder text after setting it on a form.
+     * // Confirm the hint label shown inside an empty signature form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
-     * let placeholderText = textForm.GetPlaceholderText();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetPlaceholderText("Signature");
+     * let placeholderText = signatureForm.GetPlaceholderText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Placeholder text: " + placeholderText);
      * doc.Push(paragraph);
@@ -52903,6 +54350,23 @@ export namespace Word {
      * @returns returns -1 if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The position is the form's index within its parent paragraph.
+     *
+     * // Read a form's position within its paragraph and report it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText("Field: ");
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let position = form.GetPosInParent();
+     * let report = Api.CreateParagraph();
+     * report.AddText("The form is at position " + position + ".");
+     * doc.Push(report);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetPosInParent/
      */
     GetPosInParent(): number;
@@ -52914,32 +54378,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the role of a form field in a document?
+     * // How do I find out what role is set on a signature form in a document?
      *
-     * // Assign a custom role to a form, then read it back to verify the assignment.
+     * // Confirm which signer role a signature form is associated with in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(signatureForm);
+     * let role = signatureForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -52956,30 +54403,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the tag of a form field in a document?
+     * // How do I find out what tag is assigned to a signature form in a document?
      *
-     * // Label a form with a custom tag, then retrieve it to confirm it was stored correctly.
+     * // Confirm the custom label stored on a signature form in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let signatureForm = Api.CreateSignatureForm({"tag": "SignatureField", "key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(signatureForm);
+     * let tag = signatureForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -52992,15 +54426,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I read the current value typed into a form in a document?
+     * // How do I get the plain text held inside a signature form in a document?
      *
-     * // Extract the raw content of a filled-in text field to use or display elsewhere in a document.
+     * // Extract what is written inside a signature form to display it in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let text = textForm.GetText();
+     * paragraph.AddElement(signatureForm);
+     * let text = signatureForm.GetText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form text: " + text);
      * doc.Push(paragraph);
@@ -53018,21 +54452,21 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I access the font and style settings of a form field in a document?
+     * // How do I retrieve the text styling applied to a signature form in a document?
      *
-     * // Retrieve the current text properties of a form so they can be adjusted and reapplied in a document.
+     * // Copy the text appearance from one signature form to reuse it in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(signatureForm);
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
-     * let formTextPr = textForm.GetTextPr();
+     * signatureForm.SetTextPr(textPr);
+     * let formTextPr = signatureForm.GetTextPr();
      * formTextPr.SetItalic(true);
-     * textForm.SetTextPr(formTextPr);
+     * signatureForm.SetTextPr(formTextPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetTextPr/
@@ -53044,15 +54478,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I read the instructional hint shown when a user hovers over a form field in a document?
+     * // How do I read the tooltip text that appears when hovering over a signature field in a document?
      *
-     * // Display the tooltip message of a drop-down form to verify what guidance is shown to the user in a document.
+     * // Display the guidance message shown to signers when they interact with a signature field in a document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let tipText = comboBoxForm.GetTipText();
+     * paragraph.AddElement(signatureForm);
+     * let tipText = signatureForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form tip text: " + tipText);
      * doc.Push(paragraph);
@@ -53098,18 +54532,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the surrounding shape of a form field so I can adjust its border or position in a document?
+     * // How do I reposition or resize the frame holding a signature field in a document?
      *
-     * // Apply a custom outline to the wrapper shape of a form field to make it stand out visually in a document.
+     * // Anchor a signature field to a specific location on the page by adjusting its surrounding shape in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let shape = textForm.GetWrapperShape();
-     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
-     * shape.SetOutLine(stroke);
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.ToFixed(10 * 240, 2 * 240);
+     * let shape = signatureForm.GetWrapperShape();
+     * shape.SetWrappingStyle("square");
+     * shape.SetHorAlign("page", "center");
+     * shape.SetVerAlign("margin", "top");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetWrapperShape/
@@ -53123,24 +54558,24 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I tell if a form field has been filled out in a document?
+     * // How do I tell if a signer has already completed a signature field in a document?
      *
-     * // Verify the fill status of multiple form fields to determine which ones still need input in a document.
+     * // Verify which signature fields have been filled and which remain empty in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm1 = Api.CreateTextForm({"key": "Name1", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": false, "multiLine": false, "autoFit": false});
+     * let signatureForm1 = Api.CreateSignatureForm({"key": "Signature1", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm1);
-     * let textForm2 = Api.CreateTextForm({"key": "Name2", "tip": "Enter your last name", "required": true, "placeholder": "Last name", "comb": false, "multiLine": false, "autoFit": false});
-     * paragraph.AddElement(textForm2);
-     * textForm2.SetText("Smith");
-     * let filled1 = textForm1.IsFilled();
-     * let filled2 = textForm2.IsFilled();
+     * paragraph.AddElement(signatureForm1);
+     * let signatureForm2 = Api.CreateSignatureForm({"key": "Signature2", "tip": "Please sign here", "placeholder": "Signature"});
+     * paragraph.AddElement(signatureForm2);
+     * signatureForm2.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png");
+     * let filled1 = signatureForm1.IsFilled();
+     * let filled2 = signatureForm2.IsFilled();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first text form is filled: " + filled1);
+     * paragraph.AddText("The first signature form is filled: " + filled1);
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The second text form is filled: " + filled2);
+     * paragraph.AddText("The second signature form is filled: " + filled2);
      * doc.Push(paragraph);
      * ```
      *
@@ -53153,16 +54588,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find out if a form field is locked to a specific size in a document?
+     * // How do I find out if a signature field is set to a fixed size in a document?
      *
-     * // Confirm the fixed-size status of a form field before deciding whether layout adjustments are needed in a document.
+     * // Distinguish between resizable and size-locked signature fields in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.ToFixed(10 * 240, 2 * 240);
+     * let fixed = signatureForm.IsFixed();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is fixed: " + fixed);
      * doc.Push(paragraph);
@@ -53177,15 +54612,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I check if a form field must be filled out before the document is submitted in a document?
+     * // How do I check if a signature field is marked as mandatory in a document?
      *
-     * // Confirm whether a form field is required so the result can be shown to the reader in a document.
+     * // Identify signature fields that cannot be skipped when filling out a form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(signatureForm);
+     * let required = signatureForm.IsRequired();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is required: " + required);
      * doc.Push(paragraph);
@@ -53204,16 +54639,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I place the cursor right after a form field to continue typing in a document?
+     * // How do I move focus past a signature field so I can continue typing in a document?
      *
-     * // Shift focus out of a completed form field so the next input lands in the surrounding text in a document.
+     * // Step the cursor out of a signature field to resume editing surrounding content in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetText("The cursor will be placed after the current form.");
-     * textForm.MoveCursorOutside(true);
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.MoveCursorOutside();
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/MoveCursorOutside/
@@ -53280,15 +54714,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I fill a form field with a specific background color in a document?
+     * // How do I change the background color of a signature field in a document?
      *
-     * // Color the background of a form field to make it visually distinct from surrounding text in a document.
+     * // Highlight a signature field by giving it a distinct background color in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetBackgroundColor/
@@ -53303,15 +54737,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I change the border color of a form field in a document?
+     * // How do I set a custom border color for a signature field in a document?
      *
-     * // Style the outline of a form field with a specific color to draw attention to it in a document.
+     * // Make a signature field stand out by styling its border with a specific color in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetBorderColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetBorderColor/
@@ -53325,16 +54759,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I set the key that identifies a form field in a document?
+     * // How do I label a signature field with a specific key so it can be referenced in a document?
      *
-     * // Label a form field with a custom key so it can be referenced or grouped with related fields in a document.
+     * // Tag a signature field with a custom name to link or group related fields in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetFormKey("Personal information");
-     * let key = textForm.GetFormKey();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetFormKey("Signature");
+     * let key = signatureForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -53384,8 +54818,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Place an image inside a signature field to represent a handwritten signature in a document.
-     *
      * // How do I fill a signature field with a picture of a signature in a document?
      *
      * // Populate a signature field with an image from a URL to complete the signing process in a document.
@@ -53410,18 +54842,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I lock a form field so it cannot be changed in a document?
+     * // How do I prevent users from modifying a signature field in a document?
      *
-     * // Protect specific fields from modification while keeping others editable.
+     * // Protect a completed signature field from being changed or deleted in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "required": true, "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetLock(true);
-     * let locked = textForm.GetLock();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetLock(true);
+     * let lock = signatureForm.GetLock();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document is locked: " + locked);
+     * paragraph.AddText("The form is locked: " + lock);
      * doc.Push(paragraph);
      * ```
      *
@@ -53439,15 +54871,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add hint text inside an empty form field in a document?
+     * // How do I add placeholder text to a signature field in a document?
      *
-     * // Display a prompt inside a field before the user fills it in.
+     * // Customize what a blank signature field displays before it is filled in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetPlaceholderText("Please sign here");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetPlaceholderText/
@@ -53461,16 +54893,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I make a form field mandatory in a document?
+     * // How do I control whether a signature field must be completed in a document?
      *
-     * // Ensure a field must be filled before the document form is submitted.
+     * // Verify that a signature field remains mandatory regardless of the required setting in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetRequired(true);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetRequired(false);
+     * let required = signatureForm.IsRequired();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is required: " + required);
      * doc.Push(paragraph);
@@ -53488,32 +54920,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I associate a form field with a specific role in a document?
+     * // How do I specify who is responsible for signing a particular signature field in a document?
      *
-     * // Restrict which signers or participants are responsible for a given field.
+     * // Label a signature field with a named role to indicate the intended signer in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Signatory");
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
+     * signatureForm.SetRole("Signatory");
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(signatureForm);
+     * let role = signatureForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -53531,30 +54949,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I attach a label or identifier to a form field in a document?
+     * // How do I label a signature field with an identifier for later reference in a document?
      *
-     * // Organize or reference form fields programmatically using custom tags.
+     * // Give a signature field a searchable tag so it can be found and read back in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
+     * signatureForm.SetTag("SignatureField");
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(signatureForm);
+     * let tag = signatureForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -53572,18 +54978,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I change the font size and style of text inside a form field in a document?
+     * // How do I change the font size and style of text inside a signature field in a document?
      *
-     * // Make form field text bold and larger to improve readability.
+     * // Make the text in a signature field bold and larger to improve its visual prominence in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(signatureForm);
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
+     * signatureForm.SetTextPr(textPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/SetTextPr/
@@ -53597,16 +55003,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add a tooltip that appears when hovering over a form field in a document?
+     * // How do I add a helpful hint that appears when a user hovers over a signature field in a document?
      *
-     * // Give users helpful instructions that appear when they hover over a field.
+     * // Provide guidance to signers by attaching a short tooltip message to a signature field in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetTipText("Enter your first name");
-     * let tipText = textForm.GetTipText();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetTipText("Please sign here");
+     * let tipText = signatureForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Tip text: " + tipText);
      * doc.Push(paragraph);
@@ -53644,22 +55050,23 @@ export namespace Word {
      *
      * @param width - The wrapper shape width measured in twentieths of a point (1/1440 of an inch).
      * @param height - The wrapper shape height measured in twentieths of a point (1/1440 of an inch).
-     * @param keepPosition - Save position on the page (it can be a little bit slow, because it runs the document
-     *   calculation).
-     * @default keepPosition = false
+     * @param keepPosition - Specifies whether to keep the form position on the page. If true, the position is kept (it can
+     *   be a little bit slow, because it runs the document calculation). If false, the form is moved to
+     *   the top left corner of the page. If not specified, the position is kept only if the document has
+     *   already been calculated, otherwise the form is moved to the top left corner of the page.
      *
      * @example
      * ```js
-     * // How do I set a specific width and height for a form field in a document?
+     * // How do I confirm that a signature field always keeps a fixed size in a document?
      *
-     * // Lock a form's dimensions so layout does not shift when content changes.
+     * // Verify that a signature field retains its fixed dimensions regardless of resize attempts in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.ToFixed(10 * 240, 2 * 240);
+     * let fixed = signatureForm.IsFixed();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
      * doc.Push(paragraph);
@@ -53677,26 +55084,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I switch a form field from fixed size to inline positioning in a document?
+     * // How do I check whether a signature field can be converted to an inline element in a document?
      *
-     * // Allow a form field to flow with surrounding text instead of occupying a fixed block.
+     * // Confirm that a signature field stays fixed even after trying to make it inline in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let copyForm = textForm.Copy();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddElement(copyForm);
+     * paragraph.AddElement(signatureForm);
      * doc.Push(paragraph);
-     * copyForm.ToInline();
-     * let fixed = textForm.IsFixed();
-     * let fixedCopy = copyForm.IsFixed();
+     * signatureForm.ToInline();
+     * let fixed = signatureForm.IsFixed();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
-     * paragraph.AddLineBreak();
-     * paragraph.AddText("The second form from this document has a fixed size: " + fixedCopy);
+     * paragraph.AddText("The signature form is still fixed after calling ToInline: " + fixed);
      * doc.Push(paragraph);
      * ```
      *
@@ -53827,6 +55227,27 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for getting the allow overlap state of a shape in a text document.
+     *
+     * // Create a shape, enable overlap and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetWrappingStyle("square");
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetAllowOverlap(true);
+     * let docContent = drawing.GetContent();
+     * let allowOverlap = drawing.GetAllowOverlap();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Allow overlap: " + allowOverlap);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetAllowOverlap/
      */
     GetAllowOverlap(): boolean;
@@ -53851,7 +55272,7 @@ export namespace Word {
      * let firstParagraph = doc.GetElement(0);
      *
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(100, 150, 200));
+     * const fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * const drawing = Api.CreateShape("rect", 100 * 36000, 20 * 36000, fill, stroke);
      * firstParagraph.AddDrawing(drawing);
      *
@@ -53872,6 +55293,25 @@ export namespace Word {
      * @returns The description of the current drawing, or null if not set.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Needed when reading the alternative text of a drawing.
+     *
+     * // Create a drawing, set its description, and read it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetDescription("My Drawing Description");
+     * let description = drawing.GetDescription();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing description: " + description);
+     * doc.AddElement(0, paragraph);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetDescription/
      */
     GetDescription(): string | null;
@@ -53880,6 +55320,26 @@ export namespace Word {
      * Gets the fill formatting properties from the current graphic object.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // GetFill returns the ApiFill applied to any graphic object, or null when the object has no fill.
+     *
+     * // Read back the fill type of a filled rectangle and write it into the document.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(96, 125, 139));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * let currentFill = drawing.GetFill();
+     * if (currentFill) {
+     * 	let resultParagraph = Api.CreateParagraph();
+     * 	resultParagraph.AddText("Drawing fill type: " + currentFill.GetType());
+     * 	doc.Push(resultParagraph);
+     * }
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetFill/
      */
@@ -53900,7 +55360,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
      * paragraph.AddDrawing(drawing);
@@ -53977,6 +55437,26 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // GetLine returns the ApiStroke applied to any graphic object, or null when no outline is set.
+     *
+     * // Read back the outline width of a drawing and write it into the document.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * let currentLine = drawing.GetLine();
+     * if (currentLine) {
+     * 	let resultParagraph = Api.CreateParagraph();
+     * 	resultParagraph.AddText("Drawing outline width (EMU): " + currentLine.GetWidth());
+     * 	doc.Push(resultParagraph);
+     * }
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetLine/
      */
     GetLine(): ApiStroke | null;
@@ -53985,6 +55465,26 @@ export namespace Word {
      * Returns whether the aspect ratio of the drawing is locked.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for getting the lock aspect ratio state of a shape in a text document.
+     *
+     * // Create a shape, lock its aspect ratio and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetLockAspect(true);
+     * paragraph.AddDrawing(drawing);
+     * let docContent = drawing.GetContent();
+     * let lockAspect = drawing.GetLockAspect();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Aspect ratio locked: " + lockAspect);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetLockAspect/
      */
@@ -54260,6 +55760,31 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Retrieve the shadow applied to one shape and apply the same shadow to another.
+     *
+     * // Set a shadow on the first shape, read it with GetShadow, and apply it to a second shape.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
+     * paragraph.AddDrawing(shape);
+     * shape.SetWrappingStyle("inFront");
+     * shape.SetHorPosition("page", 30 * 36000);
+     * shape.SetVerPosition("page", 30 * 36000);
+     * shape.SetShadow(Api.CreateShadow({ color: Api.RGB(0, 0, 0), transparency: 0.4, offsetX: 3, offsetY: 3 }));
+     * const shadow = shape.GetShadow();
+     * const shape2 = Api.CreateShape("ellipse", 100 * 36000, 50 * 36000, fill, stroke);
+     * paragraph.AddDrawing(shape2);
+     * shape2.SetWrappingStyle("inFront");
+     * shape2.SetHorPosition("page", 30 * 36000);
+     * shape2.SetVerPosition("page", 90 * 36000);
+     * shape2.SetShadow(shadow);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetShadow/
      */
     GetShadow(): ApiShadow | null;
@@ -54270,6 +55795,23 @@ export namespace Word {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Returns null for drawings that are not shapes, such as images or charts.
+     *
+     * // Add a shape with text, get its text range, then apply bold formatting to it.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.GetContent().GetElement(0).AddText("ONLYOFFICE Document Builder");
+     * const range = drawing.GetTextRange();
+     * range.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetTextRange/
      */
     GetTextRange(): ApiRange | null;
@@ -54279,6 +55821,25 @@ export namespace Word {
      *
      * @returns The title of the current drawing, or null if not set.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Needed when reading the alternative text title of a drawing.
+     *
+     * // Create a drawing, set its title, and read it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetTitle("My Drawing Title");
+     * let title = drawing.GetTitle();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing title: " + title);
+     * doc.AddElement(0, paragraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/GetTitle/
      */
@@ -54316,6 +55877,27 @@ export namespace Word {
      * Checks whether the drawing has an associated text body.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Returns true if the shape already contains a text body, false otherwise.
+     *
+     * // Add a shape, check HasTextContent, add text to the shape and check it again.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * const hasTextContentBefore = drawing.HasTextContent();
+     * drawing.GetContent().GetElement(0).AddText("Sample");
+     * const resultParagraph = Api.CreateParagraph();
+     * resultParagraph.AddText("Before adding text: HasTextContent() === " + hasTextContentBefore);
+     * resultParagraph.AddLineBreak();
+     * resultParagraph.AddText("After adding text: HasTextContent() === " + drawing.HasTextContent());
+     * doc.Push(resultParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/HasTextContent/
      */
@@ -54465,7 +56047,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I select a shape or group of shapes in a document?
+     * // Choose a single shape or build a multi-shape selection in a document.
      *
      * // Control which shapes are highlighted by combining replace and additive selection modes in a document.
      *
@@ -54507,6 +56089,27 @@ export namespace Word {
      * @param bOverlap - Specifies whether this drawing object can overlap other drawing objects.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for allowing a drawing to overlap other drawings in a text document.
+     *
+     * // Create a shape, enable overlap and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetWrappingStyle("square");
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetAllowOverlap(true);
+     * let docContent = drawing.GetContent();
+     * let allowOverlap = drawing.GetAllowOverlap();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Allow overlap: " + allowOverlap);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetAllowOverlap/
      */
     SetAllowOverlap(bOverlap: boolean): void;
@@ -54517,6 +56120,25 @@ export namespace Word {
      * @param description - The description to set for the current drawing.
      * @returns Returns true if the operation is successful, false otherwise.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for assigning the alternative text of a drawing.
+     *
+     * // Create a drawing and set its description.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetDescription("My Drawing Description");
+     * let description = drawing.GetDescription();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing description: " + description);
+     * doc.AddElement(0, paragraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetDescription/
      */
@@ -54622,6 +56244,21 @@ export namespace Word {
      * @param oFill - The fill type used to fill the graphic object.
      * @returns returns false if param is invalid or not supported for the current graphic object.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The SetFill method works for any graphic object, including images and groups, not only shapes.
+     *
+     * // Add a rectangle to a document and fill it with a solid blue-grey color.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, Api.CreateNoFill(), stroke);
+     * paragraph.AddDrawing(drawing);
+     * let fill = Api.CreateSolidFill(Api.RGB(96, 125, 139));
+     * drawing.SetFill(fill);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetFill/
      */
@@ -54799,7 +56436,7 @@ export namespace Word {
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The next blue shape is aligned next to the left margin horizontally by 10% percent.");
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
+     * fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
      * stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * drawing = Api.CreateShape("rect", 1908000, 1404000, fill, stroke);
      * drawing.SetDistances(457200, 457200, 457200, 0);
@@ -54820,6 +56457,22 @@ export namespace Word {
      * @returns returns false if param is invalid or not supported for the current graphic object.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // SetLine is the base method for the outline and works for any graphic object, not only shapes.
+     *
+     * // Add a rectangle to a document and give it a dark solid outline.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * let outline = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
+     * drawing.SetLine(outline);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetLine/
      */
     SetLine(stroke: ApiStroke): boolean;
@@ -54830,6 +56483,26 @@ export namespace Word {
      * @param bAspect - Specifies whether the aspect ratio of this drawing is locked.
      * @returns Returns `true` if the lock aspect was successfully set, otherwise returns `false`.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for locking the aspect ratio of a shape in a text document.
+     *
+     * // Create a shape, lock its aspect ratio and display the result.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
+     * drawing.SetLockAspect(true);
+     * paragraph.AddDrawing(drawing);
+     * let docContent = drawing.GetContent();
+     * let lockAspect = drawing.GetLockAspect();
+     * let innerParagraph = Api.CreateParagraph();
+     * innerParagraph.AddText("Aspect ratio locked: " + lockAspect);
+     * docContent.AddElement(0, innerParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetLockAspect/
      */
@@ -54951,8 +56624,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
-     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(65, 113, 156)));
+     * let fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
+     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.RGB(65, 113, 156)));
      * let drawing = Api.CreateShape("rect", 1 * 36000, 1 * 36000, fill, stroke);
      * drawing.SetWrappingStyle("inFront");
      * drawing.SetVerPosition("page", 50 * 36000);
@@ -54986,8 +56659,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 250, 0));
-     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(65, 113, 156)));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 250, 0));
+     * let stroke = Api.CreateStroke(0.4 * 36000, Api.CreateSolidFill(Api.RGB(65, 113, 156)));
      * let drawing = Api.CreateShape("rect", 1 * 36000, 1 * 36000, fill, stroke);
      * drawing.SetWrappingStyle("inFront");
      * drawing.SetVerPosition("page", 50 * 36000);
@@ -55044,6 +56717,24 @@ export namespace Word {
      * @returns returns false if the graphic object does not support shadow.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Give a shape a soft offset shadow so it appears lifted off the page.
+     *
+     * // Create a shape, build a shadow, and set it on the drawing with SetShadow.
+     *
+     * const doc = Api.GetDocument();
+     * const paragraph = doc.GetElement(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * paragraph.AddDrawing(shape);
+     * shape.SetWrappingStyle("inFront");
+     * shape.SetHorPosition("page", 30 * 36000);
+     * shape.SetVerPosition("page", 30 * 36000);
+     * shape.SetShadow(Api.CreateShadow({ color: Api.RGB(64, 64, 64), transparency: 0.3, offsetX: 4, offsetY: 4 }));
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetShadow/
      */
     SetShadow(shadow: ApiShadow | null): boolean;
@@ -55089,6 +56780,25 @@ export namespace Word {
      * @param title - The title to set for the current drawing.
      * @returns Returns true if the operation is successful, false otherwise.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for assigning the alternative text title of a drawing.
+     *
+     * // Create a drawing and set its title.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = Api.CreateShape("cube", 3212465, 963295, fill, stroke);
+     * paragraph.AddDrawing(drawing);
+     * drawing.SetTitle("My Drawing Title");
+     * let title = drawing.GetTitle();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Drawing title: " + title);
+     * doc.AddElement(0, paragraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiDrawing/Methods/SetTitle/
      */
@@ -55166,7 +56876,7 @@ export namespace Word {
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The next blue shape is aligned vertically by 50% relative to the page.");
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(91, 155, 213));
+     * fill = Api.CreateSolidFill(Api.RGB(91, 155, 213));
      * stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * drawing = Api.CreateShape("rect", 1908000, 1404000, fill, stroke);
      * drawing.SetDistances(457200, 457200, 457200, 0);
@@ -55286,7 +56996,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I deselect a single drawing without clearing the whole selection in a document?
+     * // Deselect a single drawing without clearing the whole selection in a document.
      *
      * // Fine-tune a multi-shape selection by excluding one specific shape in a document.
      *
@@ -55337,8 +57047,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read the beginning arrow of a shape border in a document.
-     *
      * // How do I find out which arrow is applied to the start of a shape's outline in a document?
      *
      * // Apply a beginning arrow to a shape's stroke, then read back its type, width, and length in a document.
@@ -55366,8 +57074,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read the cap type of a shape border in a document.
-     *
      * // Get the cap type to find out how the stroke ends are drawn.
      *
      * // Apply a round cap to a line's stroke, then read back its cap type in a document.
@@ -55427,8 +57133,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
-     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.CreateRGBColor(0, 0, 255)));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
      * let shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
      * paragraph.AddDrawing(shape);
      * paragraph.AddLineBreak();
@@ -55448,8 +57154,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read the ending arrow of a shape border in a document.
-     *
      * // How do I find out which arrow is applied to the end of a shape's outline in a document?
      *
      * // Apply an ending arrow to a shape's stroke, then read back its type, width, and length in a document.
@@ -55481,8 +57185,8 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
-     * let stroke = Api.CreateStroke(2 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(0, 0, 255)));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(2 * 36000, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
      * let shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
      * paragraph.AddDrawing(shape);
      * paragraph.AddLineBreak();
@@ -55506,8 +57210,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read the join type of a shape border in a document.
-     *
      * // Get the join type to find out how the stroke corners are drawn.
      *
      * // Apply a miter join to a rectangle's stroke, then read back its join type in a document.
@@ -55541,8 +57243,8 @@ export namespace Word {
      * let paragraph = doc.GetElement(0);
      *
      * // Shape with 1pt border
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
-     * let stroke1 = Api.CreateStroke(1 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(0, 0, 255)));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke1 = Api.CreateStroke(1 * 12700, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
      * let shape1 = Api.CreateShape("rect", 50 * 36000, 30 * 36000, fill, stroke1);
      * paragraph.AddDrawing(shape1);
      * let width1 = shape1.GetLine().GetWidth();
@@ -55550,7 +57252,7 @@ export namespace Word {
      * paragraph.AddLineBreak();
      *
      * // Shape with 2.5pt border
-     * let stroke2 = Api.CreateStroke(2.5 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(255, 0, 0)));
+     * let stroke2 = Api.CreateStroke(2.5 * 12700, Api.CreateSolidFill(Api.RGB(255, 0, 0)));
      * let shape2 = Api.CreateShape("rect", 50 * 36000, 30 * 36000, fill, stroke2);
      * paragraph.AddDrawing(shape2);
      * let width2 = shape2.GetLine().GetWidth();
@@ -55558,7 +57260,7 @@ export namespace Word {
      * paragraph.AddLineBreak();
      *
      * // Shape with 5pt border
-     * let stroke3 = Api.CreateStroke(5 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(0, 255, 0)));
+     * let stroke3 = Api.CreateStroke(5 * 12700, Api.CreateSolidFill(Api.RGB(0, 255, 0)));
      * let shape3 = Api.CreateShape("rect", 50 * 36000, 30 * 36000, fill, stroke3);
      * paragraph.AddDrawing(shape3);
      * let width3 = shape3.GetLine().GetWidth();
@@ -55581,8 +57283,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Add an arrowhead to the start of a shape border in a document.
-     *
      * // How do I set the beginning arrow of a shape's outline in a document?
      *
      * // Create a shape, retrieve its stroke, and apply a triangle arrow to the start of the border line in a document.
@@ -55610,8 +57310,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set a square cap for the ends of a shape border in a document.
-     *
      * // Change the cap type to control how the stroke ends are drawn.
      *
      * // Create a line, retrieve its stroke, apply the square cap type, and display the result in a document.
@@ -55643,8 +57341,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Add an arrowhead to the end of a shape border in a document.
-     *
      * // How do I set the ending arrow of a shape's outline in a document?
      *
      * // Create a shape, retrieve its stroke, and apply a stealth arrow to the end of the border line in a document.
@@ -55672,8 +57368,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set a bevel join for the corners of a shape border in a document.
-     *
      * // Change the join type to control how the stroke corners are drawn.
      *
      * // Create a rectangle, retrieve its stroke, apply the bevel join type, and display the result in a document.
@@ -55770,12 +57464,12 @@ export namespace Word {
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * table.SetStyle(tableStyle);
      * table.SetTableLook(true, true, true, true, true, true);
-     * tableStyle.GetTablePr().SetTableBorderTop("single", 4, 0, 51, 51, 51);
-     * tableStyle.GetTablePr().SetTableBorderBottom("single", 4, 0, 51, 51, 51);
-     * tableStyle.GetTablePr().SetTableBorderLeft("single", 4, 0, 51, 51, 51);
-     * tableStyle.GetTablePr().SetTableBorderRight("single", 4, 0, 51, 51, 51);
-     * tableStyle.GetTablePr().SetTableBorderInsideV("single", 4, 0, 255, 111, 61);
-     * tableStyle.GetTablePr().SetTableBorderInsideH("single", 4, 0, 255, 111, 61);
+     * tableStyle.GetTablePr().SetTableBorderTop("single", 4, 0, Api.Color(51, 51, 51));
+     * tableStyle.GetTablePr().SetTableBorderBottom("single", 4, 0, Api.Color(51, 51, 51));
+     * tableStyle.GetTablePr().SetTableBorderLeft("single", 4, 0, Api.Color(51, 51, 51));
+     * tableStyle.GetTablePr().SetTableBorderRight("single", 4, 0, Api.Color(51, 51, 51));
+     * tableStyle.GetTablePr().SetTableBorderInsideV("single", 4, 0, Api.Color(255, 111, 61));
+     * tableStyle.GetTablePr().SetTableBorderInsideH("single", 4, 0, Api.Color(255, 111, 61));
      * tableStyle.GetConditionalTableStyle("bandedColumn").GetTextPr().SetItalic(true);
      * let cellContent = table.GetRow(0).GetCell(0).GetContent();
      * let paragraph = cellContent.GetElement(0);
@@ -55861,10 +57555,10 @@ export namespace Word {
      * doc.Push(table);
      * table.SetStyle(tableStyle);
      * table.SetTableLook(true, true, true, true, true, true);
-     * tableStyle.GetConditionalTableStyle("topLeftCell").GetTableCellPr().SetShd("clear", 255, 111, 61);
-     * tableStyle.GetConditionalTableStyle("topRightCell").GetTableCellPr().SetShd("clear", 51, 51, 51);
-     * tableStyle.GetConditionalTableStyle("bottomLeftCell").GetTableCellPr().SetShd("clear", 128, 128, 128);
-     * tableStyle.GetConditionalTableStyle("bottomRightCell").GetTableCellPr().SetShd("clear", 255, 213, 191);
+     * tableStyle.GetConditionalTableStyle("topLeftCell").GetTableCellPr().SetShd(Api.CreateShd("clear", Api.Color(255, 111, 61)));
+     * tableStyle.GetConditionalTableStyle("topRightCell").GetTableCellPr().SetShd(Api.CreateShd("clear", Api.Color(51, 51, 51)));
+     * tableStyle.GetConditionalTableStyle("bottomLeftCell").GetTableCellPr().SetShd(Api.CreateShd("clear", Api.Color(128, 128, 128)));
+     * tableStyle.GetConditionalTableStyle("bottomRightCell").GetTableCellPr().SetShd(Api.CreateShd("clear", Api.Color(255, 213, 191)));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiStyle/Methods/GetTableCellPr/
@@ -55895,10 +57589,10 @@ export namespace Word {
      * doc.Push(table);
      * table.SetStyle(tableStyle);
      * table.SetTableLook(true, true, true, true, true, true);
-     * tableStyle.GetConditionalTableStyle("topLeftCell").GetTableCellPr().SetShd("clear", 255, 111, 61);
-     * tableStyle.GetConditionalTableStyle("topRightCell").GetTableCellPr().SetShd("clear", 51, 51, 51);
-     * tableStyle.GetConditionalTableStyle("bottomLeftCell").GetTableCellPr().SetShd("clear", 128, 128, 128);
-     * tableStyle.GetConditionalTableStyle("bottomRightCell").GetTableCellPr().SetShd("clear", 255, 213, 191);
+     * tableStyle.GetConditionalTableStyle("topLeftCell").GetTableCellPr().SetShd(Api.CreateShd("clear", Api.Color(255, 111, 61)));
+     * tableStyle.GetConditionalTableStyle("topRightCell").GetTableCellPr().SetShd(Api.CreateShd("clear", Api.Color(51, 51, 51)));
+     * tableStyle.GetConditionalTableStyle("bottomLeftCell").GetTableCellPr().SetShd(Api.CreateShd("clear", Api.Color(128, 128, 128)));
+     * tableStyle.GetConditionalTableStyle("bottomRightCell").GetTableCellPr().SetShd(Api.CreateShd("clear", Api.Color(255, 213, 191)));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiStyle/Methods/GetTablePr/
@@ -55924,10 +57618,10 @@ export namespace Word {
      * table.SetStyle(tableStyle);
      * table.SetTableLook(true, true, true, true, false, false);
      * tableStyle.GetTableRowPr().SetHeight("atLeast", 1440);
-     * tableStyle.GetConditionalTableStyle("topLeftCell").GetTableCellPr().SetShd("clear", 255, 111, 61);
-     * tableStyle.GetConditionalTableStyle("topRightCell").GetTableCellPr().SetShd("clear", 51, 51, 51);
-     * tableStyle.GetConditionalTableStyle("bottomLeftCell").GetTableCellPr().SetShd("clear", 128, 128, 128);
-     * tableStyle.GetConditionalTableStyle("bottomRightCell").GetTableCellPr().SetShd("clear", 255, 213, 191);
+     * tableStyle.GetConditionalTableStyle("topLeftCell").GetTableCellPr().SetShd(Api.CreateShd("clear", Api.Color(255, 111, 61)));
+     * tableStyle.GetConditionalTableStyle("topRightCell").GetTableCellPr().SetShd(Api.CreateShd("clear", Api.Color(51, 51, 51)));
+     * tableStyle.GetConditionalTableStyle("bottomLeftCell").GetTableCellPr().SetShd(Api.CreateShd("clear", Api.Color(128, 128, 128)));
+     * tableStyle.GetConditionalTableStyle("bottomRightCell").GetTableCellPr().SetShd(Api.CreateShd("clear", Api.Color(255, 213, 191)));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiStyle/Methods/GetTableRowPr/
@@ -56032,12 +57726,12 @@ export namespace Word {
      *
      * let tableStylePr = Api.CreateTableStylePr('wholeTable');
      * let tablePr = tableStyle.GetTablePr();
-     * tablePr.SetTableBorderTop("single", 4, 0, 51, 51, 51);
-     * tablePr.SetTableBorderBottom("single", 4, 0, 51, 51, 51);
-     * tablePr.SetTableBorderLeft("single", 4, 0, 51, 51, 51);
-     * tablePr.SetTableBorderRight("single", 4, 0, 51, 51, 51);
-     * tablePr.SetTableBorderInsideV("single", 4, 0, 255, 111, 61);
-     * tablePr.SetTableBorderInsideH("single", 4, 0, 255, 111, 61);
+     * tablePr.SetTableBorderTop("single", 4, 0, Api.Color(51, 51, 51));
+     * tablePr.SetTableBorderBottom("single", 4, 0, Api.Color(51, 51, 51));
+     * tablePr.SetTableBorderLeft("single", 4, 0, Api.Color(51, 51, 51));
+     * tablePr.SetTableBorderRight("single", 4, 0, Api.Color(51, 51, 51));
+     * tablePr.SetTableBorderInsideV("single", 4, 0, Api.Color(255, 111, 61));
+     * tablePr.SetTableBorderInsideH("single", 4, 0, Api.Color(255, 111, 61));
      * tableStylePr.GetTextPr().SetItalic(true);
      *
      * tableStyle.SetConditionalTableStyle(tableStylePr);
@@ -56137,7 +57831,7 @@ export namespace Word {
      * let doc = Api.GetDocument();
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * let tableCellPr = Api.CreateTableCellPr();
-     * tableCellPr.SetShd("clear", Api.HexColor('#FF6F3D'));
+     * tableCellPr.SetShd(Api.CreateShd("clear", Api.HexColor('#FF6F3D')));
      * tableStyle.SetTableCellPr(tableCellPr);
      *
      * let table = Api.CreateTable(2, 3);
@@ -56178,10 +57872,10 @@ export namespace Word {
      * doc.Push(table);
      * table.SetStyle(tableStyle);
      * table.SetTableLook(true, true, true, true, true, true);
-     * tableStyle.GetConditionalTableStyle("topLeftCell").GetTableCellPr().SetShd("clear", 255, 111, 61);
-     * tableStyle.GetConditionalTableStyle("topRightCell").GetTableCellPr().SetShd("clear", 51, 51, 51);
-     * tableStyle.GetConditionalTableStyle("bottomLeftCell").GetTableCellPr().SetShd("clear", 128, 128, 128);
-     * tableStyle.GetConditionalTableStyle("bottomRightCell").GetTableCellPr().SetShd("clear", 255, 213, 191);
+     * tableStyle.GetConditionalTableStyle("topLeftCell").GetTableCellPr().SetShd(Api.CreateShd("clear", Api.Color(255, 111, 61)));
+     * tableStyle.GetConditionalTableStyle("topRightCell").GetTableCellPr().SetShd(Api.CreateShd("clear", Api.Color(51, 51, 51)));
+     * tableStyle.GetConditionalTableStyle("bottomLeftCell").GetTableCellPr().SetShd(Api.CreateShd("clear", Api.Color(128, 128, 128)));
+     * tableStyle.GetConditionalTableStyle("bottomRightCell").GetTableCellPr().SetShd(Api.CreateShd("clear", Api.Color(255, 213, 191)));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiStyle/Methods/SetTablePr/
@@ -56337,13 +58031,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add a column next to an existing one to widen a table in a document?
+     * // Widen a table by adding a column next to an existing one in a document.
      *
      * // Grow a table horizontally by placing a new column at a chosen position in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We create a 2x2 table and add a new column, so that it becomes 3x2:");
+     * paragraph.AddText("We create a table with 2 rows and 2 columns and insert a new column before the second one, so that the table has 3 columns:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(2, 2);
@@ -56369,7 +58063,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I insert additional columns into a table in a document?
+     * // Insert several columns in a single call instead of adding them one by one in a document.
      *
      * // Expand a table sideways by placing new columns at a chosen position in a document.
      *
@@ -56380,7 +58074,8 @@ export namespace Word {
      * table.SetWidth("percent", 100);
      * table.SetStyle(tableStyle);
      * doc.Push(table);
-     * let cell = table.GetCell(0, 0).GetContent().GetElement(0).AddText("Two new columns were added after this cell.");
+     * let cell = table.Cells[0][0];
+     * cell.GetContent().GetElement(0).AddText("Two new columns were added after this cell.");
      * table.AddColumns(cell, 2, false);
      * ```
      *
@@ -56465,13 +58160,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add an extra row to a table in a document?
+     * // Make room for more data by adding an extra row to a table in a document.
      *
-     * // Extend a table by appending a row after a chosen position in a document.
+     * // Extend a table by inserting a row before a chosen row in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We create a 2x2 table and add a new row, so that it becomes 2x3:");
+     * paragraph.AddText("We create a table with 2 rows and 2 columns and insert a new row before the second one, so that the table has 3 rows:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(2, 2);
@@ -56497,7 +58192,7 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add several rows to a table in a document?
+     * // Reserve space for several new entries below an existing row of a table in a document.
      *
      * // Grow a table by placing a batch of new rows after a selected cell in a document.
      *
@@ -56508,7 +58203,8 @@ export namespace Word {
      * table.SetWidth("percent", 100);
      * table.SetStyle(tableStyle);
      * doc.Push(table);
-     * let cell = table.GetCell(0, 0).GetContent().GetElement(0).AddText("Two new rows were added after this cell.");
+     * let cell = table.Cells[0][0];
+     * cell.GetContent().GetElement(0).AddText("Two new rows were added after this cell.");
      * table.AddRows(cell, 2, false);
      * ```
      *
@@ -56666,8 +58362,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the width of a specific table column in a document.
-     *
      * // Read a column width value measured in English measure units.
      *
      * // Create a table, set the first column width and read it back.
@@ -56693,8 +58387,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Count the total number of columns in a table in a document.
-     *
      * // How do I find out how many columns a table contains in a document?
      *
      * // Display the column count before and after adding a column to a table in a document.
@@ -56761,8 +58453,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Access the document content that contains a table.
-     *
      * // The parent is the document content that holds the table.
      *
      * // Navigate from a table up to its parent and add a caption paragraph next to it.
@@ -56864,7 +58554,7 @@ export namespace Word {
      * let cell = table1.GetCell(0, 0);
      * table1.AddElement(cell, 0, table2);
      * let parentTableCell = table2.GetParentTableCell();
-     * parentTableCell.SetShd("clear", Api.HexColor('#FF6F3D'));
+     * parentTableCell.SetShd(Api.CreateShd("clear", Api.HexColor('#FF6F3D')));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiTable/Methods/GetParentTableCell/
@@ -56942,13 +58632,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I access a particular row of a table by its index in a document?
+     * // Get a row by its zero-based index to work with its cells in a document.
      *
      * // Use an existing row as a reference point to insert a new row in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We create a 2x2 table and add a new row, so that it becomes 2x3:");
+     * paragraph.AddText("We create a table with 2 rows and 2 columns, get the second row and insert a new row before it, so that the table has 3 rows:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(2, 2);
@@ -56967,13 +58657,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find out how many rows a table contains in a document?
+     * // Track the size of a table as rows are added or removed in a document.
      *
      * // Display the row count before and after adding a row to a table in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We create a 2x2 table and add a new row, so that it becomes 2x3:");
+     * paragraph.AddText("We create a table with 2 rows and 2 columns and insert a new row before the second one, so that the table has 3 rows:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(2, 2);
@@ -57001,8 +58691,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Retrieve the currently selected cells from a table in a document.
-     *
      * // GetSelectedCells returns an array of ApiTableCell objects for the active selection.
      *
      * // Create a table, select a range of cells, then count how many were selected in a document.
@@ -57036,8 +58724,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Retrieve all cells from the columns that contain selected cells in a document.
-     *
      * // GetSelectedColumnsCells returns every cell in each column that has at least one selected cell.
      *
      * // Create a table, select a range of cells, then get all cells from the affected columns in a document.
@@ -57070,8 +58756,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Retrieve all rows that contain currently selected cells in a document.
-     *
      * // GetSelectedRows returns an array of ApiTableRow objects for rows with an active selection.
      *
      * // Create a table, select cells across two rows, then get those rows in a document.
@@ -57100,20 +58784,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I retrieve the written description stored with a table in a document?
+     * // How do I retrieve the description that has been set on a table in a document?
      *
-     * // Display the accessibility description associated with a table in a document.
+     * // Display the stored description of a table as paragraph text in a document.
      *
      * let doc = Api.GetDocument();
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableDescription("Empty table");
+     * table.SetTableDescription("Empty table");
      * table.SetStyle(tableStyle);
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("Table description: " + tablePr.GetTableDescription());
+     * paragraph.AddText("Table description: " + table.GetTableDescription());
      * doc.Push(table);
      * ```
      *
@@ -57126,8 +58809,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read which table style formatting bands and highlights are applied in a document.
-     *
      * // Useful for checking which formatting bands and highlights apply to a table before changing its style in a document.
      *
      * // Retrieve the banded rows, banded columns, and corner highlight flags of a table in a document.
@@ -57150,20 +58831,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I retrieve the title stored with a table in a document?
+     * // How do I retrieve the title that has been set on a table in a document?
      *
-     * // Output the named heading attached to a table in a document.
+     * // Display the stored title of a table as paragraph text in a document.
      *
      * let doc = Api.GetDocument();
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableTitle("Table 1");
+     * table.SetTableTitle("Table 1");
      * table.SetStyle(tableStyle);
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("Table title: " + tablePr.GetTableTitle());
+     * paragraph.AddText("Table title: " + table.GetTableTitle());
      * doc.Push(table);
      * ```
      *
@@ -57319,13 +58999,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I remove a specific column from a table in a document?
+     * // Remove the column that contains a specified cell from a table in a document.
      *
      * // Narrow a table by eliminating an unwanted column in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We create a 3x3 table and remove one column (the second one), so that it becomes 2x3:");
+     * paragraph.AddText("We create a table with 3 rows and 3 columns and remove the second column, so that the table has 2 columns:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(3, 3);
@@ -57348,13 +59028,13 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I remove a specific row from a table in a document?
+     * // Remove the row that contains a specified cell from a table in a document.
      *
      * // Shorten a table by eliminating an unwanted row in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We create a 3x3 table and remove one row (the second one), so that it becomes 3x2:");
+     * paragraph.AddText("We create a table with 3 rows and 3 columns and remove the second row, so that the table has 2 rows:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(3, 3);
@@ -57407,9 +59087,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I search for specific text inside a table in a document?
+     * // Combine a keyword lookup across cells with a RegExp that matches every cell number.
      *
-     * // Locate matching words across all table cells and highlight the results in a document.
+     * // Bold the first keyword match, then bold each number found by the /\d+/g expression.
      *
      * let doc = Api.GetDocument();
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
@@ -57421,8 +59101,13 @@ export namespace Word {
      * table.GetCell(0, 1).GetContent().GetElement(0).AddText("Cell 2");
      * table.GetCell(0, 2).GetContent().GetElement(0).AddText("Cell 3");
      * doc.Push(table);
-     * let searchResults = table.Search("Cell");
-     * searchResults[0].SetBold(true);
+     *
+     * let byKeyword = table.Search("Cell");
+     * byKeyword[0].SetBold(true);
+     *
+     * let byRegExp = table.Search(/\d+/g);
+     * for (let index = 0; index < byRegExp.length; index++)
+     * 	byRegExp[index].SetBold(true);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiTable/Methods/Search/
@@ -57464,8 +59149,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Select a rectangular range of cells in a table in a document.
-     *
      * // Highlight a block of cells spanning several rows and columns for further editing.
      *
      * // Select the cells from the first cell of the first row to the second cell of the third row.
@@ -57518,19 +59201,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I control the space between individual cells in a document?
+     * // How do I control the gap between table cells in a document?
      *
-     * // Space out table cells evenly to improve readability in a document.
+     * // Add breathing room between cells to improve table readability in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * paragraph.AddText("We create a 3x3 table and set the cell spacing to half an inch:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
      * table.SetStyle(tableStyle);
-     * tablePr.SetCellSpacing(720);
+     * table.SetCellSpacing(720);
      * doc.Push(table);
      * ```
      *
@@ -57548,8 +59230,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set the width of a specific table column in a document.
-     *
      * // Apply a width value measured in English measure units to a single column.
      *
      * // Create a 3x3 table and widen its first column to 40 millimeters.
@@ -57602,8 +59282,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set the total height of a table in a document.
-     *
      * // Distribute the requested height proportionally among the table rows.
      *
      * // Create a table and set its overall height to 60 millimeters.
@@ -57627,21 +59305,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I align a table to the center or sides of the page in a document?
+     * // How do I control the horizontal position of a table in a document?
      *
-     * // Place a table at a specific horizontal position relative to the surrounding text in a document.
+     * // Center or reposition a table to match the desired page layout in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("The table is aligned at the center of the page horizontally:");
+     * paragraph.AddText("The table is aligned at the center of the page horizontally.");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
-     * tablePr.SetJc("center");
-     * let table = Api.CreateTable(3, 3);
+     * let table = Api.CreateTable(2, 2);
      * table.SetWidth("percent", 50);
-     * table.SetTableLook(true, true, true, true, false, false);
      * table.SetStyle(tableStyle);
+     * table.SetJc("center");
      * doc.Push(table);
      * ```
      *
@@ -57688,20 +59364,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I apply a background shade to a whole table in a document?
+     * // How do I fill the table background with a specific color in a document?
      *
-     * // Give a table a colored backdrop to highlight it visually in a document.
+     * // Highlight a table by giving it a colored background shading in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * paragraph.AddText("We added an orange shading to the table:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
-     * let table = Api.CreateTable(3, 3);
-     * tablePr.SetShd("clear", Api.HexColor('#FF6F3D'));
-     * table.SetTableLook(true, true, true, true, false, false);
+     * let table = Api.CreateTable(2, 2);
+     * table.SetWidth("percent", 100);
      * table.SetStyle(tableStyle);
+     * table.SetShd(Api.CreateShd("clear", Api.HexColor('#FF6F3D')));
      * doc.Push(table);
      * ```
      *
@@ -57742,9 +59417,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I make the striped column pattern span more than one column in a document?
+     * // How do I control the width of alternating column groups in a table in a document?
      *
-     * // Widen the repeating column highlight bands applied by a table style in a document.
+     * // Group multiple columns together so they share the same banded formatting in a document.
      *
      * let doc = Api.GetDocument();
      * doc.RemoveAllElements();
@@ -57753,9 +59428,8 @@ export namespace Word {
      * let table = Api.CreateTable(2, 4);
      * table.SetWidth("percent", 100);
      * table.SetStyle(tableStyle);
-     * let tablePr = tableStyle.GetTablePr();
      * table.SetTableLook(true, true, true, true, true, true);
-     * tablePr.SetStyleColBandSize(2);
+     * table.SetStyleColBandSize(2);
      * tableStyle.GetConditionalTableStyle("bandedColumn").GetTextPr().SetBold(true);
      * table.Cells[0][0].GetContent().AddText("Bold");
      * table.Cells[0][1].GetContent().AddText("Bold");
@@ -57779,9 +59453,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I make the striped row pattern span more than one row in a document?
+     * // How do I control the height of alternating row groups in a table in a document?
      *
-     * // Widen the repeating row highlight bands applied by a table style in a document.
+     * // Group multiple rows together so they share the same banded formatting in a document.
      *
      * let doc = Api.GetDocument();
      * doc.RemoveAllElements();
@@ -57790,18 +59464,17 @@ export namespace Word {
      * let table = Api.CreateTable(4, 2);
      * table.SetWidth("percent", 100);
      * table.SetStyle(tableStyle);
-     * let tablePr = tableStyle.GetTablePr();
      * table.SetTableLook(true, true, true, true, true, true);
-     * tablePr.SetStyleRowBandSize(2);
+     * table.SetStyleRowBandSize(2);
      * tableStyle.GetConditionalTableStyle("bandedRow").GetTextPr().SetBold(true);
-     * table.Cells[0][0].GetContent().AddText("Normal");
-     * table.Cells[0][1].GetContent().AddText("Normal");
-     * table.Cells[1][0].GetContent().AddText("Bold");
-     * table.Cells[1][1].GetContent().AddText("Bold");
-     * table.Cells[2][0].GetContent().AddText("Bold");
-     * table.Cells[2][1].GetContent().AddText("Bold");
-     * table.Cells[3][0].GetContent().AddText("Normal");
-     * table.Cells[3][1].GetContent().AddText("Normal");
+     * table.Cells[0][0].AddText("Normal");
+     * table.Cells[0][1].AddText("Normal");
+     * table.Cells[1][0].AddText("Bold");
+     * table.Cells[1][1].AddText("Bold");
+     * table.Cells[2][0].AddText("Bold");
+     * table.Cells[2][1].AddText("Bold");
+     * table.Cells[3][0].AddText("Normal");
+     * table.Cells[3][1].AddText("Normal");
      * doc.Push(table);
      * ```
      *
@@ -57820,21 +59493,16 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add borders to all sides of every cell in a table in a document?
+     * // How do I apply the same border style to every edge of a table in a document?
      *
-     * // Draw consistent lines along all internal and external table edges in a document.
+     * // Give a table a consistent outline and interior grid by setting all borders at once in a document.
      *
-     * const doc = Api.GetDocument();
-     * const paragraph = doc.GetElement(0);
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
      * paragraph.AddText("We create a 3x3 table and add 4 point black border for the entrire table:");
-     * const tableStyle = doc.CreateStyle("CustomTableStyle", "table");
-     * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * const tablePr = tableStyle.GetTablePr();
-     * const table = Api.CreateTable(3, 3);
+     * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableBorderAll("single", 32, 0, 51, 51, 51);
-     * table.SetTableLook(true, true, true, true, false, false);
-     * table.SetStyle(tableStyle);
+     * table.SetTableBorderAll("single", 32, 0, Api.Color(51, 51, 51));
      * doc.Push(table);
      * ```
      *
@@ -57853,21 +59521,21 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add a border along the bottom edge of a table in a document?
+     * // How do I draw a line under the last row of a table in a document?
      *
-     * // Style the lower edge of a table with a visible border line in a document.
+     * // Emphasize the end of a table by placing a visible border on its bottom side in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We add the bottom 4 point black border:");
-     * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
-     * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
+     * paragraph.AddText("We create a 3x3 table and add the bottom 4 point black border:");
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableBorderBottom("single", 32, 0, 51, 51, 51);
-     * table.SetTableLook(true, true, true, true, true, true);
-     * table.SetStyle(tableStyle);
+     * table.SetTableBorderTop("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderBottom("single", 32, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderLeft("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderRight("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderInsideV("single", 4, 0, Api.Color(255, 111, 61));
+     * table.SetTableBorderInsideH("single", 4, 0, Api.Color(255, 111, 61));
      * doc.Push(table);
      * ```
      *
@@ -57889,21 +59557,21 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I draw horizontal dividing lines between the inner rows of a table in a document?
+     * // How do I draw lines between rows inside a table without affecting its outer edges in a document?
      *
-     * // Separate table rows from each other with interior horizontal borders in a document.
+     * // Separate inner rows visually by applying borders only to the horizontal dividers between them in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We add the inside horizontal 4 point black border:");
-     * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
-     * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
+     * paragraph.AddText("We create a 3x3 table and add the inside horizontal 4 point orange borders:");
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableBorderInsideH("single", 32, 0, 51, 51, 51);
-     * table.SetTableLook(true, true, true, true, false, false);
-     * table.SetStyle(tableStyle);
+     * table.SetTableBorderTop("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderBottom("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderLeft("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderRight("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderInsideV("single", 4, 0, Api.Color(255, 111, 61));
+     * table.SetTableBorderInsideH("single", 32, 0, Api.Color(255, 111, 61));
      * doc.Push(table);
      * ```
      *
@@ -57925,21 +59593,21 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I draw vertical dividing lines between the inner columns of a table in a document?
+     * // How do I draw lines between columns inside a table without affecting its outer edges in a document?
      *
-     * // Separate table columns from each other with interior vertical borders in a document.
+     * // Separate inner columns visually by applying borders only to the vertical dividers between them in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We add the inside vertical 4 point black border:");
-     * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
-     * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
+     * paragraph.AddText("We create a 3x3 table and add the inside vertical 4 point orange borders:");
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableBorderInsideV("single", 32, 0, 51, 51, 51);
-     * table.SetTableLook(true, true, true, true, false, false);
-     * table.SetStyle(tableStyle);
+     * table.SetTableBorderTop("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderBottom("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderLeft("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderRight("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderInsideV("single", 32, 0, Api.Color(255, 111, 61));
+     * table.SetTableBorderInsideH("single", 4, 0, Api.Color(255, 111, 61));
      * doc.Push(table);
      * ```
      *
@@ -57958,21 +59626,21 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add a border along the left edge of a table in a document?
+     * // How do I draw a line on the left side of a table in a document?
      *
-     * // Outline the left side of a table with a visible border line in a document.
+     * // Emphasize the start of a table by placing a visible border on its left side in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We add the left 4 point black border:");
-     * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
-     * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
+     * paragraph.AddText("We create a 3x3 table and add the left 4 point black border:");
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableBorderLeft("single", 32, 0, 51, 51, 51);
-     * table.SetTableLook(true, true, true, true, false, false);
-     * table.SetStyle(tableStyle);
+     * table.SetTableBorderTop("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderBottom("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderLeft("single", 32, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderRight("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderInsideV("single", 4, 0, Api.Color(255, 111, 61));
+     * table.SetTableBorderInsideH("single", 4, 0, Api.Color(255, 111, 61));
      * doc.Push(table);
      * ```
      *
@@ -57991,21 +59659,21 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add a border along the right edge of a table in a document?
+     * // How do I apply a thick border to the right edge of a table in a document?
      *
-     * // Outline the right side of a table with a visible border line in a document.
+     * // Distinguish the right side of a table from surrounding content in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We add the right 4 point black border:");
-     * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
-     * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
+     * paragraph.AddText("We create a 3x3 table and add the right 4 point black border:");
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableBorderRight("single", 32, 0, 51, 51, 51);
-     * table.SetTableLook(true, true, true, true, false, false);
-     * table.SetStyle(tableStyle);
+     * table.SetTableBorderTop("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderBottom("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderLeft("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderRight("single", 32, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderInsideV("single", 4, 0, Api.Color(255, 111, 61));
+     * table.SetTableBorderInsideH("single", 4, 0, Api.Color(255, 111, 61));
      * doc.Push(table);
      * ```
      *
@@ -58024,21 +59692,21 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add a border along the top edge of a table in a document?
+     * // How do I apply a thick border to the top edge of a table in a document?
      *
-     * // Style the upper edge of a table with a visible border line in a document.
+     * // Distinguish the top of a table from surrounding content in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We add the top 4 point black border:");
-     * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
-     * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
+     * paragraph.AddText("We create a 3x3 table and add the top 4 point black border:");
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableBorderTop("single", 32, 0, 51, 51, 51);
-     * table.SetTableLook(true, true, true, true, false, false);
-     * table.SetStyle(tableStyle);
+     * table.SetTableBorderTop("single", 32, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderBottom("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderLeft("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderRight("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderInsideV("single", 4, 0, Api.Color(255, 111, 61));
+     * table.SetTableBorderInsideH("single", 4, 0, Api.Color(255, 111, 61));
      * doc.Push(table);
      * ```
      *
@@ -58056,21 +59724,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I control how much space appears below the text inside table cells in a document?
+     * // How do I add breathing room below the text inside every table cell in a document?
      *
-     * // Push cell content away from the bottom border of each table cell in a document.
+     * // Push cell content away from the bottom border of each cell in a table in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableCellMarginBottom(720);
-     * table.SetTableLook(true, true, true, true, false, false);
      * table.SetStyle(tableStyle);
      * let cell = table.GetCell(0, 0).GetContent().GetElement(0).AddText("This is just a sample text to show that the bottom cell margin is 36 points.");
+     * table.SetTableCellMarginBottom(720);
      * doc.Push(table);
      * ```
      *
@@ -58088,21 +59754,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I control how much space appears to the left of the text inside table cells in a document?
+     * // How do I add breathing room to the left of the text inside every table cell in a document?
      *
-     * // Push cell content away from the left border of each table cell in a document.
+     * // Push cell content away from the left border of each cell in a table in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableCellMarginLeft(720);
-     * table.SetTableLook(true, true, true, true, false, false);
      * table.SetStyle(tableStyle);
      * let cell = table.GetCell(0, 0).GetContent().GetElement(0).AddText("This is just a sample text to show that the left cell margin is 36 points.");
+     * table.SetTableCellMarginLeft(720);
      * doc.Push(table);
      * ```
      *
@@ -58120,21 +59784,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I control how much space appears to the right of the text inside table cells in a document?
+     * // How do I add breathing room to the right of the text inside every table cell in a document?
      *
-     * // Push cell content away from the right border of each table cell in a document.
+     * // Push cell content away from the right border of each cell in a table in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableCellMarginRight(720);
-     * table.SetTableLook(true, true, true, true, false, false);
      * table.SetStyle(tableStyle);
      * let cell = table.GetCell(0, 0).GetContent().GetElement(0).AddText("This is just a sample text to show that the right cell margin is 36 points.");
+     * table.SetTableCellMarginRight(720);
      * doc.Push(table);
      * ```
      *
@@ -58152,21 +59814,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I control how much space appears above the text inside table cells in a document?
+     * // How do I add breathing room above the text inside every table cell in a document?
      *
-     * // Push cell content away from the top border of each table cell in a document.
+     * // Push cell content away from the top border of each cell in a table in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableCellMarginTop(720);
-     * table.SetTableLook(true, true, true, true, false, false);
      * table.SetStyle(tableStyle);
      * let cell = table.GetCell(0, 0).GetContent().GetElement(0).AddText("This is just a sample text to show that the top cell margin is 36 points.");
+     * table.SetTableCellMarginTop(720);
      * doc.Push(table);
      * ```
      *
@@ -58181,20 +59841,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I attach a written description to a table in a document?
+     * // How do I store a written summary alongside a table in a document?
      *
-     * // Give a table a readable summary that can be retrieved later in a document.
+     * // Provide accessible alternative text for a table in a document.
      *
      * let doc = Api.GetDocument();
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableDescription("Empty table");
+     * table.SetTableDescription("Empty table");
      * table.SetStyle(tableStyle);
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("Table description: " + tablePr.GetTableDescription());
+     * paragraph.AddText("Table description: " + table.GetTableDescription());
      * doc.Push(table);
      * ```
      *
@@ -58211,21 +59870,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I control how far a table is pushed in from the left margin in a document?
+     * // How do I indent a table from the left edge of the page in a document?
      *
-     * // Shift a table away from the left edge by applying an indentation value in a document.
+     * // Control the horizontal offset of a table from the page margin in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * paragraph.AddText("We set the indent of 1 inch for the table:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
-     * table.SetWidth("percent", 100);
-     * tablePr.SetTableInd(1440);
-     * table.SetTableLook(true, true, true, true, false, false);
+     * table.SetWidth("percent", 50);
      * table.SetStyle(tableStyle);
+     * table.SetTableInd(1440);
      * doc.Push(table);
      * ```
      *
@@ -58241,22 +59898,20 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I prevent table columns from changing size when content is added in a document?
+     * // How do I lock a table's column widths so they do not change in a document?
      *
-     * // Lock column widths so the table structure stays consistent regardless of content in a document.
+     * // Prevent a table from resizing its columns when content changes in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * paragraph.AddText("We set the table cells to preserve their size:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
-     * tablePr.SetTableLayout("fixed");
-     * table.SetTableLook(true, true, true, true, false, false);
-     * table.SetStyle(tableStyle);
+     * table.SetTableLayout("fixed");
      * let cell = table.GetRow(0).GetCell(0);
      * cell.GetContent().GetElement(0).AddText("Fixed layout");
+     * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
      *
@@ -58298,7 +59953,7 @@ export namespace Word {
      * table.SetWidth("percent", 100);
      * table.SetStyle(tableStyle);
      * table.SetTableLook(true, true, true, true, true, true);
-     * tableStyle.GetConditionalTableStyle("topLeftCell").GetTableCellPr().SetShd("clear", Api.HexColor('#FF6F3D'));
+     * tableStyle.GetConditionalTableStyle("topLeftCell").GetTableCellPr().SetShd(Api.CreateShd("clear", Api.HexColor('#FF6F3D')));
      * doc.Push(table);
      * ```
      *
@@ -58313,20 +59968,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I give a table a named title so it can be identified in a document?
+     * // How do I give a table a named title in a document?
      *
-     * // Label a table with a title string to make it easier to reference in a document.
+     * // Label a table so it can be identified by name in a document.
      *
      * let doc = Api.GetDocument();
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableTitle("Table 1");
+     * table.SetTableTitle("Table 1");
      * table.SetStyle(tableStyle);
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("Table title: " + tablePr.GetTableTitle());
+     * paragraph.AddText("Table title: " + table.GetTableTitle());
      * doc.Push(table);
      * ```
      *
@@ -58387,12 +60041,12 @@ export namespace Word {
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * table.SetWrappingStyle(false);
-     * table.SetTableBorderTop("single", 4, 0, 51, 51, 51);
-     * table.SetTableBorderBottom("single", 4, 0, 51, 51, 51);
-     * table.SetTableBorderLeft("single", 32, 0, 51, 51, 51);
-     * table.SetTableBorderRight("single", 4, 0, 51, 51, 51);
-     * table.SetTableBorderInsideV("single", 4, 0, 255, 111, 61);
-     * table.SetTableBorderInsideH("single", 4, 0, 255, 111, 61);
+     * table.SetTableBorderTop("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderBottom("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderLeft("single", 32, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderRight("single", 4, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderInsideV("single", 4, 0, Api.Color(255, 111, 61));
+     * table.SetTableBorderInsideH("single", 4, 0, Api.Color(255, 111, 61));
      * table.GetCell(0, 0).GetContent().GetElement(0).AddText("This is just a sample text.");
      * table.SetVAlign("bottom");
      * ```
@@ -58415,18 +60069,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I make a table span a specific percentage of the available page width in a document?
+     * // How do I make a table span the entire width of the page in a document?
      *
-     * // Control the overall horizontal size of a table by specifying its width in a document.
+     * // Expand a table so it takes up all available horizontal space in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We set the table cells to preserve their size:");
+     * paragraph.AddText("We set the table width to 100 percent:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
-     * tablePr.SetWidth("percent", 100);
+     * table.SetWidth("percent", 100);
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -58519,12 +60172,12 @@ export namespace Word {
      * let table = Api.CreateTable(3, 3);
      * let json = table.ToJSON(false, true);
      * let tableFromJSON = Api.FromJSON(json);
-     * tableFromJSON.SetTableBorderTop("single", 32, 0, 51, 51, 51);
-     * tableFromJSON.SetTableBorderBottom("single", 32, 0, 51, 51, 51);
-     * tableFromJSON.SetTableBorderLeft("single", 32, 0, 51, 51, 51);
-     * tableFromJSON.SetTableBorderRight("single", 32, 0, 51, 51, 51);
-     * tableFromJSON.SetTableBorderInsideV("single", 32, 0, 255, 111, 6);
-     * tableFromJSON.SetTableBorderInsideH("single", 32, 0, 255, 111, 6);
+     * tableFromJSON.SetTableBorderTop("single", 32, 0, Api.Color(51, 51, 51));
+     * tableFromJSON.SetTableBorderBottom("single", 32, 0, Api.Color(51, 51, 51));
+     * tableFromJSON.SetTableBorderLeft("single", 32, 0, Api.Color(51, 51, 51));
+     * tableFromJSON.SetTableBorderRight("single", 32, 0, Api.Color(51, 51, 51));
+     * tableFromJSON.SetTableBorderInsideV("single", 32, 0, Api.Color(255, 111, 6));
+     * tableFromJSON.SetTableBorderInsideH("single", 32, 0, Api.Color(255, 111, 6));
      * tableFromJSON.SetWidth("percent", 100);
      * doc.Push(tableFromJSON);
      * ```
@@ -58893,7 +60546,7 @@ export namespace Word {
      * doc.Push(table);
      * table.GetCell(0, 0).GetContent().GetElement(0).AddText("Cell 1");
      * let parentTable = table.GetCell(0, 0).GetParentTable();
-     * parentTable.SetTableBorderTop("single", 32, 0, 51, 51, 51);
+     * parentTable.SetTableBorderTop("single", 32, 0, Api.Color(51, 51, 51));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiTableCell/Methods/GetParentTable/
@@ -59114,9 +60767,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find a particular word within a table cell in a document?
+     * // Look up a keyword in the cell and match it case-insensitively with a RegExp.
      *
-     * // Locate matching text in a cell and apply formatting to the results in a document.
+     * // Bold the second keyword match, then bold every match found by the /cell/gi expression.
      *
      * let doc = Api.GetDocument();
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
@@ -59126,8 +60779,14 @@ export namespace Word {
      * table.SetStyle(tableStyle);
      * table.GetCell(0, 0).GetContent().GetElement(0).AddText("Cell 1. This cell is in the first row.");
      * doc.Push(table);
-     * let searchResults = table.GetCell(0, 0).Search("Cell");
-     * searchResults[1].SetBold(true);
+     *
+     * let cell = table.GetCell(0, 0);
+     * let byKeyword = cell.Search("Cell");
+     * byKeyword[1].SetBold(true);
+     *
+     * let byRegExp = cell.Search(/cell/gi);
+     * for (let index = 0; index < byRegExp.length; index++)
+     * 	byRegExp[index].SetBold(true);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiTableCell/Methods/Search/
@@ -59175,17 +60834,17 @@ export namespace Word {
      * ```js
      * // How do I draw a line at the bottom of a table cell in a document?
      *
-     * // Define the style and thickness of the lower border for a table cell in a document.
+     * // Give a cell a visible bottom border to separate it from the row below in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We create a 3x3 table and add the bottom 4 point black border to all cells:");
+     * paragraph.AddText("We create a 3x3 table and add the bottom 4 point black border to cell #1:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetCellBorderBottom("single", 32, 0, 51, 51, 51);
+     * let cell = table.GetRow(0).GetCell(0);
+     * cell.SetCellBorderBottom("single", 32, 0, Api.Color(51, 51, 51));
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -59206,19 +60865,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I apply a border to the left edge of a table cell in a document?
+     * // How do I draw a line on the left side of a table cell in a document?
      *
-     * // Style a table cell with a visible left-side border in a document.
+     * // Give a cell a visible left border to separate it from the column beside it in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We create a 3x3 table and add the left 4 point black border to all cells:");
+     * paragraph.AddText("We create a 3x3 table and add the left 4 point black border to cell #1:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetCellBorderLeft("single", 32, 0, 51, 51, 51);
+     * let cell = table.GetRow(0).GetCell(0);
+     * cell.SetCellBorderLeft("single", 32, 0, Api.Color(51, 51, 51));
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -59239,19 +60898,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I apply a border to the right edge of a table cell in a document?
+     * // How do I draw a line on the right side of a table cell in a document?
      *
-     * // Style a table cell with a visible right-side border in a document.
+     * // Give a cell a visible right border to separate it from the adjacent column in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We create a 3x3 table and add the right 4 point black border to all cells:");
+     * paragraph.AddText("We create a 3x3 table and add the right 4 point black border to cell #1:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetCellBorderRight("single", 32, 0, 51, 51, 51);
+     * let cell = table.GetRow(0).GetCell(0);
+     * cell.SetCellBorderRight("single", 32, 0, Api.Color(51, 51, 51));
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -59272,19 +60931,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I apply a border to the top edge of a table cell in a document?
+     * // How do I draw a line at the top of a table cell in a document?
      *
-     * // Style a table cell with a visible top-side border in a document.
+     * // Give a cell a visible top border to separate it from the row above in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We create a 3x3 table and add the top 4 point black border to all cells:");
+     * paragraph.AddText("We create a 3x3 table and add the top 4 point black border to cell #1:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetCellBorderTop("single", 32, 0, 51, 51, 51);
+     * let cell = table.GetRow(0).GetCell(0);
+     * cell.SetCellBorderTop("single", 32, 0, Api.Color(51, 51, 51));
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -59305,20 +60964,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I control the gap between text and the bottom border of a table cell in a document?
+     * // How do I add padding below the text inside a table cell in a document?
      *
-     * // Push cell content away from the bottom boundary of a table cell in a document.
+     * // Push the content away from the bottom border by controlling the inner gap in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(3, 3);
-     * let cell = table.GetRow(0).GetCell(0);
-     * cell.GetContent().GetElement(0).AddText("This is just a sample text to show that the bottom margin for all the table cells is 36 points.");
      * table.SetWidth("percent", 100);
-     * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetCellMarginBottom(720);
+     * let cell = table.GetRow(0).GetCell(0);
+     * cell.SetCellMarginBottom(720);
+     * cell.GetContent().GetElement(0).AddText("This is just a sample text to show that the bottom cell margin is 36 points.");
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -59338,20 +60996,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I control the gap between text and the left border of a table cell in a document?
+     * // How do I add padding to the left side of text inside a table cell in a document?
      *
-     * // Push cell content away from the left boundary of a table cell in a document.
+     * // Push the content away from the left border by controlling the inner gap in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(3, 3);
-     * let cell = table.GetRow(0).GetCell(0);
-     * cell.GetContent().GetElement(0).AddText("This is just a sample text to show that the left margin for all the table cells is 36 points.");
      * table.SetWidth("percent", 100);
-     * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetCellMarginLeft(720);
+     * let cell = table.GetRow(0).GetCell(0);
+     * cell.SetCellMarginLeft(720);
+     * cell.GetContent().GetElement(0).AddText("This is just a sample text to show that the left cell margin is 36 points.");
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -59371,20 +61028,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I control the gap between text and the right border of a table cell in a document?
+     * // How do I add padding to the right side of text inside a table cell in a document?
      *
-     * // Push cell content away from the right boundary of a table cell in a document.
+     * // Push the content away from the right border by controlling the inner gap in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(3, 3);
-     * let cell = table.GetRow(0).GetCell(0);
-     * cell.GetContent().GetElement(0).AddText("This is just a sample text to show that the right margin for all the table cells is 36 points.");
      * table.SetWidth("percent", 100);
-     * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetCellMarginRight(720);
+     * let cell = table.GetRow(0).GetCell(0);
+     * cell.SetCellMarginRight(720);
+     * cell.GetContent().GetElement(0).AddText("This is just a sample text to show that the right cell margin is 36 points.");
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -59404,20 +61060,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I control the gap between text and the top border of a table cell in a document?
+     * // How do I add padding above the text inside a table cell in a document?
      *
-     * // Push cell content away from the top boundary of a table cell in a document.
+     * // Push the content away from the top border by controlling the inner gap in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(3, 3);
-     * let cell = table.GetRow(0).GetCell(0);
-     * cell.GetContent().GetElement(0).AddText("This is just a sample text to show that the top margin for all the table cells is 36 points.");
      * table.SetWidth("percent", 100);
-     * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetCellMarginTop(720);
+     * let cell = table.GetRow(0).GetCell(0);
+     * cell.SetCellMarginTop(720);
+     * cell.GetContent().GetElement(0).AddText("This is just a sample text to show that the top cell margin is 36 points.");
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -59498,9 +61153,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I stop text from breaking onto multiple lines inside a table cell in a document?
+     * // How do I stop text from breaking onto a new line inside a table cell in a document?
      *
-     * // Keep table cell content on a single line regardless of column width in a document.
+     * // Keep all text on a single line within a table cell regardless of column width in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
@@ -59519,16 +61174,14 @@ export namespace Word {
      * cell = copyTable1.GetRow(0).GetCell(0);
      * cell.Clear();
      * cell.GetContent().GetElement(0).AddText("This is a table cell where text is wrapped when we try to change table width.");
-     * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetNoWrap(false);
+     * cell.SetNoWrap(false);
      * doc.Push(copyTable1);
      * let copyTable2 = table.Copy();
      * copyTable2.SetWidth("percent", 10);
      * cell = copyTable2.GetRow(0).GetCell(0);
      * cell.Clear();
      * cell.GetContent().GetElement(0).AddText("This is a table cell where text is not wrapped when we try to change table width.");
-     * tableCellPr.SetNoWrap(true);
-     * copyTable2.SetStyle(tableStyle);
+     * cell.SetNoWrap(true);
      * doc.Push(copyTable2);
      * ```
      *
@@ -59544,19 +61197,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I fill a table cell with a specific background color in a document?
+     * // How do I apply a background shading to a specific table cell in a document?
      *
-     * // Highlight a table cell by giving it a colored background in a document.
+     * // Highlight a table cell with a solid fill to make it stand out in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We create a 3x3 table and add add an orange shading to all cells:");
+     * paragraph.AddText("We create a 3x3 table and add an orange shading to cell #1:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetShd("clear", Api.HexColor('#FF6F3D'));
+     * let cell = table.GetRow(0).GetCell(0);
+     * cell.SetShd(Api.CreateShd("clear", Api.HexColor('#FF6F3D')));
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -59601,7 +61254,7 @@ export namespace Word {
      * ```js
      * // How do I rotate or reorient the text inside a table cell in a document?
      *
-     * // Display text vertically rather than horizontally within a table cell in a document.
+     * // Display text vertically or at a different angle within a table cell in a document.
      *
      * let doc = Api.GetDocument();
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
@@ -59610,11 +61263,18 @@ export namespace Word {
      * table.SetWidth("percent", 100);
      * let tableRow = table.GetRow(0);
      * tableRow.SetHeight("atLeast", 1440);
-     * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetTextDirection("btlr");
      * let cell = table.GetRow(0).GetCell(0);
+     * cell.SetTextDirection("btlr");
      * let paragraph = cell.GetContent().GetElement(0);
      * paragraph.AddText("btlr");
+     * cell = table.GetRow(0).GetCell(1);
+     * cell.SetTextDirection("tbrl");
+     * paragraph = cell.GetContent().GetElement(0);
+     * paragraph.AddText("tbrl");
+     * cell = table.GetRow(1).GetCell(0);
+     * cell.SetTextDirection("lrtb");
+     * paragraph = cell.GetContent().GetElement(0);
+     * paragraph.AddText("lrtb");
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -59660,9 +61320,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I align text to the top, middle, or bottom of a table cell in a document?
+     * // How do I align text to the top, center, or bottom of a table cell in a document?
      *
-     * // Anchor cell content to a specific vertical position within a table cell in a document.
+     * // Position cell content at a specific vertical location within a table cell in a document.
      *
      * let doc = Api.GetDocument();
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
@@ -59671,10 +61331,17 @@ export namespace Word {
      * table.SetWidth("percent", 100);
      * let tableRow = table.GetRow(0);
      * tableRow.SetHeight("atLeast", 1440);
-     * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetVerticalAlign("bottom");
      * let cell = table.GetRow(0).GetCell(0);
+     * cell.SetVerticalAlign("top");
      * let paragraph = cell.GetContent().GetElement(0);
+     * paragraph.AddText("Align top");
+     * cell = table.GetRow(0).GetCell(1);
+     * cell.SetVerticalAlign("center");
+     * paragraph = cell.GetContent().GetElement(0);
+     * paragraph.AddText("Align center");
+     * cell = table.GetRow(0).GetCell(2);
+     * cell.SetVerticalAlign("bottom");
+     * paragraph = cell.GetContent().GetElement(0);
      * paragraph.AddText("Align bottom");
      * table.SetStyle(tableStyle);
      * doc.Push(table);
@@ -59692,18 +61359,27 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I control how wide a cell appears in a document?
+     * // How do I define how wide a specific table cell should be in a document?
      *
-     * // Enforce a consistent cell size across all columns in a document.
+     * // Resize a table cell to an exact measurement to control column layout in a document.
      *
      * let doc = Api.GetDocument();
-     * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("All cells are at least 2 inches wide:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(3, 3);
-     * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetWidth("twips", 2880);
+     * table.SetWidth("percent", 100);
+     * let cell = table.GetRow(0).GetCell(0);
+     * cell.SetWidth("twips", 2880);
+     * let paragraph = cell.GetContent().GetElement(0);
+     * paragraph.AddText("2 inches");
+     * cell = table.GetRow(0).GetCell(1);
+     * cell.SetWidth("twips", 1440);
+     * paragraph = cell.GetContent().GetElement(0);
+     * paragraph.AddText("1 inch");
+     * cell = table.GetRow(0).GetCell(2);
+     * cell.SetWidth("twips", 4320);
+     * paragraph = cell.GetContent().GetElement(0);
+     * paragraph.AddText("3 inches");
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -59747,24 +61423,27 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I save and reuse the formatting of a table cell in a document?
+     * // How do I serialize a table cell into a JSON representation in a document?
      *
-     * // Preserve cell styling by converting its properties to a transferable format in a document.
+     * // Save the full configuration of a table cell as plain text data in a document.
      *
      * let doc = Api.GetDocument();
-     * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
-     * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(3, 3);
-     * table.SetWidth("percent", 100);
-     * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetCellBorderBottom("single", 32, 0, 51, 51, 51);
-     * table.SetStyle(tableStyle);
      * doc.Push(table);
-     * let json = tableCellPr.ToJSON();
-     * let tableCellPrFromJSON = Api.FromJSON(json);
-     * let type = tableCellPrFromJSON.GetClassType();
-     * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("Class type = " + type);
+     * table.SetTableBorderTop("single", 32, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderBottom("single", 32, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderLeft("single", 32, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderRight("single", 32, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderInsideV("single", 32, 0, Api.Color(255, 111, 61));
+     * table.SetTableBorderInsideH("single", 32, 0, Api.Color(255, 111, 61));
+     * table.SetWidth("percent", 100);
+     * let cell = table.GetCell(0, 0);
+     * let json = cell.ToJSON();
+     * let paragraph = Api.CreateParagraph();
+     * paragraph.AddText("The ApiTableCell object in the JSON format: ").SetBold(true);
+     * paragraph.AddLineBreak();
+     * paragraph.AddText(json);
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiTableCellPr/Methods/ToJSON/
@@ -59828,7 +61507,7 @@ export namespace Word {
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
      * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetCellBorderBottom("single", 32, 0, 51, 51, 51);
+     * tableCellPr.SetCellBorderBottom("single", 32, 0, Api.Color(51, 51, 51));
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -59861,7 +61540,7 @@ export namespace Word {
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
      * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetCellBorderLeft("single", 32, 0, 51, 51, 51);
+     * tableCellPr.SetCellBorderLeft("single", 32, 0, Api.Color(51, 51, 51));
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -59894,7 +61573,7 @@ export namespace Word {
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
      * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetCellBorderRight("single", 32, 0, 51, 51, 51);
+     * tableCellPr.SetCellBorderRight("single", 32, 0, Api.Color(51, 51, 51));
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -59927,7 +61606,7 @@ export namespace Word {
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
      * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetCellBorderTop("single", 32, 0, 51, 51, 51);
+     * tableCellPr.SetCellBorderTop("single", 32, 0, Api.Color(51, 51, 51));
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -60138,7 +61817,7 @@ export namespace Word {
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
      * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetShd("clear", Api.HexColor('#FF6F3D'));
+     * tableCellPr.SetShd(Api.CreateShd("clear", Api.HexColor('#FF6F3D')));
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -60254,7 +61933,7 @@ export namespace Word {
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
      * let tableCellPr = tableStyle.GetTableCellPr();
-     * tableCellPr.SetCellBorderBottom("single", 32, 0, 51, 51, 51);
+     * tableCellPr.SetCellBorderBottom("single", 32, 0, Api.Color(51, 51, 51));
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * let json = tableCellPr.ToJSON();
@@ -60283,8 +61962,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Remove a table of contents from the document.
-     *
      * // Insert a table of contents built from the document headings.
      *
      * // Delete the table of contents together with its container.
@@ -60310,8 +61987,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the class type of a table of contents object.
-     *
      * // Insert a table of contents built from the document headings.
      *
      * // Read the class type string that identifies the table of contents.
@@ -60340,8 +62015,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Check whether a table of contents shows page numbers.
-     *
      * // Insert a table of contents built from the document headings.
      *
      * // Read whether page numbers are included in the table of contents entries.
@@ -60370,8 +62043,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the lowest heading level included in a table of contents.
-     *
      * // Insert a table of contents that spans the heading levels 1 through 3.
      *
      * // Read the lower (innermost) heading level of the table of contents.
@@ -60400,8 +62071,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the document that contains a table of contents.
-     *
      * // Insert a table of contents built from the document headings.
      *
      * // Return the parent document of the table of contents.
@@ -60430,8 +62099,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get a range that covers an entire table of contents.
-     *
      * // Insert a table of contents built from the document headings.
      *
      * // Obtain the range spanning the whole table of contents.
@@ -60460,8 +62127,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Check whether page numbers are right-aligned in a table of contents.
-     *
      * // Insert a table of contents built from the document headings.
      *
      * // Read whether the page numbers are aligned to the right margin.
@@ -60490,8 +62155,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the highest heading level included in a table of contents.
-     *
      * // Insert a table of contents that spans the heading levels 2 through 4.
      *
      * // Read the upper (outermost) heading level of the table of contents.
@@ -60520,8 +62183,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Check whether the table of contents entries are formatted as hyperlinks.
-     *
      * // Insert a table of contents built from the document headings.
      *
      * // Read whether the entries link to their target headings.
@@ -60550,8 +62211,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Hide the page numbers in a table of contents.
-     *
      * // Insert a table of contents built from the document headings.
      *
      * // Turn page numbers off for the table of contents entries.
@@ -60577,8 +62236,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set the lowest heading level included in a table of contents.
-     *
      * // Insert a table of contents built from the document headings.
      *
      * // Limit the outline depth by ending the heading range at level 3.
@@ -60605,8 +62262,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Apply table of contents properties to an existing table of contents.
-     *
      * // Insert a table of contents built from the document headings.
      *
      * // Update the page numbers, leader, outline range, and style of the table of contents at once.
@@ -60632,8 +62287,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Place the page numbers right after the entry text in a table of contents.
-     *
      * // Insert a table of contents built from the document headings.
      *
      * // Disable right alignment so page numbers follow the entry text directly.
@@ -60659,8 +62312,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set the highest heading level included in a table of contents.
-     *
      * // Insert a table of contents built from the document headings.
      *
      * // Skip the top heading level by starting the outline range at level 2.
@@ -60686,8 +62337,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Format the table of contents entries as hyperlinks.
-     *
      * // Insert a table of contents built from the document headings.
      *
      * // Enable hyperlinks so each entry links to its heading.
@@ -60714,8 +62363,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Refresh a table of contents after the document content changes.
-     *
      * // Insert a table of contents built from the document headings.
      *
      * // Rebuild the table of contents so it reflects the current headings and page numbers.
@@ -60748,8 +62395,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Remove a table of figures from the document.
-     *
      * // Add a captioned figure and a table of figures built from the "Figure" label.
      *
      * // Delete the table of figures together with its container.
@@ -60774,8 +62419,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the caption label that a table of figures is built from.
-     *
      * // Add a captioned figure and a table of figures built from the "Figure" label.
      *
      * // Read the caption label that the table of figures collects its entries by.
@@ -60803,8 +62446,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the class type of a table of figures object.
-     *
      * // Add a captioned figure and a table of figures built from the "Figure" label.
      *
      * // Read the class type string that identifies the table of figures.
@@ -60832,8 +62473,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Check whether a table of figures includes the caption label and number.
-     *
      * // Add a captioned figure and a table of figures built from the "Figure" label.
      *
      * // Read whether the caption label and number are shown in the table of figures entries.
@@ -60861,8 +62500,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Check whether a table of figures shows page numbers.
-     *
      * // Add a captioned figure and a table of figures built from the "Figure" label.
      *
      * // Read whether page numbers are included in the table of figures entries.
@@ -60890,8 +62527,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the document that contains a table of figures.
-     *
      * // Add a captioned figure and a table of figures built from the "Figure" label.
      *
      * // Return the parent document of the table of figures.
@@ -60919,8 +62554,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get a range that covers an entire table of figures.
-     *
      * // Add a captioned figure and a table of figures built from the "Figure" label.
      *
      * // Obtain the range spanning the whole table of figures.
@@ -60948,8 +62581,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Check whether page numbers are right-aligned in a table of figures.
-     *
      * // Add a captioned figure and a table of figures built from the "Figure" label.
      *
      * // Read whether the page numbers are aligned to the right margin.
@@ -60977,8 +62608,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Check whether the table of figures entries are formatted as hyperlinks.
-     *
      * // Add a captioned figure and a table of figures built from the "Figure" label.
      *
      * // Read whether the entries link to their target captions.
@@ -61007,8 +62636,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Change the caption label that a table of figures is built from.
-     *
      * // Add a captioned table and a table of figures built from the "Figure" label.
      *
      * // Rebuild the table of figures so it collects entries by the "Table" caption label instead.
@@ -61033,8 +62660,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Exclude the caption label and number from a table of figures entries.
-     *
      * // Add a captioned figure and a table of figures built from the "Figure" label.
      *
      * // Rebuild the table of figures so the entries show only the caption text.
@@ -61059,8 +62684,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Hide the page numbers in a table of figures.
-     *
      * // Add a captioned figure and a table of figures built from the "Figure" label.
      *
      * // Turn page numbers off for the table of figures entries.
@@ -61086,8 +62709,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Apply table of figures properties to an existing table of figures.
-     *
      * // Add a captioned figure and a table of figures built from the "Figure" label.
      *
      * // Update the page numbers, leader, caption label, and style of the table of figures at once.
@@ -61112,8 +62733,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Place the page numbers right after the entry text in a table of figures.
-     *
      * // Add a captioned figure and a table of figures built from the "Figure" label.
      *
      * // Disable right alignment so page numbers follow the entry text directly.
@@ -61138,8 +62757,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Format the table of figures entries as hyperlinks.
-     *
      * // Add a captioned figure and a table of figures built from the "Figure" label.
      *
      * // Enable hyperlinks so each entry links to its caption.
@@ -61165,8 +62782,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Refresh a table of figures after the document content changes.
-     *
      * // Add a captioned figure and a table of figures built from the "Figure" label.
      *
      * // Rebuild the table of figures so it reflects the current captions and page numbers.
@@ -61346,7 +62961,7 @@ export namespace Word {
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
-     * tablePr.SetShd("clear", Api.HexColor('#FF6F3D'));
+     * tablePr.SetShd(Api.CreateShd("clear", Api.HexColor('#FF6F3D')));
      * table.SetTableLook(true, true, true, true, false, false);
      * table.SetStyle(tableStyle);
      * doc.Push(table);
@@ -61453,7 +63068,7 @@ export namespace Word {
      * const tablePr = tableStyle.GetTablePr();
      * const table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableBorderAll("single", 32, 0, 51, 51, 51);
+     * tablePr.SetTableBorderAll("single", 32, 0, Api.Color(51, 51, 51));
      * table.SetTableLook(true, true, true, true, false, false);
      * table.SetStyle(tableStyle);
      * doc.Push(table);
@@ -61486,7 +63101,7 @@ export namespace Word {
      * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableBorderBottom("single", 32, 0, 51, 51, 51);
+     * tablePr.SetTableBorderBottom("single", 32, 0, Api.Color(51, 51, 51));
      * table.SetTableLook(true, true, true, true, true, true);
      * table.SetStyle(tableStyle);
      * doc.Push(table);
@@ -61522,7 +63137,7 @@ export namespace Word {
      * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableBorderInsideH("single", 32, 0, 51, 51, 51);
+     * tablePr.SetTableBorderInsideH("single", 32, 0, Api.Color(51, 51, 51));
      * table.SetTableLook(true, true, true, true, false, false);
      * table.SetStyle(tableStyle);
      * doc.Push(table);
@@ -61558,7 +63173,7 @@ export namespace Word {
      * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableBorderInsideV("single", 32, 0, 51, 51, 51);
+     * tablePr.SetTableBorderInsideV("single", 32, 0, Api.Color(51, 51, 51));
      * table.SetTableLook(true, true, true, true, false, false);
      * table.SetStyle(tableStyle);
      * doc.Push(table);
@@ -61591,7 +63206,7 @@ export namespace Word {
      * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableBorderLeft("single", 32, 0, 51, 51, 51);
+     * tablePr.SetTableBorderLeft("single", 32, 0, Api.Color(51, 51, 51));
      * table.SetTableLook(true, true, true, true, false, false);
      * table.SetStyle(tableStyle);
      * doc.Push(table);
@@ -61624,7 +63239,7 @@ export namespace Word {
      * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableBorderRight("single", 32, 0, 51, 51, 51);
+     * tablePr.SetTableBorderRight("single", 32, 0, Api.Color(51, 51, 51));
      * table.SetTableLook(true, true, true, true, false, false);
      * table.SetStyle(tableStyle);
      * doc.Push(table);
@@ -61657,7 +63272,7 @@ export namespace Word {
      * let tablePr = tableStyle.GetTablePr();
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * tablePr.SetTableBorderTop("single", 32, 0, 51, 51, 51);
+     * tablePr.SetTableBorderTop("single", 32, 0, Api.Color(51, 51, 51));
      * table.SetTableLook(true, true, true, true, false, false);
      * table.SetStyle(tableStyle);
      * doc.Push(table);
@@ -62125,8 +63740,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the computed height of a table row in a document.
-     *
      * // Read the actual row height value measured in English measure units.
      *
      * // Create a table, set a row height and read the resulting value back.
@@ -62247,7 +63860,7 @@ export namespace Word {
      * table.SetWidth("percent", 100);
      * let row = table.GetRow(0);
      * let parentTable = row.GetParentTable();
-     * parentTable.SetTableBorderBottom("single", 32, 0, 51, 51, 51);
+     * parentTable.SetTableBorderBottom("single", 32, 0, Api.Color(51, 51, 51));
      * doc.Push(parentTable);
      * ```
      *
@@ -62401,9 +64014,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find specific words inside a table row and work with the results in a document?
+     * // Look up a keyword across the row cells and match the same word with a RegExp.
      *
-     * // Locate matching text across row cells to apply formatting to the found content in a document.
+     * // Bold one keyword match, then bold every occurrence found by the /text/g expression.
      *
      * let doc = Api.GetDocument();
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
@@ -62415,8 +64028,13 @@ export namespace Word {
      * row.GetCell(1).GetContent().GetElement(0).AddText("text");
      * row.GetCell(2).GetContent().GetElement(0).AddText("text");
      * doc.Push(table);
-     * let rowSearch = row.Search("tex", true);
-     * rowSearch[1].SetBold("true");
+     *
+     * let byKeyword = row.Search("tex", true);
+     * byKeyword[1].SetBold(true);
+     *
+     * let byRegExp = row.Search(/text/g);
+     * for (let index = 0; index < byRegExp.length; index++)
+     * 	byRegExp[index].SetBold(true);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiTableRow/Methods/Search/
@@ -62460,20 +64078,19 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I control how tall a row appears inside a table in a document?
+     * // How do I control how tall a row appears within a table in a document?
      *
-     * // Adjust the vertical size of a table row to a fixed minimum in a document.
+     * // Fix a minimum or exact height for a row to ensure consistent spacing in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We create a 3x3 table and set the height of half an inch to all the rows:");
+     * paragraph.AddText("We create a 3x3 table and set the height of half an inch to row #1:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(3, 3);
      * table.SetWidth("percent", 100);
-     * table.SetTableLook(true, true, true, true, false, false);
-     * let tableRowPr = tableStyle.GetTableRowPr();
-     * tableRowPr.SetHeight("atLeast", 720);
+     * let tableRow = table.GetRow(0);
+     * tableRow.SetHeight("atLeast", 720);
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -62490,8 +64107,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Set the formatting properties for a table row in a document.
-     *
      * // SetRowPr applies an ApiTableRowPr object to configure row appearance such as height.
      *
      * // Create a table, build row properties with a fixed minimum height, and apply them to the first row in a document.
@@ -62523,20 +64138,23 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I make a row appear at the top of a table on each new page in a document?
+     * // How do I designate a row as a repeating header so it appears on every page in a document?
      *
-     * // Designate a table row as a repeating header across page breaks in a document.
+     * // Pin a row as the table header so readers always see column labels regardless of page breaks in a document.
      *
      * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("We create a 3x3 table and set all table rows as the table headers:");
+     * paragraph.AddText("We create a 90x3 table and set row #1 as the table header:");
      * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
      * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
-     * let table = Api.CreateTable(3, 3);
+     * let table = Api.CreateTable(90, 3);
      * table.SetWidth("percent", 100);
-     * table.SetTableLook(true, true, true, true, false, false);
-     * let tableRowPr = tableStyle.GetTableRowPr();
-     * tableRowPr.SetTableHeader(true);
+     * let tableRow = table.GetRow(0);
+     * tableRow.SetTableHeader(true);
+     * let cell = tableRow.GetCell(0);
+     * table.Cells[0][0].GetContent().AddText("Header cell #1");
+     * table.Cells[0][1].GetContent().AddText("Header cell #2");
+     * table.Cells[0][2].GetContent().AddText("Header cell #3");
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -62580,24 +64198,27 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I save the formatting settings of a table row as reusable data in a document?
+     * // How do I serialize a table row into a storable format in a document?
      *
-     * // Preserve row formatting by converting its properties to a JSON string in a document.
+     * // Capture the full structure of a table row as a JSON string in a document.
      *
      * let doc = Api.GetDocument();
-     * let tableStyle = doc.CreateStyle("CustomTableStyle", "table");
-     * tableStyle.SetBasedOn(doc.GetStyle("Bordered"));
      * let table = Api.CreateTable(3, 3);
-     * table.SetWidth("percent", 100);
-     * let tableRowPr = tableStyle.GetTableRowPr();
-     * tableRowPr.SetHeight("atLeast", 720);
-     * table.SetStyle(tableStyle);
      * doc.Push(table);
-     * let json = tableRowPr.ToJSON();
-     * let tableRowPrFromJSON = Api.FromJSON(json);
-     * let classType = tableRowPrFromJSON.GetClassType();
-     * let paragraph = doc.GetElement(0);
-     * paragraph.AddText("Class type = " + classType);
+     * table.SetTableBorderTop("single", 32, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderBottom("single", 32, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderLeft("single", 32, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderRight("single", 32, 0, Api.Color(51, 51, 51));
+     * table.SetTableBorderInsideV("single", 32, 0, Api.Color(255, 111, 61));
+     * table.SetTableBorderInsideH("single", 32, 0, Api.Color(255, 111, 61));
+     * table.SetWidth("percent", 100);
+     * let row = table.GetRow(1);
+     * let json = row.ToJSON();
+     * let paragraph = Api.CreateParagraph();
+     * paragraph.AddText("The ApiTableRow object in the JSON format: ").SetBold(true);
+     * paragraph.AddLineBreak();
+     * paragraph.AddText(json);
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiTableRowPr/Methods/ToJSON/
@@ -62815,7 +64436,7 @@ export namespace Word {
      * table.SetWidth("percent", 100);
      * let tableStylePr = tableStyle.GetConditionalTableStyle("topLeftCell");
      * table.SetTableLook(true, true, true, true, true, true);
-     * tableStylePr.GetTableCellPr().SetShd("clear", 0xEE, 0xEE, 0xEE);
+     * tableStylePr.GetTableCellPr().SetShd(Api.CreateShd("clear", Api.Color(0xEE, 0xEE, 0xEE)));
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -62843,7 +64464,7 @@ export namespace Word {
      * table.SetWidth("percent", 100);
      * let tableStylePr = tableStyle.GetConditionalTableStyle("wholeTable");
      * table.SetTableLook(true, true, true, true, true, true);
-     * tableStylePr.GetTablePr().SetTableBorderBottom("single", 32, 0, 51, 51, 51);
+     * tableStylePr.GetTablePr().SetTableBorderBottom("single", 32, 0, Api.Color(51, 51, 51));
      * table.SetStyle(tableStyle);
      * doc.Push(table);
      * ```
@@ -63001,7 +64622,7 @@ export namespace Word {
      * let tableStylePr = tableStyle.GetConditionalTableStyle("topLeftCell");
      * table.SetTableLook(true, true, true, true, true, true);
      * let tableCellPr = Api.CreateTableCellPr();
-     * tableCellPr.SetShd("clear", 0xEE, 0xEE, 0xEE);
+     * tableCellPr.SetShd(Api.CreateShd("clear", Api.Color(0xEE, 0xEE, 0xEE)));
      * tableStylePr.SetTableCellPr(tableCellPr);
      *
      * table.SetStyle(tableStyle);
@@ -63037,7 +64658,7 @@ export namespace Word {
      * let tableStylePr = tableStyle.GetConditionalTableStyle("wholeTable");
      * table.SetTableLook(true, true, true, true, true, true);
      * let tablePr = tableStylePr.GetTablePr();
-     * tablePr.SetTableBorderBottom("single", 32, 0, 51, 51, 51);
+     * tablePr.SetTableBorderBottom("single", 32, 0, Api.Color(51, 51, 51));
      * tableStylePr.SetTablePr(tablePr);
      *
      * table.SetStyle(tableStyle);
@@ -63172,8 +64793,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Insert a new table of contents that replaces a specified range in the document.
-     *
      * // Build the heading outline, then place an anchor paragraph where the table of contents should appear.
      *
      * // Add the table of contents to the collection, replacing the anchor range, and return it.
@@ -63203,8 +64822,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the class type of the tables of contents collection.
-     *
      * // Obtain the tables of contents collection from the current document.
      *
      * // Read the class type string that identifies the collection.
@@ -63229,8 +64846,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Count how many tables of contents the document contains.
-     *
      * // Add a table of contents built from the document headings to the collection.
      *
      * // Read the number of tables of contents currently present in the document.
@@ -63261,8 +64876,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get a table of contents by its index from the document collection.
-     *
      * // Add a table of contents built from the document headings to the collection.
      *
      * // Retrieve the first table of contents from the collection by its zero-based index.
@@ -63292,8 +64905,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the document that owns the tables of contents collection.
-     *
      * // Obtain the tables of contents collection from the current document.
      *
      * // Return the parent document that the collection belongs to.
@@ -63329,8 +64940,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Insert a new table of figures that replaces a specified range in the document.
-     *
      * // Add a captioned figure, then place an anchor paragraph where the table of figures should appear.
      *
      * // Add the table of figures to the collection, replacing the anchor range, and return it.
@@ -63359,8 +64968,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the class type of the tables of figures collection.
-     *
      * // Obtain the tables of figures collection from the current document.
      *
      * // Read the class type string that identifies the collection.
@@ -63385,8 +64992,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Count how many tables of figures the document contains.
-     *
      * // Add a captioned figure and a table of figures built from the "Figure" label.
      *
      * // Read the number of tables of figures currently present in the document.
@@ -63416,8 +65021,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get a table of figures by its index from the document collection.
-     *
      * // Add a captioned figure and a table of figures built from the "Figure" label.
      *
      * // Retrieve the first table of figures from the collection by its zero-based index.
@@ -63446,8 +65049,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Get the document that owns the tables of figures collection.
-     *
      * // Obtain the tables of figures collection from the current document.
      *
      * // Return the parent document that the collection belongs to.
@@ -63476,9 +65077,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I clear the content of a form in a document?
+     * // How do I wipe the content of a text field without removing the field itself in a document?
      *
-     * // Reset a filled-in form field to blank so it is ready for new input in a document.
+     * // Reset a text entry area to its empty state in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -63500,9 +65101,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I copy a form field in a document?
+     * // How do I create an identical second text field from an existing one in a document?
      *
-     * // Reuse an existing form by placing an identical copy elsewhere on the same paragraph.
+     * // Reproduce a text entry field so it can be reused elsewhere in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -63529,25 +65130,33 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I delete a form field in a document?
+     * // How do I permanently take out a text field while keeping its copy in a document?
      *
-     * // Clean up a document by removing one of several inserted checkbox forms.
+     * // Erase a specific text entry field without affecting other fields in a document.
      *
      * const doc = Api.GetDocument();
-     * const checkBoxForm = Api.CreateCheckBoxForm({
-     * 	'key': 'Marital status',
-     * 	'tip': 'Specify your marital status',
-     * 	'placeholder': 'Marital status',
-     * 	'radio': true
-     * });
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(checkBoxForm);
-     * paragraph.AddText(' Married');
-     * let copyCheckBoxForm = checkBoxForm.Copy();
-     * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyCheckBoxForm);
-     * paragraph.AddText(' Single');
-     * checkBoxForm.Delete();
+     * paragraph.AddText('Original text form: ');
+     *
+     * const textForm = Api.CreateTextForm({
+     * 	'key': 'Personal information',
+     * 	'tip': 'Enter your first name',
+     * 	'placeholder': 'First name',
+     * });
+     * paragraph.AddElement(textForm);
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Copy of the form: ');
+     * doc.Push(paragraph);
+     *
+     * const textFormCopy = textForm.Copy();
+     * paragraph.AddElement(textFormCopy);
+     *
+     * textForm.Delete();
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('The original text form has been deleted, but the copy remains.');
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/Delete/
@@ -63583,8 +65192,6 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // Read the background color applied to a text field in a document.
-     *
      * // How do I retrieve the fill color of a text entry area in a document?
      *
      * // Inspect the color used behind a text field to verify its appearance in a document.
@@ -63626,9 +65233,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the border color of a form field in a document?
+     * // How do I find out what color the border of a text entry area is in a document?
      *
-     * // Verify a custom border color by reading its RGB values back after applying it.
+     * // Check the outline color of a text field to confirm its styling in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -63702,15 +65309,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the key of a form field in a document?
+     * // How do I look up the identifier key of a text entry area in a document?
      *
-     * // Confirm the grouping key of a combo box by reading it back and displaying it.
+     * // Verify the label used to reference a text field by name in a document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let key = comboBoxForm.GetFormKey();
+     * paragraph.AddElement(textForm);
+     * let key = textForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -63725,9 +65332,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the type of a form field in a document?
+     * // How do I determine what kind of fillable field is present in a document?
      *
-     * // Distinguish one form from another by printing its type identifier next to it.
+     * // Distinguish a text field from other field varieties by checking its type in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -63806,9 +65413,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the internal ID of a form field in a document?
+     * // How do I obtain the unique system identifier for a text entry area in a document?
      *
-     * // Uniquely track a form by reading its auto-assigned internal identifier.
+     * // Capture the auto-assigned identifier of a text field to track it programmatically in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -63857,6 +65464,20 @@ export namespace Word {
      * @returns returns null if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The parent is the paragraph that directly contains the form.
+     *
+     * // Navigate from a text form up to its parent paragraph and make it bold.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let parent = form.GetParent();
+     * parent.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetParent/
      */
     GetParent(): ParagraphLikeContainer | null;
@@ -63868,9 +65489,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the placeholder text of a form field in a document?
+     * // How do I find out what placeholder text appears in a text entry area in a document?
      *
-     * // Confirm a hint label by retrieving the placeholder text after setting it on a form.
+     * // Check the instructional text displayed before a user fills in a text field in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -63893,6 +65514,23 @@ export namespace Word {
      * @returns returns -1 if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The position is the form's index within its parent paragraph.
+     *
+     * // Read a form's position within its paragraph and report it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText("Field: ");
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let position = form.GetPosInParent();
+     * let report = Api.CreateParagraph();
+     * report.AddText("The form is at position " + position + ".");
+     * doc.Push(report);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiFormBase/Methods/GetPosInParent/
      */
     GetPosInParent(): number;
@@ -63904,34 +65542,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the role of a form field in a document?
+     * // How do I find out what role is associated with a text entry area in a document?
      *
-     * // Assign a custom role to a form, then read it back to verify the assignment.
+     * // Inspect the responsibility label attached to a text field to understand its purpose in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
      * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * let role = textForm.GetRole();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form role: " + role);
+     * paragraph.AddText("Form key: " + role);
      * doc.Push(paragraph);
      * ```
      *
@@ -63946,30 +65567,17 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the tag of a form field in a document?
+     * // How do I find out what tag is attached to a text field in a document?
      *
-     * // Label a form with a custom tag, then retrieve it to confirm it was stored correctly.
+     * // Read a label stored on a text field to identify it in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let textForm = Api.CreateTextForm({"tag" : "Info", "key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
      * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * let tag = textForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -63982,9 +65590,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I read the current value typed into a form in a document?
+     * // How do I get the text a user typed into a form field in a document?
      *
-     * // Extract the raw content of a filled-in text field to use or display elsewhere in a document.
+     * // Extract the current value stored inside a text field in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -64008,9 +65616,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I access the font and style settings of a form field in a document?
+     * // How do I access the character style of text inside a form field in a document?
      *
-     * // Retrieve the current text properties of a form so they can be adjusted and reapplied in a document.
+     * // Copy the font properties from one form field to reuse them in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -64034,15 +65642,15 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I read the instructional hint shown when a user hovers over a form field in a document?
+     * // How do I read the hint message shown to users when they hover over a field in a document?
      *
-     * // Display the tooltip message of a drop-down form to verify what guidance is shown to the user in a document.
+     * // Display the guidance message attached to a text field in a document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let tipText = comboBoxForm.GetTipText();
+     * paragraph.AddElement(textForm);
+     * let tipText = textForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form tip text: " + tipText);
      * doc.Push(paragraph);
@@ -64088,9 +65696,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I get the surrounding shape of a form field so I can adjust its border or position in a document?
+     * // How do I get the container shape around a text field to adjust its appearance in a document?
      *
-     * // Apply a custom outline to the wrapper shape of a form field to make it stand out visually in a document.
+     * // Style the outer frame of a text field by reaching its wrapper shape in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -64161,24 +65769,25 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I tell if a form field has been filled out in a document?
+     * // How do I tell if a form field has been filled in by the user in a document?
      *
-     * // Verify the fill status of multiple form fields to determine which ones still need input in a document.
+     * // Confirm which text fields have content and which are still empty in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm1 = Api.CreateTextForm({"key": "Name1", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": false, "multiLine": false, "autoFit": false});
+     * let textForm1 = Api.CreateTextForm({"key": "First name", "tip": "Enter your first name", "required": true, "placeholder": "First name", "multiLine": false, "autoFit": false});
      * let paragraph = doc.GetElement(0);
      * paragraph.AddElement(textForm1);
-     * let textForm2 = Api.CreateTextForm({"key": "Name2", "tip": "Enter your last name", "required": true, "placeholder": "Last name", "comb": false, "multiLine": false, "autoFit": false});
+     * paragraph.AddLineBreak();
+     * let textForm2 = Api.CreateTextForm({"key": "Last name", "tip": "Enter your last name", "required": true, "placeholder": "Last name", "multiLine": false, "autoFit": false});
      * paragraph.AddElement(textForm2);
      * textForm2.SetText("Smith");
      * let filled1 = textForm1.IsFilled();
      * let filled2 = textForm2.IsFilled();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first text form is filled: " + filled1);
+     * paragraph.AddText("The first name is filled: " + filled1);
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The second text form is filled: " + filled2);
+     * paragraph.AddText("The last name is filled: " + filled2);
      * doc.Push(paragraph);
      * ```
      *
@@ -64191,9 +65800,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I find out if a form field is locked to a specific size in a document?
+     * // How do I find out if a form field is locked to a set width and height in a document?
      *
-     * // Confirm the fixed-size status of a form field before deciding whether layout adjustments are needed in a document.
+     * // Determine if a text field will resize or stay at a fixed frame size in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -64238,9 +65847,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I check if a form field must be filled out before the document is submitted in a document?
+     * // How do I find out if a form field is marked as required in a document?
      *
-     * // Confirm whether a form field is required so the result can be shown to the reader in a document.
+     * // Verify that a text field is set as mandatory for the reader to complete in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -64396,9 +66005,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I fill a form field with a specific background color in a document?
+     * // How do I change the fill color behind a text field in a document?
      *
-     * // Color the background of a form field to make it visually distinct from surrounding text in a document.
+     * // Make a text field stand out visually by giving it a distinct background color in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -64419,9 +66028,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I change the border color of a form field in a document?
+     * // How do I change the color of the border around a text field in a document?
      *
-     * // Style the outline of a form field with a specific color to draw attention to it in a document.
+     * // Highlight a text field's boundary by assigning it a specific border color in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -64523,9 +66132,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I set the key that identifies a form field in a document?
+     * // How do I give a text field a unique identifier for referencing it later in a document?
      *
-     * // Label a form field with a custom key so it can be referenced or grouped with related fields in a document.
+     * // Label a text field with a key so it can be found and grouped with related fields in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -64544,6 +66153,8 @@ export namespace Word {
 
     /**
      * Sets the format for the current text field.
+     * Returns false and keeps the current format if the format type is unknown, the mask is empty, or the
+     * regular expression is invalid.
      *
      * @param format - The format to set.
      *
@@ -64662,9 +66273,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add hint text inside an empty form field in a document?
+     * // How do I display hint text inside a text field before the user starts typing in a document?
      *
-     * // Display a prompt inside a field before the user fills it in.
+     * // Guide users by placing descriptive hint text inside an empty text field in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -64684,9 +66295,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I make a form field mandatory in a document?
+     * // How do I make a text form mandatory for the user to fill out in a document?
      *
-     * // Ensure a field must be filled before the document form is submitted.
+     * // Enforce completion of a text form before the document can be submitted in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -64711,34 +66322,20 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I associate a form field with a specific role in a document?
+     * // How do I designate which role is responsible for filling out a text form in a document?
      *
-     * // Restrict which signers or participants are responsible for a given field.
+     * // Restrict a text form to a specific group of users by giving it a role in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Employee");
+     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * textForm.SetRole("Employee");
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
      * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * let role = textForm.GetRole();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form role: " + role);
+     * paragraph.AddText("Form key: " + role);
      * doc.Push(paragraph);
      * ```
      *
@@ -64754,30 +66351,18 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I attach a label or identifier to a form field in a document?
+     * // How do I label a text form with a tag so it can be identified later in a document?
      *
-     * // Organize or reference form fields programmatically using custom tags.
+     * // Organize and reference a text form by giving it a searchable tag in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * textForm.SetTag("Info");
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
      * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * let tag = textForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -64787,6 +66372,8 @@ export namespace Word {
 
     /**
      * Sets the text to the current text field.
+     * Returns false and keeps the current text if the text does not match the field format or the allowed
+     * symbols.
      *
      * @param text - The text that will be set to the current text field.
      *
@@ -64817,9 +66404,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I change the font size and style of text inside a form field in a document?
+     * // How do I change the font style and size of text inside a form field in a document?
      *
-     * // Make form field text bold and larger to improve readability.
+     * // Style the text inside a form field to stand out visually in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -64842,9 +66429,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I add a tooltip that appears when hovering over a form field in a document?
+     * // How do I provide guidance to users about what to enter in a text form in a document?
      *
-     * // Give users helpful instructions that appear when they hover over a field.
+     * // Guide users by displaying a short hint when they hover over a text form in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -64889,15 +66476,16 @@ export namespace Word {
      *
      * @param width - The wrapper shape width measured in twentieths of a point (1/1440 of an inch).
      * @param height - The wrapper shape height measured in twentieths of a point (1/1440 of an inch).
-     * @param keepPosition - Save position on the page (it can be a little bit slow, because it runs the document
-     *   calculation).
-     * @default keepPosition = false
+     * @param keepPosition - Specifies whether to keep the form position on the page. If true, the position is kept (it can
+     *   be a little bit slow, because it runs the document calculation). If false, the form is moved to
+     *   the top left corner of the page. If not specified, the position is kept only if the document has
+     *   already been calculated, otherwise the form is moved to the top left corner of the page.
      *
      * @example
      * ```js
-     * // How do I set a specific width and height for a form field in a document?
+     * // How do I prevent a text form from resizing when content changes in a document?
      *
-     * // Lock a form's dimensions so layout does not shift when content changes.
+     * // Keep a text form at exact dimensions regardless of how much text it contains in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -64922,9 +66510,9 @@ export namespace Word {
      *
      * @example
      * ```js
-     * // How do I switch a form field from fixed size to inline positioning in a document?
+     * // How do I make a text form flow with the surrounding text instead of sitting in a fixed position in a document?
      *
-     * // Allow a form field to flow with surrounding text instead of occupying a fixed block.
+     * // Embed a text form directly within a line of text so it moves with the content in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -65339,8 +66927,8 @@ export namespace Word {
      * textPr.SetFontSize(100);
      * textPr.SetBold(true);
      * textPr.SetCaps(true);
-     * textPr.SetOutLine(Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(255, 175, 204))));
-     * textPr.SetTextFill(Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 221)));
+     * textPr.SetOutLine(Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.RGB(255, 175, 204))));
+     * textPr.SetTextFill(Api.CreateSolidFill(Api.RGB(255, 200, 221)));
      * textPr.SetFontFamily('Comic Sans MS');
      *
      * const textArt = Api.CreateWordArt(textPr, 'ONLYOFFICE', 'textArchUp', null, null, 0, 200 * 36000, 100 * 36000);
@@ -65423,7 +67011,7 @@ export namespace Word {
      * secondRun.AddText('A text run with shd applied to it.');
      *
      * let secondRunTextPr = secondRun.GetTextPr();
-     * secondRunTextPr.SetShd('clear', Api.RGBA(255, 111, 61));
+     * secondRunTextPr.SetShd(Api.CreateShd('clear', Api.RGBA(255, 111, 61)));
      * firstParagraph.AddElement(secondRun);
      *
      * let shd = secondRunTextPr.GetShd();
@@ -65432,7 +67020,7 @@ export namespace Word {
      * let thirdRun = Api.CreateRun();
      * thirdRun.AddText('This run has the shading from the last run in the first paragraph.');
      * let thirdRunTextPr = thirdRun.GetTextPr();
-     * thirdRunTextPr.SetShd(shd.Type, shd.Color);
+     * thirdRunTextPr.SetShd(shd);
      * secondParagraph.AddElement(thirdRun);
      * doc.Push(secondParagraph);
      * ```
@@ -65608,7 +67196,7 @@ export namespace Word {
      * textPr.SetBold(true);
      * textPr.SetCaps(true);
      * textPr.SetOutLine(Api.CreateStroke(0, Api.CreateNoFill()));
-     * textPr.SetTextFill(Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61)));
+     * textPr.SetTextFill(Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * textPr.SetFontFamily('Comic Sans MS');
      *
      * const textArt = Api.CreateWordArt(textPr, 'ONLYOFFICE', 'textArchUp', null, null, 0, 200 * 36000, 100 * 36000);
@@ -66010,7 +67598,7 @@ export namespace Word {
      *
      * let doc = Api.GetDocument();
      * let textPr = doc.GetDefaultTextPr();
-     * textPr.SetShd('clear', Api.HexColor('#ff6f3d'));
+     * textPr.SetShd(Api.CreateShd('clear', Api.HexColor('#ff6f3d')));
      * let paragraph = doc.GetElement(0);
      * paragraph.AddText("A sample text with the shading set to orange.");
      * ```
@@ -66123,7 +67711,7 @@ export namespace Word {
      * run.AddText("The text properties are changed and the style is added to the paragraph. ");
      * paragraph.AddElement(run);
      * run = Api.CreateRun();
-     * run.SetStyle(myNewRunStyle);
+     * run.GetTextPr().SetStyle(myNewRunStyle);
      * run.AddText("This is a text run with its own style.");
      * paragraph.AddElement(run);
      * ```
@@ -66380,6 +67968,16 @@ export namespace Word {
      * // How do I find out what kind of unsupported element I have encountered in a document?
      *
      * // Confirm the category of an unknown annotation by retrieving its type label in a document.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText("This paragraph has a comment.");
+     * paragraph.AddComment("comment", "John Smith");
+     * let element = paragraph.GetElement(0);
+     * let classType = element.GetClassType();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Class Type = " + classType);
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/document-api/ApiUnsupported/Methods/GetClassType/
@@ -67024,6 +68622,12 @@ export namespace Word {
      * method.
      */
     onRemoveComment: [comment: comment];
+    /**
+     * The function called when the common list of review changes and comments is updated. Each time the
+     * plugin subscribes to this event, it is called with the whole current list: the "Clear" update
+     * followed by the "Add" updates.
+     */
+    onReviewOutlineUpdate: [updates: ReviewOutlineUpdate[]];
     /** The function called when the content control receives focus and its track appears. */
     onShowContentControlTrack: [ids: string[]];
     /** The function called when the user clicks the "Complete & Submit" button. */

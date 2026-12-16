@@ -444,7 +444,7 @@
       "signature": "SetFormKey(sKey: string): boolean"
     },
     "SetFormat": {
-      "description": "Sets the format for the current text field.",
+      "description": "Sets the format for the current text field.\nReturns false and keeps the current format if the format type is unknown, the mask is empty, or the regular expression is invalid.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiTextForm/Methods/SetFormat/",
       "params": [
         {
@@ -570,7 +570,7 @@
       "since": "9.0.0"
     },
     "SetText": {
-      "description": "Sets the text to the current text field.",
+      "description": "Sets the text to the current text field.\nReturns false and keeps the current text if the text does not match the field format or the allowed symbols.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiTextForm/Methods/SetText/",
       "params": [
         {
@@ -645,7 +645,7 @@
           "type": "twips"
         },
         {
-          "description": "Save position on the page (it can be a little bit slow, because it runs the document calculation).",
+          "description": "Specifies whether to keep the form position on the page.\rIf true, the position is kept (it can be a little bit slow, because it runs the document calculation).\rIf false, the form is moved to the top left corner of the page.\rIf not specified, the position is kept only if the document has already been calculated, otherwise the form is moved to the top left corner of the page.",
           "name": "keepPosition",
           "optional": true,
           "type": "boolean"

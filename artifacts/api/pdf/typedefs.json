@@ -698,6 +698,35 @@
     "description": "Review record type.",
     "type": "\"TextAdd\" | \"TextRem\" | \"ParaAdd\" | \"ParaRem\" | \"TextPr\" | \"ParaPr\" | \"Unknown\""
   },
+  "RoleProperties": {
+    "description": "The role properties.",
+    "properties": {
+      "color": {
+        "description": "The role color.",
+        "type": "ApiColor | string"
+      }
+    }
+  },
+  "RoleUser": {
+    "description": "The information about the user who filled in the role.",
+    "properties": {
+      "email": {
+        "description": "The user email.",
+        "optional": true,
+        "type": "string"
+      },
+      "id": {
+        "description": "The user ID.",
+        "optional": true,
+        "type": "string"
+      },
+      "name": {
+        "description": "The user name.",
+        "optional": true,
+        "type": "string"
+      }
+    }
+  },
   "ScaleFlag": {
     "description": "The condition to scale an image in the picture form.",
     "type": "\"always\" | \"never\" | \"tooBig\" | \"tooSmall\""

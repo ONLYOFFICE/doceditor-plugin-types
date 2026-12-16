@@ -379,6 +379,111 @@
     "description": "Specifies how to adjust the image object in case of replacing the selected image.",
     "type": "\"fill\" | \"fit\" | \"original\" | \"stretch\""
   },
+  "SelectionDrawingInfo": {
+    "description": "A drawing in the selection description.",
+    "properties": {
+      "cols": {
+        "description": "The number of table columns.",
+        "optional": true,
+        "type": "number"
+      },
+      "count": {
+        "description": "The number of drawings in the group.",
+        "optional": true,
+        "type": "number"
+      },
+      "id": {
+        "description": "The internal ID of the drawing. Api.GetByInternalId in callCommand returns the drawing by it.",
+        "type": "string"
+      },
+      "name": {
+        "description": "The drawing name.",
+        "type": "string"
+      },
+      "rows": {
+        "description": "The number of table rows.",
+        "optional": true,
+        "type": "number"
+      },
+      "text": {
+        "description": "The shape text, if the shape has text.",
+        "optional": true,
+        "type": "string"
+      },
+      "title": {
+        "description": "The chart title, if the chart has a title.",
+        "optional": true,
+        "type": "string"
+      },
+      "type": {
+        "description": "The drawing type: \"shape\", \"image\", \"chart\", \"group\", \"table\", \"oleObject\", \"slicer\" or \"smartArt\".",
+        "type": "string"
+      }
+    }
+  },
+  "SelectionInfo": {
+    "description": "Selection description, all types have \"sheet\":\n\"cell\" - address, value; \"range\" | \"columns\" | \"rows\" | \"sheet\" - address, activeCell,\nand for a single area cols, rows, values (up to 3 columns by 4 rows);\n\"cellText\" - address, text; \"drawing\" - drawings; \"drawingText\" - drawing, text.",
+    "properties": {
+      "activeCell": {
+        "description": "The active cell address.",
+        "optional": true,
+        "type": "string"
+      },
+      "address": {
+        "description": "A1 style, ranges separated by commas, e.g. \"A1:B2,D4\", \"D:E\", \"3:4\".",
+        "optional": true,
+        "type": "string"
+      },
+      "cols": {
+        "description": "The number of columns in the range.",
+        "optional": true,
+        "type": "number"
+      },
+      "drawing": {
+        "description": "The drawing with the text.",
+        "optional": true,
+        "type": "SelectionDrawingInfo"
+      },
+      "drawings": {
+        "description": "The selected drawings.",
+        "optional": true,
+        "type": "SelectionDrawingInfo[]"
+      },
+      "editor": {
+        "description": "The editor type.",
+        "type": "editorType"
+      },
+      "rows": {
+        "description": "The number of rows in the range.",
+        "optional": true,
+        "type": "number"
+      },
+      "sheet": {
+        "description": "The sheet name.",
+        "optional": true,
+        "type": "string"
+      },
+      "text": {
+        "description": "The selected text. Empty when only the cursor is placed.",
+        "optional": true,
+        "type": "string"
+      },
+      "type": {
+        "description": "The selection type.",
+        "type": "string"
+      },
+      "value": {
+        "description": "The displayed cell value.",
+        "optional": true,
+        "type": "string"
+      },
+      "values": {
+        "description": "The displayed values, row by row.",
+        "optional": true,
+        "type": "string[][]"
+      }
+    }
+  },
   "SelectionType": {
     "description": "The current selection type (\"none\", \"text\", \"drawing\", or \"slide\").",
     "type": "\"none\" | \"text\" | \"drawing\" | \"slide\" | \"image\""
@@ -595,6 +700,10 @@
       "align": {
         "description": "The vertical text align in the watermark shape: **0** - bottom, **1** - center, **4** - top. The default value is **1**.",
         "type": "number"
+      },
+      "draw-on": {
+        "description": "Where the watermark is drawn: **screen** - in the editor, **print** - when the document is printed, **download** - in the downloaded file. A single string is the same as an array of one value. The empty array [] means that the watermark is not drawn. The default value is **[\"screen\", \"print\", \"download\"]**.",
+        "type": "string | string[]"
       },
       "fill": {
         "description": "The watermark fill color in the RGB format, or the URL to image (base64 support: data:image/png;...). The empty array [] means that the watermark has no fill.",

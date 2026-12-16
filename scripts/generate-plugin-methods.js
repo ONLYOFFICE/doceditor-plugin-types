@@ -64,7 +64,17 @@ const EXTRA_EXPORTS = {
   word: [
     'ContentControlProperties', 'AddinFieldData', 'ContentControl', 'comment', 'TextAnnotation', 'TextAnnotationRange',
     'ContextMenuItem', 'ToolbarMenuMainItem', 'ToolbarMenuTab', 'ToolbarMenuItem', 'ToolbarMenuItemType',
+    'ReviewOutlineUpdate',
   ],
+};
+
+// Event payload shapes declared only in `<editor>/plugin-events.js`, which the method sources above
+// do not read. `PluginEventMap` takes its Word payloads from this file, so a payload with no copy in
+// `api_plugins.js` has to be brought in by name. Not the whole file: it also declares its own
+// `ContentControl` and `comment`, which would overwrite the shapes verified for executeMethod.
+// Kept out of `executeMethodTypedefs.json`, which lists the typedefs executeMethod names.
+const EVENT_PAYLOAD_TYPEDEFS = {
+  word: ['ReviewOutlineUpdate', 'ReviewOutlineItem', 'ReviewOutlineItemType'],
 };
 
 // Typedef properties sdkjs's own JSDoc marks required with no optional/nullable/defaultvalue signal
@@ -418,6 +428,24 @@ function extractMethods(doclets, editorCode, extRoot) {
   return methods;
 }
 
+function readEventPayloadTypedefs(paths, editor, methodTypedefs) {
+  const names = EVENT_PAYLOAD_TYPEDEFS[editor] || [];
+  if (names.length === 0) return {};
+  const file = path.join(paths.sdkjs, editor, 'plugin-events.js');
+  const declared = extractTypedefs(runJsdoc([file]));
+  const picked = {};
+  for (const name of names) {
+    if (!declared[name]) {
+      throw new Error(`${name} is no longer declared in ${editor}/plugin-events.js - update EVENT_PAYLOAD_TYPEDEFS.`);
+    }
+    if (methodTypedefs[name]) {
+      throw new Error(`${name} is now declared by the ${editor} plugin-method sources - remove it from EVENT_PAYLOAD_TYPEDEFS.`);
+    }
+    picked[name] = declared[name];
+  }
+  return picked;
+}
+
 function extractTypedefs(doclets) {
   const typedefs = {};
   for (const item of doclets) {
@@ -727,7 +755,8 @@ function main() {
     for (const [name, method] of Object.entries(methods)) methods[name] = applyMethodOverrides(name, method);
     const docsApplied = applyDocsExamples(methods, editor, docsRoot);
     const typedefs = extractTypedefs(doclets);
-    const content = generateMethodFile(editor, methods, typedefs);
+    const eventTypedefs = readEventPayloadTypedefs(paths, editor, typedefs);
+    const content = generateMethodFile(editor, methods, { ...typedefs, ...eventTypedefs });
     const outPath = path.join(OUTPUT_DIR, `${editor}-methods.ts`);
     fs.writeFileSync(outPath, content);
     mergeApiIndex(editor, {

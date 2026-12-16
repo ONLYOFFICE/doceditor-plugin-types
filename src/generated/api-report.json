@@ -5,10 +5,10 @@
       "ApiBullet",
       "ApiTextRange"
     ],
-    "typedefs": 108,
+    "typedefs": 111,
     "examples": {
-      "docs": 1868,
-      "officeJsApi": 225
+      "docs": 2121,
+      "officeJsApi": 80
     },
     "unresolvedTypes": [],
     "anyOccurrences": 0
@@ -47,10 +47,10 @@
       "ApiWatermarkSettings",
       "g_nApiEffectIdCounter"
     ],
-    "typedefs": 177,
+    "typedefs": 178,
     "examples": {
-      "docs": 1709,
-      "officeJsApi": 220
+      "docs": 1911,
+      "officeJsApi": 32
     },
     "unresolvedTypes": [],
     "anyOccurrences": 0
@@ -71,10 +71,10 @@
       "ApiWatermarkSettings",
       "g_nApiEffectIdCounter"
     ],
-    "typedefs": 112,
+    "typedefs": 113,
     "examples": {
-      "docs": 840,
-      "officeJsApi": 231
+      "docs": 1053,
+      "officeJsApi": 34
     },
     "unresolvedTypes": [],
     "anyOccurrences": 0
@@ -112,16 +112,16 @@
       "ApiTextRange",
       "ApiWatermarkSettings"
     ],
-    "typedefs": 116,
+    "typedefs": 117,
     "examples": {
-      "docs": 354,
-      "officeJsApi": 0
+      "docs": 374,
+      "officeJsApi": 5
     },
     "unresolvedTypes": [],
     "anyOccurrences": 0
   },
   "pdf": {
-    "classes": 93,
+    "classes": 94,
     "orphanedClasses": [
       "ApiBookmark",
       "ApiComment",
@@ -143,10 +143,10 @@
       "ApiTableStylePr",
       "ApiWatermarkSettings"
     ],
-    "typedefs": 150,
+    "typedefs": 152,
     "examples": {
-      "docs": 1183,
-      "officeJsApi": 289
+      "docs": 1529,
+      "officeJsApi": 21
     },
     "unresolvedTypes": [],
     "anyOccurrences": 0

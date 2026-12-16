@@ -231,7 +231,7 @@
       "signature": "GetUniqueName(): string"
     },
     "GetVertices": {
-      "description": "Gets ink path list.",
+      "description": "Gets vertices of polyline annot.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiPolyLineAnnotation/Methods/GetVertices/",
       "params": [],
       "returns": {
@@ -336,13 +336,14 @@
         {
           "description": "The annotation text contents.",
           "name": "contents",
-          "type": "string | null"
+          "optional": true,
+          "type": "string"
         }
       ],
       "returns": {
         "type": "boolean"
       },
-      "signature": "SetContents(contents: string | null): boolean"
+      "signature": "SetContents(contents?: string): boolean"
     },
     "SetCreationDate": {
       "description": "Sets annotation creation date.",
@@ -502,13 +503,14 @@
         {
           "description": "The annotation subject text.",
           "name": "subject",
-          "type": "string | null"
+          "optional": true,
+          "type": "string"
         }
       ],
       "returns": {
         "type": "boolean"
       },
-      "signature": "SetSubject(subject: string | null): boolean"
+      "signature": "SetSubject(subject?: string): boolean"
     },
     "SetUniqueName": {
       "description": "Sets annotation unique name.",

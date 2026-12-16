@@ -156,6 +156,15 @@
       }
     ]
   },
+  "onReviewOutlineUpdate": {
+    "description": "The function called when the common list of review changes and comments is updated. Each time the plugin subscribes to this event, it is called with the whole current list: the \"Clear\" update followed by the \"Add\" updates.",
+    "params": [
+      {
+        "name": "updates",
+        "type": "ReviewOutlineUpdate[]"
+      }
+    ]
+  },
   "onShowContentControlTrack": {
     "description": "The function called when the content control receives focus and its track appears.",
     "params": [

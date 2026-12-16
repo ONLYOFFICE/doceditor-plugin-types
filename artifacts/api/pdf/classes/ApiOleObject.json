@@ -17,7 +17,7 @@
       "since": "9.4.0"
     },
     "GetParentPage": {
-      "description": "Returns the type of the ApiDrawing class.",
+      "description": "Returns the parent page of the current drawing.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetParentPage/",
       "params": [],
       "returns": {
@@ -42,6 +42,16 @@
         "type": "EMU"
       },
       "signature": "GetPosY(): EMU"
+    },
+    "ResetEmbeddedFonts": {
+      "description": "Replaces the fonts embedded in the PDF in the text of the drawing with the fonts chosen for them when the page was\nrecognized, as editing the text does. Needed before writing new text: the embedded fonts have only the source glyphs.",
+      "params": [],
+      "returns": {
+        "description": "Returns true if the drawing had text in embedded fonts.",
+        "type": "boolean"
+      },
+      "signature": "ResetEmbeddedFonts(): boolean",
+      "since": "10.0.5"
     },
     "SetPosX": {
       "description": "Sets the x position of the drawing on the page.",

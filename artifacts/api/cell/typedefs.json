@@ -76,6 +76,31 @@
     "description": "Possible values for the caption separator.\n\n- **\"hyphen\"** - the \"-\" punctuation mark.\n- **\"period\"** - the \".\" punctuation mark.\n- **\"colon\"** - the \":\" punctuation mark.\n- **\"longDash\"** - the \"—\" punctuation mark.\n- **\"dash\"** - the \"-\" punctuation mark.",
     "type": "\"hyphen\" | \"period\" | \"colon\" | \"longDash\" | \"dash\""
   },
+  "ChartSeriesFormulas": {
+    "description": "The formulas of a chart series.",
+    "properties": {
+      "categories": {
+        "description": "The range with the category names, for example \"=Sheet1!$B$1:$D$1\". An empty string for scatter and bubble charts and for series without categories.",
+        "type": "string"
+      },
+      "index": {
+        "description": "The series index which is passed to the SetSeriaValues, SetSeriaXValues, SetSeriaName and RemoveSeria methods.",
+        "type": "number"
+      },
+      "name": {
+        "description": "The series name: a reference to a cell, for example \"=Sheet1!$A$2\", or a text in quotes after the equal sign. An empty string if the series has no name.",
+        "type": "string"
+      },
+      "values": {
+        "description": "The series values: a range, for example \"=Sheet1!$B$2:$D$2\", or a list of numbers in braces. For scatter and bubble charts, the y values.",
+        "type": "string"
+      },
+      "xValues": {
+        "description": "The range with the x values of a scatter or bubble chart. An empty string for other charts.",
+        "type": "string"
+      }
+    }
+  },
   "ChartType": {
     "description": "This type specifies the available chart types which can be used to create a new chart.",
     "type": "\"ColumnClustered\" | \"ColumnStacked\" | \"ColumnStacked100\" | \"3DColumnClustered\" | \"3DColumnStacked\" | \"3DColumnStacked100\" | \"3DColumn\" | \"BarClustered\" | \"BarStacked\" | \"BarStacked100\" | \"3DBarClustered\" | \"3DBarStacked\" | \"3DBarStacked100\" | \"Line\" | \"LineStacked\" | \"LineStacked100\" | \"LineMarkers\" | \"LineMarkersStacked\" | \"LineMarkersStacked100\" | \"3DLine\" | \"Pie\" | \"3DPie\" | \"Doughnut\" | \"XYScatter\" | \"XYScatterLines\" | \"XYScatterLinesNoMarkers\" | \"XYScatterSmooth\" | \"XYScatterSmoothNoMarkers\" | \"StockHLC\" | \"StockOHLC\" | \"StockVHLC\" | \"StockVOHLC\" | \"Area\" | \"AreaStacked\" | \"AreaStacked100\" | \"Combo\" | \"ComboColumnClusteredLine\" | \"ComboColumnClusteredLineSecondaryAxis\" | \"Radar\" | \"RadarMarkers\" | \"RadarFilled\" | \"unknown\""

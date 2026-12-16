@@ -24,6 +24,22 @@
       "signature": "Add(name: string, props?: RoleProperties): boolean",
       "since": "9.0.0"
     },
+    "CanFillRole": {
+      "description": "Checks if the specified role can be filled now: the role is not filled yet and all the roles that precede it in the filling order are filled.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormRoles/Methods/CanFillRole/",
+      "params": [
+        {
+          "description": "The role name.",
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "boolean"
+      },
+      "signature": "CanFillRole(name: string): boolean",
+      "since": "10.0.5"
+    },
     "GetAllRoles": {
       "description": "Lists all available roles.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormRoles/Methods/GetAllRoles/",
@@ -75,6 +91,32 @@
       },
       "signature": "HaveRole(name: string): boolean",
       "since": "9.0.0"
+    },
+    "IsFinal": {
+      "description": "Checks if the form is final (the form preparation is complete and the form is ready to be filled in by roles).",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormRoles/Methods/IsFinal/",
+      "params": [],
+      "returns": {
+        "type": "boolean"
+      },
+      "signature": "IsFinal(): boolean",
+      "since": "10.0.5"
+    },
+    "IsRoleFilled": {
+      "description": "Checks if the specified role is filled.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormRoles/Methods/IsRoleFilled/",
+      "params": [
+        {
+          "description": "The role name.",
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "boolean"
+      },
+      "signature": "IsRoleFilled(name: string): boolean",
+      "since": "10.0.5"
     },
     "MoveDown": {
       "description": "Moves a role down in filling order.",
@@ -130,6 +172,23 @@
       "signature": "Remove(name: string, delegateRole?: string): boolean",
       "since": "9.0.0"
     },
+    "SetFinal": {
+      "description": "Marks the form as final (the form preparation is complete and the form is ready to be filled in by roles) or removes this mark.\nThe filled state of the roles is not changed.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormRoles/Methods/SetFinal/",
+      "params": [
+        {
+          "description": "Specifies whether the form is final.",
+          "name": "isFinal",
+          "optional": true,
+          "type": "boolean"
+        }
+      ],
+      "returns": {
+        "type": "boolean"
+      },
+      "signature": "SetFinal(isFinal?: boolean): boolean",
+      "since": "10.0.5"
+    },
     "SetRoleColor": {
       "description": "Sets the color for the specified role.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormRoles/Methods/SetRoleColor/",
@@ -150,6 +209,34 @@
       },
       "signature": "SetRoleColor(name: string, color: ApiColor | string): boolean",
       "since": "9.0.0"
+    },
+    "SetRoleFilled": {
+      "description": "Marks the specified role as filled or not filled, the same way as submitting the form for this role does.\nWhen a role is marked as not filled, the information about the user who filled it is cleared.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormRoles/Methods/SetRoleFilled/",
+      "params": [
+        {
+          "description": "The role name.",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "description": "Specifies whether the role is filled.",
+          "name": "isFilled",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "description": "The user who filled in the role. It is used only when the role is marked as filled.",
+          "name": "user",
+          "optional": true,
+          "type": "RoleUser"
+        }
+      ],
+      "returns": {
+        "type": "boolean"
+      },
+      "signature": "SetRoleFilled(name: string, isFilled?: boolean, user?: RoleUser): boolean",
+      "since": "10.0.5"
     }
   },
   "since": "9.0.0"

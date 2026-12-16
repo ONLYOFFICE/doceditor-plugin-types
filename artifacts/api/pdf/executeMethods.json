@@ -14,7 +14,7 @@
     "signature": "executeMethod(\"CoAuthoringChatSendMessage\", [sText: string], callback?): unknown"
   },
   "EndAction": {
-    "description": "Specifies the end action for long operations.\n\n**Note:**\nGroupActions are available only for ONLYOFFICE Docs Enterprise and ONLYOFFICE Docs Developer.\n",
+    "description": "Specifies the end action for long operations.",
     "params": [
       {
         "description": "The action type:\r**\"Information\"** - ends a non-blocking informational action,\r**\"Block\"** - ends a blocking interaction action.",
@@ -476,7 +476,7 @@
     "signature": "executeMethod(\"ShowInputHelper\", [guid: string, w: number, h: number, isKeyboardTake: boolean], callback?): unknown"
   },
   "StartAction": {
-    "description": "Specifies the start action for long operations.\n\n**Note:**\nGroupActions are available only for ONLYOFFICE Docs Enterprise and ONLYOFFICE Docs Developer.\n",
+    "description": "Specifies the start action for long operations.",
     "params": [
       {
         "description": "The action type:\r**\"Information\"** - a non-blocking informational action,\r**\"Block\"** - a blocking interaction action.",

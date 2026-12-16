@@ -83,6 +83,17 @@
       "signature": "GetQuoteText(): string | null",
       "since": "7.5.0"
     },
+    "GetRange": {
+      "description": "Returns the cell to which the current comment is attached.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiComment/Methods/GetRange/",
+      "params": [],
+      "returns": {
+        "description": "The cell, or null if the comment is attached to the workbook or has been deleted.",
+        "type": "ApiRange | null"
+      },
+      "signature": "GetRange(): ApiRange | null",
+      "since": "10.0.5"
+    },
     "GetRepliesCount": {
       "description": "Returns a number of the comment replies.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiComment/Methods/GetRepliesCount/",

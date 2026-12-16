@@ -79,7 +79,7 @@
       "signature": "GetOptions(): ListOption[]"
     },
     "GetPlaceholder": {
-      "description": "Gets text field placeholder.",
+      "description": "Gets combobox field placeholder.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiComboboxField/Methods/GetPlaceholder/",
       "params": [],
       "returns": {
@@ -89,7 +89,7 @@
       "since": "10.0.0"
     },
     "GetRegularExp": {
-      "description": "Gets text widget regular validate expression.",
+      "description": "Gets regular expression validate string of field.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiComboboxField/Methods/GetRegularExp/",
       "params": [],
       "returns": {
@@ -278,7 +278,7 @@
       "signature": "SetPercentageFormat(decimalPlaces: number, separatorStyle: NumberSepStyle): boolean"
     },
     "SetPlaceholder": {
-      "description": "Sets text field placeholder.\n\n**Note:**\nMakes combobox editable\n",
+      "description": "Sets combobox field placeholder.\n\n**Note:**\nMakes combobox editable\n",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiComboboxField/Methods/SetPlaceholder/",
       "params": [
         {

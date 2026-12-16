@@ -63,6 +63,15 @@
       },
       "signature": "GetClassType(): \"comment\""
     },
+    "GetId": {
+      "description": "Returns the current comment ID.\n\nIf the comment doesn't have an ID, null is returned.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiComment/Methods/GetId/",
+      "params": [],
+      "returns": {
+        "type": "string | null"
+      },
+      "signature": "GetId(): string | null"
+    },
     "GetPosition": {
       "description": "Returns the position of the comment in the document.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiComment/Methods/GetPosition/",

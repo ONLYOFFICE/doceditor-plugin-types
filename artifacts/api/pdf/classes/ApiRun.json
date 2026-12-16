@@ -306,6 +306,16 @@
       },
       "signature": "RemoveAllElements(): boolean"
     },
+    "ResetEmbeddedFonts": {
+      "description": "Replaces the font embedded in the PDF in the run with the font chosen for it when the page was recognized, as\nediting the text does (see ApiDrawing.ResetEmbeddedFonts).",
+      "params": [],
+      "returns": {
+        "description": "Returns true if the run had an embedded font.",
+        "type": "boolean"
+      },
+      "signature": "ResetEmbeddedFonts(): boolean",
+      "since": "10.0.5"
+    },
     "SetBold": {
       "description": "Sets the bold property to the text character.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/Methods/SetBold/",

@@ -1212,7 +1212,7 @@
       "since": "9.4.0"
     },
     "GetDocument": {
-      "description": "Creates a text field with the specified text field properties.",
+      "description": "Returns the current document.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/GetDocument/",
       "params": [],
       "returns": {

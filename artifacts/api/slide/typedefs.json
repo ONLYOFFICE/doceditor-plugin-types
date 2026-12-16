@@ -227,6 +227,59 @@
       }
     }
   },
+  "ContentFit": {
+    "description": "The measures of the drawing content.",
+    "properties": {
+      "areaHeight": {
+        "description": "The height of the shape text area without the insets, or the height of the table. For vertical text, the width of the text area. 0 for other drawings.",
+        "type": "EMU"
+      },
+      "bottom": {
+        "description": "The bottom edge of the drawing on the slide.",
+        "type": "EMU"
+      },
+      "contentHeight": {
+        "description": "The height of the shape text from its start to the end of its last line which is not empty, or the height of the table after its rows are laid out. For vertical text, the width taken by these lines. 0 for other drawings and for a shape without text.",
+        "type": "EMU"
+      },
+      "fits": {
+        "description": "Specifies whether the shape text fits and the drawing is within the slide.",
+        "type": "boolean"
+      },
+      "fontScale": {
+        "description": "The font scale in percent which the shape text is shrunk to on overflow. 100 if the text is not shrunk.",
+        "type": "number"
+      },
+      "left": {
+        "description": "The left edge of the drawing on the slide. A rotated drawing is measured by its bounding box.",
+        "type": "EMU"
+      },
+      "onSlide": {
+        "description": "Specifies whether the drawing is within the slide.",
+        "type": "boolean"
+      },
+      "right": {
+        "description": "The right edge of the drawing on the slide.",
+        "type": "EMU"
+      },
+      "slideHeight": {
+        "description": "The slide height.",
+        "type": "EMU"
+      },
+      "slideWidth": {
+        "description": "The slide width.",
+        "type": "EMU"
+      },
+      "textFits": {
+        "description": "Specifies whether the visible shape text fits its text area. The empty paragraphs and the empty lines at the end of the text are not taken into account, as they show nothing. Always true for a table and for a drawing without text.",
+        "type": "boolean"
+      },
+      "top": {
+        "description": "The top edge of the drawing on the slide.",
+        "type": "EMU"
+      }
+    }
+  },
   "CustomXmlNodeAttribute": {
     "description": "Represents an attribute of an XML node.",
     "properties": {

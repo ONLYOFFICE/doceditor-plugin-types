@@ -1,34 +1,34 @@
 {
   "generator": {
-    "packageVersion": "10.0.3",
+    "packageVersion": "10.0.5",
     "jsdoc": "4.0.5",
     "typescript": "5.9.3"
   },
   "repositories": {
     "docs": {
-      "commit": "fd1ee501024242f9466cea33c11f08d9c7b79836",
-      "describe": "v9.2.0",
+      "commit": "899582c43c07347b5d9727d834b1066c7f9595b4",
+      "describe": "v10.3.1",
       "dirty": false,
-      "version": "9.2.0"
+      "version": "10.3.1"
     },
     "officeJsApi": {
-      "commit": "dc4a41864db7ddf555a4aac16b43a784409e145f",
-      "describe": "dc4a41864",
+      "commit": "52ec02413904a558e1536b03b33f2ce63ab60e85",
+      "describe": "52ec02413",
       "dirty": false
     },
     "sdkjs": {
-      "commit": "486df23f1ee5ef61fc4082ab158402ec4b07d116",
-      "describe": "v10.0.3.66",
+      "commit": "1c8b5f3dcff0cdf2c07dd5dc25fbea3b801fa6ce",
+      "describe": "v10.0.5.54",
       "dirty": false
     },
     "sdkjsExt": {
-      "commit": "4e951a98a8a43d86a93a7a4ede9c69356f098a80",
-      "describe": "v10.0.3.66",
+      "commit": "c8b43f270867e21d3bfe2a29a58b4172cf48cef8",
+      "describe": "v10.0.5.50",
       "dirty": false
     },
     "sdkjsForms": {
-      "commit": "e4642793e9d1050899cfc54087eb26e9fee6e36c",
-      "describe": "v10.0.3.61",
+      "commit": "962520217a60e8053d6231ac5e662e4338891a62",
+      "describe": "v10.0.5.33",
       "dirty": false
     }
   },
@@ -36,12 +36,12 @@
     {
       "repository": "sdkjs",
       "path": "word/apiBuilder.js",
-      "sha256": "ac3d08b7ddb34b435a6a65a7cb41076a31b390066228c052b66596d66849bad0"
+      "sha256": "8113928479dafaf47887fd4c0ce345b85777908f176ed676ba56cb079f56a1c7"
     },
     {
       "repository": "sdkjs",
       "path": "word/plugin-events.js",
-      "sha256": "81a6a97a1dca97fd4a5fe629bcb327a095a97a268ee1f6e93d5f01fe26d8ebc4"
+      "sha256": "af64360780a6a6c75d433b8b2db685bef48f049493134c5f9bafbf0c1e3dde9a"
     },
     {
       "repository": "sdkjs",
@@ -66,7 +66,7 @@
     {
       "repository": "sdkjs",
       "path": "../sdkjs-ext/js-api/word/api-paragraph.js",
-      "sha256": "e72f7e9e581678bfbcf620b6a697c6caf219bf21ad59a5e28a5a934db812c619"
+      "sha256": "0164c8f779e4b02be1e247602ad567da06562c4063339dc398258731debf8480"
     },
     {
       "repository": "sdkjs",
@@ -76,7 +76,7 @@
     {
       "repository": "sdkjs",
       "path": "../sdkjs-ext/js-api/word/api-shape.js",
-      "sha256": "9a601af8333412eadc8bd70830c928d8f66452fb8a0ae284d6a4e32582767a9a"
+      "sha256": "eea5c31a583c997267d81070580541fb8dbf01ed791f404b6109d41d7732aba7"
     },
     {
       "repository": "sdkjs",
@@ -91,27 +91,27 @@
     {
       "repository": "sdkjs",
       "path": "../sdkjs-ext/js-api/word/api-tables-of-contents.js",
-      "sha256": "06a84176304c187b0ae88d929afea097cda70b2bb60422a19a99cf32b50bbf8b"
+      "sha256": "cddb32d67342147906aff710afb8aa8abdf16674562709ce0508e4f27ce1567c"
     },
     {
       "repository": "sdkjs",
       "path": "../sdkjs-ext/js-api/word/api-tables-of-figures.js",
-      "sha256": "4c3cf007f7250ceb8faab97b4a9f7dd6fd31d8ec2b1a2e410495a6709333434e"
+      "sha256": "2cd0b13ab3d135366e1ce3ca0b6ef02308fc7133d1fb7e97eba255ab781ee93e"
     },
     {
       "repository": "sdkjs",
       "path": "../sdkjs-ext/word/api_plugins.js",
-      "sha256": "38f4a9cc29107e9cfa4830c45da251bcb155d6167f53416cd204454d75dd8fae"
+      "sha256": "fd6b56e1968654fddef543a8efa26c19a7f65dd2ff4d472fbc5d7a9dce65ca2c"
     },
     {
       "repository": "sdkjs",
       "path": "slide/apiBuilder.js",
-      "sha256": "2e2255df036b438bedf85c9a6a3e7d95eb8557fb3eefe3b9dc9b2fe9e5ea1ddd"
+      "sha256": "bbfd061bd787fa07231c273ec5eb57bd8f6f08a50ee87658eb459ea628620992"
     },
     {
       "repository": "sdkjs",
       "path": "cell/apiBuilder.js",
-      "sha256": "e134a4da8d762e779741b6dd5491d612d90d8002661b7dd8bdf6fac418d5e9b5"
+      "sha256": "7f7fd9cc3bd2edabf1397d650976de27b95dce5d7d7fff073f201596cdd522a0"
     },
     {
       "repository": "sdkjs",
@@ -146,7 +146,7 @@
     {
       "repository": "sdkjs",
       "path": "../sdkjs-ext/js-api/cell/api-list-object.js",
-      "sha256": "bc3ae6c5816ce43ab88f1ac51a092f9a8199ab2b7cdb002d571856ce24b5dcd5"
+      "sha256": "e50e258f1dd05277a746d612de0f00b7c559dfb45146816628abcd3ed5b9bc76"
     },
     {
       "repository": "sdkjs",
@@ -166,12 +166,12 @@
     {
       "repository": "sdkjs",
       "path": "../sdkjs-ext/js-api/cell/api-range.js",
-      "sha256": "7a8562a34b64746e52b3c5503e465ac892c3a660e57386f7d36780b84fd9779b"
+      "sha256": "d2030717d1a372145c6ca425ba4502e82e8bf8a6b709f9bfb2dfa1c936dd1b35"
     },
     {
       "repository": "sdkjs",
       "path": "../sdkjs-ext/js-api/cell/api-shape.js",
-      "sha256": "2a0ab196ab63c94c224fa84faf807784eb971d18bb4d033dc130dccc88853888"
+      "sha256": "1c74f32e7ac4cb1cc5329f54242202a7a9c273187f8759b5f34ddb15f205833f"
     },
     {
       "repository": "sdkjs",
@@ -181,7 +181,7 @@
     {
       "repository": "sdkjs",
       "path": "../sdkjs-ext/js-api/cell/api-worksheet.js",
-      "sha256": "bdfca07e6845746d2233b746eca24dbb97348bfba9f7136ee0248b57c6061824"
+      "sha256": "dd13b183fb3d93e7aaae6b4df4f32db59745771b16a5a687dcf55f92c7a5cb8b"
     },
     {
       "repository": "sdkjs",
@@ -201,7 +201,7 @@
     {
       "repository": "sdkjs",
       "path": "../sdkjs-ext/js-api/slide/api-drawing.js",
-      "sha256": "2f26172c4eb6084a1b5710c9423564ec617f1603dc2d94bd88aeed0021bfd03c"
+      "sha256": "93326f3a475c3ba71721b0899ed7aa7521fccb69dcae6cf017ebb00787432672"
     },
     {
       "repository": "sdkjs",
@@ -226,7 +226,7 @@
     {
       "repository": "sdkjs",
       "path": "../sdkjs-ext/js-api/slide/api-shape.js",
-      "sha256": "1502de4c53e07b3b39542adbf16694343b50e5815fafa68bce2dcebcb5f376d9"
+      "sha256": "a7849385008b86fe49d01c24483fd4b661556ef07ea951b5d8243c5e2c32c665"
     },
     {
       "repository": "sdkjs",
@@ -241,12 +241,12 @@
     {
       "repository": "sdkjs",
       "path": "../sdkjs-ext/slide/api_plugins.js",
-      "sha256": "1dd5783596b746a265730879ae5602481a768b033167c5e8105907db6fbe2e43"
+      "sha256": "1f2b294bb60578b346977e5763b9ec099b147a6cdd56bd651d00752d15650e25"
     },
     {
       "repository": "sdkjs-forms",
       "path": "apiBuilder.js",
-      "sha256": "eab80d1f39faa38a29fc5a4e6d65016b1b5385d22d8e8fe29e4ac7271b135af8"
+      "sha256": "6168cc3ccf3e609cfc6d8b5fed6a8c5e2c71cfb2f7e246055b187825f3779ab9"
     },
     {
       "repository": "sdkjs-forms",
@@ -256,7 +256,7 @@
     {
       "repository": "sdkjs",
       "path": "pdf/apiBuilder.js",
-      "sha256": "7db7e2cfac82530d3f351333d21b06cdc1f747c6252270a4a79e961b1b3f4d03"
+      "sha256": "8cb31a7c5fb63e6ff4fb0a9f681018eef1e8446328ca4b638247d5395afcfcfa"
     },
     {
       "repository": "sdkjs",
@@ -271,7 +271,7 @@
     {
       "repository": "sdkjs",
       "path": "../sdkjs-ext/js-api/pdf/api-base-field.js",
-      "sha256": "c772870bdb3ffd36f410337ccfb50c91462f95e3dbb70e313acf275f738adb1c"
+      "sha256": "d614b44c8279718482a98a673987fb861a506da9404d7b56700a48ac53d840db"
     },
     {
       "repository": "sdkjs",
@@ -285,8 +285,18 @@
     },
     {
       "repository": "sdkjs",
+      "path": "../sdkjs-ext/js-api/pdf/api-document.js",
+      "sha256": "c0d26ee749714d5dea874e09224ba0211895759f59d3315136db78b2679d64ca"
+    },
+    {
+      "repository": "sdkjs",
       "path": "../sdkjs-ext/js-api/pdf/api-drawing.js",
       "sha256": "ef61271eae78ff32cc91f452a210ace37dce0c7c99757b07f64f04019d3029c9"
+    },
+    {
+      "repository": "sdkjs",
+      "path": "../sdkjs-ext/js-api/pdf/api-form-roles.js",
+      "sha256": "bb4e28883f1a86f2ceafceefb819ca2684e78570c4bf4b0c34045c4e175f3f16"
     },
     {
       "repository": "sdkjs",
@@ -296,7 +306,7 @@
     {
       "repository": "sdkjs",
       "path": "../sdkjs-ext/js-api/pdf/api-shape.js",
-      "sha256": "91e16313383486a20203b620cb97b0d28149ec9336643c1dc9f91cbbc21d3893"
+      "sha256": "6b07b3836231bcad0a9027effbea9351ee31c2d5f8c7228bda2879d297ba4846"
     },
     {
       "repository": "sdkjs",
@@ -318,12 +328,12 @@
     {
       "repository": "sdkjs-ext",
       "path": "slide/api_plugins.js",
-      "sha256": "1dd5783596b746a265730879ae5602481a768b033167c5e8105907db6fbe2e43"
+      "sha256": "1f2b294bb60578b346977e5763b9ec099b147a6cdd56bd651d00752d15650e25"
     },
     {
       "repository": "sdkjs-ext",
       "path": "word/api_plugins.js",
-      "sha256": "38f4a9cc29107e9cfa4830c45da251bcb155d6167f53416cd204454d75dd8fae"
+      "sha256": "fd6b56e1968654fddef543a8efa26c19a7f65dd2ff4d472fbc5d7a9dce65ca2c"
     }
   ]
 }

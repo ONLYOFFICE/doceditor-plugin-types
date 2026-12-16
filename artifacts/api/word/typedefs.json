@@ -479,6 +479,77 @@
     "description": "The possible values for the base which the relative vertical positioning of an object will be calculated from.",
     "type": "\"bottomMargin\" | \"insideMargin\" | \"topMargin\" | \"margin\" | \"outsideMargin\" | \"page\" | \"line\" | \"paragraph\""
   },
+  "ReviewOutlineItem": {
+    "description": "The item of the common list of review changes and comments.",
+    "properties": {
+      "Data": {
+        "description": "An object which contains the comment data. Present only for comments.",
+        "optional": true,
+        "type": "CommentData"
+      },
+      "Date": {
+        "description": "The timestamp of the review change. Present only for review changes.",
+        "optional": true,
+        "type": "number"
+      },
+      "Id": {
+        "description": "The comment ID or the review change ID. The review change ID is valid until the next update of its element and is used in the MoveToReviewChange, AcceptReviewChange and RejectReviewChange methods.",
+        "type": "string"
+      },
+      "MoveType": {
+        "description": "Specifies that the review change is a part of the moved content. Present only for such review changes.",
+        "optional": true,
+        "type": "\"MoveTo\" | \"MoveFrom\""
+      },
+      "Type": {
+        "description": "The item type.",
+        "type": "ReviewOutlineItemType"
+      },
+      "UserId": {
+        "description": "The ID of the review change author. Present only for review changes.",
+        "optional": true,
+        "type": "string"
+      },
+      "UserName": {
+        "description": "The author of the review change. Present only for review changes.",
+        "optional": true,
+        "type": "string"
+      },
+      "Value": {
+        "description": "The added or removed text. Present only for the \"TextAdd\" and \"TextRem\" types.",
+        "optional": true,
+        "type": "string"
+      }
+    }
+  },
+  "ReviewOutlineItemType": {
+    "description": "The type of the item in the common list of review changes and comments: a comment or a review change of the specified type.",
+    "type": "\"Comment\" | \"TextAdd\" | \"TextRem\" | \"ParaAdd\" | \"ParaRem\" | \"TextPr\" | \"ParaPr\" | \"TablePr\" | \"RowsAdd\" | \"RowsRem\" | \"TableRowPr\" | \"Unknown\""
+  },
+  "ReviewOutlineUpdate": {
+    "description": "The update of the common list of review changes and comments. The list consists of the paragraphs and tables which contain review changes or comments and keeps them in the document order.",
+    "properties": {
+      "ElementId": {
+        "description": "The internal ID of the paragraph or table. Absent for the \"Clear\" type.",
+        "optional": true,
+        "type": "string"
+      },
+      "Index": {
+        "description": "The index of the element in the list at the moment when the update is applied. It is equal to **-1** for the \"Change\" type. Absent for the \"Clear\" type.",
+        "optional": true,
+        "type": "number"
+      },
+      "Items": {
+        "description": "The review changes and comments of the element in the document order. Present only for the \"Add\" and \"Change\" types.",
+        "optional": true,
+        "type": "ReviewOutlineItem[]"
+      },
+      "Type": {
+        "description": "The update type: the whole list is cleared, the element is added to the list, removed from the list, or the items of the element are changed.",
+        "type": "\"Clear\" | \"Add\" | \"Remove\" | \"Change\""
+      }
+    }
+  },
   "ReviewReport": {
     "description": "A dictionary of users and their review changes.",
     "properties": {

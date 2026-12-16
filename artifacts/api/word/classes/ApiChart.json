@@ -1490,7 +1490,7 @@
           "type": "boolean"
         },
         {
-          "description": "Whether to show or hide the percent for the data values (works with stacked chart types).",
+          "description": "Whether to show or hide the percent for the data values (works with pie and doughnut charts only).",
           "name": "bShowPercent",
           "type": "boolean"
         }
@@ -1552,7 +1552,7 @@
           "type": "boolean"
         },
         {
-          "description": "Whether to show or hide the percent for the data values (works with stacked chart types).",
+          "description": "Whether to show or hide the percent for the data values (works with pie and doughnut charts only).",
           "name": "bShowPercent",
           "type": "boolean"
         }

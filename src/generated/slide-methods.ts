@@ -310,6 +310,83 @@ interface PluginOptions {
 /** Specifies how to adjust the image object in case of replacing the selected image. */
 type ReplaceImageMode = "fill" | "fit" | "original" | "stretch";
 
+/** A drawing in the selection description. */
+interface SelectionDrawingInfo {
+  /** The drawing type: "shape", "image", "chart", "group", "table", "oleObject", "slicer" or "smartArt". */
+  type: string;
+
+  /** The internal ID of the drawing. Api.GetByInternalId in callCommand returns the drawing by it. */
+  id: string;
+
+  /** The drawing name. */
+  name: string;
+
+  /** The shape text, if the shape has text. */
+  text?: string;
+
+  /** The chart title, if the chart has a title. */
+  title?: string;
+
+  /** The number of drawings in the group. */
+  count?: number;
+
+  /** The number of table columns. */
+  cols?: number;
+
+  /** The number of table rows. */
+  rows?: number;
+}
+
+/**
+ * Selection description, all types have "slide":
+ * "none" - nothing is selected on the slide; "drawing" - drawings; "drawingText" - drawing, text;
+ * "tableCells" - drawing, text, cells; "slides" - slides; "notesText" | "outlineText" - text.
+ * Views other than the normal and outline ones give "none" without "slide".
+ */
+interface SelectionInfo {
+  /** The editor type. */
+  editor: editorType;
+
+  /** The selection type. */
+  type: string;
+
+  /** The current slide number, starting from 1. */
+  slide?: number;
+
+  /** The numbers of the slides selected in the slide list, starting from 1. */
+  slides?: number[];
+
+  /** The selected text. Empty when only the cursor is placed. */
+  text?: string;
+
+  /** The drawing with the text. */
+  drawing?: SelectionDrawingInfo;
+
+  /** The selected drawings. */
+  drawings?: SelectionDrawingInfo[];
+
+  /** The selected table cells. */
+  cells?: SelectionTableCells;
+}
+
+/**
+ * The selected table cells in the selection description. A merged cell counts as all the rows and
+ * columns it spans.
+ */
+interface SelectionTableCells {
+  /** The number of the first selected table row, starting from 1. */
+  row: number;
+
+  /** The number of the first selected table column, starting from 1. */
+  col: number;
+
+  /** The number of the selected table rows. */
+  rows: number;
+
+  /** The number of the selected table columns. */
+  cols: number;
+}
+
 /** The current selection type ("none", "text", "drawing", or "slide"). */
 type SelectionType = "none" | "text" | "drawing" | "slide" | "image";
 
@@ -527,6 +604,14 @@ interface watermark_on_draw {
 
   /** The array with paragraphs from the current watermark with their properties. */
   paragraphs: { align: number; fill: number[]; linespacing: number; runs: object[] };
+
+  /**
+   * Where the watermark is drawn: **screen** - in the editor, **print** - when the document is printed,
+   * **download** - in the downloaded file. A single string is the same as an array of one value. The
+   * empty array [] means that the watermark is not drawn. The default value is **["screen", "print",
+   * "download"]**.
+   */
+  "draw-on": string | string[];
 }
 
 // Cross-file type stubs
@@ -573,7 +658,7 @@ type SlideMethodArgs = {
    * ```js
    * var _param = {
    *     "data": "{data}",
-   *     "imgSrc": "https://link-to-the-image.jpg",
+   *     "imgSrc": "https://example.com/image.png",
    *     "guid": "asc.{38E022EA-AD92-45FC-B22B-49DF39746DB4}",
    *     "width": 70,
    *     "height": 70,
@@ -664,7 +749,7 @@ type SlideMethodArgs = {
    * ```js
    * var _param = {
    *     "data": "{data}",
-   *     "imgSrc": "https://link-to-the-image.jpg",
+   *     "imgSrc": "https://example.com/image.png",
    *     "objectId": "5_556",
    *     "width": 70,
    *     "height": 70,
@@ -679,9 +764,6 @@ type SlideMethodArgs = {
   EditOleObject: [data: OLEProperties];
   /**
    * Specifies the end action for long operations.
-   *
-   * **Note:**
-   * GroupActions are available only for ONLYOFFICE Docs Enterprise and ONLYOFFICE Docs Developer.
    *
    * @param type - The action type: **"Information"** - ends a non-blocking informational action, **"Block"** -
    *   ends a blocking interaction action.
@@ -895,6 +977,14 @@ type SlideMethodArgs = {
    *
    * @returns The current restrictions.
    * @since 10.0.0
+   *
+   * @example
+   * ```js
+   * window.Asc.plugin.executeMethod("GetRestrictions", [], function(restrictions) {
+   * 	if (restrictions & 0x80)
+   * 		console.log("The presentation cannot be changed");
+   * });
+   * ```
    */
   GetRestrictions: [];
   /**
@@ -953,6 +1043,12 @@ type SlideMethodArgs = {
    * ```
    */
   GetSelectedText: [prop?: { Numbering?: boolean; Math?: boolean; TableCellSeparator?: string; TableRowSeparator?: string; ParaSeparator?: string; TabSymbol?: string; NewLineSeparator?: string }];
+  /**
+   * Returns the description of the current selection: what is selected and where it is.
+   *
+   * @since 10.0.5
+   */
+  GetSelectionInfo: [];
   /**
    * Returns the type of the current selection.
    *
@@ -1520,7 +1616,7 @@ type SlideMethodArgs = {
    *             "111" : {
    *                 "text" : "Text in form with tag 111",
    *                 "checkBox" : "true",
-   *                 "picture" : "https://upload.wikimedia.org/wikipedia/commons/9/91/ONLYOFFICE_logo.png",
+   *                 "picture" : "https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png",
    *                 "comboBox" : "item1"
    *             },
    *             "222" : {
@@ -1529,7 +1625,7 @@ type SlideMethodArgs = {
    *                 "comboBox" : "item2"
    *             },
    *             "333" : {
-   *                 "text" : "OnlyOffice"
+   *                 "text" : "ONLYOFFICE"
    *             }
    *         }
    *     })
@@ -1586,9 +1682,6 @@ type SlideMethodArgs = {
   ShowInputHelper: [guid: string, w: number, h: number, isKeyboardTake: boolean];
   /**
    * Specifies the start action for long operations.
-   *
-   * **Note:**
-   * GroupActions are available only for ONLYOFFICE Docs Enterprise and ONLYOFFICE Docs Developer.
    *
    * @param type - The action type: **"Information"** - a non-blocking informational action, **"Block"** - a
    *   blocking interaction action.
@@ -1680,6 +1773,7 @@ type SlideMethodReturnMap = {
   GetSelectedContent: string;
   GetSelectedOleObjects: OLEProperties[];
   GetSelectedText: string;
+  GetSelectionInfo: SelectionInfo;
   GetSelectionType: SelectionType;
   GetToolbarDisableReasons: string[];
   GetVBAMacros: string | null;
@@ -1725,7 +1819,7 @@ type SlideMethodReturnMap = {
 type SlideMethodReturn<T extends SlideMethodName> = SlideMethodReturnMap[T];
 
 /**
- * Slide `executeMethod` names that need a paid ONLYOFFICE edition (10 of 63).
+ * Slide `executeMethod` names that need a paid ONLYOFFICE edition (10 of 64).
  * Each one's own `@requires` tag names the edition it needs.
  *
  * Nothing restricts these by default - use this to opt into enforcement, e.g.

@@ -445,6 +445,30 @@
       },
       "signature": "AddWordArt(oTextPr?: ApiTextPr, sText?: string, sTransform?: TextTransform, oFill?: ApiFill, oStroke?: ApiStroke, nRotAngle?: number, nWidth?: EMU, nHeight?: EMU, nFromCol?: number, nFromRow?: number, nColOffset?: EMU, nRowOffset?: EMU): ApiDrawing | null"
     },
+    "Copy": {
+      "description": "Copies the current sheet to another location in the workbook. The copy becomes active unless the current sheet is hidden.\nThe copy is named after the current sheet with the next free number in parentheses, for example \"Sheet1 (2)\".\nIf neither the \"before\" nor the \"after\" parameter is specified, the copy is placed after the current sheet.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/Copy/",
+      "params": [
+        {
+          "description": "The sheet before which the copy will be placed. You cannot specify \"before\" if you specify \"after\".",
+          "name": "before",
+          "optional": true,
+          "type": "ApiWorksheet"
+        },
+        {
+          "description": "The sheet after which the copy will be placed. You cannot specify \"after\" if you specify \"before\".",
+          "name": "after",
+          "optional": true,
+          "type": "ApiWorksheet"
+        }
+      ],
+      "returns": {
+        "description": "The copy, or null if the sheet cannot be copied.",
+        "type": "ApiWorksheet | null"
+      },
+      "signature": "Copy(before?: ApiWorksheet, after?: ApiWorksheet): ApiWorksheet | null",
+      "since": "10.0.5"
+    },
     "Delete": {
       "description": "Deletes the current worksheet.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/Delete/",
@@ -605,6 +629,17 @@
         "type": "ApiRange"
       },
       "signature": "GetCols(sRange: string): ApiRange"
+    },
+    "GetCommentRanges": {
+      "description": "Returns the cells to which the comments of the current worksheet are attached, in the order of the GetComments method.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/GetCommentRanges/",
+      "params": [],
+      "requires": "ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.",
+      "returns": {
+        "type": "ApiRange[]"
+      },
+      "signature": "GetCommentRanges(): ApiRange[]",
+      "since": "10.0.5"
     },
     "GetComments": {
       "description": "Returns all comments from the current worksheet.",

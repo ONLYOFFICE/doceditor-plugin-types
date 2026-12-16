@@ -1,4 +1,19 @@
 {
+  "AcceptReviewChange": {
+    "description": "Accepts the specified review change.",
+    "params": [
+      {
+        "description": "The review change ID received in the \"onReviewOutlineUpdate\" event.",
+        "name": "id",
+        "type": "string"
+      }
+    ],
+    "returns": {
+      "type": "unknown"
+    },
+    "signature": "executeMethod(\"AcceptReviewChange\", [id: string], callback?): unknown",
+    "since": "10.0.5"
+  },
   "AcceptReviewChanges": {
     "description": "Accepts review changes.",
     "params": [
@@ -316,7 +331,7 @@
     "signature": "executeMethod(\"EditOleObject\", [data: OLEProperties], callback?): unknown"
   },
   "EndAction": {
-    "description": "Specifies the end action for long operations.\n\n**Note:**\nGroupActions are available only for ONLYOFFICE Docs Enterprise and ONLYOFFICE Docs Developer.\n",
+    "description": "Specifies the end action for long operations.",
     "params": [
       {
         "description": "The action type:\r**\"Information\"** - ends a non-blocking informational action,\r**\"Block\"** - ends a blocking interaction action.",
@@ -1002,12 +1017,18 @@
         "description": "The comment ID.",
         "name": "sId",
         "type": "string"
+      },
+      {
+        "description": "Specifies whether to select the commented text (**true**) or only move a cursor to its start (**false**).",
+        "name": "isSelect",
+        "optional": true,
+        "type": "boolean"
       }
     ],
     "returns": {
       "type": "unknown"
     },
-    "signature": "executeMethod(\"MoveToComment\", [sId: string], callback?): unknown"
+    "signature": "executeMethod(\"MoveToComment\", [sId: string, isSelect?: boolean], callback?): unknown"
   },
   "MoveToNextReviewChange": {
     "description": "Navigates through the review changes.",
@@ -1024,6 +1045,27 @@
     },
     "signature": "executeMethod(\"MoveToNextReviewChange\", [isForward?: boolean], callback?): unknown",
     "since": "7.2.1"
+  },
+  "MoveToReviewChange": {
+    "description": "Moves a cursor to the specified review change.",
+    "params": [
+      {
+        "description": "The review change ID received in the \"onReviewOutlineUpdate\" event.",
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "description": "Specifies whether to select the review change (**true**) or only move a cursor to its start (**false**).",
+        "name": "isSelect",
+        "optional": true,
+        "type": "boolean"
+      }
+    ],
+    "returns": {
+      "type": "unknown"
+    },
+    "signature": "executeMethod(\"MoveToReviewChange\", [id: string, isSelect?: boolean], callback?): unknown",
+    "since": "10.0.5"
   },
   "OnDropEvent": {
     "description": "Implements the external drag&drop emulation.",
@@ -1130,6 +1172,21 @@
     },
     "signature": "executeMethod(\"Redo\", [], callback?): unknown",
     "since": "8.2.0"
+  },
+  "RejectReviewChange": {
+    "description": "Rejects the specified review change.",
+    "params": [
+      {
+        "description": "The review change ID received in the \"onReviewOutlineUpdate\" event.",
+        "name": "id",
+        "type": "string"
+      }
+    ],
+    "returns": {
+      "type": "unknown"
+    },
+    "signature": "executeMethod(\"RejectReviewChange\", [id: string], callback?): unknown",
+    "since": "10.0.5"
   },
   "RejectReviewChanges": {
     "description": "Rejects review changes.",
@@ -1366,6 +1423,21 @@
     },
     "signature": "executeMethod(\"ReplaceTextSmart\", [arrString: string[], sParaTab?: string, sParaNewLine?: string], callback?): boolean",
     "since": "7.1.0"
+  },
+  "ResolveComments": {
+    "description": "Resolves the specified comments.",
+    "params": [
+      {
+        "description": "An array which contains the IDs of the specified comments.",
+        "name": "ids",
+        "type": "string[]"
+      }
+    ],
+    "returns": {
+      "type": "unknown"
+    },
+    "signature": "executeMethod(\"ResolveComments\", [ids: string[]], callback?): unknown",
+    "since": "10.0.5"
   },
   "SearchAndReplace": {
     "description": "Finds and replaces the text.",
@@ -1703,7 +1775,7 @@
     "signature": "executeMethod(\"ShowInputHelper\", [guid: string, w: number, h: number, isKeyboardTake: boolean], callback?): unknown"
   },
   "StartAction": {
-    "description": "Specifies the start action for long operations.\n\n**Note:**\nGroupActions are available only for ONLYOFFICE Docs Enterprise and ONLYOFFICE Docs Developer.\n",
+    "description": "Specifies the start action for long operations.",
     "params": [
       {
         "description": "The action type:\r**\"Information\"** - a non-blocking informational action,\r**\"Block\"** - a blocking interaction action.",

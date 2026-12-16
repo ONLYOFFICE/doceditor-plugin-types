@@ -137,6 +137,24 @@ window.Asc.plugin.event_onEnableMouseEvent = function () {};
 window.Asc.plugin.event_onExternalMouseUp = function () {};
 
 // ============================================================================
+// The review outline: event payload and the methods that take its ids
+// ============================================================================
+
+window.Asc.plugin.attachEvent("onReviewOutlineUpdate", function (updates) {
+    for (const update of updates) {
+        if (update.Type === "Clear") continue;
+        for (const item of update.Items || []) {
+            if (item.Type === "Comment") continue;
+            window.Asc.plugin.executeMethod("AcceptReviewChange", [item.Id]);
+            window.Asc.plugin.executeMethod("MoveToReviewChange", [item.Id, true]);
+        }
+        // @ts-expect-error ElementId is a string
+        const index = update.ElementId * 1;
+        void index;
+    }
+});
+
+// ============================================================================
 // Child windows and the plugin-manager methods, as the Plugin Manager calls them
 // ============================================================================
 

@@ -194,6 +194,59 @@ export namespace Slide {
     value: string;
   }
 
+  /** The measures of the drawing content. */
+  export interface ContentFit {
+    /** Specifies whether the shape text fits and the drawing is within the slide. */
+    fits: boolean;
+
+    /**
+     * Specifies whether the visible shape text fits its text area. The empty paragraphs and the empty
+     * lines at the end of the text are not taken into account, as they show nothing. Always true for a
+     * table and for a drawing without text.
+     */
+    textFits: boolean;
+
+    /** Specifies whether the drawing is within the slide. */
+    onSlide: boolean;
+
+    /**
+     * The height of the shape text from its start to the end of its last line which is not empty, or the
+     * height of the table after its rows are laid out. For vertical text, the width taken by these lines.
+     * 0 for other drawings and for a shape without text.
+     */
+    contentHeight: EMU;
+
+    /**
+     * The height of the shape text area without the insets, or the height of the table. For vertical text,
+     * the width of the text area. 0 for other drawings.
+     */
+    areaHeight: EMU;
+
+    /** The left edge of the drawing on the slide. A rotated drawing is measured by its bounding box. */
+    left: EMU;
+
+    /** The top edge of the drawing on the slide. */
+    top: EMU;
+
+    /** The right edge of the drawing on the slide. */
+    right: EMU;
+
+    /** The bottom edge of the drawing on the slide. */
+    bottom: EMU;
+
+    /** The slide width. */
+    slideWidth: EMU;
+
+    /** The slide height. */
+    slideHeight: EMU;
+
+    /**
+     * The font scale in percent which the shape text is shrunk to on overflow. 100 if the text is not
+     * shrunk.
+     */
+    fontScale: number;
+  }
+
   /** Represents an attribute of an XML node. */
   export interface CustomXmlNodeAttribute {
     /** The attribute name. */
@@ -1079,7 +1132,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24, ["0", "0.00"]);
@@ -1302,10 +1355,10 @@ export namespace Slide {
      * let fill1 = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * let fill2 = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape1 = Api.CreateShape("rect", 300 * 36000, 130 * 36000, fill1, stroke);
-     * let shape2 = Api.CreateShape("rect", 150 * 36000, 80 * 36000, fill2, stroke);
-     * shape1.SetPosition(608400, 1267200);
-     * shape2.SetPosition(3100000, 1867200);
+     * let shape1 = Api.CreateShape("rect", 80 * 36000, 50 * 36000, fill1, stroke);
+     * let shape2 = Api.CreateShape("rect", 60 * 36000, 40 * 36000, fill2, stroke);
+     * shape1.SetPosition(20 * 36000, 30 * 36000);
+     * shape2.SetPosition(130 * 36000, 70 * 36000);
      * let group = Api.CreateGroup([shape1, shape2]);
      * slide.AddObject(group);
      * ```
@@ -1341,7 +1394,7 @@ export namespace Slide {
      * );
      * slide.AddObject(image);
      *
-     * const hyperlink = Api.CreateHyperlink('https://onlyoffice.com', 'Link to OnlyOffice website');
+     * const hyperlink = Api.CreateHyperlink('https://www.onlyoffice.com', 'Link to ONLYOFFICE website');
      * image.SetHyperlink(hyperlink);
      * ```
      *
@@ -1496,8 +1549,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Build a math equation object and insert it into a shape's paragraph like a text run in a presentation.
-     *
      * // Insert a formula into a shape as if it were a run of text in a presentation.
      *
      * // Produce a reusable equation object and place it into a shape's paragraph content in a presentation.
@@ -1793,7 +1844,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const rgbColor = Api.RGB(255, 111, 61);
+     * const rgbColor = Api.CreateRGBColor(255, 111, 61);
      * const gs1 = Api.CreateGradientStop(Api.CreatePresetColor("peachPuff"), 0);
      * const gs2 = Api.CreateGradientStop(rgbColor, 100000);
      * const fill = Api.CreateRadialGradientFill([gs1, gs2]);
@@ -1906,8 +1957,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Create a shadow and apply it to a shape in a presentation.
-     *
      * // Build an outer shadow with a color, transparency and offset, then attach it to a drawing.
      *
      * // Create a shape, create the shadow via Api.CreateShadow, and apply it with SetShadow.
@@ -1987,8 +2036,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Create a shading object and apply it to table cells on a slide.
-     *
      * // Build the shading once with Api.CreateShd and reuse it for several table cells on a slide.
      *
      * // Shade the first row of a new table with the accent1 theme color on a slide.
@@ -2158,8 +2205,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Create a reusable table properties object in a presentation.
-     *
      * // The new object holds empty table properties that can be filled and applied to a table style.
      *
      * // Build table properties with a dark gray grid and apply them to the style of a table.
@@ -2187,8 +2232,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Create a reusable table row properties object in a presentation.
-     *
      * // The new object holds empty row properties that can be filled once and applied to several rows.
      *
      * // Build row properties with a minimum height and apply the same object to every row of a table on a slide.
@@ -2266,18 +2309,18 @@ export namespace Slide {
      * const master = presentation.GetMaster(0);
      *
      * const clrScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61),
-     * 	Api.CreateRGBColor(51, 51, 51),
-     * 	Api.CreateRGBColor(230, 179, 117),
-     * 	Api.CreateRGBColor(235, 235, 235),
-     * 	Api.CreateRGBColor(163, 21, 21),
-     * 	Api.CreateRGBColor(128, 43, 43),
-     * 	Api.CreateRGBColor(0, 0, 0),
-     * 	Api.CreateRGBColor(128, 128, 128),
-     * 	Api.CreateRGBColor(176, 196, 222),
-     * 	Api.CreateRGBColor(65, 105, 225),
-     * 	Api.CreateRGBColor(255, 255, 255),
-     * 	Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61),
+     * 	Api.RGB(51, 51, 51),
+     * 	Api.RGB(230, 179, 117),
+     * 	Api.RGB(235, 235, 235),
+     * 	Api.RGB(163, 21, 21),
+     * 	Api.RGB(128, 43, 43),
+     * 	Api.RGB(0, 0, 0),
+     * 	Api.RGB(128, 128, 128),
+     * 	Api.RGB(176, 196, 222),
+     * 	Api.RGB(65, 105, 225),
+     * 	Api.RGB(255, 255, 255),
+     * 	Api.RGB(255, 213, 191)
      * ], "New color scheme");
      * const gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
      * const gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
@@ -2321,23 +2364,23 @@ export namespace Slide {
      * slide.RemoveAllObjects();
      *
      * const clrScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61), Api.CreateRGBColor(51, 51, 51), Api.CreateRGBColor(230, 179, 117),
-     * 	Api.CreateRGBColor(235, 235, 235), Api.CreateRGBColor(163, 21, 21), Api.CreateRGBColor(128, 43, 43),
-     * 	Api.CreateRGBColor(0, 0, 0), Api.CreateRGBColor(128, 128, 128), Api.CreateRGBColor(176, 196, 222),
-     * 	Api.CreateRGBColor(65, 105, 225), Api.CreateRGBColor(255, 255, 255), Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61), Api.RGB(51, 51, 51), Api.RGB(230, 179, 117),
+     * 	Api.RGB(235, 235, 235), Api.RGB(163, 21, 21), Api.RGB(128, 43, 43),
+     * 	Api.RGB(0, 0, 0), Api.RGB(128, 128, 128), Api.RGB(176, 196, 222),
+     * 	Api.RGB(65, 105, 225), Api.RGB(255, 255, 255), Api.RGB(255, 213, 191)
      * ], "New color scheme");
      * const theme = slide.GetTheme();
      * theme.SetColorScheme(clrScheme);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 20);
+     * chart.SetTitle("Financial Overview", 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      * slide.AddObject(chart);
@@ -2369,10 +2412,10 @@ export namespace Slide {
      * const master = presentation.GetMaster(0);
      *
      * const clrScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61), Api.CreateRGBColor(51, 51, 51), Api.CreateRGBColor(230, 179, 117),
-     * 	Api.CreateRGBColor(235, 235, 235), Api.CreateRGBColor(163, 21, 21), Api.CreateRGBColor(128, 43, 43),
-     * 	Api.CreateRGBColor(0, 0, 0), Api.CreateRGBColor(128, 128, 128), Api.CreateRGBColor(176, 196, 222),
-     * 	Api.CreateRGBColor(65, 105, 225), Api.CreateRGBColor(255, 255, 255), Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61), Api.RGB(51, 51, 51), Api.RGB(230, 179, 117),
+     * 	Api.RGB(235, 235, 235), Api.RGB(163, 21, 21), Api.RGB(128, 43, 43),
+     * 	Api.RGB(0, 0, 0), Api.RGB(128, 128, 128), Api.RGB(176, 196, 222),
+     * 	Api.RGB(65, 105, 225), Api.RGB(255, 255, 255), Api.RGB(255, 213, 191)
      * ], "New color scheme");
      * const gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
      * const gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
@@ -2425,10 +2468,10 @@ export namespace Slide {
      * const presentation = Api.GetPresentation();
      * const master = presentation.GetMaster(0);
      * const clrScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61), Api.CreateRGBColor(51, 51, 51), Api.CreateRGBColor(230, 179, 117),
-     * 	Api.CreateRGBColor(235, 235, 235), Api.CreateRGBColor(163, 21, 21), Api.CreateRGBColor(128, 43, 43),
-     * 	Api.CreateRGBColor(0, 0, 0), Api.CreateRGBColor(128, 128, 128), Api.CreateRGBColor(176, 196, 222),
-     * 	Api.CreateRGBColor(65, 105, 225), Api.CreateRGBColor(255, 255, 255), Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61), Api.RGB(51, 51, 51), Api.RGB(230, 179, 117),
+     * 	Api.RGB(235, 235, 235), Api.RGB(163, 21, 21), Api.RGB(128, 43, 43),
+     * 	Api.RGB(0, 0, 0), Api.RGB(128, 128, 128), Api.RGB(176, 196, 222),
+     * 	Api.RGB(65, 105, 225), Api.RGB(255, 255, 255), Api.RGB(255, 213, 191)
      * ], "New color scheme");
      * const gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
      * const gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
@@ -2517,7 +2560,7 @@ export namespace Slide {
      * const emus = 780000;
      * const millimeters = Api.EmusToMillimeters(emus);
      *
-     * const rgb = Api.CreateRGBColor(50, 150, 250);
+     * const rgb = Api.RGB(50, 150, 250);
      * const fill = Api.CreateSolidFill(rgb);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 300 * 36000, 150 * 36000, fill, stroke);
@@ -2746,15 +2789,15 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -2782,7 +2825,7 @@ export namespace Slide {
      *
      * const presentation = Api.GetPresentation();
      *
-     * const rgb = Api.CreateRGBColor(50, 100, 150);
+     * const rgb = Api.RGB(50, 100, 150);
      * const fill = Api.CreateSolidFill(rgb);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 200 * 36000, 10 * 36000, fill, stroke);
@@ -2935,8 +2978,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Merge two overlapping shapes into a single shape on a slide.
-     *
      * // Build a custom shape from simple shapes with the union operation.
      *
      * // Unite a rectangle and an ellipse on the first slide into one shape filled with the color of the rectangle.
@@ -2977,7 +3018,7 @@ export namespace Slide {
      * const millimeters = 0.2001;
      * const emus = Api.MillimetersToEmus(millimeters);
      *
-     * const rgb = Api.CreateRGBColor(50, 150, 250);
+     * const rgb = Api.RGB(50, 150, 250);
      * const fill = Api.CreateSolidFill(rgb);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 300 * 36000, 150 * 36000, fill, stroke);
@@ -3094,8 +3135,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Convert pixels to english metric units in a presentation.
-     *
      * // Convert measurement units using the Api object.
      *
      * // Display the conversion result in a shape on the slide.
@@ -3667,7 +3706,7 @@ export namespace Slide {
      * const shape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 100 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape.SetPosition(100 * 36000, 80 * 36000);
@@ -3687,7 +3726,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -3720,7 +3759,7 @@ export namespace Slide {
      * const shape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 100 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape.SetPosition(100 * 36000, 80 * 36000);
@@ -3735,7 +3774,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -3767,7 +3806,7 @@ export namespace Slide {
      * const shape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 100 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape.SetPosition(100 * 36000, 80 * 36000);
@@ -3782,7 +3821,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -3814,7 +3853,7 @@ export namespace Slide {
      * const shape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 100 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape.SetPosition(100 * 36000, 80 * 36000);
@@ -3829,7 +3868,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -3861,7 +3900,7 @@ export namespace Slide {
      * const shape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 100 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape.SetPosition(100 * 36000, 80 * 36000);
@@ -3876,7 +3915,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -3908,7 +3947,7 @@ export namespace Slide {
      * const shape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 100 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape.SetPosition(100 * 36000, 80 * 36000);
@@ -3923,7 +3962,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -3955,7 +3994,7 @@ export namespace Slide {
      * const shape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 100 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape.SetPosition(100 * 36000, 80 * 36000);
@@ -3971,7 +4010,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -4003,7 +4042,7 @@ export namespace Slide {
      * const shape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 100 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape.SetPosition(100 * 36000, 80 * 36000);
@@ -4018,7 +4057,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -4052,7 +4091,7 @@ export namespace Slide {
      * const shape1 = Api.CreateShape(
      * 	'rect',
      * 	80 * 36000, 80 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape1.SetPosition(30 * 36000, 80 * 36000);
@@ -4061,7 +4100,7 @@ export namespace Slide {
      * const shape2 = Api.CreateShape(
      * 	'ellipse',
      * 	80 * 36000, 80 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(107, 61, 74)),
+     * 	Api.CreateSolidFill(Api.RGB(107, 61, 74)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape2.SetPosition(130 * 36000, 80 * 36000);
@@ -4070,7 +4109,7 @@ export namespace Slide {
      * const shape3 = Api.CreateShape(
      * 	'star5',
      * 	80 * 36000, 80 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(74, 107, 61)),
+     * 	Api.CreateSolidFill(Api.RGB(74, 107, 61)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape3.SetPosition(230 * 36000, 80 * 36000);
@@ -4089,7 +4128,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	200 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -4123,7 +4162,7 @@ export namespace Slide {
      * const shape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 100 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape.SetPosition(100 * 36000, 80 * 36000);
@@ -4140,7 +4179,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -4173,7 +4212,7 @@ export namespace Slide {
      * const shape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 100 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape.SetPosition(100 * 36000, 80 * 36000);
@@ -4190,7 +4229,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -4223,7 +4262,7 @@ export namespace Slide {
      * const shape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 100 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape.SetPosition(100 * 36000, 80 * 36000);
@@ -4240,7 +4279,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -4273,7 +4312,7 @@ export namespace Slide {
      * const shape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 100 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape.SetPosition(100 * 36000, 80 * 36000);
@@ -4290,7 +4329,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -4334,7 +4373,7 @@ export namespace Slide {
      * const shape = Api.CreateShape(
      * 	'star5',
      * 	120 * 36000, 120 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 0)),
+     * 	Api.CreateSolidFill(Api.RGB(255, 200, 0)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape.SetPosition(150 * 36000, 60 * 36000);
@@ -4352,7 +4391,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	200 * 36000, 50 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -4388,7 +4427,7 @@ export namespace Slide {
      * const shape = Api.CreateShape(
      * 	'rect',
      * 	250 * 36000, 50 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape.SetPosition(100 * 36000, 100 * 36000);
@@ -4421,7 +4460,7 @@ export namespace Slide {
      * const shape1 = Api.CreateShape(
      * 	'rect',
      * 	80 * 36000, 80 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape1.SetPosition(50 * 36000, 80 * 36000);
@@ -4430,7 +4469,7 @@ export namespace Slide {
      * const shape2 = Api.CreateShape(
      * 	'ellipse',
      * 	80 * 36000, 80 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(107, 61, 74)),
+     * 	Api.CreateSolidFill(Api.RGB(107, 61, 74)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape2.SetPosition(150 * 36000, 80 * 36000);
@@ -4447,7 +4486,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -4480,7 +4519,7 @@ export namespace Slide {
      * const shape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 100 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape.SetPosition(100 * 36000, 80 * 36000);
@@ -4498,7 +4537,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -4531,7 +4570,7 @@ export namespace Slide {
      * const shape1 = Api.CreateShape(
      * 	'rect',
      * 	100 * 36000, 80 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape1.SetPosition(50 * 36000, 80 * 36000);
@@ -4540,7 +4579,7 @@ export namespace Slide {
      * const shape2 = Api.CreateShape(
      * 	'ellipse',
      * 	100 * 36000, 80 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(107, 61, 74)),
+     * 	Api.CreateSolidFill(Api.RGB(107, 61, 74)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape2.SetPosition(180 * 36000, 80 * 36000);
@@ -4563,7 +4602,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	200 * 36000, 50 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -4627,8 +4666,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Convert a bullet to its JSON representation in a presentation.
-     *
      * // ToJSON serializes an ApiBullet created with Api.CreateBullet so it can be stored or transferred.
      *
      * // Create a character bullet, apply it to a paragraph, and write its JSON string into the shape.
@@ -4678,7 +4715,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -4717,7 +4754,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      *     [200, 240, 280],
      *     [250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595);
@@ -4746,12 +4783,12 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("comboBarLine", [
+     * const chart = Api.CreateChart("ComboColumnClusteredLine", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
      *
@@ -4762,7 +4799,7 @@ export namespace Slide {
      * 	seriesType = series.GetChartType();
      * 	title += ((seriesIndex + 1) + " Series Type = " + seriesType + "\n");
      * }
-     * chart.SetTitle(title, 20);
+     * chart.SetTitle(title, 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -4795,12 +4832,12 @@ export namespace Slide {
      * 	[250, 260, 280]
      * ], ['Projected Revenue', 'Estimated Costs'], [2014, 2015, 2016], 4051300, 2347595, 24);
      *
-     * const solidGrey = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
-     * const solidOrange = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const solidGrey = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * const solidOrange = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(solidGrey, 0, false);
      * chart.SetSeriesFill(solidOrange, 1, false);
      * const chartType = chart.GetChartType();
-     * chart.SetTitle('This chart is of the ' + chartType + ' type', 14);
+     * chart.SetTitle('This chart is of the ' + chartType + ' type', 28);
      *
      * slide.RemoveAllObjects();
      * slide.AddObject(chart);
@@ -4823,16 +4860,16 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
      * const classType = chart.GetClassType();
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview: Class Type = " + classType, 20);
+     * chart.SetTitle("Financial Overview: Class Type = " + classType, 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -4846,6 +4883,20 @@ export namespace Slide {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiChart/Methods/GetClassType/
      */
     GetClassType(): "chart";
+
+    /**
+     * Measures whether the content of the current drawing fits: the shape text fits its text area and the
+     * drawing is within the slide.
+     * The drawing is not changed: the text is measured with the font scale saved in the shape, and autofit
+     * is not applied.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @returns The measures, or null if the drawing is not added to a slide.
+     * @since 10.0.5
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetContentFit/
+     */
+    GetContentFit(): ContentFit | null;
 
     /**
      * Returns the hyperlink from the current drawing object (shape or image).
@@ -5167,20 +5218,19 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("comboBarLine", [
+     * const chart = Api.CreateChart("ComboColumnClusteredLine", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
      *
-     * const allSeries = chart.GetAllSeries();
-     * const series = allSeries[0];
+     * const series = chart.GetSeries(0);
      * const seriesType = series.GetChartType();
      * const title = "Series Type = " + seriesType + "\n";
-     * chart.SetTitle(title, 20);
+     * chart.SetTitle(title, 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -5219,7 +5269,7 @@ export namespace Slide {
      * 	24
      * );
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle('Financial Overview', 13);
+     * chart.SetTitle('Financial Overview', 26);
      *
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
@@ -5247,8 +5297,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Identify the chart type using the chart type name in a presentation.
-     *
      * // Useful for confirming a chart's type before applying type-specific formatting in a presentation.
      *
      * // Determine the chart type and display it as the title in a presentation.
@@ -5286,6 +5334,41 @@ export namespace Slide {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I get the text of grouped shapes in a presentation without ungrouping them?
+     *
+     * // Group two shapes with text and collect the text of the group's children.
+     *
+     * const presentation = Api.GetPresentation();
+     * const slide = presentation.GetSlideByIndex(0);
+     * slide.RemoveAllObjects();
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const first = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * first.SetPosition(608400, 1267200);
+     * first.GetDocContent().GetElement(0).AddText("Left");
+     * const second = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * second.SetPosition(6000000, 1267200);
+     * second.GetDocContent().GetElement(0).AddText("Right");
+     * const group = Api.CreateGroup([first, second]);
+     * slide.AddObject(group);
+     *
+     * const found = [];
+     * const visitor = group.GetVisitor();
+     * visitor.Text = function (text) {
+     * 	found.push(text);
+     * 	return false;
+     * };
+     * visitor.Traverse();
+     *
+     * const result = Api.CreateShape("rect", 300 * 36000, 60 * 36000, fill, stroke);
+     * result.SetPosition(608400, 3600000);
+     * result.GetDocContent().GetElement(0).AddText("Grouped text: " + found.join(", "));
+     * slide.AddObject(result);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetVisitor/
      */
     GetVisitor(): ApiPresentationVisitor;
@@ -5305,7 +5388,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -5350,7 +5433,7 @@ export namespace Slide {
      * shapeCopy.SetPosition(0, Api.MillimetersToEmus(48));
      * slide.AddObject(shapeCopy);
      *
-     * const image = Api.CreateImage('https://api.onlyoffice.com/img/logo.svg', Api.MillimetersToEmus(200), Api.MillimetersToEmus(100));
+     * const image = Api.CreateImage('https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png', Api.MillimetersToEmus(200), Api.MillimetersToEmus(100));
      * shapeCopy.ReplacePlaceholder(image);
      * ```
      *
@@ -5366,8 +5449,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Format the numbers shown on a chart's axis in a presentation.
-     *
      * // How do I change the number format for the axis labels in a presentation?
      *
      * // Create a chart and apply a decimal format to its axis values in a presentation.
@@ -5410,7 +5491,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -5438,8 +5519,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the text properties for all chart data labels in a presentation.
-     *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
@@ -5491,7 +5570,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -5529,7 +5608,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24, ["0", "0.00"]);
@@ -5567,7 +5646,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -5602,15 +5681,15 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
-     * chart.SetHorAxisLabelsFontSize(10);
+     * chart.SetHorAxisLabelsFontSize(20);
      * chart.SetPosition(608400, 1267200);
      *
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
@@ -5639,13 +5718,13 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("scatter", [
+     * const chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetHorAxisMajorTickMark("cross");
      * chart.SetPosition(608400, 1267200);
@@ -5682,13 +5761,13 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("scatter", [
+     * const chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetHorAxisMinorTickMark("in");
      * chart.SetPosition(608400, 1267200);
@@ -5726,13 +5805,13 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetHorAxisOrientation(false);
      * chart.SetPosition(608400, 1267200);
@@ -5763,13 +5842,13 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetHorAxisTickLabelPosition("high");
      * chart.SetPosition(608400, 1267200);
@@ -5802,15 +5881,15 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -5857,7 +5936,7 @@ export namespace Slide {
      * image.SetPosition(160 * 36000, 0);
      * slide.AddObject(image);
      *
-     * const urlHyperlink = Api.CreateHyperlink('https://onlyoffice.com', 'Link to OnlyOffice website');
+     * const urlHyperlink = Api.CreateHyperlink('https://www.onlyoffice.com', 'Link to ONLYOFFICE website');
      * const pageHyperlink = Api.CreateHyperlink('ppaction://hlinksldjumpslide1', 'Link to the second slide');
      * shape.SetHyperlink(urlHyperlink);
      * image.SetHyperlink(pageHyperlink);
@@ -5882,7 +5961,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -5917,15 +5996,15 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
-     * chart.SetLegendFontSize(16);
+     * chart.SetLegendFontSize(32);
      * chart.SetPosition(608400, 1267200);
      *
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
@@ -5954,7 +6033,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -5989,15 +6068,15 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -6027,13 +6106,13 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -6064,13 +6143,13 @@ export namespace Slide {
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -6106,7 +6185,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("scatter", [
+     * const chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -6148,7 +6227,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("scatter", [
+     * const chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -6184,13 +6263,13 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -6222,13 +6301,13 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -6290,7 +6369,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -6325,7 +6404,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -6356,8 +6435,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the text properties for a specific chart point data label in a presentation.
-     *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
@@ -6509,7 +6586,7 @@ export namespace Slide {
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -6544,7 +6621,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24, ["0", "0.00"]);
@@ -6579,7 +6656,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -6623,7 +6700,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -6659,7 +6736,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -6688,7 +6765,8 @@ export namespace Slide {
      * @param bShowCatName - Whether to show or hide the source table row names used for the data which the chart will be
      *   build from.
      * @param bShowVal - Whether to show or hide the chart data values.
-     * @param bShowPercent - Whether to show or hide the percent for the data values (works with stacked chart types).
+     * @param bShowPercent - Whether to show or hide the percent for the data values (works with pie and doughnut charts
+     *   only).
      *
      * @example
      * ```js
@@ -6700,15 +6778,15 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -6733,8 +6811,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Display the data table beneath a chart in a presentation.
-     *
      * // Place the chart's values in a grid below the plot area, including the legend keys.
      *
      * // Switch on the data table with legend keys for a 3D bar chart in a presentation.
@@ -6776,7 +6852,8 @@ export namespace Slide {
      * @param bShowCatName - Whether to show or hide the source table row names used for the data which the chart will be
      *   build from.
      * @param bShowVal - Whether to show or hide the chart data values.
-     * @param bShowPercent - Whether to show or hide the percent for the data values (works with stacked chart types).
+     * @param bShowPercent - Whether to show or hide the percent for the data values (works with pie and doughnut charts
+     *   only).
      *
      * @example
      * ```js
@@ -6788,13 +6865,13 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetShowPointDataLabel(1, 0, false, false, true, false);
      * chart.SetPosition(608400, 1267200);
@@ -6827,15 +6904,15 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -6865,7 +6942,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -6877,7 +6954,7 @@ export namespace Slide {
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * fill = Api.CreateSolidFill(Api.RGB(128, 128, 128));
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetTitleFill(fill);
      * slide.AddObject(chart);
      * ```
@@ -6901,13 +6978,13 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      *
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
@@ -6938,20 +7015,19 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      *
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * const stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
-     * chart.SetTitleOutLine(stroke);
+     * chart.SetVerAxisOrientation(false);
      * slide.AddObject(chart);
      * ```
      *
@@ -6976,15 +7052,15 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -7014,15 +7090,15 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
-     * chart.SetVertAxisLabelsFontSize(13);
+     * chart.SetVertAxisLabelsFontSize(26);
      * chart.SetPosition(608400, 1267200);
      *
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
@@ -7051,13 +7127,13 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("scatter", [
+     * const chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetVertAxisMajorTickMark("cross");
      * chart.SetPosition(608400, 1267200);
@@ -7092,13 +7168,13 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("scatter", [
+     * const chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetVertAxisMinorTickMark("out");
      * chart.SetPosition(608400, 1267200);
@@ -7132,13 +7208,13 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetVertAxisTickLabelPosition("high");
      * chart.SetPosition(608400, 1267200);
@@ -7171,7 +7247,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("scatter", [
+     * const chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -7220,12 +7296,12 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("comboBarLine", [
+     * const chart = Api.CreateChart("ComboColumnClusteredLine", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
      *
@@ -7233,11 +7309,11 @@ export namespace Slide {
      * let seriesType = series.GetChartType();
      * let title = "Old Series Type = " + seriesType + "\n";
      *
-     * series.ChangeChartType("area");
+     * series.ChangeChartType("Area");
      * seriesType = series.GetChartType();
      * title += "New Series Type = " + seriesType;
      *
-     * chart.SetTitle(title, 20);
+     * chart.SetTitle(title, 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
@@ -7265,19 +7341,19 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("comboBarLine", [
+     * const chart = Api.CreateChart("ComboColumnClusteredLine", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
      *
      * const series = chart.GetSeries(0);
      * const seriesType = series.GetChartType();
      * const title = "Series Type = " + seriesType + "\n";
-     * chart.SetTitle(title, 20);
+     * chart.SetTitle(title, 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
@@ -7304,19 +7380,19 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("comboBarLine", [
+     * const chart = Api.CreateChart("ComboColumnClusteredLine", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
      *
      * const series = chart.GetSeries(0);
      * const classType = series.GetClassType();
      * const title = "Class Type = " + classType + "\n";
-     * chart.SetTitle(title, 20);
+     * chart.SetTitle(title, 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -7337,8 +7413,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Retrieve the chart type name of a series from a combo chart in a presentation.
-     *
      * // Extract and display the chart series type information in a presentation.
      *
      * // Get the chart type of the first series and show it as slide title text.
@@ -7611,8 +7685,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Read the luminance shift stored in a theme color in a presentation.
-     *
      * // A lightened theme color keeps both its theme name and the size of the shift.
      *
      * // Fill a shape with a lightened accent and show the shift in a second shape.
@@ -7881,6 +7953,41 @@ export namespace Slide {
     GetClassType(): "comment";
 
     /**
+     * Returns the current comment ID.
+     *
+     * If the comment doesn't have an ID, null is returned.
+     *
+     * @example
+     * ```js
+     * // Read the unique identifier of a comment in a presentation.
+     *
+     * // How do I get the ID assigned to a comment on a slide?
+     *
+     * // Use comment IDs to tell apart comments with the same author and text.
+     *
+     * const presentation = Api.GetPresentation();
+     * const slide = presentation.GetSlideByIndex(0);
+     * slide.RemoveAllObjects();
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 300 * 36000, 130 * 36000, fill, stroke);
+     * shape.SetPosition(15 * 36000, 35 * 36000);
+     * slide.AddObject(shape);
+     *
+     * slide.AddComment(15 * 36000, 35 * 36000, "Check the numbers", "John Smith");
+     * slide.AddComment(15 * 36000, 60 * 36000, "Check the numbers", "John Smith");
+     * const comments = presentation.GetAllComments();
+     *
+     * const paragraph = shape.GetDocContent().GetElement(0);
+     * paragraph.AddText("First comment ID: " + comments[0].GetId() + "; second comment ID: " + comments[1].GetId());
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiComment/Methods/GetId/
+     */
+    GetId(): string | null;
+
+    /**
      * Returns the position of the comment in the document.
      *
      * @returns An object with the coordinates (in EMU) of the comment position.
@@ -7995,6 +8102,34 @@ export namespace Slide {
      *
      * @param nIndex - The comment reply index.
      * @default nIndex = 0
+     *
+     * @example
+     * ```js
+     * // Get a reply to a comment by its index in a presentation.
+     *
+     * // How do I read one specific reply in a comment thread on a slide?
+     *
+     * // Add two replies to a slide comment and show the author and text of the second reply.
+     *
+     * const presentation = Api.GetPresentation();
+     * const slide = presentation.GetSlideByIndex(0);
+     * slide.RemoveAllObjects();
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 300 * 36000, 130 * 36000, fill, stroke);
+     * shape.SetPosition(15 * 36000, 35 * 36000);
+     * slide.AddObject(shape);
+     *
+     * slide.AddComment(15 * 36000, 35 * 36000, "Are these figures final?", "John Smith");
+     * const comment = presentation.GetAllComments()[0];
+     * comment.AddReply("Not yet, the March data is missing.", "Mark Potato", "uid-2");
+     * comment.AddReply("Updated, the figures are final now.", "Anna Smith", "uid-3");
+     * const reply = comment.GetReply(1);
+     *
+     * const paragraph = shape.GetDocContent().GetElement(0);
+     * paragraph.AddText("Second reply by " + reply.GetAuthorName() + ": " + reply.GetText());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiComment/Methods/GetReply/
      */
@@ -8160,7 +8295,7 @@ export namespace Slide {
      * const posX = 15 * 36000;
      * const posY = 35 * 36000;
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 300 * 36000, 130 * 36000, fill, stroke);
      * shape.SetPosition(posX, posY);
@@ -8624,6 +8759,33 @@ export namespace Slide {
      * Returns the user ID of the comment reply author.
      *
      * @returns The user ID of the comment reply author, or null if not set.
+     *
+     * @example
+     * ```js
+     * // Get the user ID of the author of a comment reply in a presentation.
+     *
+     * // How do I find out which user account wrote a reply to a slide comment?
+     *
+     * // Reply to a slide comment and show the user ID saved with the reply next to the author name.
+     *
+     * const presentation = Api.GetPresentation();
+     * const slide = presentation.GetSlideByIndex(0);
+     * slide.RemoveAllObjects();
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 300 * 36000, 130 * 36000, fill, stroke);
+     * shape.SetPosition(15 * 36000, 35 * 36000);
+     * slide.AddObject(shape);
+     *
+     * slide.AddComment(15 * 36000, 35 * 36000, "Please check the totals.", "John Smith", "uid-1");
+     * const comment = presentation.GetAllComments()[0];
+     * comment.AddReply("The totals are correct.", "Mark Potato", "uid-2");
+     * const reply = comment.GetReply(0);
+     *
+     * const paragraph = shape.GetDocContent().GetElement(0);
+     * paragraph.AddText("Reply by " + reply.GetAuthorName() + ", user ID: " + reply.GetUserId());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiCommentReply/Methods/GetUserId/
      */
@@ -9862,6 +10024,36 @@ export namespace Slide {
      * @returns Returns false if the custom property does not exist.
      * @since 10.0.3
      *
+     * @example
+     * ```js
+     * // Delete a custom property by its name from a presentation.
+     *
+     * // The other custom properties stay unchanged, and false is returned when no property has the given name.
+     *
+     * // Add two custom properties, delete one of them and write the results into a shape on the slide.
+     *
+     * const presentation = Api.GetPresentation();
+     * const customProps = presentation.GetCustomProperties();
+     * customProps.Add("Client", "ONLYOFFICE");
+     * customProps.Add("Status", "Draft");
+     *
+     * const isStatusDeleted = customProps.Delete("Status");
+     * const isReviewerDeleted = customProps.Delete("Reviewer");
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(150, 200, 150));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 300 * 36000, 100 * 36000, fill, stroke);
+     * const slide = presentation.GetSlideByIndex(0);
+     * slide.RemoveAllObjects();
+     * slide.AddObject(shape);
+     *
+     * const paragraph = shape.GetDocContent().GetElement(0);
+     * paragraph.AddText("Status deleted: " + isStatusDeleted);
+     * paragraph.AddText("\nReviewer deleted: " + isReviewerDeleted);
+     * paragraph.AddText("\nStatus: " + customProps.Get("Status"));
+     * paragraph.AddText("\nClient: " + customProps.Get("Client"));
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiCustomProperties/Methods/Delete/
      */
     Delete(name: string): boolean;
@@ -9870,6 +10062,36 @@ export namespace Slide {
      * Deletes all custom properties from the document.
      *
      * @since 10.0.3
+     *
+     * @example
+     * ```js
+     * // Delete all custom properties from a presentation.
+     *
+     * // The core presentation properties, such as the title, are not affected.
+     *
+     * // Add three custom properties and a title, delete all custom properties and write the values before and after into a shape on the slide.
+     *
+     * const presentation = Api.GetPresentation();
+     * const core = presentation.GetCore();
+     * const customProps = presentation.GetCustomProperties();
+     * core.SetTitle("Quarterly report");
+     * customProps.Add("Client", "ONLYOFFICE");
+     * customProps.Add("Pages", 12);
+     * customProps.Add("Approved", true);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(150, 200, 150));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 300 * 36000, 100 * 36000, fill, stroke);
+     * const slide = presentation.GetSlideByIndex(0);
+     * slide.RemoveAllObjects();
+     * slide.AddObject(shape);
+     *
+     * const paragraph = shape.GetDocContent().GetElement(0);
+     * paragraph.AddText("Before: " + customProps.Get("Client") + ", " + customProps.Get("Pages") + ", " + customProps.Get("Approved"));
+     * customProps.DeleteAll();
+     * paragraph.AddText("\nAfter: " + customProps.Get("Client") + ", " + customProps.Get("Pages") + ", " + customProps.Get("Approved"));
+     * paragraph.AddText("\nTitle: " + core.GetTitle());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiCustomProperties/Methods/DeleteAll/
      */
@@ -9960,13 +10182,13 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I create and attach a new XML node to an existing one?
+     * // Create and attach a new XML node to an existing one in a presentation.
      *
      * // Build nested XML elements and verify their types in a presentation.
      *
      * let presentation = Api.GetPresentation();
      * let xmlManager = presentation.GetCustomXmlParts();
-     * let xml = xmlManager.Add("<content xmlns='http://example'><text>Hello World!</text></content>");
+     * let xml = xmlManager.Add("<content xmlns='http://example.com'><text>Hello World!</text></content>");
      * let rootNode = xml.GetNodes("/content")[0];
      * let textNode = rootNode.Add("text");
      * let classType = textNode.GetClassType();
@@ -9997,7 +10219,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I delete a specific XML node?
+     * // Delete a specific XML node in a presentation.
      *
      * // Remove selected XML nodes and verify the remaining content in a presentation.
      *
@@ -10038,7 +10260,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I remove an attribute from XML data in a presentation?
+     * // Drop an attribute from custom XML data in a presentation.
      *
      * // Delete a specific property from an XML element in a presentation.
      *
@@ -10078,7 +10300,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I extract an attribute from an XML node in a presentation?
+     * // Extract an attribute from an XML node in a presentation.
      *
      * // Access a specific property of an XML element in a presentation.
      *
@@ -10117,7 +10339,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I view all attributes assigned to an XML node in a presentation?
+     * // View all attributes assigned to an XML node in a presentation.
      *
      * // Retrieve the name-value pairs of an XML element in a presentation.
      *
@@ -10155,7 +10377,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I find out what type an XML node object is in a presentation?
+     * // Find out what type an XML node object is in a presentation.
      *
      * // Get the class name of an XML element in a presentation.
      *
@@ -10201,7 +10423,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I find the name of an XML node in a presentation?
+     * // Find the name of an XML node in a presentation.
      *
      * // Read the element name from an XML node in a presentation.
      *
@@ -10238,7 +10460,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I extract the value of an XML node in a presentation?
+     * // Extract the value of an XML node in a presentation.
      *
      * // Access the inner text of an XML element in a presentation.
      *
@@ -10276,7 +10498,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I select multiple XML nodes using a path in a presentation?
+     * // Select multiple XML nodes using a path in a presentation.
      *
      * // Retrieve child elements from an XML node in a presentation.
      *
@@ -10330,7 +10552,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I find the parent of an XML element in a presentation?
+     * // Find the parent of an XML element in a presentation.
      *
      * // Retrieve the containing XML element of a node in a presentation.
      *
@@ -10369,7 +10591,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I read the text inside an XML node in a presentation?
+     * // Read the text inside an XML node in a presentation.
      *
      * // Retrieve the string content of an XML element in a presentation.
      *
@@ -10405,7 +10627,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I find the path to an XML element in a presentation?
+     * // Find the path to an XML element in a presentation.
      *
      * // Retrieve the XPath address of an XML node in a presentation.
      *
@@ -10442,7 +10664,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I get the XML markup of a node in a presentation?
+     * // Get the XML markup of a node in a presentation.
      *
      * // Retrieve the serialized form of an XML element in a presentation.
      *
@@ -10688,12 +10910,12 @@ export namespace Slide {
      * ```js
      * // Remove a custom XML part and show remaining parts in a presentation.
      *
-     * // Discard an XML part from the document in a presentation.
+     * // Discard an unneeded XML part from the presentation.
      *
      * let presentation = Api.GetPresentation();
      * let xmlManager = presentation.GetCustomXmlParts();
-     * let xml1 = xmlManager.Add("<user xmlns='http://example'>John</user>");
-     * let xml2 = xmlManager.Add("<customer xmlns='http://example'>Alex</customer>");
+     * let xml1 = xmlManager.Add("<user xmlns='http://example.com'>John</user>");
+     * let xml2 = xmlManager.Add("<customer xmlns='http://example.com'>Alex</customer>");
      * xml1.Delete();
      * let count = xmlManager.GetCount();
      * let xmlParts = xmlManager.GetAll();
@@ -10739,7 +10961,7 @@ export namespace Slide {
      * slide.RemoveAllObjects();
      *
      * const xmlManager = presentation.GetCustomXmlParts();
-     * const xml = xmlManager.Add('<content xmlns="http://example" version="1.0"></content>');
+     * const xml = xmlManager.Add('<content xmlns="http://example.com" version="1.0"></content>');
      * xml.DeleteAttribute('/content', 'version');
      *
      * const fill = Api.CreateSolidFill(Api.HexColor('#7E57C2'));
@@ -10775,7 +10997,7 @@ export namespace Slide {
      * slide.RemoveAllObjects();
      *
      * const xmlManager = presentation.GetCustomXmlParts();
-     * const xml = xmlManager.Add('<content xmlns="http://example"><text>example_text</text><imaginaryNode>text inside imaginary node</imaginaryNode></content>');
+     * const xml = xmlManager.Add('<content xmlns="http://example.com"><text>example_text</text><imaginaryNode>text inside imaginary node</imaginaryNode></content>');
      * xml.DeleteElement('/content/imaginaryNode');
      *
      * const fill = Api.CreateSolidFill(Api.RGB(156, 90, 161));
@@ -10809,7 +11031,7 @@ export namespace Slide {
      *
      * let presentation = Api.GetPresentation();
      * let xmlManager = presentation.GetCustomXmlParts();
-     * let xml = xmlManager.Add("<config version='1.0' xmlns='http://example'><setting>value</setting></config>");
+     * let xml = xmlManager.Add("<config version='1.0' xmlns='http://example.com'><setting>value</setting></config>");
      * let rootNodes = xml.GetNodes('/config');
      * let slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
@@ -10908,7 +11130,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I retrieve nodes matching an XPath expression in a presentation?
+     * // Retrieve nodes matching an XPath expression in a presentation.
      *
      * // Display matching XML nodes in a shape in a presentation.
      *
@@ -10947,7 +11169,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I extract the raw XML from a custom XML part in a presentation?
+     * // Extract the raw XML from a custom XML part in a presentation.
      *
      * // Display the XML content in a shape in a presentation.
      *
@@ -10985,7 +11207,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I add a new attribute to an XML element in a presentation?
+     * // Add a new attribute to an XML element in a presentation.
      *
      * // Show the updated XML with the new attribute in a presentation.
      *
@@ -10994,7 +11216,7 @@ export namespace Slide {
      * slide.RemoveAllObjects();
      *
      * const xmlManager = presentation.GetCustomXmlParts();
-     * const xml = xmlManager.Add('<content xmlns="http://example"></content>');
+     * const xml = xmlManager.Add('<content xmlns="http://example.com"></content>');
      * xml.InsertAttribute('/content', 'version', '1.0');
      *
      * const fill = Api.CreateSolidFill(Api.RGB(191, 127, 63));
@@ -11024,7 +11246,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I add a new element to an existing XML structure in a presentation?
+     * // Add a new element to an existing XML structure in a presentation.
      *
      * // Display the updated XML with the inserted element in a presentation.
      *
@@ -11033,7 +11255,7 @@ export namespace Slide {
      * slide.RemoveAllObjects();
      *
      * const xmlManager = presentation.GetCustomXmlParts();
-     * const xml = xmlManager.Add('<content xmlns="http://example"></content>');
+     * const xml = xmlManager.Add('<content xmlns="http://example.com"></content>');
      * xml.InsertElement('/content', '<description>Main content</description>');
      * xml.InsertElement('/content', '<title>Introduction</title>', 0);
      *
@@ -11063,7 +11285,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I modify an existing attribute in an XML element in a presentation?
+     * // Modify an existing attribute in an XML element in a presentation.
      *
      * // Display the updated XML with the new attribute value in a presentation.
      *
@@ -11072,7 +11294,7 @@ export namespace Slide {
      * slide.RemoveAllObjects();
      *
      * const xmlManager = presentation.GetCustomXmlParts();
-     * const xml = xmlManager.Add('<content xmlns="http://example" version="1.0"></content>');
+     * const xml = xmlManager.Add('<content xmlns="http://example.com" version="1.0"></content>');
      * xml.UpdateAttribute('/content', 'version', '2.0');
      *
      * const fill = Api.CreateSolidFill(Api.HexColor('#00897B'));
@@ -11100,7 +11322,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I modify the content of an existing XML element in a presentation?
+     * // Modify the content of an existing XML element in a presentation.
      *
      * // Display the updated XML with the replaced element in a presentation.
      *
@@ -11109,7 +11331,7 @@ export namespace Slide {
      * slide.RemoveAllObjects();
      *
      * const xmlManager = presentation.GetCustomXmlParts();
-     * const xml = xmlManager.Add('<content xmlns="http://example"><text>Example</text></content>');
+     * const xml = xmlManager.Add('<content xmlns="http://example.com"><text>Example</text></content>');
      * xml.UpdateElement('/content', '<user>John</user>');
      *
      * const fill = Api.CreateSolidFill(Api.RGB(66, 133, 191));
@@ -11144,13 +11366,13 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I create a new custom XML part in a presentation?
+     * // Create a new custom XML part in a presentation.
      *
      * // Display the XML content of the added part in a presentation.
      *
      * let presentation = Api.GetPresentation();
      * let xmlManager = presentation.GetCustomXmlParts();
-     * let newXml = xmlManager.Add("<content xmlns='http://example' version='1.0'></content>");
+     * let newXml = xmlManager.Add("<content xmlns='http://example.com' version='1.0'></content>");
      * let slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -11178,7 +11400,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I retrieve all custom XML parts from a presentation?
+     * // Retrieve all custom XML parts from a presentation.
      *
      * // Display the count and content of each XML part in a presentation.
      *
@@ -11221,7 +11443,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I find a custom XML part using its unique ID in a presentation?
+     * // Find a custom XML part using its unique ID in a presentation.
      *
      * // Display the retrieved XML part's content in a presentation.
      *
@@ -11262,7 +11484,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I find all XML parts that use a specific namespace in a presentation?
+     * // Find all XML parts that use a specific namespace in a presentation.
      *
      * // Display the matching XML parts in a presentation.
      *
@@ -11301,7 +11523,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I determine the class type of a custom XML parts manager in a presentation?
+     * // Determine the class type of a custom XML parts manager in a presentation.
      *
      * // Display the class type of the XML parts manager in a presentation.
      *
@@ -11335,7 +11557,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I count XML parts stored in a presentation?
+     * // Count XML parts stored in a presentation.
      *
      * // Retrieve the number of custom XML entries in the presentation's XML manager.
      *
@@ -11928,8 +12150,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Take a text range over the whole text of a shape on a slide and make it bold.
-     *
      * // The text of a shape is addressed by character positions, so a range can cover any part of it.
      *
      * // Get the range of the shape text body and apply bold to the first word.
@@ -12151,15 +12371,15 @@ export namespace Slide {
      * const drawing1 = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
      * slide.AddObject(drawing1);
      *
-     * const drawing2 = Api.CreateChart("bar3D", [
+     * const drawing2 = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * drawing2.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * drawing2.SetHorAxisTitle("Year", 11);
+     * drawing2.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * drawing2.SetHorAxisTitle("Year", 22);
      * drawing2.SetLegendPos("bottom");
      * drawing2.SetShowDataLabels(false, false, true, false);
-     * drawing2.SetTitle("Financial Overview", 13);
+     * drawing2.SetTitle("Financial Overview", 26);
      *
      * fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * drawing2.SetSeriesFill(fill, 0, false);
@@ -12193,13 +12413,13 @@ export namespace Slide {
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * const fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const drawing = Api.CreateShape("cube", 150 * 36000, 80 * 36000, fill, stroke);
      * drawing.SetPosition(608400, 1267200);
      * slide.AddObject(drawing);
-     * const gs1 = Api.CreateGradientStop(Api.CreateRGBColor(255, 213, 191), 0);
-     * const gs2 = Api.CreateGradientStop(Api.CreateRGBColor(255, 111, 61), 100000);
+     * const gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
+     * const gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
      * const gradientFill = Api.CreateRadialGradientFill([gs1, gs2]);
      * drawing.Fill(gradientFill);
      * ```
@@ -12241,6 +12461,50 @@ export namespace Slide {
     GetClassType(): "drawing";
 
     /**
+     * Measures whether the content of the current drawing fits: the shape text fits its text area and the
+     * drawing is within the slide.
+     * The drawing is not changed: the text is measured with the font scale saved in the shape, and autofit
+     * is not applied.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @returns The measures, or null if the drawing is not added to a slide.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Check whether the text of a shape fits the shape in a presentation.
+     *
+     * // How do I find out that the text of a shape on a slide is too long for the shape?
+     *
+     * // Add a long text to a small shape, color the shape if the text does not fit and write the measures under it.
+     *
+     * const presentation = Api.GetPresentation();
+     * const slide = presentation.GetSlideByIndex(0);
+     * slide.RemoveAllObjects();
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(61, 74, 107));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 60 * 36000, 20 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * shape.GetDocContent().GetElement(0).AddText("The quarterly report shows steady growth in every region, with new customers in the north and a strong return rate in the south.");
+     * slide.AddObject(shape);
+     *
+     * const fit = shape.GetContentFit();
+     * if (!fit.textFits) {
+     * 	shape.Fill(Api.CreateSolidFill(Api.RGB(255, 111, 61)));
+     * }
+     *
+     * const result = Api.CreateShape("rect", 200 * 36000, 20 * 36000, fill, stroke);
+     * result.SetPosition(608400, 4320000);
+     * result.GetDocContent().GetElement(0).AddText("Text height: " + Math.round(fit.contentHeight / 36000) + " mm, text area height: " + Math.round(fit.areaHeight / 36000) + " mm, the text fits: " + fit.textFits);
+     * slide.AddObject(result);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetContentFit/
+     */
+    GetContentFit(): ContentFit | null;
+
+    /**
      * Gets the description of the current drawing.
      *
      * @returns The description of the current drawing, or null if not set.
@@ -12248,8 +12512,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the description of a drawing in a presentation.
-     *
      * // Needed when reading the alternative text of a drawing.
      *
      * // Create a drawing, set its description, and read it back.
@@ -12281,8 +12543,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the fill formatting properties from a drawing object through the base ApiDrawing interface in a presentation.
-     *
      * // GetFill returns the ApiFill applied to any graphic object on a slide, or null when the object has no fill.
      *
      * // Read back the fill type of a filled rectangle and show it inside the shape.
@@ -12477,8 +12737,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the outline of a drawing object through the base ApiDrawing interface in a presentation.
-     *
      * // GetLine returns the ApiStroke applied to any graphic object on a slide, or null when no outline is set.
      *
      * // Read back the outline width of a drawing and show it inside the shape.
@@ -12507,8 +12765,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Return whether the aspect ratio of the drawing is locked in a presentation.
-     *
      * // Useful for getting the lock aspect ratio state of a shape in a presentation.
      *
      * // Create a shape, lock its aspect ratio and display the result.
@@ -12870,8 +13126,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Read the shadow of a drawing and reuse it in a presentation.
-     *
      * // Retrieve the shadow applied to one shape and apply the same shadow to another.
      *
      * // Set a shadow on the first shape, read it with GetShadow, and apply it to a second shape.
@@ -12904,8 +13158,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the full text range of a shape and use it to set formatted text.
-     *
      * // Creates a text body if the shape does not have one yet; returns null for drawings that are not shapes.
      *
      * // Create a shape, get its text range, then set the text and make it bold.
@@ -12932,8 +13184,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the title of a drawing in a presentation.
-     *
      * // Needed when reading the alternative text title of a drawing.
      *
      * // Create a drawing, set its title, and read it back.
@@ -12967,8 +13217,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Read the text of every shape inside a group with a drawing visitor.
-     *
      * // How do I get the text of grouped shapes in a presentation without ungrouping them?
      *
      * // Group two shapes with text and collect the text of the group's children.
@@ -13042,8 +13290,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Check whether a shape has an associated text body before and after adding text.
-     *
      * // Returns true if the shape already contains a text body, false otherwise.
      *
      * // Create two shapes, use one to display results, and verify HasTextContent changes after GetTextRange sets text.
@@ -13093,7 +13339,7 @@ export namespace Slide {
      * shapeCopy.SetPosition(0, Api.MillimetersToEmus(48));
      * slide.AddObject(shapeCopy);
      *
-     * const image = Api.CreateImage('https://api.onlyoffice.com/img/logo.svg', Api.MillimetersToEmus(200), Api.MillimetersToEmus(100));
+     * const image = Api.CreateImage('https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png', Api.MillimetersToEmus(200), Api.MillimetersToEmus(100));
      * shapeCopy.ReplacePlaceholder(image);
      * ```
      *
@@ -13111,7 +13357,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I select multiple shapes and replace the selection in a presentation?
+     * // Select multiple shapes and replace the selection in a presentation.
      *
      * // Create several shapes and choose them individually or add them to the selection in a presentation.
      *
@@ -13150,8 +13396,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the description of a drawing in a presentation.
-     *
      * // Useful for assigning the alternative text of a drawing.
      *
      * // Create a drawing and set its description.
@@ -13185,8 +13429,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set a solid fill on a drawing object through the base ApiDrawing interface in a presentation.
-     *
      * // The SetFill method works for any graphic object on a slide, including images and groups, not only shapes.
      *
      * // Add a rectangle to a slide and fill it with a solid blue-grey color.
@@ -13303,7 +13545,7 @@ export namespace Slide {
      * image.SetPosition(160 * 36000, 0);
      * slide.AddObject(image);
      *
-     * const urlHyperlink = Api.CreateHyperlink('https://onlyoffice.com', 'Link to OnlyOffice website');
+     * const urlHyperlink = Api.CreateHyperlink('https://www.onlyoffice.com', 'Link to ONLYOFFICE website');
      * const pageHyperlink = Api.CreateHyperlink('ppaction://hlinksldjumpslide1', 'Link to the second slide');
      * shape.SetHyperlink(urlHyperlink);
      * image.SetHyperlink(pageHyperlink);
@@ -13322,8 +13564,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the outline of a drawing object through the base ApiDrawing interface in a presentation.
-     *
      * // SetLine is the base method for the outline and works for any graphic object on a slide, not only shapes.
      *
      * // Add a rectangle to a slide and give it a dark solid outline.
@@ -13352,8 +13592,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set whether the aspect ratio of the drawing is locked in a presentation.
-     *
      * // Useful for locking the aspect ratio of a shape in a presentation.
      *
      * // Create a shape, lock its aspect ratio and display the result.
@@ -13462,11 +13700,11 @@ export namespace Slide {
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const drawing2 = Api.CreateShape("cube", 150 * 36000, 80 * 36000, fill, stroke);
      * drawing2.SetPosition(608400, 3267200);
-     * let stroke2 = Api.CreateStroke(36000, Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51)));
+     * let stroke2 = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
      * drawing2.SetOutLine(stroke2);
      * slide.AddObject(drawing2);
      * ```
@@ -13650,8 +13888,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Apply an outer shadow to a drawing in a presentation.
-     *
      * // Give a shape a soft offset shadow so it appears lifted off the slide.
      *
      * // Create a shape, build a shadow, and set it on the drawing with SetShadow.
@@ -13715,8 +13951,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the title of a drawing in a presentation.
-     *
      * // Useful for assigning the alternative text title of a drawing.
      *
      * // Create a drawing and set its title.
@@ -13854,8 +14088,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Read the color back from the fill of a shape in a presentation.
-     *
      * // How do I find out which color a shape is filled with in a presentation?
      *
      * // Inspect the color of a solid fill on a slide in a presentation.
@@ -13888,8 +14120,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Read back the transparency of a shape's fill on a slide in a presentation.
-     *
      * // Find out how transparent a shape's fill is in a presentation.
      *
      * // Check the transparency that was applied to a shape's fill on a slide in a presentation.
@@ -13930,7 +14160,7 @@ export namespace Slide {
      * let slide = presentation.GetSlideByIndex(0);
      *
      * // Solid fill
-     * let solidFill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
+     * let solidFill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let shape1 = Api.CreateShape("rect", 50 * 36000, 30 * 36000, solidFill, stroke);
      * shape1.SetPosition(2000000, 1000000);
@@ -13941,8 +14171,8 @@ export namespace Slide {
      * para1.AddText("Solid: " + fill1.GetType());
      *
      * // Gradient fill
-     * let gs1 = Api.CreateGradientStop(Api.CreateRGBColor(255, 213, 191), 0);
-     * let gs2 = Api.CreateGradientStop(Api.CreateRGBColor(255, 111, 61), 100000);
+     * let gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
+     * let gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
      * let gradientFill = Api.CreateLinearGradientFill([gs1, gs2], 5400000);
      * let shape2 = Api.CreateShape("rect", 50 * 36000, 30 * 36000, gradientFill, stroke);
      * shape2.SetPosition(2000000, 2000000);
@@ -13975,8 +14205,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Make a shape's fill semi-transparent on a slide in a presentation.
-     *
      * // Adjust how see-through a shape's fill is in a presentation.
      *
      * // Fade a shape's solid fill on a slide so the background shows through in a presentation.
@@ -14525,10 +14753,10 @@ export namespace Slide {
      *
      * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const shape1 = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
-     * shape1.SetPosition(608400, 1267200);
-     * const shape2 = Api.CreateShape("ellipse", 100 * 36000, 100 * 36000, fill, stroke);
-     * shape2.SetPosition(2100000, 1267200);
+     * const shape1 = Api.CreateShape("rect", 60 * 36000, 40 * 36000, fill, stroke);
+     * shape1.SetPosition(20 * 36000, 30 * 36000);
+     * const shape2 = Api.CreateShape("ellipse", 60 * 36000, 40 * 36000, fill, stroke);
+     * shape2.SetPosition(100 * 36000, 30 * 36000);
      * const group = Api.CreateGroup([shape1, shape2]);
      * slide.AddObject(group);
      *
@@ -14585,6 +14813,20 @@ export namespace Slide {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiGroup/Methods/GetClassType/
      */
     GetClassType(): "group";
+
+    /**
+     * Measures whether the content of the current drawing fits: the shape text fits its text area and the
+     * drawing is within the slide.
+     * The drawing is not changed: the text is measured with the font scale saved in the shape, and autofit
+     * is not applied.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @returns The measures, or null if the drawing is not added to a slide.
+     * @since 10.0.5
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetContentFit/
+     */
+    GetContentFit(): ContentFit | null;
 
     /**
      * Returns the hyperlink from the current drawing object (shape or image).
@@ -14898,6 +15140,41 @@ export namespace Slide {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I get the text of grouped shapes in a presentation without ungrouping them?
+     *
+     * // Group two shapes with text and collect the text of the group's children.
+     *
+     * const presentation = Api.GetPresentation();
+     * const slide = presentation.GetSlideByIndex(0);
+     * slide.RemoveAllObjects();
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const first = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * first.SetPosition(608400, 1267200);
+     * first.GetDocContent().GetElement(0).AddText("Left");
+     * const second = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * second.SetPosition(6000000, 1267200);
+     * second.GetDocContent().GetElement(0).AddText("Right");
+     * const group = Api.CreateGroup([first, second]);
+     * slide.AddObject(group);
+     *
+     * const found = [];
+     * const visitor = group.GetVisitor();
+     * visitor.Text = function (text) {
+     * 	found.push(text);
+     * 	return false;
+     * };
+     * visitor.Traverse();
+     *
+     * const result = Api.CreateShape("rect", 300 * 36000, 60 * 36000, fill, stroke);
+     * result.SetPosition(608400, 3600000);
+     * result.GetDocContent().GetElement(0).AddText("Grouped text: " + found.join(", "));
+     * slide.AddObject(result);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetVisitor/
      */
     GetVisitor(): ApiPresentationVisitor;
@@ -14930,7 +15207,7 @@ export namespace Slide {
      * shapeCopy.SetPosition(0, Api.MillimetersToEmus(48));
      * slide.AddObject(shapeCopy);
      *
-     * const image = Api.CreateImage('https://api.onlyoffice.com/img/logo.svg', Api.MillimetersToEmus(200), Api.MillimetersToEmus(100));
+     * const image = Api.CreateImage('https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png', Api.MillimetersToEmus(200), Api.MillimetersToEmus(100));
      * shapeCopy.ReplacePlaceholder(image);
      * ```
      *
@@ -14970,7 +15247,7 @@ export namespace Slide {
      * image.SetPosition(160 * 36000, 0);
      * slide.AddObject(image);
      *
-     * const urlHyperlink = Api.CreateHyperlink('https://onlyoffice.com', 'Link to OnlyOffice website');
+     * const urlHyperlink = Api.CreateHyperlink('https://www.onlyoffice.com', 'Link to ONLYOFFICE website');
      * const pageHyperlink = Api.CreateHyperlink('ppaction://hlinksldjumpslide1', 'Link to the second slide');
      * shape.SetHyperlink(urlHyperlink);
      * image.SetHyperlink(pageHyperlink);
@@ -15122,37 +15399,33 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I ungroup shapes that are grouped together in a presentation?
+     * // Keep the original group intact and split its copy into shapes to compare grouped and ungrouped side by side.
      *
-     * // Remove the grouping from multiple shapes in a presentation.
+     * // Ungroup the copy so its shapes become individually editable next to the untouched original group.
      *
      * const presentation = Api.GetPresentation();
-     * presentation.SetSizes(254 * 36000, 190 * 36000);
      * const slide = presentation.GetCurrentSlide();
      * slide.RemoveAllObjects();
      *
      * const fill1 = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * const fill2 = Api.CreateSolidFill(Api.RGB(111, 255, 61));
+     * const fill2 = Api.CreateSolidFill(Api.RGB(61, 155, 255));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      *
-     * const shape1 = Api.CreateShape("flowChartOnlineStorage", 200 * 36000, 130 * 36000, fill1, stroke);
-     * shape1.SetPosition(608400, 1267200);
+     * const shape1 = Api.CreateShape("rect", 60 * 36000, 40 * 36000, fill1, stroke);
+     * shape1.SetPosition(20 * 36000, 20 * 36000);
      * slide.AddObject(shape1);
      *
-     * const shape2 = Api.CreateShape("flowChartOnlineStorage", 100 * 36000, 65 * 36000, fill2, stroke);
-     * shape2.SetPosition(304200, 633600);
+     * const shape2 = Api.CreateShape("ellipse", 60 * 36000, 40 * 36000, fill2, stroke);
+     * shape2.SetPosition(20 * 36000, 70 * 36000);
      * slide.AddObject(shape2);
      *
      * const group = slide.GroupDrawings([shape1, shape2]);
-     * group.Ungroup();
-     *
-     * const docContent1 = shape1.GetDocContent();
-     * const paragraph1 = docContent1.GetElement(0);
-     * paragraph1.AddText("Shapes are ungrouped");
-     *
-     * const docContent2 = shape2.GetDocContent();
-     * const paragraph2 = docContent2.GetElement(0);
-     * paragraph2.AddText("Shapes are ungrouped");
+     * if (group) {
+     * 	const copy = group.Copy();
+     * 	copy.SetPosition(120 * 36000, 20 * 36000);
+     * 	slide.AddObject(copy);
+     * 	copy.Ungroup();
+     * }
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiGroup/Methods/Ungroup/
@@ -15184,7 +15457,7 @@ export namespace Slide {
      * const shape = Api.CreateShape('rect', 150 * 36000, 150 * 36000, fill, stroke);
      * slide.AddObject(shape);
      *
-     * const hyperlink = Api.CreateHyperlink('https://onlyoffice.com', 'Link to OnlyOffice website');
+     * const hyperlink = Api.CreateHyperlink('https://www.onlyoffice.com', 'Link to ONLYOFFICE website');
      * shape.SetHyperlink(hyperlink);
      * const classType = hyperlink.GetClassType();
      *
@@ -15220,16 +15493,16 @@ export namespace Slide {
      * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
      * const run1 = Api.CreateRun();
-     * run1.AddText('Api Document Builder.');
+     * run1.AddText('Visit ONLYOFFICE');
      * paragraph.AddElement(run1, 0);
      * const run2 = Api.CreateRun();
-     * run2.AddText(' ONLYOFFICE for developers');
+     * run2.AddText(' for developers');
      * paragraph.AddElement(run2, 1);
      *
      * const infoParagraph = Api.CreateParagraph();
      * let hyperlink, element;
      *
-     * hyperlink = paragraph.AddHyperlink('https://api.onlyoffice.com/docbuilder/basic');
+     * hyperlink = paragraph.AddHyperlink('https://api.onlyoffice.com');
      * element = hyperlink.GetElement(0);
      * if (element) {
      * 	infoParagraph.AddText('The element at position 0 in the text hyperlink is: ' + element.GetText());
@@ -15238,7 +15511,7 @@ export namespace Slide {
      * }
      * infoParagraph.AddLineBreak();
      *
-     * shape.SetHyperlink(Api.CreateHyperlink('https://api.onlyoffice.com/', 'ONLYOFFICE website'));
+     * shape.SetHyperlink(Api.CreateHyperlink('https://api.onlyoffice.com', 'ONLYOFFICE for developers'));
      * hyperlink = shape.GetHyperlink();
      * element = hyperlink.GetElement(0);
      * if (element) {
@@ -15276,20 +15549,20 @@ export namespace Slide {
      * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
      * const run1 = Api.CreateRun();
-     * run1.AddText('Api Document Builder.');
+     * run1.AddText('Visit ONLYOFFICE');
      * paragraph.AddElement(run1, 0);
      * const run2 = Api.CreateRun();
-     * run2.AddText(' ONLYOFFICE for developers');
+     * run2.AddText(' for developers');
      * paragraph.AddElement(run2, 1);
      *
      * const infoParagraph = Api.CreateParagraph();
      * let hyperlink;
      *
-     * hyperlink = paragraph.AddHyperlink('https://api.onlyoffice.com/docbuilder/basic');
+     * hyperlink = paragraph.AddHyperlink('https://api.onlyoffice.com');
      * infoParagraph.AddText('Text hyperlink elements count: ' + hyperlink.GetElementsCount());
      * infoParagraph.AddLineBreak();
      *
-     * shape.SetHyperlink(Api.CreateHyperlink('https://api.onlyoffice.com/', 'ONLYOFFICE website'));
+     * shape.SetHyperlink(Api.CreateHyperlink('https://api.onlyoffice.com', 'ONLYOFFICE for developers'));
      * hyperlink = shape.GetHyperlink();
      * infoParagraph.AddText('Shape hyperlink elements count: ' + hyperlink.GetElementsCount());
      *
@@ -15322,17 +15595,17 @@ export namespace Slide {
      * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
      * const run = Api.CreateRun();
-     * run.AddText('ONLYOFFICE Document Builder');
+     * run.AddText('Visit ONLYOFFICE for developers');
      * paragraph.AddElement(run);
      *
      * const infoParagraph = Api.CreateParagraph();
      * let hyperlink;
      *
-     * hyperlink = paragraph.AddHyperlink('https://api.onlyoffice.com/docbuilder/basic');
+     * hyperlink = paragraph.AddHyperlink('https://api.onlyoffice.com');
      * infoParagraph.AddText('Text hyperlink linked text: ' + hyperlink.GetLinkedText());
      * infoParagraph.AddLineBreak();
      *
-     * shape.SetHyperlink(Api.CreateHyperlink('https://api.onlyoffice.com/'));
+     * shape.SetHyperlink(Api.CreateHyperlink('https://api.onlyoffice.com'));
      * hyperlink = shape.GetHyperlink();
      * infoParagraph.AddText('Shape hyperlink linked text: ' + hyperlink.GetLinkedText());
      *
@@ -15365,18 +15638,18 @@ export namespace Slide {
      * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
      * const run = Api.CreateRun();
-     * run.AddText('ONLYOFFICE Document Builder');
+     * run.AddText('Visit ONLYOFFICE for developers');
      * paragraph.AddElement(run);
      *
      * const infoParagraph = Api.CreateParagraph();
      * let hyperlink;
      *
-     * hyperlink = paragraph.AddHyperlink('https://api.onlyoffice.com/docbuilder/basic');
+     * hyperlink = paragraph.AddHyperlink('https://api.onlyoffice.com');
      * hyperlink.SetScreenTipText('ONLYOFFICE for developers');
      * infoParagraph.AddText('Text hyperlink screen tip: ' + hyperlink.GetScreenTipText());
      * infoParagraph.AddLineBreak();
      *
-     * shape.SetHyperlink(Api.CreateHyperlink('https://api.onlyoffice.com/', 'ONLYOFFICE website'));
+     * shape.SetHyperlink(Api.CreateHyperlink('https://api.onlyoffice.com', 'ONLYOFFICE API reference'));
      * hyperlink = shape.GetHyperlink();
      * infoParagraph.AddText('Shape hyperlink screen tip: ' + hyperlink.GetScreenTipText());
      *
@@ -15400,8 +15673,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Make the text of a hyperlink in a shape on a slide italic through a text range.
-     *
      * // A hyperlink keeps its own runs, and the range covers exactly the text of the link.
      *
      * // Take the range of the whole hyperlink text and apply italic to it.
@@ -15417,8 +15688,9 @@ export namespace Slide {
      * slide.AddObject(shape);
      *
      * const docContent = shape.GetDocContent();
-     * docContent.GetElement(0).AddText("Open ONLYOFFICE website");
-     * const hyperlink = shape.GetTextRange().GetRange(5, 23).AddHyperlink("https://www.onlyoffice.com", "ONLYOFFICE website");
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Open ");
+     * const hyperlink = paragraph.AddHyperlink("https://www.onlyoffice.com", "ONLYOFFICE");
      *
      * const range = hyperlink.GetTextRange();
      * range.SetItalic(true);
@@ -15451,20 +15723,20 @@ export namespace Slide {
      * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
      * const run = Api.CreateRun();
-     * run.AddText('ONLYOFFICE Document Builder');
+     * run.AddText('Visit ONLYOFFICE for developers');
      * paragraph.AddElement(run);
      *
      * const infoParagraph = Api.CreateParagraph();
      * let hyperlink;
      *
-     * hyperlink = paragraph.AddHyperlink('https://api.onlyoffice.com/docbuilder/basic');
-     * hyperlink.SetLink('https://api.onlyoffice.com/');
+     * hyperlink = paragraph.AddHyperlink('https://www.onlyoffice.com');
+     * hyperlink.SetLink('https://api.onlyoffice.com');
      * infoParagraph.AddText('Text hyperlink updated link: ' + hyperlink.GetLinkedText());
      * infoParagraph.AddLineBreak();
      *
-     * shape.SetHyperlink(Api.CreateHyperlink('https://api.onlyoffice.com/docbuilder/basic', 'DocBuilder'));
+     * shape.SetHyperlink(Api.CreateHyperlink('https://www.onlyoffice.com', 'ONLYOFFICE website'));
      * hyperlink = shape.GetHyperlink();
-     * hyperlink.SetLink('https://api.onlyoffice.com/');
+     * hyperlink.SetLink('https://api.onlyoffice.com');
      * infoParagraph.AddText('Shape hyperlink updated link: ' + hyperlink.GetLinkedText());
      *
      * docContent.Push(infoParagraph);
@@ -15583,6 +15855,20 @@ export namespace Slide {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiImage/Methods/GetClassType/
      */
     GetClassType(): "image";
+
+    /**
+     * Measures whether the content of the current drawing fits: the shape text fits its text area and the
+     * drawing is within the slide.
+     * The drawing is not changed: the text is measured with the font scale saved in the shape, and autofit
+     * is not applied.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @returns The measures, or null if the drawing is not added to a slide.
+     * @since 10.0.5
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetContentFit/
+     */
+    GetContentFit(): ContentFit | null;
 
     /**
      * Returns the hyperlink from the current drawing object (shape or image).
@@ -15896,6 +16182,41 @@ export namespace Slide {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I get the text of grouped shapes in a presentation without ungrouping them?
+     *
+     * // Group two shapes with text and collect the text of the group's children.
+     *
+     * const presentation = Api.GetPresentation();
+     * const slide = presentation.GetSlideByIndex(0);
+     * slide.RemoveAllObjects();
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const first = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * first.SetPosition(608400, 1267200);
+     * first.GetDocContent().GetElement(0).AddText("Left");
+     * const second = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * second.SetPosition(6000000, 1267200);
+     * second.GetDocContent().GetElement(0).AddText("Right");
+     * const group = Api.CreateGroup([first, second]);
+     * slide.AddObject(group);
+     *
+     * const found = [];
+     * const visitor = group.GetVisitor();
+     * visitor.Text = function (text) {
+     * 	found.push(text);
+     * 	return false;
+     * };
+     * visitor.Traverse();
+     *
+     * const result = Api.CreateShape("rect", 300 * 36000, 60 * 36000, fill, stroke);
+     * result.SetPosition(608400, 3600000);
+     * result.GetDocContent().GetElement(0).AddText("Grouped text: " + found.join(", "));
+     * slide.AddObject(result);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetVisitor/
      */
     GetVisitor(): ApiPresentationVisitor;
@@ -15928,7 +16249,7 @@ export namespace Slide {
      * shapeCopy.SetPosition(0, Api.MillimetersToEmus(48));
      * slide.AddObject(shapeCopy);
      *
-     * const image = Api.CreateImage('https://api.onlyoffice.com/img/logo.svg', Api.MillimetersToEmus(200), Api.MillimetersToEmus(100));
+     * const image = Api.CreateImage('https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png', Api.MillimetersToEmus(200), Api.MillimetersToEmus(100));
      * shapeCopy.ReplacePlaceholder(image);
      * ```
      *
@@ -15968,7 +16289,7 @@ export namespace Slide {
      * image.SetPosition(160 * 36000, 0);
      * slide.AddObject(image);
      *
-     * const urlHyperlink = Api.CreateHyperlink('https://onlyoffice.com', 'Link to OnlyOffice website');
+     * const urlHyperlink = Api.CreateHyperlink('https://www.onlyoffice.com', 'Link to ONLYOFFICE website');
      * const pageHyperlink = Api.CreateHyperlink('ppaction://hlinksldjumpslide1', 'Link to the second slide');
      * shape.SetHyperlink(urlHyperlink);
      * image.SetHyperlink(pageHyperlink);
@@ -16342,15 +16663,15 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 20);
+     * chart.SetTitle("Financial Overview", 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -16574,8 +16895,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Return the background of the current slide layout.
-     *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
      * const master = presentation.GetMaster(0);
@@ -16756,7 +17075,7 @@ export namespace Slide {
      * const layout = master.GetLayout(0);
      * layout.SetName('SERENITY');
      *
-     * const rgb = Api.CreateRGBColor(50, 100, 150);
+     * const rgb = Api.RGB(50, 100, 150);
      * const fill = Api.CreateSolidFill(rgb);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 300 * 36000, 100 * 36000, fill, stroke);
@@ -16778,8 +17097,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // List the names of all drawings on a slide layout with a layout visitor.
-     *
      * // How do I enumerate the placeholders and shapes of a slide layout, including grouped ones?
      *
      * // Take the first layout of the first master and collect the names of its drawings.
@@ -16828,10 +17145,10 @@ export namespace Slide {
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const fill1 = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const fill2 = Api.CreateSolidFill(Api.RGB(111, 255, 61));
-     * const shape1 = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 60 * 36000, fill1, stroke);
-     * const shape2 = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 60 * 36000, fill2, stroke);
-     * shape1.SetPosition(608400, 1267200);
-     * shape2.SetPosition(608400, 1400000);
+     * const shape1 = Api.CreateShape("flowChartMagneticTape", 70 * 36000, 40 * 36000, fill1, stroke);
+     * const shape2 = Api.CreateShape("flowChartMagneticTape", 70 * 36000, 40 * 36000, fill2, stroke);
+     * shape1.SetPosition(20 * 36000, 30 * 36000);
+     * shape2.SetPosition(120 * 36000, 75 * 36000);
      * layout.AddObject(shape1);
      * layout.AddObject(shape2);
      * layout.GroupDrawings([shape1, shape2]);
@@ -16941,8 +17258,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Find every occurrence of a word on a slide layout and make the first match bold.
-     *
      * // Search is scoped to this layout, returning each match as a text range.
      *
      * // Add a shape to the layout, search it for a keyword, and embolden the first result.
@@ -17313,15 +17628,15 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * const master = presentation.GetMaster(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -17585,8 +17900,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Return the background of the current slide master.
-     *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
@@ -17828,23 +18141,23 @@ export namespace Slide {
      *
      * const theme = master.GetTheme();
      * const colorScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61), Api.CreateRGBColor(51, 51, 51), Api.CreateRGBColor(230, 179, 117),
-     * 	Api.CreateRGBColor(235, 235, 235), Api.CreateRGBColor(163, 21, 21), Api.CreateRGBColor(128, 43, 43),
-     * 	Api.CreateRGBColor(0, 0, 0), Api.CreateRGBColor(128, 128, 128), Api.CreateRGBColor(176, 196, 222),
-     * 	Api.CreateRGBColor(65, 105, 225), Api.CreateRGBColor(255, 255, 255), Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61), Api.RGB(51, 51, 51), Api.RGB(230, 179, 117),
+     * 	Api.RGB(235, 235, 235), Api.RGB(163, 21, 21), Api.RGB(128, 43, 43),
+     * 	Api.RGB(0, 0, 0), Api.RGB(128, 128, 128), Api.RGB(176, 196, 222),
+     * 	Api.RGB(65, 105, 225), Api.RGB(255, 255, 255), Api.RGB(255, 213, 191)
      * ], "New color scheme");
      * theme.SetColorScheme(colorScheme);
      *
      * slide.RemoveAllObjects();
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 20);
+     * chart.SetTitle("Financial Overview", 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      * slide.AddObject(chart);
@@ -17863,8 +18176,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Make every text run of a slide master and its layouts bold with a master visitor.
-     *
      * // How do I apply the same formatting to all text on a slide master and its layouts?
      *
      * // Get the first master, add a shape with text to it and set bold for all its runs.
@@ -17911,10 +18222,10 @@ export namespace Slide {
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const fill1 = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const fill2 = Api.CreateSolidFill(Api.RGB(111, 255, 61));
-     * const shape1 = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 60 * 36000, fill1, stroke);
-     * const shape2 = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 60 * 36000, fill2, stroke);
-     * shape1.SetPosition(608400, 1267200);
-     * shape2.SetPosition(608400, 1400000);
+     * const shape1 = Api.CreateShape("flowChartMagneticTape", 70 * 36000, 40 * 36000, fill1, stroke);
+     * const shape2 = Api.CreateShape("flowChartMagneticTape", 70 * 36000, 40 * 36000, fill2, stroke);
+     * shape1.SetPosition(20 * 36000, 30 * 36000);
+     * shape2.SetPosition(120 * 36000, 75 * 36000);
      * master.AddObject(shape1);
      * master.AddObject(shape2);
      * master.GroupDrawings([shape1, shape2]);
@@ -18023,8 +18334,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Find every occurrence of a word on a slide master and make the first match bold.
-     *
      * // Search is scoped to this master, returning each match as a text range.
      *
      * // Add a shape to the master, search it for a keyword, and embolden the first result.
@@ -18089,10 +18398,10 @@ export namespace Slide {
      * const master = presentation.GetMaster(0);
      *
      * const colorScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61), Api.CreateRGBColor(51, 51, 51), Api.CreateRGBColor(230, 179, 117),
-     * 	Api.CreateRGBColor(235, 235, 235), Api.CreateRGBColor(163, 21, 21), Api.CreateRGBColor(128, 43, 43),
-     * 	Api.CreateRGBColor(0, 0, 0), Api.CreateRGBColor(128, 128, 128), Api.CreateRGBColor(176, 196, 222),
-     * 	Api.CreateRGBColor(65, 105, 225), Api.CreateRGBColor(255, 255, 255), Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61), Api.RGB(51, 51, 51), Api.RGB(230, 179, 117),
+     * 	Api.RGB(235, 235, 235), Api.RGB(163, 21, 21), Api.RGB(128, 43, 43),
+     * 	Api.RGB(0, 0, 0), Api.RGB(128, 128, 128), Api.RGB(176, 196, 222),
+     * 	Api.RGB(65, 105, 225), Api.RGB(255, 255, 255), Api.RGB(255, 213, 191)
      * ], "New color scheme");
      *
      * const gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
@@ -18104,7 +18413,7 @@ export namespace Slide {
      * const bgFill2 = Api.CreatePatternFill("dashDnDiag", Api.RGB(255, 111, 61), Api.RGB(51, 51, 51));
      * const bgFill3 = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke1 = Api.CreateStroke(0, fill2);
-     * const stroke2 = Api.CreateStroke(0, Api.CreateRGBColor(51, 51, 51));
+     * const stroke2 = Api.CreateStroke(0, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
      * const stroke3 = Api.CreateStroke(0, fill1);
      *
      * const formatScheme = Api.CreateThemeFormatScheme([fill1, fill2, fill3], [bgFill1, bgFill2, bgFill3], [stroke1, stroke2, stroke3], "New format scheme");
@@ -18112,15 +18421,15 @@ export namespace Slide {
      * const theme = Api.CreateTheme("New theme", master, colorScheme, formatScheme, fontScheme);
      * master.SetTheme(theme);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 20);
+     * chart.SetTitle("Financial Overview", 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -18185,8 +18494,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Identify the object type of a math equation in a presentation.
-     *
      * // Find out what kind of object a formula is in a presentation.
      *
      * // Confirm the category a math equation belongs to in a presentation.
@@ -18224,8 +18531,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Read the text representation of a math equation, either as unicode linear text or as LaTeX, in a presentation.
-     *
      * // Get the formula of an equation back as plain text or as LaTeX in a presentation.
      *
      * // Build a fraction equation, then read it back both as unicode text and as LaTeX.
@@ -18367,7 +18672,7 @@ export namespace Slide {
      * const notesPage = slide.GetNotesPage();
      * notesPage.AddBodyShapeText('This text was added using AddBodyShapeText method to notes page of the first slide');
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(100, 150, 200));
+     * const fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 300 * 36000, 150 * 36000, fill, stroke);
      * slide.AddObject(shape);
@@ -18399,7 +18704,7 @@ export namespace Slide {
      * const notesPage = slide.GetNotesPage();
      * const classType = notesPage.GetClassType();
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(100, 150, 200));
+     * const fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 300 * 36000, 100 * 36000, fill, stroke);
      * shape.SetPosition(0, 30 * 36000);
@@ -18421,8 +18726,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Access the theme that styles the notes page of a slide in a presentation.
-     *
      * // Identify the theme source shared between the notes page and its slide master.
      *
      * // Retrieve the notes page theme and display its class type in a shape.
@@ -18577,6 +18880,20 @@ export namespace Slide {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiOleObject/Methods/GetClassType/
      */
     GetClassType(): "oleObject";
+
+    /**
+     * Measures whether the content of the current drawing fits: the shape text fits its text area and the
+     * drawing is within the slide.
+     * The drawing is not changed: the text is measured with the font scale saved in the shape, and autofit
+     * is not applied.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @returns The measures, or null if the drawing is not added to a slide.
+     * @since 10.0.5
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetContentFit/
+     */
+    GetContentFit(): ContentFit | null;
 
     /**
      * Returns the string data from the current OLE object.
@@ -18930,6 +19247,41 @@ export namespace Slide {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I get the text of grouped shapes in a presentation without ungrouping them?
+     *
+     * // Group two shapes with text and collect the text of the group's children.
+     *
+     * const presentation = Api.GetPresentation();
+     * const slide = presentation.GetSlideByIndex(0);
+     * slide.RemoveAllObjects();
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const first = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * first.SetPosition(608400, 1267200);
+     * first.GetDocContent().GetElement(0).AddText("Left");
+     * const second = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * second.SetPosition(6000000, 1267200);
+     * second.GetDocContent().GetElement(0).AddText("Right");
+     * const group = Api.CreateGroup([first, second]);
+     * slide.AddObject(group);
+     *
+     * const found = [];
+     * const visitor = group.GetVisitor();
+     * visitor.Text = function (text) {
+     * 	found.push(text);
+     * 	return false;
+     * };
+     * visitor.Traverse();
+     *
+     * const result = Api.CreateShape("rect", 300 * 36000, 60 * 36000, fill, stroke);
+     * result.SetPosition(608400, 3600000);
+     * result.GetDocContent().GetElement(0).AddText("Grouped text: " + found.join(", "));
+     * slide.AddObject(result);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetVisitor/
      */
     GetVisitor(): ApiPresentationVisitor;
@@ -18962,7 +19314,7 @@ export namespace Slide {
      * shapeCopy.SetPosition(0, Api.MillimetersToEmus(48));
      * slide.AddObject(shapeCopy);
      *
-     * const image = Api.CreateImage('https://api.onlyoffice.com/img/logo.svg', Api.MillimetersToEmus(200), Api.MillimetersToEmus(100));
+     * const image = Api.CreateImage('https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png', Api.MillimetersToEmus(200), Api.MillimetersToEmus(100));
      * shapeCopy.ReplacePlaceholder(image);
      * ```
      *
@@ -19063,7 +19415,7 @@ export namespace Slide {
      * image.SetPosition(160 * 36000, 0);
      * slide.AddObject(image);
      *
-     * const urlHyperlink = Api.CreateHyperlink('https://onlyoffice.com', 'Link to OnlyOffice website');
+     * const urlHyperlink = Api.CreateHyperlink('https://www.onlyoffice.com', 'Link to ONLYOFFICE website');
      * const pageHyperlink = Api.CreateHyperlink('ppaction://hlinksldjumpslide1', 'Link to the second slide');
      * shape.SetHyperlink(urlHyperlink);
      * image.SetHyperlink(pageHyperlink);
@@ -19442,7 +19794,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const rgb = Api.CreateRGBColor(50, 100, 150);
+     * const rgb = Api.RGB(50, 100, 150);
      * const fill = Api.CreateSolidFill(rgb);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 200 * 36000, 50 * 36000, fill, stroke);
@@ -19852,7 +20204,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const rgb = Api.CreateRGBColor(50, 100, 150);
+     * const rgb = Api.RGB(50, 100, 150);
      * const fill = Api.CreateSolidFill(rgb);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 200 * 36000, 50 * 36000, fill, stroke);
@@ -20456,9 +20808,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I read the first line indentation value from a paragraph in a presentation?
+     * // How do I find the first line indent value for a paragraph in a presentation?
      *
-     * // Retrieve the indentation distance set for the first line of text in a presentation.
+     * // Read and display the first line indentation setting of formatted text in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -20474,17 +20826,15 @@ export namespace Slide {
      *
      * const docContent = shape.GetDocContent();
      * let paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndFirstLine(1440);
-     * paragraph.AddText("This is the first paragraph with the indent of 1 inch set to the first line. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
+     * paragraph.AddText("This is a paragraph with the indent of 1 inch set to the first line. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetIndFirstLine(1440);
      *
-     * const indFirstLine = paraPr.GetIndFirstLine();
+     * const firstLineIndentation = paragraph.GetIndFirstLine();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("First line indent: " + indFirstLine);
+     * paragraph.AddText("First line indent: " + firstLineIndentation);
      * docContent.Push(paragraph);
      * ```
      *
@@ -20499,9 +20849,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I read the left indentation value from a paragraph in a presentation?
+     * // How do I find the left indent value for a paragraph in a presentation?
      *
-     * // Retrieve the distance between the left edge and the paragraph text in a presentation.
+     * // Read and display the left margin setting of formatted text in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -20517,15 +20867,13 @@ export namespace Slide {
      *
      * const docContent = shape.GetDocContent();
      * let paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndLeft(2880);
-     * paragraph.AddText("This is the first paragraph with the indent of 2 inches set to it. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
+     * paragraph.AddText("This is a paragraph with the indent of 2 inches set to it. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetIndLeft(2880);
      *
-     * const indLeft = paraPr.GetIndLeft();
+     * const indLeft = paragraph.GetIndLeft();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Left indent: " + indLeft);
      * docContent.Push(paragraph);
@@ -20543,9 +20891,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I read the right indentation value from a paragraph in a presentation?
+     * // How do I find the right indent value for a paragraph in a presentation?
      *
-     * // Retrieve the distance between the right edge and the paragraph text in a presentation.
+     * // Read and display the right margin setting of formatted text in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -20561,16 +20909,14 @@ export namespace Slide {
      *
      * const docContent = shape.GetDocContent();
      * let paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndRight(2880);
-     * paraPr.SetJc("right");
-     * paragraph.AddText("This is the first paragraph with the right offset of 2 inches set to it. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
+     * paragraph.AddText("This is a paragraph with the right offset of 2 inches set to it. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetJc("right");
+     * paragraph.SetIndRight(2880);
      *
-     * const indRight = paraPr.GetIndRight();
+     * const indRight = paragraph.GetIndRight();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Right indent: " + indRight);
      * docContent.Push(paragraph);
@@ -20621,9 +20967,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I read the alignment setting of a paragraph in a presentation?
+     * // How do I find the alignment setting of text in a presentation?
      *
-     * // Retrieve whether text is left-aligned, centered, right-aligned, or justified in a presentation.
+     * // Retrieve and display the text alignment type in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -20639,17 +20985,14 @@ export namespace Slide {
      *
      * const docContent = shape.GetDocContent();
      * let paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetJc("center");
      * paragraph.AddText("This is a paragraph with the text in it aligned by the center. ");
-     * paragraph.AddText("The justification is specified in the paragraph style. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetJc("center");
      *
-     * const jc = paraPr.GetJc();
+     * const sJc = paragraph.GetJc();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Justification: " + jc);
+     * paragraph.AddText("Justification: " + sJc);
      * docContent.Push(paragraph);
      * ```
      *
@@ -20743,15 +21086,15 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I read the outline level of a paragraph in a presentation?
+     * // How do I check the hierarchy level of a paragraph in a presentation?
      *
-     * // Retrieve the hierarchical level assigned to a paragraph for outline or table of contents purposes in a presentation.
+     * // Read and display the outline level setting in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const rgb = Api.CreateRGBColor(50, 100, 150);
+     * const rgb = Api.RGB(50, 100, 150);
      * const fill = Api.CreateSolidFill(rgb);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 200 * 36000, 50 * 36000, fill, stroke);
@@ -20760,11 +21103,10 @@ export namespace Slide {
      *
      * const content = shape.GetDocContent();
      * const paragraph = content.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
      *
-     * const levelBefore = paraPr.GetOutlineLvl();
-     * paraPr.SetOutlineLvl(8);
-     * const levelAfter = paraPr.GetOutlineLvl();
+     * const levelBefore = paragraph.GetOutlineLvl();
+     * paragraph.SetOutlineLvl(8);
+     * const levelAfter = paragraph.GetOutlineLvl();
      *
      * let text =  'Outline level (index) for this paragraph is currently set to ' + levelAfter;
      * text += ',\n';
@@ -20865,9 +21207,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I read the spacing value after a paragraph in a presentation?
+     * // How do I find the space below a paragraph in a presentation?
      *
-     * // Retrieve the distance between the end of a paragraph and the next element in a presentation.
+     * // Check and display the bottom spacing of a paragraph in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -20882,19 +21224,19 @@ export namespace Slide {
      * slide.AddObject(shape);
      *
      * const docContent = shape.GetDocContent();
-     * let paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingAfter(1440);
-     * paragraph.AddText("This is an example of setting a space after a paragraph. ");
-     * paragraph.AddText("The second paragraph will have an offset of one inch from the top. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * const paragraph1 = docContent.GetElement(0);
+     * paragraph1.AddText("This is an example of setting a space after a paragraph. ");
+     * paragraph1.AddText("The second paragraph will have an offset of one inch from the top. ");
+     * paragraph1.AddText("This is due to the fact that the first paragraph has this offset enabled.");
+     * paragraph1.SetSpacingAfter(1440);
      *
-     * const spacingAfter = paraPr.GetSpacingAfter();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Spacing after : " + spacingAfter);
-     * docContent.Push(paragraph);
+     * const paragraph2 = Api.CreateParagraph();
+     * paragraph2.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
+     * paragraph2.AddLineBreak();
+     *
+     * const spacingAfter = paragraph1.GetSpacingAfter();
+     * paragraph2.AddText("Spacing after: " + spacingAfter);
+     * docContent.Push(paragraph2);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiParaPr/Methods/GetSpacingAfter/
@@ -20909,9 +21251,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I read the spacing value before a paragraph in a presentation?
+     * // How do I find the space above a paragraph in a presentation?
      *
-     * // Retrieve the distance between the previous element and the start of a paragraph in a presentation.
+     * // Check and display the top spacing of a paragraph in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -20933,13 +21275,12 @@ export namespace Slide {
      *
      * const paragraph2 = Api.CreateParagraph();
      * paragraph2.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
-     * const paraPr = paragraph2.GetParaPr();
-     * paraPr.SetSpacingBefore(1440);
+     * paragraph2.SetSpacingBefore(1440);
      * docContent.Push(paragraph2);
      *
-     * const spacingBefore = paraPr.GetSpacingBefore();
+     * const spacingBefore = paragraph2.GetSpacingBefore();
      * const paragraph3 = Api.CreateParagraph();
-     * paragraph3.AddText("Spacing before: " + spacingBefore);
+     * paragraph3.AddText("Spacing before second paragraph: " + spacingBefore);
      * docContent.Push(paragraph3);
      * ```
      *
@@ -20952,9 +21293,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I read the line spacing rule from a paragraph in a presentation?
+     * // How do I find the line spacing setting applied to a paragraph in a presentation?
      *
-     * // Retrieve whether line spacing is automatic, fixed, or measured in multiples in a presentation.
+     * // Apply line spacing and retrieve its rule type in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -20969,18 +21310,16 @@ export namespace Slide {
      * slide.AddObject(shape);
      *
      * const docContent = shape.GetDocContent();
-     * let paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingLine(3 * 240, "auto");
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.SetSpacingLine(3 * 240, "auto");
      * paragraph.AddText("Paragraph 1. Spacing: 3 times of a common paragraph line spacing.");
      * paragraph.AddLineBreak();
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddLineBreak();
      *
-     * const spacingLineRule = paraPr.GetSpacingLineRule();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Spacing line rule : " + spacingLineRule);
-     * docContent.Push(paragraph);
+     * const spacingLineRule = paragraph.GetSpacingLineRule();
+     * paragraph.AddText("Spacing line rule: " + spacingLineRule);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiParaPr/Methods/GetSpacingLineRule/
@@ -20994,9 +21333,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I read the line spacing value from a paragraph in a presentation?
+     * // How do I read the line spacing amount for a paragraph in a presentation?
      *
-     * // Retrieve the distance between lines within a paragraph in a presentation.
+     * // Set line spacing and retrieve its numerical value in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -21011,18 +21350,16 @@ export namespace Slide {
      * slide.AddObject(shape);
      *
      * const docContent = shape.GetDocContent();
-     * let paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingLine(3 * 240, "auto");
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.SetSpacingLine(3 * 240, "auto");
      * paragraph.AddText("Paragraph 1. Spacing: 3 times of a common paragraph line spacing.");
      * paragraph.AddLineBreak();
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddLineBreak();
      *
-     * const spacingLineValue = paraPr.GetSpacingLineValue();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Spacing line value : " + spacingLineValue);
-     * docContent.Push(paragraph);
+     * const spacingLineValue = paragraph.GetSpacingLineValue();
+     * paragraph.AddText("Spacing line value: " + spacingLineValue);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiParaPr/Methods/GetSpacingLineValue/
@@ -21096,8 +21433,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Underline a part of a paragraph of a shape on a slide through a text range.
-     *
      * // Positions are counted from the beginning of the paragraph, the end position is excluded.
      *
      * // Take the range of the first five characters of the paragraph and underline it.
@@ -21125,15 +21460,17 @@ export namespace Slide {
     GetTextRange(start?: number, end?: number): ApiTextRange | null;
 
     /**
-     * Inserts a paragraph at the specified position.
+     * Inserts a paragraph before or after the current paragraph.
      *
-     * @param paragraph - Text or paragraph.
-     * @param sPosition - The position where the text or paragraph will be inserted ("before" or "after" the paragraph
-     *   specified).
-     * @param beRNewPara - Defines if this method returns a new paragraph (true) or the current paragraph (false).
+     * Throws: Error if the current paragraph is not added to any document content.
+     *
+     * @param paragraph - The text of the new paragraph or the paragraph to insert. A new paragraph created from the text
+     *   continues the current one: it gets the same paragraph and text properties.
+     * @param sPosition - Where to insert the paragraph relative to the current one: "before" or "after". Any other value
+     *   is treated as "after".
      * @default sPosition = "after"
-     * @default beRNewPara = false
-     * @returns returns null if param paragraph is invalid.
+     * @returns The inserted paragraph, or null if the paragraph parameter is neither a string nor an
+     *   ApiParagraph.
      *
      * @example
      * ```js
@@ -21161,7 +21498,7 @@ export namespace Slide {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiParagraph/Methods/InsertParagraph/
      */
-    InsertParagraph(paragraph: string | ApiParagraph, sPosition?: string, beRNewPara?: boolean): ApiParagraph | null;
+    InsertParagraph(paragraph: string | ApiParagraph, sPosition?: string): ApiParagraph | null;
 
     /**
      * Returns true if the paragraph has no content elements (only the paragraph end mark).
@@ -21170,8 +21507,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Check whether the current paragraph has no content elements.
-     *
      * // Verify that a newly created paragraph reports as empty.
      *
      * // Confirm the empty state changes once text is added.
@@ -21466,9 +21801,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I apply a bullet style to a paragraph in a presentation?
+     * // How do I create a bulleted list in a presentation?
      *
-     * // Format a paragraph to display with a custom bullet character in a presentation.
+     * // Format a paragraph with a bullet character in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -21483,9 +21818,8 @@ export namespace Slide {
      *
      * const docContent = shape.GetDocContent();
      * const paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
      * const bullet = Api.CreateBullet("-");
-     * paraPr.SetBullet(bullet);
+     * paragraph.SetBullet(bullet);
      * paragraph.AddText(" This is an example of the bulleted paragraph.");
      * slide.AddObject(shape);
      * ```
@@ -21676,9 +22010,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I set the first line indentation for a paragraph in a presentation?
+     * // How do I indent the first line of a paragraph in a presentation?
      *
-     * // Apply a specific indentation distance to just the first line of text in a presentation.
+     * // Apply a specific indentation distance to the first line of text in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -21692,14 +22026,18 @@ export namespace Slide {
      * shape.SetPosition(608400, 1267200);
      *
      * const docContent = shape.GetDocContent();
-     * const paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndFirstLine(1440);
-     * paragraph.AddText("This is the first paragraph with the indent of 1 inch set to the first line. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("This is a paragraph with the indent of 1 inch set to the first line. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetIndFirstLine(1440);
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("This is a paragraph without any indent set to the first line. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * docContent.Push(paragraph);
      * slide.AddObject(shape);
      * ```
      *
@@ -21714,9 +22052,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I indent text from the left side in a presentation?
+     * // How do I indent the left side of a paragraph in a presentation?
      *
-     * // Adjust the left indentation of a paragraph using paragraph settings in a presentation.
+     * // Apply a specific left margin distance to paragraph text in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -21730,13 +22068,17 @@ export namespace Slide {
      * shape.SetPosition(608400, 1267200);
      *
      * const docContent = shape.GetDocContent();
-     * const paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndLeft(2880);
-     * paragraph.AddText("This is the first paragraph with the indent of 2 inches set to it. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("This is a paragraph with the indent of 2 inches set to it. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.SetIndLeft(2880);
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("This is a paragraph without any indent set to it. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * docContent.Push(paragraph);
      * slide.AddObject(shape);
      * ```
      *
@@ -21752,9 +22094,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I indent text from the right side in a presentation?
+     * // How do I indent the right side of a paragraph in a presentation?
      *
-     * // Adjust the right indentation of a paragraph using paragraph settings in a presentation.
+     * // Apply a specific right margin distance to paragraph text in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -21768,13 +22110,18 @@ export namespace Slide {
      * shape.SetPosition(608400, 1267200);
      *
      * const docContent = shape.GetDocContent();
-     * const paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndRight(2880);
-     * paragraph.AddText("This is the first paragraph with the right offset of 2 inches set to it. ");
-     * paragraph.AddText("This offset is set by the paragraph style. No paragraph inline style is applied. ");
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("This is a paragraph with the right offset of 2 inches set to it. ");
+     * paragraph.AddText("We also aligned the text in it by the right side. ");
+     * paragraph.AddText("This sentence is used to add lines for demonstrative purposes.");
+     * paragraph.SetJc("right");
+     * paragraph.SetIndRight(2880);
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("This is a paragraph without any offset set to it. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * docContent.Push(paragraph);
      * slide.AddObject(shape);
      * ```
      *
@@ -21820,9 +22167,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I change the alignment of text in a presentation?
+     * // How do I change text alignment in a paragraph in a presentation?
      *
-     * // Apply text alignment to a paragraph using paragraph properties in a presentation.
+     * // Apply left, center, or right alignment to paragraph content in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -21836,13 +22183,25 @@ export namespace Slide {
      * shape.SetPosition(608400, 1267200);
      *
      * const docContent = shape.GetDocContent();
-     * const paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetJc("center");
+     * let paragraph = docContent.GetElement(0);
      * paragraph.AddText("This is a paragraph with the text in it aligned by the center. ");
-     * paragraph.AddText("The justification is specified in the paragraph style. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetJc("center");
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("This is a paragraph with the text in it aligned by the right side. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetJc("right");
+     * docContent.Push(paragraph);
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("This is a paragraph with the text in it aligned by the left side. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetJc("left");
+     * docContent.Push(paragraph);
      * slide.AddObject(shape);
      * ```
      *
@@ -21862,8 +22221,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the spell-check language for a paragraph in a presentation.
-     *
      * // How do I tell the editor which language to use when checking a slide paragraph in a presentation?
      *
      * // Set the language of the paragraph and print it in a presentation.
@@ -21901,15 +22258,15 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I set the outline hierarchy level of a paragraph in a presentation?
+     * // How do I assign an outline level to a paragraph in a presentation?
      *
-     * // Configure the outline depth of a paragraph using paragraph properties in a presentation.
+     * // Configure paragraph hierarchy using outline levels in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const rgb = Api.CreateRGBColor(50, 100, 150);
+     * const rgb = Api.RGB(50, 100, 150);
      * const fill = Api.CreateSolidFill(rgb);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 200 * 36000, 50 * 36000, fill, stroke);
@@ -21920,9 +22277,8 @@ export namespace Slide {
      *
      * const content = shape.GetDocContent();
      * const paragraph = content.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetOutlineLvl(outlineLvlIndex);
-     * paragraph.AddText("This is a paragraph with outline level parameter set to " + (outlineLvlIndex + 1));
+     * paragraph.SetOutlineLvl(outlineLvlIndex);
+     * paragraph.AddText("This is a paragraph with outline level (index) set to " + paragraph.GetOutlineLvl());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiParaPr/Methods/SetOutlineLvl/
@@ -22010,9 +22366,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I set the distance between paragraphs in a presentation?
+     * // How do I increase the gap between paragraphs in a presentation?
      *
-     * // Configure the gap after a paragraph using paragraph settings in a presentation.
+     * // Control the bottom margin of a paragraph by setting space after in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -22026,16 +22382,15 @@ export namespace Slide {
      * shape.SetPosition(608400, 1267200);
      *
      * const docContent = shape.GetDocContent();
-     * const paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingAfter(1440);
+     * let paragraph = docContent.GetElement(0);
      * paragraph.AddText("This is an example of setting a space after a paragraph. ");
      * paragraph.AddText("The second paragraph will have an offset of one inch from the top. ");
      * paragraph.AddText("This is due to the fact that the first paragraph has this offset enabled.");
+     * paragraph.SetSpacingAfter(1440);
      *
-     * const secondParagraph = Api.CreateParagraph();
-     * secondParagraph.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
-     * docContent.Push(secondParagraph);
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
+     * docContent.Push(paragraph);
      * slide.AddObject(shape);
      * ```
      *
@@ -22057,9 +22412,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I set the distance before a paragraph begins in a presentation?
+     * // How do I increase the gap between paragraphs in a presentation?
      *
-     * // Configure the gap before a paragraph using paragraph settings in a presentation.
+     * // Control the top margin of a paragraph by setting space before in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -22073,17 +22428,15 @@ export namespace Slide {
      * shape.SetPosition(608400, 1267200);
      *
      * const docContent = shape.GetDocContent();
-     * const paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
+     * let paragraph = docContent.GetElement(0);
      * paragraph.AddText("This is an example of setting a space before a paragraph. ");
      * paragraph.AddText("The second paragraph will have an offset of one inch from the top. ");
      * paragraph.AddText("This is due to the fact that the second paragraph has this offset enabled.");
      *
-     * const secondParagraph = Api.CreateParagraph();
-     * const secondParaPr = secondParagraph.GetParaPr();
-     * secondParaPr.SetSpacingBefore(1440);
-     * secondParagraph.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
-     * docContent.Push(secondParagraph);
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
+     * paragraph.SetSpacingBefore(1440);
+     * docContent.Push(paragraph);
      * slide.AddObject(shape);
      * ```
      *
@@ -22105,9 +22458,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I change the line height in a presentation?
+     * // How do I adjust the spacing between lines of text in a presentation?
      *
-     * // Set the vertical distance between text lines using paragraph properties in a presentation.
+     * // Apply different line spacing values to paragraphs in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -22121,14 +22474,20 @@ export namespace Slide {
      * shape.SetPosition(608400, 1267200);
      *
      * const docContent = shape.GetDocContent();
-     * const paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingLine(3 * 240, "auto");
-     * paragraph.AddText("Paragraph 1. Spacing: 3 times of a common paragraph line spacing.");
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.SetSpacingLine(2 * 240, "auto");
+     * paragraph.AddText("Paragraph 1. Spacing: 2 times of a common paragraph line spacing.");
      * paragraph.AddLineBreak();
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.SetSpacingLine(200, "exact");
+     * paragraph.AddText("Paragraph 2. Spacing: exact 10 points.");
+     * paragraph.AddLineBreak();
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * docContent.Push(paragraph);
      * slide.AddObject(shape);
      * ```
      *
@@ -22182,9 +22541,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I add tabs to control text spacing in a presentation?
+     * // How do I position text at specific tab locations in a presentation?
      *
-     * // Configure tab stops for text alignment using paragraph settings in a presentation.
+     * // Configure tab stops at different positions within a paragraph in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -22199,8 +22558,7 @@ export namespace Slide {
      *
      * const docContent = shape.GetDocContent();
      * const paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetTabs([1440, 4320, 7200], ["left", "center", "right"]);
+     * paragraph.SetTabs([1440, 4320, 7200], ["left", "center", "right"]);
      * paragraph.AddTabStop();
      * paragraph.AddText("Custom tab - 1 inch left");
      * paragraph.AddLineBreak();
@@ -22208,6 +22566,7 @@ export namespace Slide {
      * paragraph.AddTabStop();
      * paragraph.AddText("Custom tab - 3 inches center");
      * paragraph.AddLineBreak();
+     * paragraph.AddTabStop();
      * paragraph.AddTabStop();
      * paragraph.AddTabStop();
      * paragraph.AddText("Custom tab - 5 inches right");
@@ -23500,7 +23859,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * let rgb = Api.CreateRGBColor(50, 100, 150);
+     * let rgb = Api.RGB(50, 100, 150);
      * let fill = Api.CreateSolidFill(rgb);
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let shape = Api.CreateShape('rect', 300 * 36000, 100 * 36000, fill, stroke);
@@ -23511,7 +23870,7 @@ export namespace Slide {
      * placeholder.SetIndex(42);
      * slide.AddObject(shape);
      *
-     * rgb = Api.CreateRGBColor(50, 100, 150);
+     * rgb = Api.RGB(50, 100, 150);
      * fill = Api.CreateSolidFill(rgb);
      * stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * shape = Api.CreateShape('rect', 300 * 36000, 10 * 36000, fill, stroke);
@@ -23578,7 +23937,7 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * let rgb = Api.CreateRGBColor(50, 100, 150);
+     * let rgb = Api.RGB(50, 100, 150);
      * let fill = Api.CreateSolidFill(rgb);
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let shape = Api.CreateShape('rect', 300 * 36000, 100 * 36000, fill, stroke);
@@ -23589,7 +23948,7 @@ export namespace Slide {
      * placeholder.SetIndex(42);
      * slide.AddObject(shape);
      *
-     * rgb = Api.CreateRGBColor(50, 100, 150);
+     * rgb = Api.RGB(50, 100, 150);
      * fill = Api.CreateSolidFill(rgb);
      * stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * shape = Api.CreateShape('rect', 300 * 36000, 10 * 36000, fill, stroke);
@@ -23775,9 +24134,9 @@ export namespace Slide {
      *
      * const master = presentation.GetMaster(0);
      * const colorScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61), Api.CreateRGBColor(51, 51, 51), Api.CreateRGBColor(230, 179, 117), Api.CreateRGBColor(235, 235, 235),
-     * 	Api.CreateRGBColor(163, 21, 21), Api.CreateRGBColor(128, 43, 43), Api.CreateRGBColor(0, 0, 0), Api.CreateRGBColor(128, 128, 128),
-     * 	Api.CreateRGBColor(176, 196, 222), Api.CreateRGBColor(65, 105, 225), Api.CreateRGBColor(255, 255, 255), Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61), Api.RGB(51, 51, 51), Api.RGB(230, 179, 117), Api.RGB(235, 235, 235),
+     * 	Api.RGB(163, 21, 21), Api.RGB(128, 43, 43), Api.RGB(0, 0, 0), Api.RGB(128, 128, 128),
+     * 	Api.RGB(176, 196, 222), Api.RGB(65, 105, 225), Api.RGB(255, 255, 255), Api.RGB(255, 213, 191)
      * ], "New color scheme");
      * const gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
      * const gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
@@ -23840,8 +24199,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Insert text at the current cursor position within a shape text range.
-     *
      * // The cursor must be positioned first using MoveCursorToPos before calling EnterText.
      *
      * // Create a shape, place the cursor mid-text, and insert a word at that position.
@@ -23869,8 +24226,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Select a shape and retrieve it as the active shape to apply a fill change.
-     *
      * // GetActiveShape returns the shape currently selected or being edited in the presentation.
      *
      * // Add two shapes to the slide, select the first, and recolor it using the returned active shape.
@@ -23907,8 +24262,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Select a table and retrieve it as the active table to apply a background color.
-     *
      * // The active table is the one currently selected or being edited in the presentation.
      *
      * // Add two tables to the slide, select the first, and color it using the returned active table.
@@ -23941,9 +24294,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I access every chart across the entire presentation in a presentation?
+     * // Access every chart placed on the presentation slides.
      *
-     * // Retrieve and count charts to display their total in a presentation.
+     * // Retrieve charts from slides and count them in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -23967,7 +24320,7 @@ export namespace Slide {
      * const docContent = label.GetDocContent();
      * const paragraph = docContent.GetElement(0);
      * const chartsCount = presentation.GetAllCharts().length;
-     * paragraph.AddText('Charts: ' + chartsCount);
+     * paragraph.AddText('Charts in presentation excluding slide layouts and master slides: ' + chartsCount);
      * label.SetPosition(36000, 170 * 36000);
      * slide.AddObject(label);
      * ```
@@ -24018,16 +24371,13 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I find every drawing element across the entire presentation in a presentation?
+     * // Access every drawing element across the presentation.
      *
-     * // Count and display all drawings from slides and masters in a presentation.
+     * // Retrieve drawings from slides and count them in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
-     * const slideMaster = presentation.GetMaster(0);
      * slide.RemoveAllObjects();
-     * slideMaster.RemoveLayout(0, slideMaster.GetAllLayouts().length);
-     * slideMaster.RemoveObject(0, slideMaster.GetAllDrawings().length);
      *
      * const image = Api.CreateImage('https://static.onlyoffice.com/assets/docs/samples/img/presentation_sky.png', 174 * 36000, 38 * 36000);
      * image.SetPosition(0, 0);
@@ -24056,23 +24406,16 @@ export namespace Slide {
      * slide.AddObject(chart);
      * slide.AddObject(oleObject);
      *
-     * const masterImage = image.Copy();
-     * masterImage.SetPosition(0, 48 * 36000);
-     * slideMaster.AddObject(masterImage);
-     *
-     * const masterShape = shape.Copy();
-     * masterShape.SetPosition(184 * 36000, 48 * 36000);
-     * slideMaster.AddObject(masterShape);
-     *
+     * const drawings = presentation.GetAllDrawings();
      * const labelFill = Api.CreateSolidFill(Api.RGB(255, 230, 150));
      * const labelStroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const label = Api.CreateShape('rect', 60 * 36000, 20 * 36000, labelFill, labelStroke);
-     * const drawings = presentation.GetAllDrawings();
-     * const docContent = label.GetDocContent();
-     * const paragraph = docContent.GetElement(0);
-     * paragraph.AddText('Drawings: ' + drawings.length);
      * label.SetPosition(0, 144 * 36000);
      * slide.AddObject(label);
+     *
+     * const docContent = label.GetDocContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText('Drawings in presentation excluding slide layouts and master slides: ' + drawings.length);
      * label.Select();
      * ```
      *
@@ -24088,9 +24431,9 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I access every picture I inserted in a presentation?
+     * // Access every picture inserted on the presentation slides.
      *
-     * // Count images and display the total in a presentation.
+     * // Retrieve images from slides and count them in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
@@ -24106,14 +24449,14 @@ export namespace Slide {
      *
      * const fill = Api.CreateSolidFill(Api.RGB(255, 153, 204));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const shape = Api.CreateShape('heart', 38 * 36000, 38 * 36000, fill, stroke);
+     * const shape = Api.CreateShape('heart', 80 * 36000, 80 * 36000, fill, stroke);
      * shape.SetPosition(184 * 36000, 0 * 36000);
      * slide.AddObject(shape);
      *
      * const docContent = shape.GetDocContent();
      * const paragraph = docContent.GetElement(0);
      * const imagesCount = presentation.GetAllImages().length;
-     * paragraph.AddText('' + imagesCount);
+     * paragraph.AddText('Images in presentation excluding slide layouts and master slides: ' + imagesCount);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiPresentation/Methods/GetAllImages/
@@ -24128,15 +24471,13 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I find every linked video, spreadsheet, or external file in a presentation?
+     * // Access every linked video, spreadsheet, or external file in the presentation.
      *
-     * // Retrieve OLE objects from slides and masters and count them in a presentation.
+     * // Retrieve OLE objects from slides and count them in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
-     * const slideMaster = presentation.GetMaster(0);
-     * slideMaster.RemoveObject(0, slideMaster.GetAllDrawings().length);
      *
      * const oleObject1 = Api.CreateOleObject(
      * 	'https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png',
@@ -24147,7 +24488,7 @@ export namespace Slide {
      * slide.AddObject(oleObject1);
      * const oleObject2 = oleObject1.Copy();
      * oleObject2.SetPosition(0, 48 * 36000);
-     * slideMaster.AddObject(oleObject2);
+     * slide.AddObject(oleObject2);
      *
      * const labelFill = Api.CreateSolidFill(Api.RGB(255, 230, 150));
      * const labelStroke = Api.CreateStroke(0, Api.CreateNoFill());
@@ -24158,7 +24499,7 @@ export namespace Slide {
      * const oleObjects = presentation.GetAllOleObjects();
      * const docContent = label.GetDocContent();
      * const paragraph = docContent.GetElement(0);
-     * paragraph.AddText('OLE Objects: ' + oleObjects.length);
+     * paragraph.AddText('OLE Objects in presentation excluding slide layouts and master slides: ' + oleObjects.length);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiPresentation/Methods/GetAllOleObjects/
@@ -24173,19 +24514,13 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I find every rectangle, circle, heart, or custom shape in a presentation?
+     * // Access every rectangle, circle, heart, or custom shape in the presentation.
      *
-     * // Count and display shapes after removing master slides in a presentation.
+     * // Retrieve shapes from slides and count them in a presentation.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
-     *
-     * const slideMasters = presentation.GetAllSlideMasters();
-     * for (let i = 0; i < slideMasters.length; i++) {
-     * 	const slideMaster = slideMasters[i];
-     * 	slideMaster.Delete();
-     * }
      *
      * const shapeTypes = ['heart', 'rect', 'ellipse'];
      * for (let i = 0; i < shapeTypes.length; i++) {
@@ -24195,7 +24530,7 @@ export namespace Slide {
      * 	shape.SetPosition(i * 48 * 36000, 0);
      * 	slide.AddObject(shape);
      * }
-     *
+     * const shapesCount = presentation.GetAllShapes().length;
      * const labelFill = Api.CreateSolidFill(Api.RGB(255, 230, 150));
      * const labelStroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const label = Api.CreateShape('rect', 60 * 36000, 20 * 36000, labelFill, labelStroke);
@@ -24204,8 +24539,7 @@ export namespace Slide {
      *
      * const docContent = label.GetDocContent();
      * const paragraph = docContent.GetElement(0);
-     * const shapesCount = presentation.GetAllShapes().length;
-     * paragraph.AddText('Shapes: ' + shapesCount);
+     * paragraph.AddText('Shapes in presentation excluding slide layouts and master slides: ' + shapesCount);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiPresentation/Methods/GetAllShapes/
@@ -24234,15 +24568,15 @@ export namespace Slide {
      * 	presentation.AddMaster(i + 1, master);
      * }
      *
-     * const mastersCount = presentation.GetMastersCount();
+     * const masters = presentation.GetAllSlideMasters();
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(50, 100, 150));
+     * const fill = Api.CreateSolidFill(Api.RGB(50, 100, 150));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 300 * 36000, 100 * 36000, fill, stroke);
      * firstSlide.AddObject(shape);
      *
-     * const paragraph =  shape.GetContent().GetElement(0);
-     * paragraph.AddText('Total slide masters count: ' + mastersCount);
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText('Total slide masters count: ' + masters.length);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiPresentation/Methods/GetAllSlideMasters/
@@ -24270,7 +24604,7 @@ export namespace Slide {
      *
      * const slides = presentation.GetAllSlides();
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(50, 100, 150));
+     * const fill = Api.CreateSolidFill(Api.RGB(50, 100, 150));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 300 * 36000, 100 * 36000, fill, stroke);
      * firstSlide.AddObject(shape);
@@ -24292,7 +24626,7 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I access every table on slides, layouts, and masters in a presentation?
+     * // Access every table on the slides, layouts, and masters.
      *
      * // Count tables from all locations and display the results in a presentation.
      *
@@ -24361,6 +24695,42 @@ export namespace Slide {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiPresentation/Methods/GetClassType/
      */
     GetClassType(): "presentation";
+
+    /**
+     * Returns a comment from the current presentation by its ID.
+     *
+     * @param id - The comment ID.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Fetch a specific comment by its unique ID in a presentation.
+     *
+     * // How do I look up a comment using its ID in a presentation?
+     *
+     * // Store the ID of a slide comment and use it to read the author and text of the comment.
+     *
+     * const presentation = Api.GetPresentation();
+     * const slide = presentation.GetSlideByIndex(0);
+     * slide.RemoveAllObjects();
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 300 * 36000, 130 * 36000, fill, stroke);
+     * shape.SetPosition(15 * 36000, 35 * 36000);
+     * slide.AddObject(shape);
+     *
+     * slide.AddComment(15 * 36000, 35 * 36000, "Check the numbers", "John Smith");
+     * const commentId = presentation.GetAllComments()[0].GetId();
+     * const comment = presentation.GetCommentById(commentId);
+     *
+     * const paragraph = shape.GetDocContent().GetElement(0);
+     * paragraph.AddText("Comment by " + comment.GetAuthorName() + ": " + comment.GetText());
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiPresentation/Methods/GetCommentById/
+     */
+    GetCommentById(id: string): ApiComment | null;
 
     /**
      * Returns the core properties interface for the current presentation.
@@ -24479,8 +24849,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Read the sentence at the cursor in a presentation.
-     *
      * // How do I get the full sentence the cursor is placed within in a presentation?
      *
      * // Place the cursor inside the second sentence of a shape and show the sentence in a second paragraph of the shape in a presentation.
@@ -24573,8 +24941,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Read the word at the cursor, including the part before or after the cursor, in a presentation.
-     *
      * // How do I get the word the cursor is currently placed on in a presentation?
      *
      * // Place the cursor inside a word of a shape and show the whole word and its parts in a second paragraph of the shape in a presentation.
@@ -24913,8 +25279,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the current selection from the presentation object.
-     *
      * // Add two shapes to the slide and select the second one.
      *
      * // The selected shape is filled with orange and labeled.
@@ -25061,8 +25425,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get a named table style, rename it, and apply it to a table.
-     *
      * // A built-in table style can be retrieved by name and then customized.
      *
      * // Fetch "Dark Style 1 - Accent 2", rename it, and apply it to a 3×3 table.
@@ -25092,8 +25454,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Count the text runs of a presentation with a presentation visitor.
-     *
      * // How do I walk through every drawing and text run in a presentation, including grouped shapes?
      *
      * // Create two shapes on the first slide and count their runs with a visitor.
@@ -25189,8 +25549,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Insert a paragraph break at the current cursor position within a shape.
-     *
      * // Splits the text at the cursor into two separate paragraphs.
      *
      * // Create a shape, position the cursor after the first word, and insert a paragraph break.
@@ -25222,8 +25580,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Move the text cursor down one line within a multi-line shape text range.
-     *
      * // Advances the cursor from the current line to the corresponding position on the next line.
      *
      * // Set up a two-line shape, position the cursor on the first line, then move it down.
@@ -25258,8 +25614,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Move the text cursor one position to the left within a shape text range.
-     *
      * // Cursor movement methods allow precise text navigation in interactive or plugin mode.
      *
      * // Position the cursor at the end, move it left, then insert text at the earlier location.
@@ -25294,8 +25648,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Move the text cursor one position to the right within a shape text range.
-     *
      * // Cursor movement methods allow precise text navigation in interactive or plugin mode.
      *
      * // Position the cursor mid-word, move it right, then insert text at the new location.
@@ -25326,8 +25678,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Move the text cursor up one line within a multi-line shape text range.
-     *
      * // Advances the cursor from the current line to the corresponding position on the previous line.
      *
      * // Set up a two-line shape, position the cursor on the last line, then move it up.
@@ -25357,8 +25707,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Move the cursor to the next cell of a table on a slide.
-     *
      * // Navigate between adjacent table cells without selecting a cell directly.
      *
      * // Add text to the next cell after moving the cursor to it on a slide.
@@ -25387,8 +25735,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Move the cursor to the previous cell of a table on a slide.
-     *
      * // Navigate between adjacent table cells without selecting a cell directly.
      *
      * // Add text to the previous cell after moving the cursor back to it on a slide.
@@ -25532,8 +25878,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Replace the sentence at the cursor with new text in a presentation.
-     *
      * // How do I substitute a whole sentence based on the cursor position in a presentation?
      *
      * // Place the cursor inside the second sentence of a shape and replace the sentence with a new one in a presentation.
@@ -25568,8 +25912,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Replace the word at the cursor with another word in a presentation.
-     *
      * // How do I overwrite a single word based on where the cursor is placed in a presentation?
      *
      * // Place the cursor inside a word of a shape and swap the word without retyping the rest of the text in a presentation.
@@ -25608,8 +25950,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Find text in a presentation by a string and by a regular expression, then bold the matches.
-     *
      * // Combine a presentation-wide keyword lookup with a RegExp that matches every numbered label.
      *
      * // Add a shape with repeated text, bold the last keyword match, then bold each label found by the /№\d+/g expression.
@@ -25649,8 +25989,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Replace a word across a presentation while keeping an untouched copy of the source shape for comparison.
-     *
      * // The copy is duplicated before the replacement and added to the slide afterwards, so it keeps the original text.
      *
      * // Add a shape, copy it aside, replace "first" with "final", then place the untouched copy above the replaced result.
@@ -25684,8 +26022,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Select the sentence at the cursor in a presentation.
-     *
      * // How do I select a whole sentence from the cursor position in a presentation?
      *
      * // Place the cursor inside the second sentence of a shape, select the sentence and make it bold in a presentation.
@@ -25719,8 +26055,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Select the word at the cursor in a presentation.
-     *
      * // How do I select a whole word from the cursor position in a presentation?
      *
      * // Place the cursor inside a word of a shape, select the word and make it bold in a presentation.
@@ -26707,8 +27041,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Find the first slide that mentions a word and stop the presentation visitor there.
-     *
      * // How do I stop walking a presentation as soon as the first match is found?
      *
      * // Add text to two slides, then stop at the first paragraph containing the search word.
@@ -27128,8 +27460,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Replace a word everywhere in a presentation, including notes and masters, keeping the formatting.
-     *
      * // How do I replace text on slides, speaker notes, layouts and masters without losing run formatting?
      *
      * // Traverse with all options enabled and rewrite each run that contains the word being replaced.
@@ -28444,8 +28774,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Colour a part of a text run of a shape on a slide through a text range.
-     *
      * // Positions are counted from the beginning of the run, so the rest of the paragraph is untouched.
      *
      * // Take the range of the first word of the run and paint it red.
@@ -28936,28 +29264,29 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Can I add a stroke or border to text in a presentation?
+     * // Add a decorative border or stroke around text characters.
      *
-     * // Apply a stroke outline effect to the text characters in a presentation.
+     * // Create a text run and set its outline using a stroke object.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
      * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 300 * 36000, 130 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
      *
      * const docContent = shape.GetDocContent();
      * const paragraph = docContent.GetElement(0);
-     * const run = Api.CreateRun();
-     * const textPr = run.GetTextPr();
-     * textPr.SetFontSize(50);
-     * stroke = Api.CreateStroke(0.2 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
-     * textPr.SetOutLine(stroke);
-     * paragraph.SetJc("left");
-     * run.AddText("This is a text run with the black text outline set using the text properties.");
+     * let run = Api.CreateRun();
+     * run.AddText("This is just a sample text. ");
+     * paragraph.AddElement(run);
+     *
+     * run = Api.CreateRun();
+     * const runStroke = Api.CreateStroke(0.2 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
+     * run.SetOutLine(runStroke);
+     * run.AddText("This is a text run with the black text outline.");
      * paragraph.AddElement(run);
      * slide.AddObject(shape);
      * ```
@@ -29095,8 +29424,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Replace the whole text of a run in one call in a presentation.
-     *
      * // How do I replace the text of a run without losing its formatting in a presentation?
      *
      * // Swap the wording of a run on a slide while its formatting stays in place in a presentation.
@@ -29394,8 +29721,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the selected text of a shape as a text range in a presentation.
-     *
      * // How do I work with exactly the text the user has selected in a presentation?
      *
      * // Select a word of a shape, make the selected text bold and show it in a second paragraph of the shape in a presentation.
@@ -29521,8 +29846,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the class type of a shadow object in a presentation.
-     *
      * // Confirm that an object created by Api.CreateShadow reports itself as a shadow.
      *
      * // Create a shadow, apply it to a shape, and print the shadow class type inside the shape.
@@ -29552,8 +29875,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Read the settings of a shadow applied to a drawing in a presentation.
-     *
      * // Retrieve the shadow object and inspect its transparency, offset and size.
      *
      * // Set a shadow, read its settings with GetSettings, and print the values inside the shape.
@@ -29617,7 +29938,8 @@ export namespace Slide {
      * Changes the font size of the shape text so that the text fits the shape height.
      * The text is reduced if it does not fit the shape. If canEnlarge is true, the text is also enlarged
      * to fill the free space of the shape.
-     * All the text sizes are changed in the same proportion, the line spacing is not changed.
+     * All the font sizes, the character spacing and the paragraph spacing are changed in the same
+     * proportion.
      * The text is never enlarged if it is not wrapped or the shape is resized to fit the text.
      *
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
@@ -29625,6 +29947,37 @@ export namespace Slide {
      * @default canEnlarge = false
      * @returns Returns true if the text fits the shape.
      * @since 10.0.3
+     *
+     * @example
+     * ```js
+     * // Fit the text of shapes on a slide by changing its font size.
+     *
+     * // Reduce a long text that overflows a small shape and enlarge a short text in the same shape.
+     *
+     * // The long text fits the first shape and the short text fills the second shape.
+     *
+     * const presentation = Api.GetPresentation();
+     * const slide = presentation.GetSlideByIndex(0);
+     * slide.RemoveAllObjects();
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(61, 74, 107));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     *
+     * const longShape = Api.CreateShape("rect", Api.MillimetersToEmus(100), Api.MillimetersToEmus(50), fill, stroke);
+     * longShape.SetPosition(Api.MillimetersToEmus(20), Api.MillimetersToEmus(40));
+     * slide.AddObject(longShape);
+     * const longRun = longShape.GetDocContent().GetElement(0).AddText("The quarterly report shows steady growth in every region, with new customers in the north and a strong return rate in the south.");
+     * longRun.SetFontSize(72);
+     *
+     * const shortShape = Api.CreateShape("rect", Api.MillimetersToEmus(100), Api.MillimetersToEmus(50), fill, stroke);
+     * shortShape.SetPosition(Api.MillimetersToEmus(140), Api.MillimetersToEmus(40));
+     * slide.AddObject(shortShape);
+     * const shortRun = shortShape.GetDocContent().GetElement(0).AddText("Quarterly report");
+     * shortRun.SetFontSize(24);
+     *
+     * longShape.FitText();
+     * shortShape.FitText(true);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiShape/Methods/FitText/
      */
@@ -29694,6 +30047,20 @@ export namespace Slide {
     GetContent(): ApiDocumentContent | null;
 
     /**
+     * Measures whether the content of the current drawing fits: the shape text fits its text area and the
+     * drawing is within the slide.
+     * The drawing is not changed: the text is measured with the font scale saved in the shape, and autofit
+     * is not applied.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @returns The measures, or null if the drawing is not added to a slide.
+     * @since 10.0.5
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetContentFit/
+     */
+    GetContentFit(): ContentFit | null;
+
+    /**
      * Deprecated in 6.2.
      * Returns the shape inner contents where a paragraph or text runs can be inserted.
      *
@@ -29738,8 +30105,8 @@ export namespace Slide {
      *
      * let presentation = Api.GetPresentation();
      * let slide = presentation.GetSlideByIndex(0);
-     * let gs1 = Api.CreateGradientStop(Api.CreateRGBColor(255, 213, 191), 0);
-     * let gs2 = Api.CreateGradientStop(Api.CreateRGBColor(255, 111, 61), 100000);
+     * let gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
+     * let gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
      * let fill = Api.CreateLinearGradientFill([gs1, gs2], 5400000);
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
@@ -29866,8 +30233,8 @@ export namespace Slide {
      *
      * let presentation = Api.GetPresentation();
      * let slide = presentation.GetSlideByIndex(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
-     * let stroke = Api.CreateStroke(2.5 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(200, 100, 0)));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(2.5 * 12700, Api.CreateSolidFill(Api.RGB(200, 100, 0)));
      * let shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
      * shape.SetPosition(2000000, 1000000);
      * slide.AddObject(shape);
@@ -30135,8 +30502,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Read the text autofit type currently applied to a shape.
-     *
      * // Apply an autofit type with SetTextFit, then retrieve it back.
      *
      * // The retrieved value is added to the shape as text and equals "autoFit".
@@ -30171,8 +30536,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Read the vertical text alignment of a shape in a presentation.
-     *
      * // Useful for verifying vertical text placement before adjusting shape layout in a presentation.
      *
      * // Retrieve the current vertical alignment of a shape's inner content in a presentation.
@@ -30208,6 +30571,41 @@ export namespace Slide {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I get the text of grouped shapes in a presentation without ungrouping them?
+     *
+     * // Group two shapes with text and collect the text of the group's children.
+     *
+     * const presentation = Api.GetPresentation();
+     * const slide = presentation.GetSlideByIndex(0);
+     * slide.RemoveAllObjects();
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const first = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * first.SetPosition(608400, 1267200);
+     * first.GetDocContent().GetElement(0).AddText("Left");
+     * const second = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * second.SetPosition(6000000, 1267200);
+     * second.GetDocContent().GetElement(0).AddText("Right");
+     * const group = Api.CreateGroup([first, second]);
+     * slide.AddObject(group);
+     *
+     * const found = [];
+     * const visitor = group.GetVisitor();
+     * visitor.Text = function (text) {
+     * 	found.push(text);
+     * 	return false;
+     * };
+     * visitor.Traverse();
+     *
+     * const result = Api.CreateShape("rect", 300 * 36000, 60 * 36000, fill, stroke);
+     * result.SetPosition(608400, 3600000);
+     * result.GetDocContent().GetElement(0).AddText("Grouped text: " + found.join(", "));
+     * slide.AddObject(result);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetVisitor/
      */
     GetVisitor(): ApiPresentationVisitor;
@@ -30225,8 +30623,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Recalculate the text autofit of shapes after their text is changed.
-     *
      * // Set the autofit types to empty shapes and then add a long text to them.
      *
      * // After the script is executed, the first shape is resized to fit the text and the text of the second shape is shrunk to fit the shape.
@@ -30295,7 +30691,7 @@ export namespace Slide {
      * shapeCopy.SetPosition(0, Api.MillimetersToEmus(48));
      * slide.AddObject(shapeCopy);
      *
-     * const image = Api.CreateImage('https://api.onlyoffice.com/img/logo.svg', Api.MillimetersToEmus(200), Api.MillimetersToEmus(100));
+     * const image = Api.CreateImage('https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png', Api.MillimetersToEmus(200), Api.MillimetersToEmus(100));
      * shapeCopy.ReplacePlaceholder(image);
      * ```
      *
@@ -30324,7 +30720,7 @@ export namespace Slide {
      * let content = shape.GetDocContent();
      * let paragraph = content.GetElement(0);
      * paragraph.AddText("Original shape with no fill");
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 0, 0));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 0, 0));
      * shape.SetFill(fill);
      * paragraph.AddLineBreak();
      * paragraph.AddText("Fill changed to red");
@@ -30404,7 +30800,7 @@ export namespace Slide {
      * image.SetPosition(160 * 36000, 0);
      * slide.AddObject(image);
      *
-     * const urlHyperlink = Api.CreateHyperlink('https://onlyoffice.com', 'Link to OnlyOffice website');
+     * const urlHyperlink = Api.CreateHyperlink('https://www.onlyoffice.com', 'Link to ONLYOFFICE website');
      * const pageHyperlink = Api.CreateHyperlink('ppaction://hlinksldjumpslide1', 'Link to the second slide');
      * shape.SetHyperlink(urlHyperlink);
      * image.SetHyperlink(pageHyperlink);
@@ -30428,7 +30824,7 @@ export namespace Slide {
      *
      * let presentation = Api.GetPresentation();
      * let slide = presentation.GetSlideByIndex(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
      * shape.SetPosition(2000000, 1000000);
@@ -30436,7 +30832,7 @@ export namespace Slide {
      * let content = shape.GetDocContent();
      * let paragraph = content.GetElement(0);
      * paragraph.AddText("Original shape with no border");
-     * let newStroke = Api.CreateStroke(3 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(0, 0, 255)));
+     * let newStroke = Api.CreateStroke(3 * 12700, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
      * shape.SetLine(newStroke);
      * paragraph.AddLineBreak();
      * paragraph.AddText("Border changed to 3pt blue line");
@@ -30463,7 +30859,7 @@ export namespace Slide {
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("rect", 200 * 36000, 130 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -30623,8 +31019,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set different text fit types to shapes on a slide.
-     *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
@@ -30719,23 +31113,28 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Retrieve the class type of a shading object on a slide.
-     *
      * // Confirm the type name of a shading object before applying it on a slide.
      *
-     * // Shade a table cell and write the class type of the shading into it.
+     * // Shade the text of a shape and write the class type of the shading into it.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const table = Api.CreateTable(2, 2);
-     * const cell = table.GetRow(1).GetCell(0);
-     * const shd = Api.CreateShd('clear', Api.Color('#DDEBF7'));
-     * cell.SetShd(shd);
-     * cell.AddText('Class type = ' + shd.GetClassType());
+     * const fill = Api.CreateSolidFill(Api.Color('#F2F2F2'));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape('rect', 300 * 36000, 130 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
      *
-     * slide.AddObject(table);
+     * const shd = Api.CreateShd('clear', Api.Color('#DDEBF7'));
+     * const paragraph = shape.GetContent().GetElement(0);
+     * const run = Api.CreateRun();
+     * run.SetFontSize(30);
+     * run.SetFill(Api.CreateSolidFill(Api.Color('#000000')));
+     * run.SetShd(shd);
+     * run.AddText('Class type = ' + shd.GetClassType());
+     * paragraph.AddElement(run);
+     * slide.AddObject(shape);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiShd/Methods/GetClassType/
@@ -30749,23 +31148,28 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Retrieve the color of a shading object on a slide.
-     *
      * // Read back the color stored in a shading object on a slide.
      *
-     * // Shade a table cell and write the shading color into it.
+     * // Shade the text of a shape and write the shading color into it.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const table = Api.CreateTable(2, 2);
-     * const cell = table.GetRow(1).GetCell(0);
-     * const shd = Api.CreateShd('clear', Api.Color('#FCE4D6'));
-     * cell.SetShd(shd);
-     * cell.AddText('Shading color = ' + shd.GetColor().GetHex());
+     * const fill = Api.CreateSolidFill(Api.Color('#F2F2F2'));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape('rect', 300 * 36000, 130 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
      *
-     * slide.AddObject(table);
+     * const shd = Api.CreateShd('clear', Api.Color('#FCE4D6'));
+     * const paragraph = shape.GetContent().GetElement(0);
+     * const run = Api.CreateRun();
+     * run.SetFontSize(30);
+     * run.SetFill(Api.CreateSolidFill(Api.Color('#000000')));
+     * run.SetShd(shd);
+     * run.AddText('Shading color = ' + shd.GetColor().GetHex());
+     * paragraph.AddElement(run);
+     * slide.AddObject(shape);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiShd/Methods/GetColor/
@@ -30779,23 +31183,28 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Retrieve the type of a shading object on a slide.
-     *
      * // Check whether a shading fills the background before applying it on a slide.
      *
-     * // Shade a table cell and write the shading type into it.
+     * // Shade the text of a shape and write the shading type into it.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const table = Api.CreateTable(2, 2);
-     * const cell = table.GetRow(1).GetCell(0);
-     * const shd = Api.CreateShd('clear', Api.Color('#E2EFDA'));
-     * cell.SetShd(shd);
-     * cell.AddText('Shading type = ' + shd.GetType());
+     * const fill = Api.CreateSolidFill(Api.Color('#F2F2F2'));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape('rect', 300 * 36000, 130 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
      *
-     * slide.AddObject(table);
+     * const shd = Api.CreateShd('clear', Api.Color('#E2EFDA'));
+     * const paragraph = shape.GetContent().GetElement(0);
+     * const run = Api.CreateRun();
+     * run.SetFontSize(30);
+     * run.SetFill(Api.CreateSolidFill(Api.Color('#000000')));
+     * run.SetShd(shd);
+     * run.AddText('Shading type = ' + shd.GetType());
+     * paragraph.AddElement(run);
+     * slide.AddObject(shape);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiShd/Methods/GetType/
@@ -30922,15 +31331,15 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -30989,9 +31398,9 @@ export namespace Slide {
      * const master = presentation.GetMaster(0);
      *
      * const colorScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61), Api.CreateRGBColor(51, 51, 51), Api.CreateRGBColor(230, 179, 117), Api.CreateRGBColor(235, 235, 235),
-     * 	Api.CreateRGBColor(163, 21, 21), Api.CreateRGBColor(128, 43, 43), Api.CreateRGBColor(0, 0, 0), Api.CreateRGBColor(128, 128, 128),
-     * 	Api.CreateRGBColor(176, 196, 222), Api.CreateRGBColor(65, 105, 225), Api.CreateRGBColor(255, 255, 255), Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61), Api.RGB(51, 51, 51), Api.RGB(230, 179, 117), Api.RGB(235, 235, 235),
+     * 	Api.RGB(163, 21, 21), Api.RGB(128, 43, 43), Api.RGB(0, 0, 0), Api.RGB(128, 128, 128),
+     * 	Api.RGB(176, 196, 222), Api.RGB(65, 105, 225), Api.RGB(255, 255, 255), Api.RGB(255, 213, 191)
      * ], "New color scheme");
      *
      * const gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
@@ -31013,15 +31422,15 @@ export namespace Slide {
      * const theme = Api.CreateTheme("New theme", master, colorScheme, formatScheme, fontScheme);
      * slide.ApplyTheme(theme);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 20);
+     * chart.SetTitle("Financial Overview", 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      * slide.AddObject(chart);
@@ -31205,15 +31614,15 @@ export namespace Slide {
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -31231,6 +31640,47 @@ export namespace Slide {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiSlide/Methods/GetAllCharts/
      */
     GetAllCharts(): ApiChart[];
+
+    /**
+     * Returns all comments from the current slide.
+     *
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Get the comments of a single slide in a presentation.
+     *
+     * // How do I list only the comments that belong to one slide?
+     *
+     * // Add comments to two slides and list the comments of the second slide in a shape.
+     *
+     * const presentation = Api.GetPresentation();
+     * const firstSlide = presentation.GetSlideByIndex(0);
+     * firstSlide.AddComment(10 * 36000, 10 * 36000, "Comment on the first slide", "John Smith");
+     *
+     * const secondSlide = Api.CreateSlide();
+     * presentation.AddSlide(secondSlide);
+     * secondSlide.AddComment(10 * 36000, 10 * 36000, "Check the title", "John Smith");
+     * secondSlide.AddComment(20 * 36000, 10 * 36000, "Update the chart", "Mark Pottato");
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 300 * 36000, 130 * 36000, fill, stroke);
+     * shape.SetPosition(15 * 36000, 35 * 36000);
+     * secondSlide.AddObject(shape);
+     *
+     * const comments = secondSlide.GetAllComments();
+     * const paragraph = shape.GetDocContent().GetElement(0);
+     * paragraph.AddText("Comments on this slide: " + comments.length);
+     * for (let i = 0; i < comments.length; i++) {
+     * 	paragraph.AddLineBreak();
+     * 	paragraph.AddText(comments[i].GetAuthorName() + ": " + comments[i].GetText());
+     * }
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiSlide/Methods/GetAllComments/
+     */
+    GetAllComments(): ApiComment[];
 
     /**
      * Returns an array with all the drawing objects from the slide.
@@ -31418,8 +31868,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Return the background of the current presentation slide.
-     *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
      * slide.RemoveAllObjects();
@@ -31691,22 +32139,22 @@ export namespace Slide {
      *
      * const theme = slide.GetTheme();
      * const colorScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61), Api.CreateRGBColor(51, 51, 51), Api.CreateRGBColor(230, 179, 117),
-     * 	Api.CreateRGBColor(235, 235, 235), Api.CreateRGBColor(163, 21, 21), Api.CreateRGBColor(128, 43, 43),
-     * 	Api.CreateRGBColor(0, 0, 0), Api.CreateRGBColor(128, 128, 128), Api.CreateRGBColor(176, 196, 222),
-     * 	Api.CreateRGBColor(65, 105, 225), Api.CreateRGBColor(255, 255, 255), Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61), Api.RGB(51, 51, 51), Api.RGB(230, 179, 117),
+     * 	Api.RGB(235, 235, 235), Api.RGB(163, 21, 21), Api.RGB(128, 43, 43),
+     * 	Api.RGB(0, 0, 0), Api.RGB(128, 128, 128), Api.RGB(176, 196, 222),
+     * 	Api.RGB(65, 105, 225), Api.RGB(255, 255, 255), Api.RGB(255, 213, 191)
      * ], "New color scheme");
      * theme.SetColorScheme(colorScheme);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 20);
+     * chart.SetTitle("Financial Overview", 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      * slide.AddObject(chart);
@@ -31734,7 +32182,7 @@ export namespace Slide {
      * const shape = Api.CreateShape(
      * 	'rect',
      * 	200 * 36000, 100 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape.SetPosition(100 * 36000, 100 * 36000);
@@ -31747,7 +32195,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -31809,8 +32257,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Collect all text of a slide, including its speaker notes, with a slide visitor.
-     *
      * // How do I read every paragraph of a slide together with its notes in a presentation?
      *
      * // Add a shape and notes to the first slide, then gather their paragraphs into one string.
@@ -31894,10 +32340,10 @@ export namespace Slide {
      * const fill1 = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const fill2 = Api.CreateSolidFill(Api.RGB(111, 255, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const shape1 = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 60 * 36000, fill1, stroke);
-     * const shape2 = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 60 * 36000, fill2, stroke);
-     * shape1.SetPosition(608400, 1267200);
-     * shape2.SetPosition(608400, 1400000);
+     * const shape1 = Api.CreateShape("flowChartMagneticTape", 70 * 36000, 40 * 36000, fill1, stroke);
+     * const shape2 = Api.CreateShape("flowChartMagneticTape", 70 * 36000, 40 * 36000, fill2, stroke);
+     * shape1.SetPosition(20 * 36000, 30 * 36000);
+     * shape2.SetPosition(120 * 36000, 75 * 36000);
      * slide.AddObject(shape1);
      * slide.AddObject(shape2);
      * slide.GroupDrawings([shape1, shape2]);
@@ -32021,8 +32467,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Find every occurrence of a word on a single slide and make the last match bold.
-     *
      * // Search is scoped to this slide (including its notes) and returns each match as a text range.
      *
      * // Add a shape with repeated text, search the slide for a keyword, and embolden the final result.
@@ -32753,6 +33197,20 @@ export namespace Slide {
     GetClassType(): "smartArt";
 
     /**
+     * Measures whether the content of the current drawing fits: the shape text fits its text area and the
+     * drawing is within the slide.
+     * The drawing is not changed: the text is measured with the font scale saved in the shape, and autofit
+     * is not applied.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @returns The measures, or null if the drawing is not added to a slide.
+     * @since 10.0.5
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetContentFit/
+     */
+    GetContentFit(): ContentFit | null;
+
+    /**
      * Returns the hyperlink from the current drawing object (shape or image).
      *
      * @returns Returns the hyperlink object or null if no hyperlink is set.
@@ -33064,6 +33522,41 @@ export namespace Slide {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I get the text of grouped shapes in a presentation without ungrouping them?
+     *
+     * // Group two shapes with text and collect the text of the group's children.
+     *
+     * const presentation = Api.GetPresentation();
+     * const slide = presentation.GetSlideByIndex(0);
+     * slide.RemoveAllObjects();
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const first = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * first.SetPosition(608400, 1267200);
+     * first.GetDocContent().GetElement(0).AddText("Left");
+     * const second = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * second.SetPosition(6000000, 1267200);
+     * second.GetDocContent().GetElement(0).AddText("Right");
+     * const group = Api.CreateGroup([first, second]);
+     * slide.AddObject(group);
+     *
+     * const found = [];
+     * const visitor = group.GetVisitor();
+     * visitor.Text = function (text) {
+     * 	found.push(text);
+     * 	return false;
+     * };
+     * visitor.Traverse();
+     *
+     * const result = Api.CreateShape("rect", 300 * 36000, 60 * 36000, fill, stroke);
+     * result.SetPosition(608400, 3600000);
+     * result.GetDocContent().GetElement(0).AddText("Grouped text: " + found.join(", "));
+     * slide.AddObject(result);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetVisitor/
      */
     GetVisitor(): ApiPresentationVisitor;
@@ -33096,7 +33589,7 @@ export namespace Slide {
      * shapeCopy.SetPosition(0, Api.MillimetersToEmus(48));
      * slide.AddObject(shapeCopy);
      *
-     * const image = Api.CreateImage('https://api.onlyoffice.com/img/logo.svg', Api.MillimetersToEmus(200), Api.MillimetersToEmus(100));
+     * const image = Api.CreateImage('https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png', Api.MillimetersToEmus(200), Api.MillimetersToEmus(100));
      * shapeCopy.ReplacePlaceholder(image);
      * ```
      *
@@ -33136,7 +33629,7 @@ export namespace Slide {
      * image.SetPosition(160 * 36000, 0);
      * slide.AddObject(image);
      *
-     * const urlHyperlink = Api.CreateHyperlink('https://onlyoffice.com', 'Link to OnlyOffice website');
+     * const urlHyperlink = Api.CreateHyperlink('https://www.onlyoffice.com', 'Link to ONLYOFFICE website');
      * const pageHyperlink = Api.CreateHyperlink('ppaction://hlinksldjumpslide1', 'Link to the second slide');
      * shape.SetHyperlink(urlHyperlink);
      * image.SetHyperlink(pageHyperlink);
@@ -33293,8 +33786,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Read the beginning arrow of a line in a presentation.
-     *
      * // How do I find out which arrow is applied to the start of a line in a presentation?
      *
      * // Apply a beginning arrow to a line's stroke, read it back, and label the result in a presentation.
@@ -33327,8 +33818,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Read the cap type of a shape border in a presentation.
-     *
      * // Get the cap type to find out how the stroke ends are drawn.
      *
      * // Apply a round cap to a line's stroke, then read back its cap type in a presentation.
@@ -33399,8 +33888,8 @@ export namespace Slide {
      *
      * let presentation = Api.GetPresentation();
      * let slide = presentation.GetSlideByIndex(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
-     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.CreateRGBColor(0, 0, 255)));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
      * let shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
      * shape.SetPosition(2000000, 1000000);
      * slide.AddObject(shape);
@@ -33422,8 +33911,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Read the ending arrow of a line in a presentation.
-     *
      * // How do I find out which arrow is applied to the end of a line in a presentation?
      *
      * // Apply an ending arrow to a line's stroke, read it back, and label the result in a presentation.
@@ -33460,8 +33947,8 @@ export namespace Slide {
      *
      * let presentation = Api.GetPresentation();
      * let slide = presentation.GetSlideByIndex(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
-     * let stroke = Api.CreateStroke(2 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(0, 0, 255)));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(2 * 36000, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
      * let shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
      * shape.SetPosition(2000000, 1000000);
      * slide.AddObject(shape);
@@ -33487,8 +33974,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Read the join type of a shape border in a presentation.
-     *
      * // Get the join type to find out how the stroke corners are drawn.
      *
      * // Apply a miter join to a rectangle's stroke, then read back its join type in a presentation.
@@ -33525,10 +34010,10 @@ export namespace Slide {
      *
      * let presentation = Api.GetPresentation();
      * let slide = presentation.GetSlideByIndex(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
      *
      * // Shape with 1pt border
-     * let stroke1 = Api.CreateStroke(1 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(0, 0, 255)));
+     * let stroke1 = Api.CreateStroke(1 * 12700, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
      * let shape1 = Api.CreateShape("rect", 50 * 36000, 30 * 36000, fill, stroke1);
      * shape1.SetPosition(2000000, 1000000);
      * slide.AddObject(shape1);
@@ -33538,7 +34023,7 @@ export namespace Slide {
      * para1.AddText("1pt: " + width1 + " EMU");
      *
      * // Shape with 2.5pt border
-     * let stroke2 = Api.CreateStroke(2.5 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(255, 0, 0)));
+     * let stroke2 = Api.CreateStroke(2.5 * 12700, Api.CreateSolidFill(Api.RGB(255, 0, 0)));
      * let shape2 = Api.CreateShape("rect", 50 * 36000, 30 * 36000, fill, stroke2);
      * shape2.SetPosition(2000000, 2000000);
      * slide.AddObject(shape2);
@@ -33548,7 +34033,7 @@ export namespace Slide {
      * para2.AddText("2.5pt: " + width2 + " EMU");
      *
      * // Shape with 5pt border
-     * let stroke3 = Api.CreateStroke(5 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(0, 255, 0)));
+     * let stroke3 = Api.CreateStroke(5 * 12700, Api.CreateSolidFill(Api.RGB(0, 255, 0)));
      * let shape3 = Api.CreateShape("rect", 50 * 36000, 30 * 36000, fill, stroke3);
      * shape3.SetPosition(2000000, 3000000);
      * slide.AddObject(shape3);
@@ -33574,8 +34059,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Add an arrowhead to the start of a line in a presentation.
-     *
      * // How do I set the beginning arrow of a line's stroke in a presentation?
      *
      * // Create a line, retrieve its stroke, apply a triangle arrow to the start, and label the result in a presentation.
@@ -33608,8 +34091,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set a square cap for the ends of a shape border in a presentation.
-     *
      * // Change the cap type to control how the stroke ends are drawn.
      *
      * // Create a line, retrieve its stroke, apply the square cap type, and display the result in a presentation.
@@ -33646,8 +34127,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Add an arrowhead to the end of a line in a presentation.
-     *
      * // How do I set the ending arrow of a line's stroke in a presentation?
      *
      * // Create a line, retrieve its stroke, apply a stealth arrow to the end, and label the result in a presentation.
@@ -33680,8 +34159,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set a bevel join for the corners of a shape border in a presentation.
-     *
      * // Change the join type to control how the stroke corners are drawn.
      *
      * // Create a rectangle, retrieve its stroke, apply the bevel join type, and display the result in a presentation.
@@ -33720,8 +34197,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the class type of the ApiStyle object in a presentation.
-     *
      * // Helps when checking the class type of a table style.
      *
      * // Get a table style from the presentation and display its class type.
@@ -33786,8 +34261,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the name of the current table style in a presentation.
-     *
      * // Helps when reading the name of a table style.
      *
      * // Get a table style and display its name in the first cell.
@@ -33816,8 +34289,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Read the table properties of a presentation table style.
-     *
      * // The returned properties keep the whole table borders and the table background.
      *
      * // Copy the borders of one table style into another one.
@@ -33844,8 +34315,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the type of the current table style in a presentation.
-     *
      * // Helps when reading the type of a table style.
      *
      * // Get a table style and display its type in the first cell.
@@ -33874,8 +34343,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set a new name for the table style in a presentation.
-     *
      * // Helps when renaming a table style.
      *
      * // Get a table style, rename it, and display the new name.
@@ -33906,8 +34373,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Apply the table properties to a presentation table style.
-     *
      * // The properties are applied to every table which uses this style.
      *
      * // Set a dark gray grid for the table style and use the style in a table.
@@ -33984,8 +34449,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Add new columns to the table in a presentation.
-     *
      * // Useful for adding multiple columns to a table at once.
      *
      * // Create a table and add two columns after the first column.
@@ -34018,8 +34481,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Add a paragraph at a specific position inside a table cell on a slide.
-     *
      * // Insert a document element into the chosen cell by its position.
      *
      * // Create a table and add a paragraph as the first element of its first cell.
@@ -34085,8 +34546,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Add new rows to the table in a presentation.
-     *
      * // Useful for adding multiple rows to a table at once.
      *
      * // Create a table and add two rows after the first row.
@@ -34115,8 +34574,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Clear the content from the table in a presentation.
-     *
      * // Useful for clearing all content from a table.
      *
      * // Create a table with text in a cell, then clear the table content.
@@ -34181,8 +34638,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get a table cell by its row and column index in a presentation.
-     *
      * // Useful for accessing a specific cell in a table.
      *
      * // Create a table and add text to the cell at row 0, column 1.
@@ -34272,8 +34727,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the number of columns in the table in a presentation.
-     *
      * // Useful for counting the number of columns in a table.
      *
      * // Create a table, add a column, and display the column count in the first cell.
@@ -34294,6 +34747,20 @@ export namespace Slide {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiTable/Methods/GetColumnsCount/
      */
     GetColumnsCount(): number;
+
+    /**
+     * Measures whether the content of the current drawing fits: the shape text fits its text area and the
+     * drawing is within the slide.
+     * The drawing is not changed: the text is measured with the font scale saved in the shape, and autofit
+     * is not applied.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @returns The measures, or null if the drawing is not added to a slide.
+     * @since 10.0.5
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetContentFit/
+     */
+    GetContentFit(): ContentFit | null;
 
     /**
      * Returns the hyperlink from the current drawing object (shape or image).
@@ -34344,25 +34811,20 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // How do I retrieve the internal ID assigned to a shape in a presentation?
+     * // Useful for getting a unique identifier of a table.
      *
-     * // Extract and display the unique internal ID of a drawing object in a presentation.
+     * // Create a table and display its internal id in the first cell.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
+     * const table = Api.CreateTable(2, 2);
+     * const id = table.GetInternalId();
+     * const cell = table.GetCell(0, 0);
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Table id: " + id);
+     * cell.GetContent().Push(paragraph);
      * slide.RemoveAllObjects();
-     *
-     * const fill = Api.CreateSolidFill(Api.HexColor('#FADBD8'));
-     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const shape = Api.CreateShape('rect', Api.MillimetersToEmus(300), Api.MillimetersToEmus(130), fill, stroke);
-     * shape.SetPosition(Api.MillimetersToEmus(20), Api.MillimetersToEmus(35));
-     *
-     * const internalId = shape.GetInternalId();
-     *
-     * const docContent = shape.GetContent();
-     * const paragraph = docContent.GetElement(0);
-     * paragraph.AddText('Drawing internal ID: ' + internalId);
-     * slide.AddObject(shape);
+     * slide.AddObject(table);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiTable/Methods/GetInternalId/
@@ -34640,8 +35102,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the number of rows in the table in a presentation.
-     *
      * // Useful for counting the number of rows in a table.
      *
      * // Create a table, add a row, and display the row count in the first cell.
@@ -34671,8 +35131,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the selected cells from the table in a presentation.
-     *
      * // Useful for retrieving currently selected cells in a table.
      *
      * // Create a table and get the list of selected cells (returns empty when no selection).
@@ -34704,8 +35162,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the cells from the selected columns in the table in a presentation.
-     *
      * // Useful for retrieving cells belonging to the currently selected columns.
      *
      * // Create a table and get the selected column cells (returns empty when no selection).
@@ -34734,8 +35190,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the selected rows from the table in a presentation.
-     *
      * // Useful for retrieving currently selected rows in a table.
      *
      * // Create a table and get the list of selected rows (returns empty when no selection).
@@ -34763,8 +35217,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the description of the table in a presentation.
-     *
      * // Needed when retrieving a table description.
      *
      * // Create a table, set its description, and display it in the first cell.
@@ -34790,8 +35242,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Read the visual styling options applied to a table.
-     *
      * // Get the formatting flags that control table appearance and style.
      *
      * // Create a table, apply styling flags, and read them back.
@@ -34817,8 +35267,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the title of the table in a presentation.
-     *
      * // Needed when retrieving a table title.
      *
      * // Create a table, set its title, and display the title in the first cell.
@@ -34846,6 +35294,41 @@ export namespace Slide {
      *
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I get the text of grouped shapes in a presentation without ungrouping them?
+     *
+     * // Group two shapes with text and collect the text of the group's children.
+     *
+     * const presentation = Api.GetPresentation();
+     * const slide = presentation.GetSlideByIndex(0);
+     * slide.RemoveAllObjects();
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const first = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * first.SetPosition(608400, 1267200);
+     * first.GetDocContent().GetElement(0).AddText("Left");
+     * const second = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * second.SetPosition(6000000, 1267200);
+     * second.GetDocContent().GetElement(0).AddText("Right");
+     * const group = Api.CreateGroup([first, second]);
+     * slide.AddObject(group);
+     *
+     * const found = [];
+     * const visitor = group.GetVisitor();
+     * visitor.Text = function (text) {
+     * 	found.push(text);
+     * 	return false;
+     * };
+     * visitor.Traverse();
+     *
+     * const result = Api.CreateShape("rect", 300 * 36000, 60 * 36000, fill, stroke);
+     * result.SetPosition(608400, 3600000);
+     * result.GetDocContent().GetElement(0).AddText("Grouped text: " + found.join(", "));
+     * slide.AddObject(result);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetVisitor/
      */
@@ -34986,7 +35469,7 @@ export namespace Slide {
      * shapeCopy.SetPosition(0, Api.MillimetersToEmus(48));
      * slide.AddObject(shapeCopy);
      *
-     * const image = Api.CreateImage('https://api.onlyoffice.com/img/logo.svg', Api.MillimetersToEmus(200), Api.MillimetersToEmus(100));
+     * const image = Api.CreateImage('https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png', Api.MillimetersToEmus(200), Api.MillimetersToEmus(100));
      * shapeCopy.ReplacePlaceholder(image);
      * ```
      *
@@ -35005,8 +35488,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Select a rectangular range of cells in a table on a slide.
-     *
      * // Highlight a block of cells spanning several rows and columns to apply changes to them.
      *
      * // Select the cells from the first cell of the first row to the second cell of the second row.
@@ -35036,8 +35517,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the background color for all cells in the table in a presentation.
-     *
      * // Useful for setting a background color for the entire table.
      *
      * // Create a table and apply an orange background color to all cells.
@@ -35110,8 +35589,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the total height of a table on a slide.
-     *
      * // Distribute the requested height proportionally among the table rows.
      *
      * // Create a table on a slide and set its overall height to 80 millimeters.
@@ -35160,7 +35637,7 @@ export namespace Slide {
      * image.SetPosition(160 * 36000, 0);
      * slide.AddObject(image);
      *
-     * const urlHyperlink = Api.CreateHyperlink('https://onlyoffice.com', 'Link to OnlyOffice website');
+     * const urlHyperlink = Api.CreateHyperlink('https://www.onlyoffice.com', 'Link to ONLYOFFICE website');
      * const pageHyperlink = Api.CreateHyperlink('ppaction://hlinksldjumpslide1', 'Link to the second slide');
      * shape.SetHyperlink(urlHyperlink);
      * image.SetHyperlink(pageHyperlink);
@@ -35318,7 +35795,7 @@ export namespace Slide {
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
      * const table = Api.CreateTable(2, 4);
-     * table.SetShd("clear", Api.HexColor('#FF6F3D'));
+     * table.SetShd(Api.CreateShd("clear", Api.HexColor('#FF6F3D')));
      * slide.RemoveAllObjects();
      * slide.AddObject(table);
      * ```
@@ -35368,8 +35845,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Apply a named table style from the presentation to the current table.
-     *
      * // SetStyle looks up the style by name from the presentation's available table styles.
      *
      * // Create a table, retrieve the first available style by name, and apply it.
@@ -35396,8 +35871,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the description of the table in a presentation.
-     *
      * // Useful for setting and retrieving a table description.
      *
      * // Create a table, set its description, and display it in the first cell.
@@ -35462,8 +35935,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the title of the table in a presentation.
-     *
      * // Useful for setting and retrieving a table title.
      *
      * // Create a table, set its title, and display the title in the first cell.
@@ -35535,8 +36006,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Add new columns to the table via a cell in a presentation.
-     *
      * // Useful for inserting columns after a specific cell.
      *
      * // Add two columns after the first cell.
@@ -35572,8 +36041,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Add new rows to the table via a cell in a presentation.
-     *
      * // Useful for inserting rows after a specific cell.
      *
      * // Add two rows after the first cell.
@@ -35627,8 +36094,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Clear the content of a table cell in a presentation.
-     *
      * // Useful for removing all content from a cell.
      *
      * // Add text to a cell and then clear it.
@@ -35659,8 +36124,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the background color of a table cell in a presentation.
-     *
      * // Needed when reading the background color of a cell.
      *
      * // Set a background color and read it back.
@@ -35746,8 +36209,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the column index of a table cell in a presentation.
-     *
      * // Useful for getting the position index of the cell.
      *
      * // Retrieve the cell index and display it in the cell.
@@ -35778,24 +36239,18 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the internal identifier of a table cell in a presentation.
+     * // Useful for getting a unique identifier of a cell.
      *
-     * // Identify a specific table cell by the ID that the editor assigns to it in a presentation.
-     *
-     * // Display the internal ID of the first table cell, which stays valid only while the presentation is open.
+     * // Retrieve the internal id and display it in the cell.
      *
      * const presentation = Api.GetPresentation();
      * const slide = presentation.GetSlideByIndex(0);
-     *
-     * const table = Api.CreateTable(2, 4);
-     * const row = table.GetRow(0);
-     * const cell = row.GetCell(0);
+     * const table = Api.CreateTable(2, 3);
+     * const cell = table.GetRow(0).GetCell(0);
      * const content = cell.GetContent();
      * const paragraph = Api.CreateParagraph();
-     * const internalId = cell.GetInternalId();
-     * paragraph.AddText("Cell internal ID: " + internalId);
+     * paragraph.AddText("Internal id: " + cell.GetInternalId());
      * content.Push(paragraph);
-     *
      * slide.RemoveAllObjects();
      * slide.AddObject(table);
      * ```
@@ -35812,8 +36267,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the next cell in a row in a presentation.
-     *
      * // Useful for getting the cell following the current one.
      *
      * // Add text to the first cell and bold the next one.
@@ -35847,8 +36300,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the parent row of a table cell in a presentation.
-     *
      * // Useful for getting the row that contains the cell.
      *
      * // Get the parent row and set its height.
@@ -35878,8 +36329,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the parent table of a table cell in a presentation.
-     *
      * // Useful for getting the table that contains the cell.
      *
      * // Get the parent table and set its background color.
@@ -35906,8 +36355,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the previous cell in a row in a presentation.
-     *
      * // Useful for getting the cell preceding the current one.
      *
      * // Add text to the second cell and bold the previous one.
@@ -35940,8 +36387,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the row index of a table cell in a presentation.
-     *
      * // Useful for getting the row index of the cell.
      *
      * // Retrieve the row index and display it in the cell.
@@ -36018,8 +36463,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the full text range of a table cell to read or modify its content.
-     *
      * // Returns an ApiTextRange spanning all text in the cell, or null if the cell has no content.
      *
      * // Create a table, set text in a cell, then retrieve and bold it via GetTextRange.
@@ -36047,8 +36490,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Remove the column containing the cell in a presentation.
-     *
      * // Useful for deleting a column by its cell.
      *
      * // Get the first cell and remove its entire column.
@@ -36077,8 +36518,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Remove the row containing the cell in a presentation.
-     *
      * // Useful for deleting a row by its cell.
      *
      * // Get the first cell and remove its entire row.
@@ -36116,8 +36555,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the background color of a table cell in a presentation.
-     *
      * // Useful for coloring the background of a cell.
      *
      * // Set an orange background for the first cell.
@@ -36156,7 +36593,7 @@ export namespace Slide {
      * const row = table.GetRow(0);
      * const cell = row.GetCell(0);
      * const fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
-     * cell.SetCellBorderBottom(2, fill);
+     * cell.SetCellBorderBottom("single", 2, fill);
      *
      * slide.RemoveAllObjects();
      * slide.AddObject(table);
@@ -36187,7 +36624,7 @@ export namespace Slide {
      * const row = table.GetRow(0);
      * const cell = row.GetCell(0);
      * const fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
-     * cell.SetCellBorderLeft(2, fill);
+     * cell.SetCellBorderLeft("single", 2, fill);
      *
      * slide.RemoveAllObjects();
      * slide.AddObject(table);
@@ -36218,7 +36655,7 @@ export namespace Slide {
      * const row = table.GetRow(0);
      * const cell = row.GetCell(0);
      * const fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
-     * cell.SetCellBorderRight(2, fill);
+     * cell.SetCellBorderRight("single", 2, fill);
      *
      * slide.RemoveAllObjects();
      * slide.AddObject(table);
@@ -36249,7 +36686,7 @@ export namespace Slide {
      * const row = table.GetRow(0);
      * const cell = row.GetCell(0);
      * const fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
-     * cell.SetCellBorderTop(2, fill);
+     * cell.SetCellBorderTop("single", 2, fill);
      *
      * slide.RemoveAllObjects();
      * slide.AddObject(table);
@@ -36403,8 +36840,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the background color for all cells in the column containing the cell in a presentation.
-     *
      * // Useful for coloring an entire column background.
      *
      * // Set an orange background for the entire first column.
@@ -36440,8 +36875,8 @@ export namespace Slide {
      * const table = Api.CreateTable(2, 4);
      * const row = table.GetRow(0);
      * const cell = row.GetCell(0);
-     * const fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
-     * cell.SetShd(fill);
+     * const shd = Api.CreateShd("clear", Api.RGB(51, 51, 51));
+     * cell.SetShd(shd);
      *
      * slide.RemoveAllObjects();
      * slide.AddObject(table);
@@ -36520,8 +36955,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Apply the same text formatting to the whole content of a table cell in a presentation.
-     *
      * // Useful for highlighting a header cell without formatting each text run separately.
      *
      * // Make the text of the first cell bold and increase its font size.
@@ -36589,8 +37022,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Check the class type of the table properties object in a presentation.
-     *
      * // The class type is "tablePr" for any table properties object.
      *
      * // Read the class type of the table style properties and write it into the first cell.
@@ -36620,8 +37051,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Fill the table background through its table properties in a presentation.
-     *
      * // The table background is drawn under the cells, so it shows through the cells which have no fill.
      *
      * // Apply a yellow background to the table style and clear the cell fills to make it visible.
@@ -36653,8 +37082,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set all the table borders at once through the table properties in a presentation.
-     *
      * // The same border is applied to the outer edges and to the inner separators.
      *
      * // Draw a uniform dark gray grid for the whole table.
@@ -36685,8 +37112,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the bottom table border through the table properties in a presentation.
-     *
      * // The border is described by its style, its width in millimeters and its fill.
      *
      * // Apply a dark gray border below the table.
@@ -36719,8 +37144,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the inner horizontal borders through the table properties in a presentation.
-     *
      * // Inner horizontal borders are all the row separators except the outer edges.
      *
      * // Draw thin orange separators between the table rows.
@@ -36753,8 +37176,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the inner vertical borders through the table properties in a presentation.
-     *
      * // Inner vertical borders are all the column separators except the outer edges.
      *
      * // Draw thin orange separators between the table columns.
@@ -36785,8 +37206,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the left table border through the table properties in a presentation.
-     *
      * // The border fill accepts any ApiFill object, not only a solid color.
      *
      * // Apply a dark gray border to the left of the table.
@@ -36817,8 +37236,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the right table border through the table properties in a presentation.
-     *
      * // Passing the "none" border style removes the border and needs no fill.
      *
      * // Apply a dark gray border to the right of the table.
@@ -36849,8 +37266,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the top table border through the table properties in a presentation.
-     *
      * // The border width is measured in millimeters and the color is passed as an ApiFill object.
      *
      * // Apply a dark gray border above the table.
@@ -36878,8 +37293,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Serialize the table properties of a presentation table style into JSON.
-     *
      * // The resulting string can be converted back with the Api.FromJSON method.
      *
      * // Write the JSON representation of the table style properties into the first cell.
@@ -36920,8 +37333,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Add new rows to the table from a row in a presentation.
-     *
      * // Useful for adding rows after a specific row.
      *
      * // Insert two new rows after the first row.
@@ -36950,8 +37361,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Clear the content from a table row in a presentation.
-     *
      * // Useful for removing all content from a row.
      *
      * // Add text to the first row and then clear it.
@@ -37103,8 +37512,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the row index in a presentation.
-     *
      * // Useful for getting the index of a table row.
      *
      * // Get the index of the second row and display it in the first cell.
@@ -37169,8 +37576,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the next row in a presentation.
-     *
      * // Useful for getting the next row from a table row.
      *
      * // Display text in the first and second rows using GetNext.
@@ -37200,8 +37605,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the parent table of a row in a presentation.
-     *
      * // Useful for getting the table that contains the row.
      *
      * // Get the parent table from a row and set the width of its first column.
@@ -37227,8 +37630,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the previous row in a presentation.
-     *
      * // Useful for getting the previous row from a table row.
      *
      * // Display text in the second and first rows using GetPrevious.
@@ -37259,8 +37660,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Merge all cells in a table row in a presentation.
-     *
      * // Useful for merging cells of a row into one.
      *
      * // Merge all cells of the first row.
@@ -37289,8 +37688,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Remove a table row in a presentation.
-     *
      * // Useful for deleting a row from the table.
      *
      * // Remove the first row from the table.
@@ -37322,8 +37719,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the background color for all cells in a table row in a presentation.
-     *
      * // Useful for coloring the background of a row.
      *
      * // Set an orange background for the second row.
@@ -37376,8 +37771,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the properties for a table row in a presentation.
-     *
      * // Useful for applying row properties to a table row.
      *
      * // Set the height of the first row using row properties.
@@ -37406,8 +37799,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Apply text formatting to every cell of a table row in a presentation.
-     *
      * // The given ApiTextPr is pushed to all cells of the row at once, so a header row can be styled in one call.
      *
      * // Fill the first row with captions and make its text bold in a single call.
@@ -37444,8 +37835,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the class type of the table row properties object in a presentation.
-     *
      * // Helps when checking the class type of ApiTableRowPr.
      *
      * // Apply the row properties to the first row and display their class type in the first cell.
@@ -37478,8 +37867,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set a minimum row height in a presentation table using row properties.
-     *
      * // SetHeight applies a height rule and value to the row properties object.
      *
      * // Create a table, build row properties with a fixed minimum height, and apply them to each row.
@@ -37507,8 +37894,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Convert the table row properties into their JSON representation in a presentation.
-     *
      * // The row properties are serialized into a string so their settings can be stored or transferred.
      *
      * // Build row properties with a minimum height, apply them to the first row, and write their JSON string into the first cell.
@@ -37548,8 +37933,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the class type of the ApiTableStylePr object in a presentation.
-     *
      * // Helps when checking the class type of a table style part.
      *
      * // Get the table style part from the presentation and display its class type.
@@ -37578,8 +37961,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the table properties from the table style part in a presentation.
-     *
      * // Useful for getting table properties from a conditional table style.
      *
      * // Get the wholeTable style part and set a border using its table properties.
@@ -37608,8 +37989,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the type of the conditional formatting region in a presentation.
-     *
      * // Useful for getting the type of a table style part.
      *
      * // Get the table style part and display its type.
@@ -37638,8 +38017,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Modify the wholeTable conditional style of a named table style and apply it to a table.
-     *
      * // The table properties stored in a conditional style part are updated.
      *
      * // Get the wholeTable part of a presentation style, set its borders, and apply the style to a table.
@@ -38391,8 +38768,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the font color through the text properties of a run in a presentation.
-     *
      * // How do I change the text color with text properties in a presentation?
      *
      * // Get the text properties of a run and apply a dark blue color to its characters in a presentation.
@@ -38658,8 +39033,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the spell-check language through the text properties of a run in a presentation.
-     *
      * // How do I choose the proofing language with text properties in a presentation?
      *
      * // Get the text properties of a run and assign a language code so the text is checked against the matching dictionary in a presentation.
@@ -38992,8 +39365,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Attach a hyperlink to part of a shape's text in a presentation.
-     *
      * // The range must stay within a single paragraph, and besides a web address the link can be a slide action, for example, "ppaction://hlinksldjumpslide1" for the second slide.
      *
      * // Turn the word "here" into a link to the ONLYOFFICE website.
@@ -39031,8 +39402,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Insert text at the end of a text range in a presentation shape.
-     *
      * // Useful for appending text to a shape without replacing the existing content.
      *
      * // Append " World" after the existing text in the shape.
@@ -39066,8 +39435,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Delete the characters covered by a text range in a presentation shape.
-     *
      * // Useful for removing a portion of a shape's text without recreating the whole run.
      *
      * // Select the first five characters of the text and delete them.
@@ -39102,8 +39469,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Expand two overlapping or adjacent text ranges into a single union range.
-     *
      * // Useful for merging adjacent or overlapping selections into one range.
      *
      * // Create two sub-ranges and expand them into one union range.
@@ -39148,8 +39513,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Search for a word within a text range and return its sub-range.
-     *
      * // Useful for locating a substring and acting on its exact position.
      *
      * // Find the word "World" in the shape text and display its start position.
@@ -39189,8 +39552,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get all paragraphs covered by a text range in a presentation shape.
-     *
      * // Useful for iterating over every paragraph within a selection.
      *
      * // Retrieve all paragraphs and display their count.
@@ -39235,8 +39596,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the class type of an ApiTextRange object and display it in a presentation shape.
-     *
      * // Useful for confirming the object type before calling range-specific methods.
      *
      * // Retrieve the class type and insert it into the paragraph.
@@ -39271,8 +39630,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the end position of a text range in a presentation shape.
-     *
      * // Useful for knowing exactly where a range stops within the text.
      *
      * // Retrieve the end position and display it on the slide.
@@ -39313,8 +39670,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get a paragraph by index from a text range and display its text.
-     *
      * // Useful for accessing a specific paragraph inside a multi-paragraph range.
      *
      * // Retrieve the second paragraph of a multi-paragraph shape.
@@ -39360,8 +39715,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Create a sub-range from an existing text range using relative offsets.
-     *
      * // Useful for narrowing a range down to a smaller portion of text.
      *
      * // Get the sub-range "World" from "Hello World" and select it.
@@ -39395,8 +39748,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the 0-based start position of a text range in a presentation shape.
-     *
      * // Useful for knowing exactly where a range begins within the text.
      *
      * // Retrieve the 0-based start position and display it on the slide.
@@ -39454,8 +39805,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the text content of a range and display it in a second shape.
-     *
      * // Useful for reading the text covered by a range without modifying it.
      *
      * // Retrieve the text content of the range and show it on the slide.
@@ -39496,8 +39845,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Get the text properties object from a text range in a presentation shape.
-     *
      * // Useful for inspecting the current formatting before changing it.
      *
      * // Get the ApiTextPr object from the range and use it to read formatting.
@@ -39542,8 +39889,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Intersect two overlapping text ranges and return their common part.
-     *
      * // Useful for finding the shared portion between two selections.
      *
      * // Create two partially overlapping ranges and get their intersection.
@@ -39587,8 +39932,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Move the editor cursor to a specific position within a text range.
-     *
      * // Useful for placing the cursor precisely before further editing.
      *
      * // Move the cursor to position 6 inside the shape text.
@@ -39629,8 +39972,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Replace all occurrences of a word within a text range.
-     *
      * // Useful for bulk text substitution inside a shape.
      *
      * // Replace every occurrence of "foo" with "bar".
@@ -39663,8 +40004,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Select the text covered by a range in the presentation editor.
-     *
      * // Useful for highlighting a range for the user to see in the editor view.
      *
      * // Select the text range in the presentation editor view.
@@ -39699,8 +40038,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the bold property on all runs within a text range.
-     *
      * // Useful for emphasizing a portion of text without affecting the rest.
      *
      * // Apply bold formatting to the entire text range.
@@ -39737,8 +40074,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Apply all-caps formatting to all runs within a text range.
-     *
      * // Useful for changing letter case display without altering the underlying text.
      *
      * // Apply all caps formatting to the entire text range.
@@ -39773,8 +40108,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the text color for all runs within a text range.
-     *
      * // Useful for highlighting a selection with a specific color.
      *
      * // Apply a red color to the entire text range.
@@ -39810,8 +40143,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Apply double strikeout formatting to all runs within a text range.
-     *
      * // Useful for marking text as removed with a double-line strikethrough.
      *
      * // Apply double strikeout to the entire text range.
@@ -39846,8 +40177,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the end position of a text range to select only part of the text.
-     *
      * // Useful for narrowing a range from its tail end.
      *
      * // Set a new end position and display the resulting sub-range text.
@@ -39889,8 +40218,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the font family for all runs within a text range.
-     *
      * // Useful for applying a custom typeface to a specific selection.
      *
      * // Apply the "Comic Sans MS" font to the entire text range.
@@ -39926,8 +40253,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the font size for all runs within a text range.
-     *
      * // Useful for resizing text within a selection independently of the rest.
      *
      * // Apply a 36 pt font size to the entire text range.
@@ -39962,8 +40287,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Highlight the text within a range using a named color.
-     *
      * // Useful for drawing attention to a specific portion of text.
      *
      * // Apply a red highlight to the entire text range.
@@ -39998,8 +40321,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Apply italic formatting to all runs within a text range.
-     *
      * // Useful for emphasizing a selection with slanted text.
      *
      * // Apply italic formatting to the entire text range.
@@ -40038,8 +40359,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the spell-check language for a text range in a presentation.
-     *
      * // The language applies to the covered fragment only.
      *
      * // Set the language of the first word and print it.
@@ -40078,8 +40397,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Apply small caps formatting to all runs within a text range.
-     *
      * // Useful for a stylistic case change without retyping the text.
      *
      * // Apply small caps formatting to the entire text range.
@@ -40115,8 +40432,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the character spacing for all runs within a text range.
-     *
      * // Useful for tightening or loosening letter spacing in a selection.
      *
      * // Apply 80 twentieths-of-a-point spacing to the entire text range.
@@ -40151,8 +40466,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the start position of a text range and retrieve the sub-range text.
-     *
      * // Useful for narrowing a range from its head end.
      *
      * // Set a new start position to select only part of the text.
@@ -40194,8 +40507,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Apply single strikeout formatting to all runs within a text range.
-     *
      * // Useful for visually marking text as deleted while keeping it in place.
      *
      * // Apply single strikeout to the entire text range.
@@ -40231,8 +40542,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set new text content to a range, replacing the existing text.
-     *
      * // Useful for swapping out a shape's text without recreating the range.
      *
      * // Replace the shape text with new content and verify the result.
@@ -40272,8 +40581,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Apply an ApiTextPr object to all runs within a text range.
-     *
      * // Useful for applying a reusable formatting profile to a selection.
      *
      * // Build an ApiTextPr with bold and large font, then apply it to the range.
@@ -40316,8 +40623,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Apply underline formatting to all runs within a text range.
-     *
      * // Useful for emphasizing a selection with an underline.
      *
      * // Apply underline formatting to the entire text range.
@@ -40360,8 +40665,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Set the vertical alignment of runs within a text range to superscript.
-     *
      * // Useful for creating superscript or subscript effects on part of text.
      *
      * // Apply superscript vertical alignment to the entire text range.
@@ -40399,8 +40702,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Export a part of a paragraph as an HTML string in a presentation.
-     *
      * // How do I get the HTML markup of only a fragment of the text in a presentation?
      *
      * // Convert the end of a sentence with its bold words to HTML and show the markup in a second paragraph of the shape in a presentation.
@@ -40491,18 +40792,18 @@ export namespace Slide {
      * const theme = master.GetTheme();
      *
      * const clrScheme = theme.GetColorScheme();
-     * clrScheme.ChangeColor(0, Api.CreateRGBColor(255, 111, 61));
-     * clrScheme.ChangeColor(1, Api.CreateRGBColor(51, 51, 51));
+     * clrScheme.ChangeColor(0, Api.RGB(255, 111, 61));
+     * clrScheme.ChangeColor(1, Api.RGB(51, 51, 51));
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 20);
+     * chart.SetTitle("Financial Overview", 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      * slide.AddObject(chart);
@@ -40635,24 +40936,24 @@ export namespace Slide {
      * slide.RemoveAllObjects();
      *
      * const colorScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61), Api.CreateRGBColor(51, 51, 51), Api.CreateRGBColor(230, 179, 117),
-     * 	Api.CreateRGBColor(235, 235, 235), Api.CreateRGBColor(163, 21, 21), Api.CreateRGBColor(128, 43, 43),
-     * 	Api.CreateRGBColor(0, 0, 0), Api.CreateRGBColor(128, 128, 128), Api.CreateRGBColor(176, 196, 222),
-     * 	Api.CreateRGBColor(65, 105, 225), Api.CreateRGBColor(255, 255, 255), Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61), Api.RGB(51, 51, 51), Api.RGB(230, 179, 117),
+     * 	Api.RGB(235, 235, 235), Api.RGB(163, 21, 21), Api.RGB(128, 43, 43),
+     * 	Api.RGB(0, 0, 0), Api.RGB(128, 128, 128), Api.RGB(176, 196, 222),
+     * 	Api.RGB(65, 105, 225), Api.RGB(255, 255, 255), Api.RGB(255, 213, 191)
      * ], "New color scheme");
      *
      * const theme = slide.GetTheme();
      * theme.SetColorScheme(colorScheme);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 20);
+     * chart.SetTitle("Financial Overview", 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      * slide.AddObject(chart);
@@ -40733,15 +41034,15 @@ export namespace Slide {
      * const theme = slide.GetTheme();
      * theme.SetFormatScheme(formatScheme);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 20);
+     * chart.SetTitle("Financial Overview", 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      * slide.AddObject(chart);
@@ -40778,18 +41079,18 @@ export namespace Slide {
      * const master = presentation.GetMaster(0);
      * const theme = master.GetTheme();
      * const colorScheme = theme.GetColorScheme();
-     * colorScheme.ChangeColor(0, Api.CreateRGBColor(255, 111, 61));
-     * colorScheme.ChangeColor(1, Api.CreateRGBColor(51, 51, 51));
+     * colorScheme.ChangeColor(0, Api.RGB(255, 111, 61));
+     * colorScheme.ChangeColor(1, Api.RGB(51, 51, 51));
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 20);
+     * chart.SetTitle("Financial Overview", 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      * slide.AddObject(chart);
@@ -40815,21 +41116,21 @@ export namespace Slide {
      * const master = presentation.GetMaster(0);
      * const theme1 = master.GetTheme();
      * const colorScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61), Api.CreateRGBColor(51, 51, 51), Api.CreateRGBColor(230, 179, 117), Api.CreateRGBColor(235, 235, 235),
-     * 	Api.CreateRGBColor(163, 21, 21), Api.CreateRGBColor(128, 43, 43), Api.CreateRGBColor(0, 0, 0), Api.CreateRGBColor(128, 128, 128),
-     * 	Api.CreateRGBColor(176, 196, 222), Api.CreateRGBColor(65, 105, 225), Api.CreateRGBColor(255, 255, 255), Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61), Api.RGB(51, 51, 51), Api.RGB(230, 179, 117), Api.RGB(235, 235, 235),
+     * 	Api.RGB(163, 21, 21), Api.RGB(128, 43, 43), Api.RGB(0, 0, 0), Api.RGB(128, 128, 128),
+     * 	Api.RGB(176, 196, 222), Api.RGB(65, 105, 225), Api.RGB(255, 255, 255), Api.RGB(255, 213, 191)
      * ], "New color scheme");
      * theme1.SetColorScheme(colorScheme);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 20);
+     * chart.SetTitle("Financial Overview", 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      * slide1.AddObject(chart);
@@ -40880,9 +41181,9 @@ export namespace Slide {
      * const master = presentation.GetMaster(0);
      * const theme = master.GetTheme();
      * const colorScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61), Api.CreateRGBColor(51, 51, 51), Api.CreateRGBColor(230, 179, 117), Api.CreateRGBColor(235, 235, 235),
-     * 	Api.CreateRGBColor(163, 21, 21), Api.CreateRGBColor(128, 43, 43), Api.CreateRGBColor(0, 0, 0), Api.CreateRGBColor(128, 128, 128),
-     * 	Api.CreateRGBColor(176, 196, 222), Api.CreateRGBColor(65, 105, 225), Api.CreateRGBColor(255, 255, 255), Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61), Api.RGB(51, 51, 51), Api.RGB(230, 179, 117), Api.RGB(235, 235, 235),
+     * 	Api.RGB(163, 21, 21), Api.RGB(128, 43, 43), Api.RGB(0, 0, 0), Api.RGB(128, 128, 128),
+     * 	Api.RGB(176, 196, 222), Api.RGB(65, 105, 225), Api.RGB(255, 255, 255), Api.RGB(255, 213, 191)
      * ], "New color scheme");
      * theme.SetColorScheme(colorScheme);
      *
@@ -40915,8 +41216,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Fill shapes with the accent colors of a presentation theme.
-     *
      * // Read the colors of a theme color scheme to reuse them on a slide.
      *
      * // Get each accent color of the color scheme, fill a shape with it and write its HEX value inside.
@@ -40946,8 +41245,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Show the name of a theme color scheme in a presentation.
-     *
      * // Identify the color scheme that the presentation theme uses.
      *
      * // Get the name of the color scheme and write it into a shape on the slide.
@@ -40987,9 +41284,9 @@ export namespace Slide {
      * const master = presentation.GetMaster(0);
      * const theme = master.GetTheme();
      * const colorScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61), Api.CreateRGBColor(51, 51, 51), Api.CreateRGBColor(230, 179, 117), Api.CreateRGBColor(235, 235, 235),
-     * 	Api.CreateRGBColor(163, 21, 21), Api.CreateRGBColor(128, 43, 43), Api.CreateRGBColor(0, 0, 0), Api.CreateRGBColor(128, 128, 128),
-     * 	Api.CreateRGBColor(176, 196, 222), Api.CreateRGBColor(65, 105, 225), Api.CreateRGBColor(255, 255, 255), Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61), Api.RGB(51, 51, 51), Api.RGB(230, 179, 117), Api.RGB(235, 235, 235),
+     * 	Api.RGB(163, 21, 21), Api.RGB(128, 43, 43), Api.RGB(0, 0, 0), Api.RGB(128, 128, 128),
+     * 	Api.RGB(176, 196, 222), Api.RGB(65, 105, 225), Api.RGB(255, 255, 255), Api.RGB(255, 213, 191)
      * ], "New color scheme");
      * theme.SetColorScheme(colorScheme);
      *
@@ -41027,9 +41324,9 @@ export namespace Slide {
      *
      * const master = presentation.GetMaster(0);
      * const colorScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61), Api.CreateRGBColor(51, 51, 51), Api.CreateRGBColor(230, 179, 117), Api.CreateRGBColor(235, 235, 235),
-     * 	Api.CreateRGBColor(163, 21, 21), Api.CreateRGBColor(128, 43, 43), Api.CreateRGBColor(0, 0, 0), Api.CreateRGBColor(128, 128, 128),
-     * 	Api.CreateRGBColor(176, 196, 222), Api.CreateRGBColor(65, 105, 225), Api.CreateRGBColor(255, 255, 255), Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61), Api.RGB(51, 51, 51), Api.RGB(230, 179, 117), Api.RGB(235, 235, 235),
+     * 	Api.RGB(163, 21, 21), Api.RGB(128, 43, 43), Api.RGB(0, 0, 0), Api.RGB(128, 128, 128),
+     * 	Api.RGB(176, 196, 222), Api.RGB(65, 105, 225), Api.RGB(255, 255, 255), Api.RGB(255, 213, 191)
      * ], "New color scheme");
      *
      * const json = colorScheme.ToJSON();
@@ -41039,15 +41336,15 @@ export namespace Slide {
      * theme.SetColorScheme(colorSchemeFromJSON);
      * const sType = colorSchemeFromJSON.GetClassType();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Class type = " + sType, 20);
+     * chart.SetTitle("Class type = " + sType, 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      * slide.AddObject(chart);
@@ -41115,9 +41412,9 @@ export namespace Slide {
      *
      * const formatScheme = Api.CreateThemeFormatScheme([oFill1, oFill2, oFill3], [oBgFill1, oBgFill2, oBgFill3], [oStroke1, oStroke2, oStroke3], "New format scheme");
      * const colorScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61), Api.CreateRGBColor(51, 51, 51), Api.CreateRGBColor(230, 179, 117), Api.CreateRGBColor(235, 235, 235),
-     * 	Api.CreateRGBColor(163, 21, 21), Api.CreateRGBColor(128, 43, 43), Api.CreateRGBColor(0, 0, 0), Api.CreateRGBColor(128, 128, 128),
-     * 	Api.CreateRGBColor(176, 196, 222), Api.CreateRGBColor(65, 105, 225), Api.CreateRGBColor(255, 255, 255), Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61), Api.RGB(51, 51, 51), Api.RGB(230, 179, 117), Api.RGB(235, 235, 235),
+     * 	Api.RGB(163, 21, 21), Api.RGB(128, 43, 43), Api.RGB(0, 0, 0), Api.RGB(128, 128, 128),
+     * 	Api.RGB(176, 196, 222), Api.RGB(65, 105, 225), Api.RGB(255, 255, 255), Api.RGB(255, 213, 191)
      * ], "New color scheme");
      * const theme2 = Api.CreateTheme("New theme", master, colorScheme, formatScheme, copyFontScheme);
      * slide2.ApplyTheme(theme2);
@@ -41182,8 +41479,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Write a heading in the major font of a presentation theme.
-     *
      * // Read the heading font of a theme font scheme to use it for new text.
      *
      * // Get the major latin font of the font scheme and apply it to the text of a shape.
@@ -41220,8 +41515,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Write body text in the minor font of a presentation theme.
-     *
      * // Read the body font of a theme font scheme to use it for new text.
      *
      * // Get the minor latin font of the font scheme and apply it to the text of a shape.
@@ -41253,8 +41546,6 @@ export namespace Slide {
      *
      * @example
      * ```js
-     * // Show the name of a theme font scheme in a presentation.
-     *
      * // Identify the font scheme that the presentation theme uses.
      *
      * // Get the name of the font scheme and write it into a shape on the slide.
@@ -41435,9 +41726,9 @@ export namespace Slide {
      * formatScheme.ChangeBgFillStyles([bgFill1, bgFill2, bgFill3]);
      *
      * const colorScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61), Api.CreateRGBColor(51, 51, 51), Api.CreateRGBColor(230, 179, 117), Api.CreateRGBColor(235, 235, 235),
-     * 	Api.CreateRGBColor(163, 21, 21), Api.CreateRGBColor(128, 43, 43), Api.CreateRGBColor(0, 0, 0), Api.CreateRGBColor(128, 128, 128),
-     * 	Api.CreateRGBColor(176, 196, 222), Api.CreateRGBColor(65, 105, 225), Api.CreateRGBColor(255, 255, 255), Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61), Api.RGB(51, 51, 51), Api.RGB(230, 179, 117), Api.RGB(235, 235, 235),
+     * 	Api.RGB(163, 21, 21), Api.RGB(128, 43, 43), Api.RGB(0, 0, 0), Api.RGB(128, 128, 128),
+     * 	Api.RGB(176, 196, 222), Api.RGB(65, 105, 225), Api.RGB(255, 255, 255), Api.RGB(255, 213, 191)
      * ], "New color scheme");
      *
      * const fontScheme = Api.CreateThemeFontScheme("Arial", "Noto Sans Simplified Chinese", "Arabic", "Times New Roman", "Noto Serif Simplified Chinese", "Arabic", "New font scheme");
@@ -41445,15 +41736,15 @@ export namespace Slide {
      * theme = Api.CreateTheme("Theme 1", master, colorScheme, formatScheme, fontScheme);
      * presentation.ApplyTheme(theme);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 20);
+     * chart.SetTitle("Financial Overview", 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      * slide.AddObject(chart);
@@ -41492,9 +41783,9 @@ export namespace Slide {
      * formatScheme.ChangeFillStyles([fill1, fill2, fill3]);
      *
      * const colorScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61), Api.CreateRGBColor(51, 51, 51), Api.CreateRGBColor(230, 179, 117), Api.CreateRGBColor(235, 235, 235),
-     * 	Api.CreateRGBColor(163, 21, 21), Api.CreateRGBColor(128, 43, 43), Api.CreateRGBColor(0, 0, 0), Api.CreateRGBColor(128, 128, 128),
-     * 	Api.CreateRGBColor(176, 196, 222), Api.CreateRGBColor(65, 105, 225), Api.CreateRGBColor(255, 255, 255), Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61), Api.RGB(51, 51, 51), Api.RGB(230, 179, 117), Api.RGB(235, 235, 235),
+     * 	Api.RGB(163, 21, 21), Api.RGB(128, 43, 43), Api.RGB(0, 0, 0), Api.RGB(128, 128, 128),
+     * 	Api.RGB(176, 196, 222), Api.RGB(65, 105, 225), Api.RGB(255, 255, 255), Api.RGB(255, 213, 191)
      * ], "New color scheme");
      *
      * const fontScheme = Api.CreateThemeFontScheme("Arial", "Noto Sans Simplified Chinese", "Arabic", "Times New Roman", "Noto Serif Simplified Chinese", "Arabic", "New font scheme");
@@ -41502,15 +41793,15 @@ export namespace Slide {
      * theme = Api.CreateTheme("Theme 1", master, colorScheme, formatScheme, fontScheme);
      * presentation.ApplyTheme(theme);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 20);
+     * chart.SetTitle("Financial Overview", 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      * slide.AddObject(chart);
@@ -41552,9 +41843,9 @@ export namespace Slide {
      * formatScheme.ChangeLineStyles([stroke1, stroke2, stroke3]);
      *
      * const colorScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61), Api.CreateRGBColor(51, 51, 51), Api.CreateRGBColor(230, 179, 117), Api.CreateRGBColor(235, 235, 235),
-     * 	Api.CreateRGBColor(163, 21, 21), Api.CreateRGBColor(128, 43, 43), Api.CreateRGBColor(0, 0, 0), Api.CreateRGBColor(128, 128, 128),
-     * 	Api.CreateRGBColor(176, 196, 222), Api.CreateRGBColor(65, 105, 225), Api.CreateRGBColor(255, 255, 255), Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61), Api.RGB(51, 51, 51), Api.RGB(230, 179, 117), Api.RGB(235, 235, 235),
+     * 	Api.RGB(163, 21, 21), Api.RGB(128, 43, 43), Api.RGB(0, 0, 0), Api.RGB(128, 128, 128),
+     * 	Api.RGB(176, 196, 222), Api.RGB(65, 105, 225), Api.RGB(255, 255, 255), Api.RGB(255, 213, 191)
      * ], "New color scheme");
      *
      * const fontScheme = Api.CreateThemeFontScheme("Arial", "Noto Sans Simplified Chinese", "Arabic", "Times New Roman", "Noto Serif Simplified Chinese", "Arabic", "New font scheme");
@@ -41605,10 +41896,10 @@ export namespace Slide {
      *
      * const formatScheme = Api.CreateThemeFormatScheme([fill1, fill2, fill3], [bgFill1, bgFill2, bgFill3], [stroke1, stroke2, stroke3], "New format scheme");
      * const colorScheme = Api.CreateThemeColorScheme([
-     * 	Api.CreateRGBColor(255, 111, 61), Api.CreateRGBColor(51, 51, 51), Api.CreateRGBColor(230, 179, 117),
-     * 	Api.CreateRGBColor(235, 235, 235), Api.CreateRGBColor(163, 21, 21), Api.CreateRGBColor(128, 43, 43),
-     * 	Api.CreateRGBColor(0, 0, 0), Api.CreateRGBColor(128, 128, 128), Api.CreateRGBColor(176, 196, 222),
-     * 	Api.CreateRGBColor(65, 105, 225), Api.CreateRGBColor(255, 255, 255), Api.CreateRGBColor(255, 213, 191)
+     * 	Api.RGB(255, 111, 61), Api.RGB(51, 51, 51), Api.RGB(230, 179, 117),
+     * 	Api.RGB(235, 235, 235), Api.RGB(163, 21, 21), Api.RGB(128, 43, 43),
+     * 	Api.RGB(0, 0, 0), Api.RGB(128, 128, 128), Api.RGB(176, 196, 222),
+     * 	Api.RGB(65, 105, 225), Api.RGB(255, 255, 255), Api.RGB(255, 213, 191)
      * ], "New color scheme");
      *
      * const fontScheme = Api.CreateThemeFontScheme("Arial", "Noto Sans Simplified Chinese", "Arabic", "Times New Roman", "Noto Serif Simplified Chinese", "Arabic", "New font scheme");
@@ -41738,15 +42029,15 @@ export namespace Slide {
      * theme.SetFormatScheme(formatSchemeFromJSON);
      * const type = formatSchemeFromJSON.GetClassType();
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Class type = " + type, 20);
+     * chart.SetTitle("Class type = " + type, 40);
      * chart.SetSize(300 * 36000, 130 * 36000);
      * chart.SetPosition(608400, 1267200);
      * slide.AddObject(chart);
@@ -41783,7 +42074,7 @@ export namespace Slide {
      * const button = Api.CreateShape(
      * 	'roundRect',
      * 	100 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(0, 150, 0)),
+     * 	Api.CreateSolidFill(Api.RGB(0, 150, 0)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * button.SetPosition(50 * 36000, 50 * 36000);
@@ -41796,7 +42087,7 @@ export namespace Slide {
      * const animatedShape = Api.CreateShape(
      * 	'star5',
      * 	100 * 36000, 100 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 0)),
+     * 	Api.CreateSolidFill(Api.RGB(255, 200, 0)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * animatedShape.SetPosition(200 * 36000, 100 * 36000);
@@ -41810,7 +42101,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	200 * 36000, 30 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -41843,7 +42134,7 @@ export namespace Slide {
      * const shape1 = Api.CreateShape(
      * 	'rect',
      * 	100 * 36000, 80 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape1.SetPosition(50 * 36000, 80 * 36000);
@@ -41852,7 +42143,7 @@ export namespace Slide {
      * const shape2 = Api.CreateShape(
      * 	'ellipse',
      * 	100 * 36000, 80 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(107, 61, 74)),
+     * 	Api.CreateSolidFill(Api.RGB(107, 61, 74)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape2.SetPosition(180 * 36000, 80 * 36000);
@@ -41870,7 +42161,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -41903,7 +42194,7 @@ export namespace Slide {
      * const shape = Api.CreateShape(
      * 	'rect',
      * 	200 * 36000, 50 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape.SetPosition(100 * 36000, 100 * 36000);
@@ -41936,7 +42227,7 @@ export namespace Slide {
      * const triggerShape = Api.CreateShape(
      * 	'ellipse',
      * 	80 * 36000, 80 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(255, 100, 100)),
+     * 	Api.CreateSolidFill(Api.RGB(255, 100, 100)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * triggerShape.SetPosition(50 * 36000, 100 * 36000);
@@ -41946,7 +42237,7 @@ export namespace Slide {
      * const animatedShape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 100 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * animatedShape.SetPosition(180 * 36000, 100 * 36000);
@@ -41963,7 +42254,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	200 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
@@ -41995,7 +42286,7 @@ export namespace Slide {
      * const shape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 100 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(61, 74, 107)),
+     * 	Api.CreateSolidFill(Api.RGB(61, 74, 107)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * shape.SetPosition(100 * 36000, 100 * 36000);
@@ -42010,7 +42301,7 @@ export namespace Slide {
      * const infoShape = Api.CreateShape(
      * 	'rect',
      * 	150 * 36000, 40 * 36000,
-     * 	Api.CreateSolidFill(Api.CreateRGBColor(200, 200, 200)),
+     * 	Api.CreateSolidFill(Api.RGB(200, 200, 200)),
      * 	Api.CreateStroke(0, Api.CreateNoFill())
      * );
      * infoShape.SetPosition(20 * 36000, 10 * 36000);
