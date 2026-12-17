@@ -142,13 +142,25 @@ function main() {
   // Marking them optional would hide the wrong shape rather than fix it.
   const KNOWN_UNFIXED = new Set(['ApiDocument.SearchAndReplace']);
 
+  // The short call on the member's own page belongs to another class's method of the same name - the
+  // receiver-blind scan above cannot tell them apart. `ApiDocument.AddElement`'s example builds its
+  // paragraph with `paragraph.AddElement(run)` (ApiParagraph's one-argument method) before calling
+  // `doc.AddElement(0, paragraph)` with both arguments. Each entry must still produce a mismatch, so
+  // one the docs no longer trip is reported rather than left to hide a real one later.
+  const OTHER_RECEIVER = new Set(['ApiDocument.AddElement']);
+  for (const key of OTHER_RECEIVER) {
+    if (!mismatches.has(key)) {
+      throw new Error(`${key} no longer reads as a short call - remove it from OTHER_RECEIVER.`);
+    }
+  }
+
   // The check runs against the *corrected* output, so a working entry produces no mismatch at all -
   // its absence is the success condition, not evidence of staleness. What is verified instead is that
   // each entry's value still equals the smallest documented call, which catches both a correction that
   // has become too loose and one that was never loose enough.
   const problems = [];
   for (const [key, m] of mismatches) {
-    if (KNOWN_UNFIXED.has(key)) continue;
+    if (KNOWN_UNFIXED.has(key) || OTHER_RECEIVER.has(key)) continue;
     if (!(key in PARAM_OPTIONAL_FROM)) {
       problems.push(`${key}: signature requires ${m.required} argument(s), but a documented example (${m.editor}) calls it with ${m.min} - add \`'${key}': ${m.min}\` to PARAM_OPTIONAL_FROM`);
     }

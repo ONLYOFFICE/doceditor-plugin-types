@@ -55,10 +55,11 @@ const MANUAL_EVENTS = {
 
 // Path resolution lives in ./resolve-paths.js - one SOURCES table shared by every script that
 // reads outside this package, so a new source or a changed convention is a one-file edit.
-const { resolveSdkjsPaths, resolveSdkjsExt, resolveDocsPath } = require('./resolve-paths.js');
+const { resolveSdkjsPaths, resolveSdkjsExt, resolveDocsPath, resolveSource } = require('./resolve-paths.js');
 const { isFromExt, developerEditionRequirement } = require('./ext-provenance.js');
 const { PARAM_OPTIONAL_FROM, RETURN_TYPE_OVERRIDE } = require('./overrides-tables.js');
 const { getGitMetadata, sha256File, packageVersion, assertSourcesReleasable } = require('./provenance.js');
+const { paidEventSets } = require('./paid-events.js');
 const {
   DOC_WIDTH, htmlToMarkdown, withoutExamples, splitDescription, wrapText, cleanProse, taggedLines, renderJsDoc,
 } = require('./render-jsdoc.js');
@@ -117,6 +118,29 @@ function docsLicence(file) {
   return null;
 }
 
+// office-js-api lays the same examples out per editor, which is what sdkjs's own
+// `@see office-js-api/Examples/{Editor}/<Class>/Methods/<Name>.js` tags point at.
+const EXAMPLES_EDITOR_DIR = {
+  word: 'Word',
+  cell: 'Cell',
+  slide: 'Slide',
+  forms: 'Forms',
+  pdf: 'Pdf',
+};
+
+// An example from office-js-api, as a one-element list so it composes with docsExamples.
+//
+// These files are plain runnable JS rather than a markdown section, so there is nothing to parse -
+// the file *is* the example. Leading `//` lines are kept: they are the explanation the docs site
+// renders as prose above the snippet.
+function officeJsApiExamples(root, editor, className, methodName) {
+  if (!root) return [];
+  const file = path.join(root, 'Examples', EXAMPLES_EDITOR_DIR[editor], className, 'Methods', `${methodName}.js`);
+  if (!fs.existsSync(file)) return [];
+  const code = fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n').trim();
+  return code ? [code] : [];
+}
+
 function docsMethodFile(docsRoot, editor, className, methodName) {
   return path.join(docsRoot, DOCS_SECTION_DIR, DOCS_EDITOR_SECTION[editor], className, 'Methods', `${methodName}.md`);
 }
@@ -124,16 +148,33 @@ function docsMethodFile(docsRoot, editor, className, methodName) {
 // Examples are appended to the description as fenced blocks rather than carried in their own field,
 // because that is what `splitDescription` already lifts into `@example` for the declarations and
 // into `examples` for artifacts/api - one representation, both consumers.
-function applyDocsExamples(classes, editor, docsRoot) {
-  let applied = 0;
+// Two sources, deliberately not interchangeable.
+//
+// The documentation site versions on its own cycle - when this was written its newest release was
+// v9.2.0 while the editor was on 10.0.3 - so a member added in the current editor release may have
+// no page there yet. Of the 324 members editor 10.0.3 added, 22 then had an example on the site and
+// 225 had one in office-js-api,
+// which is branched per editor release and is where sdkjs's own `@see` tags point.
+//
+// office-js-api does not replace the site: its Forms tree holds three classes against the site's
+// 363 documented Forms members, so preferring it wholesale would delete most of Forms' examples.
+// It fills gaps only - a member the site already documents keeps that example, which also keeps
+// this a purely additive change to output that has already shipped.
+function applyExamples(classes, editor, docsRoot, officeJsApiRoot) {
+  const applied = { docs: 0, officeJsApi: 0 };
   for (const [className, classData] of Object.entries(classes)) {
     for (const [methodName, method] of Object.entries(classData.methods)) {
-      const examples = docsExamples(docsMethodFile(docsRoot, editor, className, methodName));
+      let examples = docsExamples(docsMethodFile(docsRoot, editor, className, methodName));
+      let source = 'docs';
+      if (examples.length === 0) {
+        examples = officeJsApiExamples(officeJsApiRoot, editor, className, methodName);
+        source = 'officeJsApi';
+      }
       if (examples.length === 0) continue;
       method.description = [method.description, ...examples.map((code) => `\`\`\`js\n${code}\n\`\`\``)]
         .filter(Boolean)
         .join('\n\n');
-      applied += examples.length;
+      applied[source] += examples.length;
     }
   }
   return applied;
@@ -198,6 +239,14 @@ function cleanName(name) {
   return name ? name.replace('<anonymous>~', '').replaceAll('"', '') : name;
 }
 
+// A method assigned through a qualified path - `AscBuilder.ApiParagraph.prototype.X = function`
+// in pdf/apiBuilder.js - comes out of jsdoc named `AscBuilder.ApiParagraph#X` even though its
+// `@memberof ApiParagraph` already names the class, and that path was emitted as the member name.
+// The member is the part after the last `#`.
+function memberName(name) {
+  return name ? name.slice(name.lastIndexOf('#') + 1) : name;
+}
+
 function hasEditorTag(item, editorCode) {
   return item.tags?.some((tag) => tag.title === 'typeofeditors' && tag.value.includes(editorCode));
 }
@@ -220,7 +269,7 @@ function filterDoclets(doclets, editorCode) {
     return item.scope !== 'inner' && !item.longname?.includes('private') && hasEditorTag(item, editorCode);
   }).map((item) => ({
     ...item,
-    name: cleanName(item.name),
+    name: item.kind === 'function' || item.kind === 'method' ? memberName(cleanName(item.name)) : cleanName(item.name),
     memberof: cleanName(item.memberof),
     longname: cleanName(item.longname),
   }));
@@ -829,7 +878,7 @@ function extractTypedefs(data) {
   return typedefs;
 }
 
-function extractEvents(data, manualEvents) {
+function extractEvents(data, manualEvents, paidOnlyEvents) {
   const events = { ...manualEvents };
 
   for (const item of data) {
@@ -854,7 +903,15 @@ function extractEvents(data, manualEvents) {
       return { name: p.name, type: parseType(p.type) };
     });
 
-    events[item.name] = { params, description: item.description || '' };
+    events[item.name] = {
+      params,
+      description: item.description || '',
+      // An event documented in the open sdkjs but dispatched only by sdkjs-ext. Attaching a
+      // handler on a Community build succeeds and it never fires, so the tooltip has to say
+      // so - the same `@requires` the hand-written PluginEventMap carries, from the same
+      // derived set (see paid-events.js).
+      requires: paidOnlyEvents?.has(item.name) ? DEVELOPER_EDITION_REQUIREMENT : '',
+    };
   }
 
   return events;
@@ -876,7 +933,7 @@ function generateEventArgsType(events) {
   let output = 'export type EditorEventArgs = {\n';
   eventNames.forEach((name, index) => {
     const event = events[name];
-    const doc = renderJsDoc({ description: event.description }, '  ');
+    const doc = renderJsDoc({ description: event.description, requires: event.requires }, '  ');
     if (doc.includes('\n *') && index > 0) output += '\n';
     const tuple = event.params.map((p) => `${p.name}: ${p.type}`).join(', ');
     output += `${doc}  ${name}: [${tuple}];\n`;
@@ -1174,6 +1231,7 @@ function buildApiIndexSection(classes, typedefs, events) {
   for (const [name, event] of Object.entries(events)) {
     eventsIndex[name] = {
       ...proseFields(event.description),
+      ...(event.requires ? { requires: event.requires } : {}),
       params: event.params.map((p) => ({ name: p.name, type: p.type })),
     };
   }
@@ -1280,13 +1338,13 @@ function loadOverrides(typeName) {
   return parseOverrideBlocks(fs.readFileSync(overridePath, 'utf8'));
 }
 
-function generateDtsFile(data, typeName, namespaceName, docsRoot, extRoot) {
+function generateDtsFile(data, typeName, namespaceName, docsRoot, extRoot, paidOnlyEvents, officeJsApiRoot) {
   const editorName = typeName === 'forms' ? 'form' : typeName;
   let body = '';
 
   const typedefs = extractTypedefs(data);
   const classes = extractClasses(data, typeName, extRoot);
-  const exampleCount = applyDocsExamples(classes, typeName, docsRoot);
+  const examples = applyExamples(classes, typeName, docsRoot, officeJsApiRoot);
 
   const typedefNames = Object.keys(typedefs).sort();
   for (const name of typedefNames) {
@@ -1296,10 +1354,32 @@ function generateDtsFile(data, typeName, namespaceName, docsRoot, extRoot) {
 
   const classNames = Object.keys(classes).sort();
 
-  const events = extractEvents(data, MANUAL_EVENTS[typeName]);
+  const events = extractEvents(data, MANUAL_EVENTS[typeName], paidOnlyEvents);
 
   const definedNames = new Set([...classNames, ...typedefNames]);
   const referenced = collectReferencedApiTypes(classes, typedefs, events);
+
+  // A class can lose every member to `@typeofeditors` and still be declared, because the doclet for
+  // the class itself carries no editor tag. 10.0.3 did exactly that to Spreadsheet's `ApiShd`: the
+  // three methods and `Api.CreateShd` were all narrowed to CDE/CPE/PDFE, leaving
+  // `export interface ApiShd {}` in cell.ts with nothing referring to it. An empty interface is not
+  // inert in TypeScript - it is the top-ish type, matching any non-nullish value - so it would
+  // silently accept whatever was assigned to it, which is worse than not being there.
+  //
+  // Only genuinely orphaned ones go: no members, no base class to inherit any, and no other
+  // declaration mentioning the name. `referenced` already includes `extends` targets, so a base
+  // class that is empty by design stays.
+  const orphanedClasses = classNames.filter((name) => (
+    Object.keys(classes[name].methods).length === 0
+    && Object.keys(classes[name].properties).length === 0
+    && (classes[name].extends || []).length === 0
+    && !referenced.has(name)
+  ));
+  for (const name of orphanedClasses) {
+    delete classes[name];
+    definedNames.delete(name);
+  }
+  const emittedClassNames = classNames.filter((name) => !orphanedClasses.includes(name));
 
   const overrides = loadOverrides(typeName);
   const shadowedOverrides = Object.keys(overrides).filter((name) => definedNames.has(name));
@@ -1347,12 +1427,12 @@ function generateDtsFile(data, typeName, namespaceName, docsRoot, extRoot) {
   // ApiParagraph exist in every editor with a different shape, so a flat export
   // would collide; nesting them under Word/Cell/Slide/Forms makes every type
   // importable from every editor without ambiguity.
-  for (const className of classNames) {
+  for (const className of emittedClassNames) {
     body += generateInterface(className, classes[className], classes);
     body += '\n';
   }
 
-  const classTypeMap = generateClassTypeMap(classes, classNames);
+  const classTypeMap = generateClassTypeMap(classes, emittedClassNames);
   if (classTypeMap) {
     body += classTypeMap;
     body += LF;
@@ -1385,8 +1465,10 @@ function generateDtsFile(data, typeName, namespaceName, docsRoot, extRoot) {
   return {
     content: output,
     stats: {
-      classes: classNames.length,
+      classes: emittedClassNames.length,
+      orphanedClasses,
       typedefs: typedefNames.length,
+      examples,
       unresolvedTypes: stubs,
       anyOccurrences,
     },
@@ -1416,7 +1498,7 @@ function getDocsMetadata(docsRoot) {
   return { ...git, ...(version ? { version } : {}) };
 }
 
-function buildGenerationManifest(paths, docsRoot) {
+function buildGenerationManifest(paths, docsRoot, officeJsApiRoot) {
   const repositories = {
     sdkjs: getGitMetadata(paths.sdkjs),
     sdkjsForms: getGitMetadata(paths.sdkjsForms),
@@ -1424,6 +1506,11 @@ function buildGenerationManifest(paths, docsRoot) {
     // includes its version - and its lag behind sdkjs is what explains both the members without
     // examples and the ~10% of @see links that 404 today.
     docs: getDocsMetadata(docsRoot),
+    // office-js-api fills the examples the docs site lacks (see applyExamples), so it shapes the
+    // output as much as the docs do - without its commit here, two runs from identical sdkjs tags
+    // could differ and nothing would say why. It carries no tags at all, so `describe` is a bare
+    // commit and the release-tag gate has nothing to demand of it; the commit is the record.
+    ...(officeJsApiRoot ? { officeJsApi: getGitMetadata(officeJsApiRoot) } : {}),
   };
   assertSourcesReleasable(repositories);
 
@@ -1535,22 +1622,39 @@ async function main() {
 
   const paths = { ...resolveSdkjsPaths(), sdkjsExt: resolveSdkjsExt(resolveSdkjsPaths()) };
   const docsRoot = resolveDocsPath();
+  // Optional, and its absence is reported rather than assumed harmless: without it every member the
+  // documentation site has not caught up with loses its example, which `check-generated` would show
+  // as a diff but nothing else would explain.
+  const officeJsApiRoot = resolveSource('officeJsApi', {}, { optional: true });
+  if (!officeJsApiRoot) {
+    console.warn('examples: no office-js-api checkout - members the docs site has no page for will have none (set OFFICE_JS_API_PATH or pass --office-js-api)');
+  }
   const apiData = await fetchApiDefinitions(paths);
   const report = {};
 
+  // Null without an sdkjs-ext checkout: no comparison is possible, so nothing is marked rather
+  // than everything being declared free. check-plugin-events reports the same way.
+  const paidEvents = paidEventSets(paths.sdkjs, paths.sdkjsExt);
+
   for (const [typeName, data] of Object.entries(apiData)) {
-    const generated = generateDtsFile(data, typeName, NAMESPACE_MAP[typeName], docsRoot, paths.sdkjsExt);
+    const generated = generateDtsFile(data, typeName, NAMESPACE_MAP[typeName], docsRoot, paths.sdkjsExt, paidEvents?.paidOnly, officeJsApiRoot);
     const filename = `${typeName}.ts`;
     fs.writeFileSync(path.join(OUTPUT_DIR, filename), generated.content);
     report[typeName] = generated.stats;
     mergeApiIndex(typeName, generated.indexSection);
-    console.log(`Generated ${filename} with ${generated.stats.classes} classes`);
+    const { docs, officeJsApi } = generated.stats.examples;
+    const dropped = generated.stats.orphanedClasses;
+    console.log(
+      `Generated ${filename} with ${generated.stats.classes} classes`
+      + `, ${docs + officeJsApi} examples (${docs} docs site, ${officeJsApi} office-js-api)`
+      + (dropped.length > 0 ? ` - dropped ${dropped.length} class(es) left empty by @typeofeditors: ${dropped.join(', ')}` : '')
+    );
   }
 
   reportReturnTypeOverrides();
 
   fs.writeFileSync(path.join(OUTPUT_DIR, 'api-report.json'), `${JSON.stringify(report, null, 2)}\n`);
-  fs.writeFileSync(path.join(OUTPUT_DIR, 'generation-manifest.json'), `${JSON.stringify(buildGenerationManifest(paths, docsRoot), null, 2)}\n`);
+  fs.writeFileSync(path.join(OUTPUT_DIR, 'generation-manifest.json'), `${JSON.stringify(buildGenerationManifest(paths, docsRoot, officeJsApiRoot), null, 2)}\n`);
   console.log(`Wrote ${path.join(OUTPUT_DIR, 'api-report.json')}`);
   console.log(`Wrote ${path.join(OUTPUT_DIR, 'generation-manifest.json')}`);
   console.log('Done!');

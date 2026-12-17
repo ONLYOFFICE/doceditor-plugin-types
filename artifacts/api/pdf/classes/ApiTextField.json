@@ -131,10 +131,21 @@
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextField/Methods/GetRegularExp/",
       "params": [],
       "returns": {
-        "type": "boolean"
+        "type": "string | null"
       },
-      "signature": "GetRegularExp(): boolean",
+      "signature": "GetRegularExp(): string | null",
       "since": "10.0.0"
+    },
+    "GetRole": {
+      "description": "Returns the role of the current field.\nIf the field isn't attached to any role explicitly, the default role name is returned.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetRole/",
+      "params": [],
+      "requires": "ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.",
+      "returns": {
+        "type": "string"
+      },
+      "signature": "GetRole(): string",
+      "since": "10.0.5"
     },
     "GetTooltip": {
       "description": "Gets field tooltip",
@@ -142,9 +153,9 @@
       "params": [],
       "requires": "ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.",
       "returns": {
-        "type": "boolean"
+        "type": "string | null"
       },
-      "signature": "GetTooltip(): boolean",
+      "signature": "GetTooltip(): string | null",
       "since": "9.4.0"
     },
     "GetValue": {
@@ -296,7 +307,7 @@
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextField/Methods/SetNumberFormat/",
       "params": [
         {
-          "description": "The number of digits after the decimal point.",
+          "description": "The number of digits after the decimal point (a non-negative integer).",
           "name": "decimalPlaces",
           "type": "number"
         },
@@ -313,21 +324,23 @@
         {
           "description": "The currency symbol.",
           "name": "currency",
+          "optional": true,
           "type": "string"
         },
         {
           "description": "If true, places the currency symbol before the number (e.g., $1,234.56);\rif false, places it after (e.g., 1,234.56$).",
           "name": "currencyPrepend",
+          "optional": true,
           "type": "boolean"
         }
       ],
       "returns": {
         "type": "boolean"
       },
-      "signature": "SetNumberFormat(decimalPlaces: number, separatorStyle: NumberSepStyle, negativeStyle: NumberNegStyle, currency: string, currencyPrepend: boolean): boolean"
+      "signature": "SetNumberFormat(decimalPlaces: number, separatorStyle: NumberSepStyle, negativeStyle: NumberNegStyle, currency?: string, currencyPrepend?: boolean): boolean"
     },
     "SetPartialName": {
-      "description": "Sets new field partial name.",
+      "description": "Sets new field partial name.\n\n**Note:**\nThe name parameter must not contain a dot.\n",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/SetPartialName/",
       "params": [
         {
@@ -346,7 +359,7 @@
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextField/Methods/SetPercentageFormat/",
       "params": [
         {
-          "description": "The number of digits after the decimal point.",
+          "description": "The number of digits after the decimal point (a non-negative integer).",
           "name": "decimalPlaces",
           "type": "number"
         },
@@ -367,14 +380,14 @@
       "params": [
         {
           "description": "field placeholder",
-          "name": "sPlaceholder",
+          "name": "sText",
           "type": "string"
         }
       ],
       "returns": {
         "type": "boolean"
       },
-      "signature": "SetPlaceholder(sPlaceholder: string): boolean",
+      "signature": "SetPlaceholder(sText: string): boolean",
       "since": "10.0.0"
     },
     "SetReadOnly": {
@@ -421,6 +434,23 @@
         "type": "boolean"
       },
       "signature": "SetRequired(required: boolean): boolean"
+    },
+    "SetRole": {
+      "description": "Sets the role to the current field.\nThe role must be added to the document beforehand with the {@link ApiFormRoles#Add} method.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/SetRole/",
+      "params": [
+        {
+          "description": "The role which will be attached to the current field.",
+          "name": "role",
+          "type": "string"
+        }
+      ],
+      "requires": "ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.",
+      "returns": {
+        "type": "boolean"
+      },
+      "signature": "SetRole(role: string): boolean",
+      "since": "10.0.5"
     },
     "SetScrollLongText": {
       "description": "Sets whether the text field can scroll long text.",
@@ -495,7 +525,7 @@
           "type": "boolean"
         },
         {
-          "description": "The minimum allowed value.",
+          "description": "The minimum allowed value. Required if `greaterThan` is true.",
           "name": "greaterThanValue",
           "optional": true,
           "type": "number"
@@ -507,7 +537,7 @@
           "type": "boolean"
         },
         {
-          "description": "The maximum allowed value.",
+          "description": "The maximum allowed value. Required if `lessThan` is true.",
           "name": "lessThanValue",
           "optional": true,
           "type": "number"

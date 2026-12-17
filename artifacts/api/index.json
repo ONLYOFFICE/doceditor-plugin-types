@@ -2,49 +2,54 @@
   "agents": "https://raw.githubusercontent.com/ONLYOFFICE/doceditor-plugin-types/master/AGENTS.md",
   "editors": {
     "cell": {
-      "classes": 125,
+      "classes": 95,
       "events": 1,
-      "executeMethods": 47,
-      "methods": 1997,
-      "typedefs": 177
+      "executeMethodTypedefs": 29,
+      "executeMethods": 49,
+      "methods": 2019,
+      "typedefs": 178
     },
     "forms": {
-      "classes": 69,
+      "classes": 40,
       "events": 1,
-      "executeMethods": 50,
-      "methods": 379,
-      "typedefs": 116
+      "executeMethodTypedefs": 42,
+      "executeMethods": 51,
+      "methods": 402,
+      "typedefs": 117
     },
     "pdf": {
-      "classes": 112,
+      "classes": 94,
       "events": 2,
-      "executeMethods": 31,
-      "methods": 1514,
-      "typedefs": 148
+      "executeMethodTypedefs": 32,
+      "executeMethods": 32,
+      "methods": 1660,
+      "typedefs": 152
     },
     "slide": {
-      "classes": 85,
+      "classes": 73,
       "events": 5,
-      "executeMethods": 62,
-      "methods": 1066,
-      "typedefs": 112
+      "executeMethodTypedefs": 30,
+      "executeMethods": 64,
+      "methods": 1154,
+      "typedefs": 113
     },
     "word": {
-      "classes": 73,
-      "events": 19,
-      "executeMethods": 113,
-      "methods": 2119,
-      "typedefs": 108
+      "classes": 71,
+      "events": 20,
+      "executeMethodTypedefs": 44,
+      "executeMethods": 118,
+      "methods": 2236,
+      "typedefs": 111
     }
   },
   "howToUse": [
     "Load <editor>/index.json for every member name and signature in that editor.",
     "Then read one detail file: <editor>/classes/<Class>.json, or <editor>/classes/<Class>/<Method>.json when the class was sharded.",
-    "executeMethod names live in <editor>/executeMethods.json; the plugin runtime (Asc.plugin, config.json) in runtime.json.",
+    "executeMethod names live in <editor>/executeMethods.json, the objects they take and return (CommentData, OLEProperties, ...) in <editor>/executeMethodTypedefs.json; the plugin runtime (Asc.plugin, config.json, the undocumented executeMethods) in runtime.json.",
     "Do not concatenate the tree - it is deliberately split so no single read is large.",
     "Runnable examples are not here - they are in each member's JSDoc in the .d.ts. `requires` marks a member absent from Community Edition builds.",
     "Read https://raw.githubusercontent.com/ONLYOFFICE/doceditor-plugin-types/master/AGENTS.md before working from this tree: it is what the \"agents\" field on this file, each editor index and runtime.json points at."
   ],
   "package": "@onlyoffice/doceditor-plugin-types",
-  "version": "10.0.0"
+  "version": "10.0.5"
 }

@@ -111,7 +111,7 @@
     "signature": "executeMethod(\"EditOleObject\", [data: OLEProperties], callback?): unknown"
   },
   "EndAction": {
-    "description": "Specifies the end action for long operations.\n\n**Note:**\nGroupActions are available only for ONLYOFFICE Docs Enterprise and ONLYOFFICE Docs Developer.\n",
+    "description": "Specifies the end action for long operations.",
     "params": [
       {
         "description": "The action type:\r**\"Information\"** - ends a non-blocking informational action,\r**\"Block\"** - ends a blocking interaction action.",
@@ -315,6 +315,15 @@
     "signature": "executeMethod(\"GetSelectedText\", [prop?: { Numbering?: boolean; Math?: boolean; TableCellSeparator?: string; TableRowSeparator?: string; ParaSeparator?: string; TabSymbol?: string; NewLineSeparator?: string }], callback?): string",
     "since": "7.1.0"
   },
+  "GetSelectionInfo": {
+    "description": "Returns the description of the current selection: what is selected and where it is.",
+    "params": [],
+    "returns": {
+      "type": "SelectionInfo"
+    },
+    "signature": "executeMethod(\"GetSelectionInfo\", [], callback?): SelectionInfo",
+    "since": "10.0.5"
+  },
   "GetSelectionType": {
     "description": "Returns the type of the current selection.",
     "params": [],
@@ -323,6 +332,16 @@
       "type": "SelectionType"
     },
     "signature": "executeMethod(\"GetSelectionType\", [], callback?): SelectionType"
+  },
+  "GetToolbarDisableReasons": {
+    "description": "Returns the reasons why the editor toolbar is disabled, the same as the onChangeToolbarDisableReasons event passes.",
+    "params": [],
+    "returns": {
+      "description": "The current reasons. An empty array means that the editor toolbar is not disabled.",
+      "type": "string[]"
+    },
+    "signature": "executeMethod(\"GetToolbarDisableReasons\", [], callback?): string[]",
+    "since": "10.0.3"
   },
   "GetVBAMacros": {
     "description": "Returns all VBA macros from the document.",
@@ -650,14 +669,15 @@
       {
         "description": "The plugin backup. This parameter is used when working with the desktop editors.",
         "name": "backup",
-        "type": "string"
+        "optional": true,
+        "type": "boolean"
       }
     ],
     "returns": {
       "description": "An object with the result information.",
       "type": "object"
     },
-    "signature": "executeMethod(\"RemovePlugin\", [guid: string, backup: string], callback?): object",
+    "signature": "executeMethod(\"RemovePlugin\", [guid: string, backup?: boolean], callback?): object",
     "since": "7.2.0"
   },
   "ReplaceTextSmart": {
@@ -906,7 +926,7 @@
     "signature": "executeMethod(\"ShowInputHelper\", [guid: string, w: number, h: number, isKeyboardTake: boolean], callback?): unknown"
   },
   "StartAction": {
-    "description": "Specifies the start action for long operations.\n\n**Note:**\nGroupActions are available only for ONLYOFFICE Docs Enterprise and ONLYOFFICE Docs Developer.\n",
+    "description": "Specifies the start action for long operations.",
     "params": [
       {
         "description": "The action type:\r**\"Information\"** - a non-blocking informational action,\r**\"Block\"** - a blocking interaction action.",
@@ -932,14 +952,14 @@
         "description": "Optional parameters.",
         "name": "pr",
         "optional": true,
-        "type": "{ lockScroll?: boolean; keepSelection?: boolean }"
+        "type": "{ lockScroll?: boolean; keepSelection?: boolean; changesHighlightColor?: string | object }"
       }
     ],
     "requires": "ONLYOFFICE Docs Developer Edition. This method is not present in Community Edition builds.",
     "returns": {
       "type": "unknown"
     },
-    "signature": "executeMethod(\"StartGroupActions\", [pr?: { lockScroll?: boolean; keepSelection?: boolean }], callback?): unknown",
+    "signature": "executeMethod(\"StartGroupActions\", [pr?: { lockScroll?: boolean; keepSelection?: boolean; changesHighlightColor?: string | object }], callback?): unknown",
     "since": "10.0.0"
   },
   "StartSlideShow": {

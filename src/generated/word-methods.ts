@@ -117,11 +117,17 @@ interface ContentControlCheckBoxProperties {
   /** Defines if the content control checkbox is checked or not. */
   Checked: boolean;
 
-  /** A symbol in the HTML code format that is used when the checkbox is checked. */
-  CheckedSymbol: number;
+  /**
+   * A symbol that is used when the checkbox is checked. It can be specified as a character code (e.g.,
+   * 9746) or as a string (e.g., "☒"). If a string is specified, only its first character is used.
+   */
+  CheckedSymbol: number | string;
 
-  /** A symbol in the HTML code format that is used when the checkbox is not checked. */
-  UncheckedSymbol: number;
+  /**
+   * A symbol that is used when the checkbox is not checked. It can be specified as a character code
+   * (e.g., 9744) or as a string (e.g., "☐"). If a string is specified, only its first character is used.
+   */
+  UncheckedSymbol: number | string;
 }
 
 /** The content control datepicker properties. */
@@ -239,7 +245,7 @@ interface ContextMenuItem {
   id: string;
 
   /** The item text. */
-  text: string;
+  text: string | Record<string, string>;
 
   /** The item data (this data will be sent to the click event callback). */
   data?: string;
@@ -254,7 +260,10 @@ interface ContextMenuItem {
   icons?: string;
 
   /** An array containing the context menu items for the current item. */
-  items: ContextMenuItem[];
+  items?: ContextMenuItem[];
+
+  /** Specifies if a separator is drawn above the current item. */
+  separator?: boolean;
 }
 
 /**
@@ -492,6 +501,12 @@ interface OLEProperties {
 
   /** The OLE object image height in pixels. */
   heightPix?: number;
+
+  /**
+   * The internal ID of the OLE object to change. Required by EditOleObject, which does nothing without
+   * it; when the plugin was opened on the object, it is `Asc.plugin.info.objectId`.
+   */
+  objectId?: string;
 }
 
 /** The plugin object. */
@@ -527,6 +542,99 @@ interface PluginOptions {
 
 /** Specifies how to adjust the image object in case of replacing the selected image. */
 type ReplaceImageMode = "fill" | "fit" | "original" | "stretch";
+
+/** The item of the common list of review changes and comments. */
+interface ReviewOutlineItem {
+  /** The item type. */
+  Type: ReviewOutlineItemType;
+
+  /**
+   * The comment ID or the review change ID. The review change ID is valid until the next update of its
+   * element and is used in the MoveToReviewChange, AcceptReviewChange and RejectReviewChange methods.
+   */
+  Id: string;
+
+  /** An object which contains the comment data. Present only for comments. */
+  Data?: CommentData;
+
+  /** The author of the review change. Present only for review changes. */
+  UserName?: string;
+
+  /** The ID of the review change author. Present only for review changes. */
+  UserId?: string;
+
+  /** The timestamp of the review change. Present only for review changes. */
+  Date?: number;
+
+  /** The added or removed text. Present only for the "TextAdd" and "TextRem" types. */
+  Value?: string;
+
+  /**
+   * Specifies that the review change is a part of the moved content. Present only for such review
+   * changes.
+   */
+  MoveType?: "MoveTo" | "MoveFrom";
+}
+
+/**
+ * The type of the item in the common list of review changes and comments: a comment or a review change
+ * of the specified type.
+ */
+type ReviewOutlineItemType = "Comment" | "TextAdd" | "TextRem" | "ParaAdd" | "ParaRem" | "TextPr" | "ParaPr" | "TablePr" | "RowsAdd" | "RowsRem" | "TableRowPr" | "Unknown";
+
+/**
+ * The update of the common list of review changes and comments. The list consists of the paragraphs
+ * and tables which contain review changes or comments and keeps them in the document order.
+ */
+interface ReviewOutlineUpdate {
+  /**
+   * The update type: the whole list is cleared, the element is added to the list, removed from the list,
+   * or the items of the element are changed.
+   */
+  Type: "Clear" | "Add" | "Remove" | "Change";
+
+  /** The internal ID of the paragraph or table. Absent for the "Clear" type. */
+  ElementId?: string;
+
+  /**
+   * The index of the element in the list at the moment when the update is applied. It is equal to **-1**
+   * for the "Change" type. Absent for the "Clear" type.
+   */
+  Index?: number;
+
+  /**
+   * The review changes and comments of the element in the document order. Present only for the "Add" and
+   * "Change" types.
+   */
+  Items?: ReviewOutlineItem[];
+}
+
+/** A drawing in the selection description. */
+interface SelectionDrawingInfo {
+  /** The drawing type: "shape", "image", "chart", "group", "table", "oleObject", "slicer" or "smartArt". */
+  type: string;
+
+  /** The internal ID of the drawing. Api.GetByInternalId in callCommand returns the drawing by it. */
+  id: string;
+
+  /** The drawing name. */
+  name: string;
+
+  /** The shape text, if the shape has text. */
+  text?: string;
+
+  /** The chart title, if the chart has a title. */
+  title?: string;
+
+  /** The number of drawings in the group. */
+  count?: number;
+
+  /** The number of table columns. */
+  cols?: number;
+
+  /** The number of table rows. */
+  rows?: number;
+}
 
 /** The current selection type ("none", "text", "drawing", or "slide"). */
 type SelectionType = "none" | "text" | "drawing" | "slide" | "image";
@@ -610,10 +718,10 @@ interface ToolbarMenuItem {
 }
 
 /**
- * The possible values of the base which the relative vertical position of the toolbar menu item will
- * be calculated from.
+ * The toolbar menu item type. `"button"` and `"big-button"` both add the same large toolbar button;
+ * any other value adds nothing.
  */
-type ToolbarMenuItemType = "button" | "...";
+type ToolbarMenuItemType = "button" | "big-button";
 
 /** The main toolbar menu item. */
 interface ToolbarMenuMainItem {
@@ -731,10 +839,13 @@ type initDataType = "text" | "html" | "ole" | "desktop" | "desktop-external" | "
 
 /** An object containing the watermark properties. */
 interface watermark_on_draw {
-  /** The watermark transparency degree. */
+  /** The watermark opacity, from **0** (invisible) to **1** (opaque). The default value is **0.3**. */
   transparent: number;
 
-  /** The type which specifies the preset shape geometry for the current watermark. */
+  /**
+   * The type which specifies the preset shape geometry for the current watermark. The default value is
+   * **rect**.
+   */
   type: ShapeType;
 
   /** The watermark width measured in millimeters. */
@@ -746,7 +857,10 @@ interface watermark_on_draw {
   /** The watermark rotation angle measured in degrees. */
   rotate: number;
 
-  /** The text margins measured in millimeters in the watermark shape. */
+  /**
+   * The text margins measured in millimeters in the watermark shape, in the order: left, top, right,
+   * bottom. Applies only when all four values are specified.
+   */
   margins: number[];
 
   /**
@@ -755,26 +869,47 @@ interface watermark_on_draw {
    */
   fill: number[] | string;
 
-  /** The watermark stroke width measured in millimeters. */
+  /**
+   * The watermark stroke width measured in millimeters. If only **stroke** is specified, the width is
+   * **0.35** mm (1 pt).
+   */
   "stroke-width": number;
 
   /**
-   * The watermark stroke color in the RGB format. The empty array [] means that the watermark stroke has
-   * no fill.
+   * The watermark stroke color in the RGB format. The empty array [] means that the watermark has no
+   * stroke. If only **stroke-width** is specified, the stroke is black.
    */
   stroke: number[];
 
-  /** The vertical text align in the watermark shape: **0** - bottom, **1** - center, **4** - top. */
+  /**
+   * The vertical text align in the watermark shape: **0** - bottom, **1** - center, **4** - top. The
+   * default value is **1**.
+   */
   align: number;
 
   /** The array with paragraphs from the current watermark with their properties. */
   paragraphs: { align: number; fill: number[]; linespacing: number; runs: object[] };
+
+  /**
+   * Where the watermark is drawn: **screen** - in the editor, **print** - when the document is printed,
+   * **download** - in the downloaded file. A single string is the same as an array of one value. The
+   * empty array [] means that the watermark is not drawn. The default value is **["screen", "print",
+   * "download"]**.
+   */
+  "draw-on": string | string[];
 }
 
 // Cross-file type stubs
 type localeTranslate = unknown;
 
 type WordMethodArgs = {
+  /**
+   * Accepts the specified review change.
+   *
+   * @param id - The review change ID received in the "onReviewOutlineUpdate" event.
+   * @since 10.0.5
+   */
+  AcceptReviewChange: [id: string];
   /**
    * Accepts review changes.
    *
@@ -944,7 +1079,7 @@ type WordMethodArgs = {
    * ```js
    * var _param = {
    *     "data": "{data}",
-   *     "imgSrc": "https://link-to-the-image.jpg",
+   *     "imgSrc": "https://example.com/image.png",
    *     "guid": "asc.{38E022EA-AD92-45FC-B22B-49DF39746DB4}",
    *     "width": 70,
    *     "height": 70,
@@ -1149,7 +1284,7 @@ type WordMethodArgs = {
    * ```js
    * var _param = {
    *     "data": "{data}",
-   *     "imgSrc": "https://link-to-the-image.jpg",
+   *     "imgSrc": "https://example.com/image.png",
    *     "objectId": "5_556",
    *     "width": 70,
    *     "height": 70,
@@ -1164,9 +1299,6 @@ type WordMethodArgs = {
   EditOleObject: [data: OLEProperties];
   /**
    * Specifies the end action for long operations.
-   *
-   * **Note:**
-   * GroupActions are available only for ONLYOFFICE Docs Enterprise and ONLYOFFICE Docs Developer.
    *
    * @param type - The action type: **"Information"** - ends a non-blocking informational action, **"Block"** -
    *   ends a blocking interaction action.
@@ -1237,20 +1369,15 @@ type WordMethodArgs = {
    *
    * @example
    * ```js
-   * var flagInit = false;
-   * window.Asc.plugin.init = function (text) {
-   *     if (!flagInit) {
-   *         this.executeMethod ("GetAllContentControls", null, function (data) {
-   *             for (var i = 0; i < data.length; i++) {
-   *                 if (data[i].Tag == 11) {
-   *                     this.Asc.plugin.executeMethod ("SelectContentControl", [data[i].InternalId]);
-   *                     break;
-   *                 }
+   * window.Asc.plugin.init = function () {
+   *     window.Asc.plugin.executeMethod("GetAllContentControls", null, function (controls) {
+   *         for (var i = 0; i < controls.length; i++) {
+   *             if (controls[i].Tag === "{tag}") {
+   *                 window.Asc.plugin.executeMethod("SelectContentControl", [controls[i].InternalId]);
+   *                 break;
    *             }
-   *         });
-   *         flagInit = true;
-   *         ...
-   *     }
+   *         }
+   *     });
    * };
    * ```
    */
@@ -1347,12 +1474,10 @@ type WordMethodArgs = {
    * @example
    * ```js
    * window.Asc.plugin.event_onClick = function (isSelectionUse) {
-   *     window.Asc.plugin.executeMethod ("GetCurrentContentControlPr", [], function (obj) {
+   *     window.Asc.plugin.executeMethod("GetCurrentContentControlPr", [], function (obj) {
    *         window.Asc.plugin.currentContentControl = obj;
-   *         var controlTag = obj ? obj.Tag : "";
-   *         if (isSelectionUse)
-   *             controlTag = "";
-   *         ...
+   *         var controlTag = obj && !isSelectionUse ? obj.Tag : "";
+   *         console.log("Current content control tag: " + controlTag);
    *     });
    * };
    * ```
@@ -1605,6 +1730,14 @@ type WordMethodArgs = {
    *
    * @returns The current restrictions.
    * @since 10.0.0
+   *
+   * @example
+   * ```js
+   * window.Asc.plugin.executeMethod("GetRestrictions", [], function(restrictions) {
+   * 	if (restrictions & 0x80)
+   * 		console.log("The document cannot be changed");
+   * });
+   * ```
    */
   GetRestrictions: [];
   /**
@@ -1707,6 +1840,14 @@ type WordMethodArgs = {
    * ```
    */
   GetSelectionType: [];
+  /**
+   * Returns the reasons why the editor toolbar is disabled, the same as the
+   * onChangeToolbarDisableReasons event passes.
+   *
+   * @returns The current reasons. An empty array means that the editor toolbar is not disabled.
+   * @since 10.0.3
+   */
+  GetToolbarDisableReasons: [];
   /**
    * Returns all VBA macros from the document.
    *
@@ -1871,6 +2012,11 @@ type WordMethodArgs = {
    *
    * @returns Returns **true** if the document is in the editing PDF form mode.
    * @since 9.3.0
+   *
+   * @example
+   * ```js
+   * Asc.plugin.executeMethod('IsEditingPdfForm', [], result => console.log('Is editing PDF form mode: ' + result));
+   * ```
    */
   IsEditingPdfForm: [];
   /**
@@ -1878,6 +2024,11 @@ type WordMethodArgs = {
    *
    * @returns Returns **true** if the document is in the filling form mode.
    * @since 9.3.0
+   *
+   * @example
+   * ```js
+   * Asc.plugin.executeMethod('IsFillingForm', [], result => console.log('Is filling form mode: ' + result));
+   * ```
    */
   IsFillingForm: [];
   /**
@@ -1885,6 +2036,11 @@ type WordMethodArgs = {
    *
    * @returns Returns **true** if the document is in the filling PDF form mode.
    * @since 9.3.0
+   *
+   * @example
+   * ```js
+   * Asc.plugin.executeMethod('IsFillingPdfForm', [], result => console.log('Is filling PDF form mode: ' + result));
+   * ```
    */
   IsFillingPdfForm: [];
   /**
@@ -1949,6 +2105,15 @@ type WordMethodArgs = {
    * @param annotation - The annotation object.
    * @param isBegin - If true, moves to the beginning of the range; otherwise to the end.
    * @since 10.0.0
+   *
+   * @example
+   * ```js
+   * window.Asc.plugin.executeMethod("MoveCursorToAnnotationRange", [{
+   *     paragraphId: "p1",
+   *     rangeId: "a1",
+   *     name: "grammar"
+   * }, true]);
+   * ```
    */
   MoveCursorToAnnotationRange: [annotation: TextAnnotation, isBegin?: boolean];
   /**
@@ -2011,13 +2176,15 @@ type WordMethodArgs = {
    * Moves a cursor to the specified comment.
    *
    * @param sId - The comment ID.
+   * @param isSelect - Specifies whether to select the commented text (**true**) or only move a cursor to its start
+   *   (**false**).
    *
    * @example
    * ```js
    * window.Asc.plugin.executeMethod ("MoveToComment", ["1_631"]);
    * ```
    */
-  MoveToComment: [sId: string];
+  MoveToComment: [sId: string, isSelect?: boolean];
   /**
    * Navigates through the review changes.
    *
@@ -2030,6 +2197,15 @@ type WordMethodArgs = {
    * ```
    */
   MoveToNextReviewChange: [isForward?: boolean];
+  /**
+   * Moves a cursor to the specified review change.
+   *
+   * @param id - The review change ID received in the "onReviewOutlineUpdate" event.
+   * @param isSelect - Specifies whether to select the review change (**true**) or only move a cursor to its start
+   *   (**false**).
+   * @since 10.0.5
+   */
+  MoveToReviewChange: [id: string, isSelect?: boolean];
   /**
    * Implements the external drag&drop emulation.
    *
@@ -2153,6 +2329,13 @@ type WordMethodArgs = {
    * ```
    */
   Redo: [];
+  /**
+   * Rejects the specified review change.
+   *
+   * @param id - The review change ID received in the "onReviewOutlineUpdate" event.
+   * @since 10.0.5
+   */
+  RejectReviewChange: [id: string];
   /**
    * Rejects review changes.
    *
@@ -2305,7 +2488,7 @@ type WordMethodArgs = {
    * };
    * ```
    */
-  RemovePlugin: [guid: string, backup: string];
+  RemovePlugin: [guid: string, backup?: boolean];
   /**
    * Removes the selected content from the document.
    *
@@ -2365,9 +2548,17 @@ type WordMethodArgs = {
    */
   ReplaceTextSmart: [arrString: string[], sParaTab?: string, sParaNewLine?: string];
   /**
+   * Resolves the specified comments.
+   *
+   * @param ids - An array which contains the IDs of the specified comments.
+   * @since 10.0.5
+   */
+  ResolveComments: [ids: string[]];
+  /**
    * Finds and replaces the text.
    *
-   * @param oProperties - An object which contains the search and replacement strings.
+   * @param props - An object which contains the search and replacement strings.
+   * @returns The number of replacements made. Returns 0 if nothing was found.
    *
    * @example
    * ```js
@@ -2380,7 +2571,7 @@ type WordMethodArgs = {
    * ]);
    * ```
    */
-  SearchAndReplace: [oProperties: { searchString?: string; replaceString?: string; matchCase?: boolean }];
+  SearchAndReplace: [props: { searchString?: string; replaceString?: string; matchCase?: boolean }];
   /**
    * Finds and selects the next occurrence of the text starting at the current position.
    *
@@ -2593,7 +2784,7 @@ type WordMethodArgs = {
    *             "111" : {
    *                 "text" : "Text in form with tag 111",
    *                 "checkBox" : "true",
-   *                 "picture" : "https://upload.wikimedia.org/wikipedia/commons/9/91/ONLYOFFICE_logo.png",
+   *                 "picture" : "https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png",
    *                 "comboBox" : "item1"
    *             },
    *             "222" : {
@@ -2602,7 +2793,7 @@ type WordMethodArgs = {
    *                 "comboBox" : "item2"
    *             },
    *             "333" : {
-   *                 "text" : "OnlyOffice"
+   *                 "text" : "ONLYOFFICE"
    *             }
    *         }
    *     })
@@ -2671,9 +2862,6 @@ type WordMethodArgs = {
   /**
    * Specifies the start action for long operations.
    *
-   * **Note:**
-   * GroupActions are available only for ONLYOFFICE Docs Enterprise and ONLYOFFICE Docs Developer.
-   *
    * @param type - The action type: **"Information"** - a non-blocking informational action, **"Block"** - a
    *   blocking interaction action.
    * @param description - A string description displayed during the action.
@@ -2697,7 +2885,7 @@ type WordMethodArgs = {
    * @param pr - Optional parameters.
    * @since 10.0.0
    */
-  StartGroupActions: [pr?: { lockScroll?: boolean; keepSelection?: boolean }];
+  StartGroupActions: [pr?: { lockScroll?: boolean; keepSelection?: boolean; changesHighlightColor?: string | object }];
   /**
    * Unshows the input helper.
    *
@@ -2765,8 +2953,9 @@ type WordMethodArgs = {
 type WordMethodName = keyof WordMethodArgs;
 
 type WordMethodReturnMap = {
+  AcceptReviewChange: unknown;
   AcceptReviewChanges: unknown;
-  AddAddinField: AddinFieldData;
+  AddAddinField: AddinFieldData | null;
   AddComment: string | null;
   AddContentControl: ContentControl;
   AddContentControlCheckBox: unknown;
@@ -2813,6 +3002,7 @@ type WordMethodReturnMap = {
   GetSelectedOleObjects: OLEProperties[];
   GetSelectedText: string;
   GetSelectionType: SelectionType;
+  GetToolbarDisableReasons: string[];
   GetVBAMacros: string | null;
   GetVersion: string;
   InputText: unknown;
@@ -2833,6 +3023,7 @@ type WordMethodReturnMap = {
   MoveCursorToStart: unknown;
   MoveToComment: unknown;
   MoveToNextReviewChange: unknown;
+  MoveToReviewChange: unknown;
   OnDropEvent: unknown;
   OnEncryption: unknown;
   OpenFile: unknown;
@@ -2840,6 +3031,7 @@ type WordMethodReturnMap = {
   PasteText: unknown;
   PutImageDataToSelection: unknown;
   Redo: unknown;
+  RejectReviewChange: unknown;
   RejectReviewChanges: unknown;
   RemoveAddinField: unknown;
   RemoveAnnotationRange: unknown;
@@ -2854,7 +3046,8 @@ type WordMethodReturnMap = {
   ReplaceCurrentSentence: unknown;
   ReplaceCurrentWord: unknown;
   ReplaceTextSmart: boolean;
-  SearchAndReplace: unknown;
+  ResolveComments: unknown;
+  SearchAndReplace: number;
   SearchNext: boolean;
   SelectAddinField: unknown;
   SelectAnnotationRange: unknown;
@@ -2883,7 +3076,7 @@ type WordMethodReturnMap = {
 type WordMethodReturn<T extends WordMethodName> = WordMethodReturnMap[T];
 
 /**
- * Word `executeMethod` names that need a paid ONLYOFFICE edition (8 of 113).
+ * Word `executeMethod` names that need a paid ONLYOFFICE edition (8 of 118).
  * Each one's own `@requires` tag names the edition it needs.
  *
  * Nothing restricts these by default - use this to opt into enforcement, e.g.
@@ -2894,4 +3087,4 @@ type WordPaidMethodName = "AnnotateParagraph" | "EndGroupActions" | "MoveCursorT
 /** Word `executeMethod` names available in every edition, including Community. */
 type WordFreeMethodName = Exclude<WordMethodName, WordPaidMethodName>;
 
-export type { WordMethodArgs, WordMethodName, WordMethodReturn, WordMethodReturnMap, WordPaidMethodName, WordFreeMethodName, ContentControlProperties, AddinFieldData, ContentControl, comment, TextAnnotation, TextAnnotationRange, ContextMenuItem, ToolbarMenuMainItem, ToolbarMenuTab, ToolbarMenuItem, ToolbarMenuItemType };
+export type { WordMethodArgs, WordMethodName, WordMethodReturn, WordMethodReturnMap, WordPaidMethodName, WordFreeMethodName, ContentControlProperties, AddinFieldData, ContentControl, comment, TextAnnotation, TextAnnotationRange, ContextMenuItem, ToolbarMenuMainItem, ToolbarMenuTab, ToolbarMenuItem, ToolbarMenuItemType, ReviewOutlineUpdate };

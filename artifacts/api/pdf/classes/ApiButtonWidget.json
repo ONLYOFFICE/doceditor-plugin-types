@@ -163,7 +163,7 @@
       "signature": "GetPosition(): Point"
     },
     "GetRect": {
-      "description": "Sets field rect.",
+      "description": "Gets widget rect.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/GetRect/",
       "params": [],
       "returns": {
@@ -172,7 +172,7 @@
       "signature": "GetRect(): Rect"
     },
     "GetScaleHow": {
-      "description": "Gets button widget scale when type",
+      "description": "Gets button widget scale how type",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiButtonWidget/Methods/GetScaleHow/",
       "params": [],
       "returns": {
@@ -236,7 +236,7 @@
       "signature": "IsFitBounds(): boolean"
     },
     "SetAutoFit": {
-      "description": "Sets text autofit.",
+      "description": "Sets text autofit.\n\n**Note:**\nEnabling autofit sets the text size to 0. Disabling it sets the text size to 22 (in half-points).\n",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/SetAutoFit/",
       "params": [
         {

@@ -142,11 +142,18 @@
     "RecognizeContent": {
       "description": "Recognizes content on the page and returns an array of recognized objects.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiPage/Methods/RecognizeContent/",
-      "params": [],
+      "params": [
+        {
+          "description": "\"block\" puts every block of text (a column, a box) in one shape,\r\"paragraph\" puts every paragraph in a shape of its own. Since 10.0.5.",
+          "name": "sMode",
+          "optional": true,
+          "type": "\"block\" | \"paragraph\""
+        }
+      ],
       "returns": {
         "type": "Drawing[]"
       },
-      "signature": "RecognizeContent(): Drawing[]"
+      "signature": "RecognizeContent(sMode?: \"block\" | \"paragraph\"): Drawing[]"
     },
     "Search": {
       "description": "Search words and returns their quads.",

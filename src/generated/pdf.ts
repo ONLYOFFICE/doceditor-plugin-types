@@ -20,6 +20,9 @@ export namespace Pdf {
   /** Axis position in the chart. */
   export type AxisPos = "top" | "bottom" | "right" | "left";
 
+  /** A Base64 encoded string without the data URL prefix. */
+  export type Base64 = string;
+
   /** The Base64 image string. */
   export type Base64Img = string;
 
@@ -55,6 +58,9 @@ export namespace Pdf {
    * - **"single"** - a single border will be added to the created element or the selected element side.
    */
   export type BorderType = "none" | "single";
+
+  /** A numbering type which will be added to the paragraph. */
+  export type BulletType = "None" | "ArabicPeriod" | "ArabicParenR" | "RomanUcPeriod" | "RomanLcPeriod" | "AlphaLcParenR" | "AlphaLcPeriod" | "AlphaUcParenR" | "AlphaUcPeriod";
 
   /** The available button widget border appearances types. */
   export type ButtonAppearance = "normal" | "down" | "hover";
@@ -186,11 +192,17 @@ export namespace Pdf {
     /** Indicates whether the checkbox is checked by default. */
     checked?: boolean;
 
-    /** A custom symbol to display when the checkbox is checked (e.g., "☒"). */
-    checkedSymbol?: string;
+    /**
+     * A custom symbol to display when the checkbox is checked. It can be specified as a character code
+     * (e.g., 9746) or as a string (e.g., "☒"). If a string is specified, only its first character is used.
+     */
+    checkedSymbol?: number | string;
 
-    /** A custom symbol to display when the checkbox is unchecked (e.g., "☐"). */
-    uncheckedSymbol?: string;
+    /**
+     * A custom symbol to display when the checkbox is unchecked. It can be specified as a character code
+     * (e.g., 9744) or as a string (e.g., "☐"). If a string is specified, only its first character is used.
+     */
+    uncheckedSymbol?: number | string;
   }
 
   /** The date picker content control properties. */
@@ -614,6 +626,24 @@ export namespace Pdf {
   /** Review record type. */
   export type ReviewReportRecordType = "TextAdd" | "TextRem" | "ParaAdd" | "ParaRem" | "TextPr" | "ParaPr" | "Unknown";
 
+  /** The role properties. */
+  export interface RoleProperties {
+    /** The role color. */
+    color: ApiColor | string;
+  }
+
+  /** The information about the user who filled in the role. */
+  export interface RoleUser {
+    /** The user name. */
+    name?: string;
+
+    /** The user ID. */
+    id?: string;
+
+    /** The user email. */
+    email?: string;
+  }
+
   /** The condition to scale an image in the picture form. */
   export type ScaleFlag = "always" | "never" | "tooBig" | "tooSmall";
 
@@ -680,8 +710,11 @@ export namespace Pdf {
     rotateWithShape?: boolean;
   }
 
-  /** This type specifies the preset shape geometry that will be used for a shape. */
-  export type ShapeType = "accentBorderCallout1" | "accentBorderCallout2" | "accentBorderCallout3" | "accentCallout1" | "accentCallout2" | "accentCallout3" | "actionButtonBackPrevious" | "actionButtonBeginning" | "actionButtonBlank" | "actionButtonDocument" | "actionButtonEnd" | "actionButtonForwardNext" | "actionButtonHelp" | "actionButtonHome" | "actionButtonInformation" | "actionButtonMovie" | "actionButtonReturn" | "actionButtonSound" | "arc" | "bentArrow" | "bentConnector2" | "bentConnector3" | "bentConnector4" | "bentConnector5" | "bentUpArrow" | "bevel" | "blockArc" | "borderCallout1" | "borderCallout2" | "borderCallout3" | "bracePair" | "bracketPair" | "callout1" | "callout2" | "callout3" | "can" | "chartPlus" | "chartStar" | "chartX" | "chevron" | "chord" | "circularArrow" | "cloud" | "cloudCallout" | "corner" | "cornerTabs" | "cube" | "curvedConnector2" | "curvedConnector3" | "curvedConnector4" | "curvedConnector5" | "curvedDownArrow" | "curvedLeftArrow" | "curvedRightArrow" | "curvedUpArrow" | "decagon" | "diagStripe" | "diamond" | "dodecagon" | "donut" | "doubleWave" | "downArrow" | "downArrowCallout" | "ellipse" | "ellipseRibbon" | "ellipseRibbon2" | "flowChartAlternateProcess" | "flowChartCollate" | "flowChartConnector" | "flowChartDecision" | "flowChartDelay" | "flowChartDisplay" | "flowChartDocument" | "flowChartExtract" | "flowChartInputOutput" | "flowChartInternalStorage" | "flowChartMagneticDisk" | "flowChartMagneticDrum" | "flowChartMagneticTape" | "flowChartManualInput" | "flowChartManualOperation" | "flowChartMerge" | "flowChartMultidocument" | "flowChartOfflineStorage" | "flowChartOffpageConnector" | "flowChartOnlineStorage" | "flowChartOr" | "flowChartPredefinedProcess" | "flowChartPreparation" | "flowChartProcess" | "flowChartPunchedCard" | "flowChartPunchedTape" | "flowChartSort" | "flowChartSummingJunction" | "flowChartTerminator" | "foldedCorner" | "frame" | "funnel" | "gear6" | "gear9" | "halfFrame" | "heart" | "heptagon" | "hexagon" | "homePlate" | "horizontalScroll" | "irregularSeal1" | "irregularSeal2" | "leftArrow" | "leftArrowCallout" | "leftBrace" | "leftBracket" | "leftCircularArrow" | "leftRightArrow" | "leftRightArrowCallout" | "leftRightCircularArrow" | "leftRightRibbon" | "leftRightUpArrow" | "leftUpArrow" | "lightningBolt" | "line" | "lineInv" | "mathDivide" | "mathEqual" | "mathMinus" | "mathMultiply" | "mathNotEqual" | "mathPlus" | "moon" | "nonIsoscelesTrapezoid" | "noSmoking" | "notchedRightArrow" | "octagon" | "parallelogram" | "pentagon" | "pie" | "pieWedge" | "plaque" | "plaqueTabs" | "plus" | "quadArrow" | "quadArrowCallout" | "rect" | "ribbon" | "ribbon2" | "rightArrow" | "rightArrowCallout" | "rightBrace" | "rightBracket" | "round1Rect" | "round2DiagRect" | "round2SameRect" | "roundRect" | "rtTriangle" | "smileyFace" | "snip1Rect" | "snip2DiagRect" | "snip2SameRect" | "snipRoundRect" | "squareTabs" | "star10" | "star12" | "star16" | "star24" | "star32" | "star4" | "star5" | "star6" | "star7" | "star8" | "straightConnector1" | "stripedRightArrow" | "sun" | "swooshArrow" | "teardrop" | "textRect" | "trapezoid" | "triangle" | "upArrowCallout" | "upDownArrow" | "upDownArrow" | "upDownArrowCallout" | "uturnArrow" | "verticalScroll" | "wave" | "wedgeEllipseCallout" | "wedgeRectCallout" | "wedgeRoundRectCallout";
+  /**
+   * This type specifies the preset shape geometry that will be used for a shape. Unknown values are
+   * replaced with "rect". The "textRect" value means a text box with the "rect" geometry.
+   */
+  export type ShapeType = "accentBorderCallout1" | "accentBorderCallout2" | "accentBorderCallout3" | "accentCallout1" | "accentCallout2" | "accentCallout3" | "actionButtonBackPrevious" | "actionButtonBeginning" | "actionButtonBlank" | "actionButtonDocument" | "actionButtonEnd" | "actionButtonForwardNext" | "actionButtonHelp" | "actionButtonHome" | "actionButtonInformation" | "actionButtonMovie" | "actionButtonReturn" | "actionButtonSound" | "arc" | "bentArrow" | "bentConnector2" | "bentConnector3" | "bentConnector4" | "bentConnector5" | "bentUpArrow" | "bevel" | "blockArc" | "borderCallout1" | "borderCallout2" | "borderCallout3" | "bracePair" | "bracketPair" | "callout1" | "callout2" | "callout3" | "can" | "chartPlus" | "chartStar" | "chartX" | "chevron" | "chord" | "circularArrow" | "cloud" | "cloudCallout" | "corner" | "cornerTabs" | "cube" | "curvedConnector2" | "curvedConnector3" | "curvedConnector4" | "curvedConnector5" | "curvedDownArrow" | "curvedLeftArrow" | "curvedRightArrow" | "curvedUpArrow" | "decagon" | "diagStripe" | "diamond" | "dodecagon" | "donut" | "doubleWave" | "downArrow" | "downArrowCallout" | "ellipse" | "ellipseRibbon" | "ellipseRibbon2" | "flowChartAlternateProcess" | "flowChartCollate" | "flowChartConnector" | "flowChartDecision" | "flowChartDelay" | "flowChartDisplay" | "flowChartDocument" | "flowChartExtract" | "flowChartInputOutput" | "flowChartInternalStorage" | "flowChartMagneticDisk" | "flowChartMagneticDrum" | "flowChartMagneticTape" | "flowChartManualInput" | "flowChartManualOperation" | "flowChartMerge" | "flowChartMultidocument" | "flowChartOfflineStorage" | "flowChartOffpageConnector" | "flowChartOnlineStorage" | "flowChartOr" | "flowChartPredefinedProcess" | "flowChartPreparation" | "flowChartProcess" | "flowChartPunchedCard" | "flowChartPunchedTape" | "flowChartSort" | "flowChartSummingJunction" | "flowChartTerminator" | "foldedCorner" | "frame" | "funnel" | "gear6" | "gear9" | "halfFrame" | "heart" | "heptagon" | "hexagon" | "homePlate" | "horizontalScroll" | "irregularSeal1" | "irregularSeal2" | "leftArrow" | "leftArrowCallout" | "leftBrace" | "leftBracket" | "leftCircularArrow" | "leftRightArrow" | "leftRightArrowCallout" | "leftRightCircularArrow" | "leftRightRibbon" | "leftRightUpArrow" | "leftUpArrow" | "lightningBolt" | "line" | "lineInv" | "mathDivide" | "mathEqual" | "mathMinus" | "mathMultiply" | "mathNotEqual" | "mathPlus" | "moon" | "nonIsoscelesTrapezoid" | "noSmoking" | "notchedRightArrow" | "octagon" | "parallelogram" | "pentagon" | "pie" | "pieWedge" | "plaque" | "plaqueTabs" | "plus" | "quadArrow" | "quadArrowCallout" | "rect" | "ribbon" | "ribbon2" | "rightArrow" | "rightArrowCallout" | "rightBrace" | "rightBracket" | "round1Rect" | "round2DiagRect" | "round2SameRect" | "roundRect" | "rtTriangle" | "smileyFace" | "snip1Rect" | "snip2DiagRect" | "snip2SameRect" | "snipRoundRect" | "squareTabs" | "star10" | "star12" | "star16" | "star24" | "star32" | "star4" | "star5" | "star6" | "star7" | "star8" | "straightConnector1" | "stripedRightArrow" | "sun" | "swooshArrow" | "teardrop" | "textRect" | "trapezoid" | "triangle" | "upArrow" | "upArrowCallout" | "upDownArrow" | "upDownArrowCallout" | "uturnArrow" | "verticalScroll" | "wave" | "wedgeEllipseCallout" | "wedgeRectCallout" | "wedgeRoundRectCallout";
 
   /**
    * The operation used to merge shapes.
@@ -758,20 +791,19 @@ export namespace Pdf {
    * - **"topRightCell"** - specifies that the table formatting is applied to the top right cell.
    * - **"bottomLeftCell"** - specifies that the table formatting is applied to the bottom left cell.
    * - **"bottomRightCell"** - specifies that the table formatting is applied to the bottom right cell.
-   * - **"firstRow"** - specifies that the table formatting is applied to the first row.
+   * - **"firstRow"** - specifies that the table formatting is applied to the first row. Any subsequent
+   * row which is in *table header* will also use this conditional format.
    * - **"lastRow"** - specifies that the table formatting is applied to the last row.
-   * - **"firstColumn"** - specifies that the table formatting is applied to the first column. Any
-   * subsequent row which is in *table header* ({@link ApiTableRowPr#SetTableHeader}) will also use this
-   * conditional format.
+   * - **"firstColumn"** - specifies that the table formatting is applied to the first column.
    * - **"lastColumn"** - specifies that the table formatting is applied to the last column.
    * - **"bandedColumn"** - specifies that the table formatting is applied to odd numbered groupings of
-   * rows.
+   * columns.
    * - **"bandedColumnEven"** - specifies that the table formatting is applied to even numbered groupings
-   * of rows.
+   * of columns.
    * - **"bandedRow"** - specifies that the table formatting is applied to odd numbered groupings of
-   * columns.
+   * rows.
    * - **"bandedRowEven"** - specifies that the table formatting is applied to even numbered groupings of
-   * columns.
+   * rows.
    * - **"wholeTable"** - specifies that the conditional formatting is applied to the whole table.
    */
   export type TableStyleOverrideType = "topLeftCell" | "topRightCell" | "bottomLeftCell" | "bottomRightCell" | "firstRow" | "lastRow" | "firstColumn" | "lastColumn" | "bandedColumn" | "bandedColumnEven" | "bandedRow" | "bandedRowEven" | "wholeTable";
@@ -1110,25 +1142,6 @@ export namespace Pdf {
   /** Twentieths of a point (equivalent to 1/1440th of an inch). */
   export type twips = number;
 
-  // Manual overrides for types sdkjs's own JSDoc doesn't resolve from its usual sources.
-  // Their sources are src/overrides/pdf.ts in the repository; the declarations are inlined
-  // here, so the npm package does not carry that directory.
-  /**
-   * `PdfFile.ToBase64` is tagged `@returns {Base64}`, but sdkjs never declares a `Base64` typedef
-   * anywhere - a naming slip, not a gap in this checkout. The implementation returns
-   * `AscCommon.Base64.encode(...)`, i.e. a string, and the sibling typedef in the same file spells the
-   * convention out: `@typedef {string} Base64Img`.
-   */
-  export type Base64 = string;
-  /**
-   * A paragraph numbering bullet type, referenced by a `word/apiBuilder.js` method also tagged for
-   * Pdf - genuinely declared in `slide/apiBuilder.js`, not one of Pdf's own sources
-   * (`word/apiBuilder.js`, `pdf/apiBuilder.js`, `pdf/plugin-events.js`). Adding all of
-   * `slide/apiBuilder.js` as a Pdf source to resolve this one typedef would pull Slide's entire class
-   * set into the Pdf namespace, so it's a one-line override instead.
-   */
-  export type BulletType = "None" | "ArabicPeriod" | "ArabicParenR" | "RomanUcPeriod" | "RomanLcPeriod" | "AlphaLcParenR" | "AlphaLcPeriod" | "AlphaUcParenR" | "AlphaUcPeriod";
-
   /**
    * The main class of the PDF API. Use it to get the current document and to create page
    * content, such as paragraphs, tables, images, annotations, and form fields.
@@ -1291,6 +1304,18 @@ export namespace Pdf {
      * @param rect - widget rect
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].SetLabel("Click me");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/CreateButtonField/
      */
     CreateButtonField(rect: Rect): ApiButtonField;
@@ -1322,8 +1347,8 @@ export namespace Pdf {
      * **Note:**
      * Values of _nStyleIndex_ outside **1 - 48** are interpreted as a chart style id from the
      * _cs:chartStyle_ element (e.g. 201, 215, 284) and are available only for [ONLYOFFICE Docs
-     * Enterprise](https://www.onlyoffice.com/docs-enterprise-prices?from=api) and [ONLYOFFICE Docs
-     * Developer](https://www.onlyoffice.com/developer-edition-prices?from=api).
+     * Enterprise](https://www.onlyoffice.com/pricing?from=api) and [ONLYOFFICE Docs
+     * Developer](https://www.onlyoffice.com/pricing?from=api).
      *
      * @param chartType - The chart type used for the chart display.
      * @param series - The array of the data used to build the chart from.
@@ -1337,6 +1362,7 @@ export namespace Pdf {
      * @param numFormats - Numeric formats which will be applied to the series (can be custom formats). The default numeric
      *   format is "General".
      * @default chartType = "ColumnClustered"
+     * @default styleIndex = 2
      * @returns returns null if the chart type is not supported.
      *
      * @example
@@ -1348,24 +1374,24 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24, ["0", "0.00"]);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      * chart.SetShowPointDataLabel(1, 0, false, false, true, false);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/CreateChart/
      */
-    CreateChart(series: number[][], seriesNames: number[] | string[], categoryNames: number[] | string[], width: EMU, height: EMU, styleIndex: number, numFormats: NumFormat[] | string[]): ApiChart | null;
-    CreateChart(chartType: ChartType, series: number[][], seriesNames: number[] | string[], categoryNames: number[] | string[], width: EMU, height: EMU, styleIndex: number, numFormats: NumFormat[] | string[]): ApiChart | null;
+    CreateChart(series: number[][], seriesNames: number[] | string[], categoryNames: number[] | string[], width: EMU, height: EMU): ApiChart | null;
+    CreateChart(chartType: ChartType, series: number[][], seriesNames: number[] | string[], categoryNames: number[] | string[], width: EMU, height: EMU, styleIndex?: number, numFormats?: NumFormat[] | string[]): ApiChart | null;
 
     /**
      * Creates a checkbox field.
@@ -1443,42 +1469,36 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I draw a custom shape in a PDF?
+     * // Draw a custom shape in a PDF.
      *
      * // Build a complex shape with curves and lines in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     *  // Airplane shape in EMU units
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.SetFill("norm");
      * path.SetStroke(true);
      *
-     * // Start point
      * path.MoveTo(14 * 36000, 90 * 36000);
      *
-     * // First cubic bezier
      * path.CubicBezTo(
      *     14 * 36000, 86 * 36000,
      *     16 * 36000, 83 * 36000,
      *     19 * 36000, 79 * 36000
      * );
      *
-     * // Line to left wing tip
      * path.LineTo(1 * 36000, 68 * 36000);
      *
-     * // Cubic bezier for wing curve
      * path.CubicBezTo(
      *     0, 67 * 36000,
      *     0, 66 * 36000,
      *     0, 66 * 36000
      * );
      *
-     * // Wing detail
      * path.LineTo(4 * 36000, 62 * 36000);
      *
      * path.CubicBezTo(
@@ -1491,7 +1511,6 @@ export namespace Pdf {
      * path.LineTo(46 * 36000, 45 * 36000);
      * path.LineTo(4 * 36000, 16 * 36000);
      *
-     * // Wing connection curve
      * path.CubicBezTo(
      *     3 * 36000, 15 * 36000,
      *     3 * 36000, 14 * 36000,
@@ -1502,7 +1521,6 @@ export namespace Pdf {
      * path.LineTo(65 * 36000, 24 * 36000);
      * path.LineTo(82 * 36000, 6 * 36000);
      *
-     * // Nose section with cubic bezier
      * path.CubicBezTo(
      *     87 * 36000, 1 * 36000,
      *     92 * 36000, -1 * 36000,
@@ -1511,28 +1529,26 @@ export namespace Pdf {
      *
      * path.CubicBezTo(
      *     99 * 36000, 1 * 36000,
-     *     100 * 36000, 2 * 36000,
-     *     100 * 36000, 4 * 36000
+     *     50 * 36000, 2 * 36000,
+     *     50 * 36000, 4 * 36000
      * );
      *
      * path.CubicBezTo(
      *     102 * 36000, 8 * 36000,
-     *     100 * 36000, 14 * 36000,
+     *     50 * 36000, 14 * 36000,
      *     95 * 36000, 20 * 36000
      * );
      *
-     * // Right side fuselage
      * path.LineTo(77 * 36000, 37 * 36000);
      * path.LineTo(93 * 36000, 94 * 36000);
-     * path.LineTo(88 * 36000, 100 * 36000);
+     * path.LineTo(88 * 36000, 50 * 36000);
      *
      * path.CubicBezTo(
      *     87 * 36000, 101 * 36000,
      *     86 * 36000, 101 * 36000,
-     *     86 * 36000, 100 * 36000
+     *     86 * 36000, 50 * 36000
      * );
      *
-     * // Right wing
      * path.LineTo(57 * 36000, 56 * 36000);
      * path.LineTo(37 * 36000, 75 * 36000);
      * path.LineTo(41 * 36000, 98 * 36000);
@@ -1540,10 +1556,9 @@ export namespace Pdf {
      * path.CubicBezTo(
      *     41 * 36000, 99 * 36000,
      *     41 * 36000, 99 * 36000,
-     *     40 * 36000, 100 * 36000
+     *     40 * 36000, 50 * 36000
      * );
      *
-     * // Tail section
      * path.LineTo(37 * 36000, 104 * 36000);
      *
      * path.CubicBezTo(
@@ -1552,10 +1567,8 @@ export namespace Pdf {
      *     35 * 36000, 104 * 36000
      * );
      *
-     * // Bottom section
      * path.LineTo(24 * 36000, 85 * 36000);
      *
-     * // Final curve back to start
      * path.CubicBezTo(
      *     21 * 36000, 88 * 36000,
      *     17 * 36000, 90 * 36000,
@@ -1639,6 +1652,20 @@ export namespace Pdf {
      * @default zoom = 1
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let goToAction = Api.CreateGoToAction(0, "fit", null, [0, 0, 200, 300]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(goToAction);
+     *
+     * console.log('GoTo action class type: ' + goToAction.GetClassType());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/CreateGoToAction/
      */
     CreateGoToAction(page: number, goToType: GoToType, rect: Rect): ApiGoToAction;
@@ -1676,14 +1703,33 @@ export namespace Pdf {
     /**
      * Creates a hide-show forms action.
      *
-     * @param isHidde - to hide - true, to show - false
+     * @param isHide - to hide - true, to show - false
      * @param names - field names
      * @default names = []
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * textField.SetPartialName("myTextField");
+     * page.AddObject(textField);
+     *
+     * let buttonField = Api.CreateButtonField([10, 40, 160, 60]);
+     * page.AddObject(buttonField);
+     *
+     * let hideAction = Api.CreateHideShowFormsAction(true, ["myTextField"]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(hideAction);
+     *
+     * console.log('Hide action class type: ' + hideAction.GetClassType());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/CreateHideShowFormsAction/
      */
-    CreateHideShowFormsAction(isHidde: boolean, names?: string[]): ApiHideShowFormsAction;
+    CreateHideShowFormsAction(isHide: boolean, names?: string[]): ApiHideShowFormsAction;
 
     /**
      * Creates highlight annotation.
@@ -1768,6 +1814,21 @@ export namespace Pdf {
      * @param creationDate - creation date (timeStamp)
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Create a PDF stamp annotation using an image URL.
+     *
+     * // Place an image stamp at specified coordinates in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let imageAnnot = Api.CreateImageStampAnnot(
+     * 	[40, 40, 160, 100],
+     * 	'https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png'
+     * );
+     * let page = doc.GetPage(0);
+     * page.AddObject(imageAnnot);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/CreateImageStampAnnot/
      */
     CreateImageStampAnnot(position: Point | Rect, imageSrc: string, author?: string, creationDate?: number): ApiStampAnnotation;
@@ -1798,6 +1859,20 @@ export namespace Pdf {
      * Creates a js action.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Button clicked!');");
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(jsAction);
+     *
+     * console.log('JS action script: ' + jsAction.GetScript());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/CreateJsAction/
      */
@@ -1902,6 +1977,26 @@ export namespace Pdf {
      * @default format = "unicode"
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Insert a formula into a shape as if it were a run of text in a PDF.
+     *
+     * // Produce a reusable equation object and place it into a shape's paragraph content in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 150 * 36000, 50 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const paragraph = shape.GetContent().GetElement(0);
+     * const math = Api.CreateMath("x^2 + y^2 = z^2", "unicode");
+     * paragraph.AddElement(math);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/CreateMath/
      */
     CreateMath(text: string, format?: "unicode" | "latex" | "mathml"): ApiMath;
@@ -1910,6 +2005,20 @@ export namespace Pdf {
      * Creates a named action.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let namedAction = Api.CreateNamedAction("NextPage");
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(namedAction);
+     *
+     * console.log('Named action name: ' + namedAction.GetName());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/CreateNamedAction/
      */
@@ -1977,7 +2086,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/CreateNumbering/
      */
-    CreateNumbering(numType: BulletType, startAt: number): ApiBullet | null;
+    CreateNumbering(numType: BulletType, startAt?: number): ApiBullet | null;
 
     /**
      * Creates a new paragraph.
@@ -2160,7 +2269,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const rgbColor = Api.RGB(255, 111, 61);
+     * const rgbColor = Api.CreateRGBColor(255, 111, 61);
      * const gs1 = Api.CreateGradientStop(Api.CreatePresetColor("peachPuff"), 0);
      * const gs2 = Api.CreateGradientStop(rgbColor, 100000);
      * const fill = Api.CreateRadialGradientFill([gs1, gs2]);
@@ -2255,9 +2364,28 @@ export namespace Pdf {
      * @default names = []
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * textField.SetPartialName("myTextField");
+     * page.AddObject(textField);
+     *
+     * let buttonField = Api.CreateButtonField([10, 40, 160, 60]);
+     * page.AddObject(buttonField);
+     *
+     * let resetAction = Api.CreateResetFormsAction(false, ["myTextField"]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(resetAction);
+     *
+     * console.log('Reset action class type: ' + resetAction.GetClassType());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/CreateResetFormsAction/
      */
-    CreateResetFormsAction(isAllExcept: boolean, names?: string[]): ApiHideShowFormsAction;
+    CreateResetFormsAction(isAllExcept: boolean, names?: string[]): ApiResetFormsAction;
 
     /**
      * Creates the empty rich paragraph properties.
@@ -2287,7 +2415,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/CreateRichParaPr/
      */
-    CreateRichParaPr(): ApiParaPr;
+    CreateRichParaPr(): ApiRichParaPr;
 
     /**
      * Creates a new rich paragraph.
@@ -2375,7 +2503,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/CreateRichTextPr/
      */
-    CreateRichTextPr(): ApiTextPr;
+    CreateRichTextPr(): ApiRichTextPr;
 
     /**
      * Creates a new smaller text block to be inserted to the current paragraph or table.
@@ -2443,6 +2571,23 @@ export namespace Pdf {
      * @param settings - The shadow properties.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Build an outer shadow with a color, transparency and offset, then attach it to a drawing.
+     *
+     * // Create a shape, create the shadow via Api.CreateShadow, and apply it with SetShadow.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * shape.SetPosition(30 * 36000, 30 * 36000);
+     * page.AddObject(shape);
+     * const shadow = Api.CreateShadow({ color: Api.RGB(0, 0, 0), transparency: 0.4, offsetX: 3, offsetY: 3 });
+     * shape.SetShadow(shadow);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/CreateShadow/
      */
     CreateShadow(settings: ShadowSettings): ApiShadow;
@@ -2450,8 +2595,9 @@ export namespace Pdf {
     /**
      * Creates a shape with the parameters specified.
      *
-     * @param shapeType - The shape type which specifies the preset shape geometry. The "textRect" type creates a text
-     *   box: it has no fill and no outline, and its height follows the text.
+     * @param shapeType - The shape type which specifies the preset shape geometry. An unknown type is replaced with
+     *   "rect". The "textRect" type creates a text box with the "rect" geometry: it has no fill and no
+     *   outline, and its height follows the text.
      * @param width - The shape width in English measure units.
      * @param height - The shape height in English measure units.
      * @param fill - The color or pattern used to fill the shape. If not specified, the default shape style fill
@@ -2471,7 +2617,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -2502,6 +2648,25 @@ export namespace Pdf {
      * @param color - The shading color. Required for the **"clear"** type.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Build the shading once with Api.CreateShd and reuse it for several table cells in a PDF.
+     *
+     * // Shade the first row of a new table with the accent1 theme color in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const shd = Api.CreateShd('clear', Api.Color('accent1'));
+     * const row = table.GetRow(0);
+     * for (let i = 0; i < 3; i++) {
+     *     row.GetCell(i).SetShd(shd);
+     * }
+     *
+     * page.AddObject(table);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/CreateShd/
      */
     CreateShd(type: ShdType, color?: ApiColor): ApiShd;
@@ -2511,6 +2676,20 @@ export namespace Pdf {
      *
      * @param rect - widget rect
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Create the signature field in a PDF document.
+     *
+     * // Create the signature field and sets the signature image to it.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let signatureField = Api.CreateSignatureField([10, 10, 100, 100]);
+     * page.AddObject(signatureField);
+     * signatureField.SetValue('https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png');
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/CreateSignatureField/
      */
@@ -2667,6 +2846,24 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Build row formatting settings before applying them to a table row in a PDF.
+     *
+     * // Create empty row properties, set a minimum height, and apply them to every row of a table in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const table = Api.CreateTable(3, 3);
+     * for (let i = 0; i < 3; i++) {
+     * 	const rowPr = Api.CreateTableRowPr();
+     * 	rowPr.SetHeight("atLeast", 1500);
+     * 	table.GetRow(i).SetRowPr(rowPr);
+     * }
+     *
+     * page.AddObject(table);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/CreateTableRowPr/
      */
     CreateTableRowPr(): ApiTableRowPr;
@@ -2777,6 +2974,20 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let uriAction = Api.CreateUriAction("https://www.onlyoffice.com");
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(uriAction);
+     *
+     * console.log('URI action class type: ' + uriAction.GetClassType());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/CreateUriAction/
      */
     CreateUriAction(uri: string): ApiUriAction;
@@ -2796,7 +3007,7 @@ export namespace Pdf {
      * const emus = 780000;
      * const millimeters = Api.EmusToMillimeters(emus);
      *
-     * const rgb = Api.CreateRGBColor(50, 150, 250);
+     * const rgb = Api.RGB(50, 150, 250);
      * const fill = Api.CreateSolidFill(rgb);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 150 * 36000, 150 * 36000, fill, stroke);
@@ -2843,26 +3054,45 @@ export namespace Pdf {
     EmusToPoints(emu: number): number;
 
     /**
-     * Returns the object by it's internal ID.
+     * Returns the object by its internal ID.
+     * Internal IDs are valid only for the current editing session: they stay the same while the document
+     * is open,
+     * but they are not saved to the file and can be different after the document is reopened.
      *
      * @param id - the object internal ID.
      * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // Useful for finding a PDF API object by its internal identifier.
+     *
+     * // Create a field, get its internal ID, and retrieve the same field by that ID.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * let internalId = textField.GetInternalId();
+     * let fieldById = Api.GetByInternalId(internalId);
+     * fieldById.SetValue("Field was found by internal ID");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/GetByInternalId/
      */
     GetByInternalId(id: string): FloatObject | ApiDocumentContent | ApiParagraph | ApiTableRow | ApiTableCell;
 
     /**
-     * Creates a text field with the specified text field properties.
+     * Returns the current document.
      *
      * @example
      * ```js
-     * // How do I access the main document object in a PDF?
+     * // Access the main document object in a PDF.
      *
      * // Retrieve the document, add a new page, and rotate it in a PDF.
      *
      * let doc = Api.GetDocument();
-     * let page = doc.AddPage(1);
+     * let page = doc.AddPage(0);
      * page.SetRotation(90);
      * ```
      *
@@ -3000,6 +3230,26 @@ export namespace Pdf {
      *   spreadsheet document builder.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Build a custom shape from simple shapes with the union operation.
+     *
+     * // Unite a rectangle and an ellipse on the first page into one shape filled with the color of the rectangle.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let fill1 = Api.CreateSolidFill(Api.Color(255, 111, 61));
+     * let fill2 = Api.CreateSolidFill(Api.Color(51, 51, 51));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let rectangle = Api.CreateShape("rect", 60 * 36000, 40 * 36000, fill1, stroke);
+     * let ellipse = Api.CreateShape("ellipse", 40 * 36000, 40 * 36000, fill2, stroke);
+     * rectangle.SetPosition(30 * 36000, 40 * 36000);
+     * ellipse.SetPosition(70 * 36000, 40 * 36000);
+     * page.AddObject(rectangle);
+     * page.AddObject(ellipse);
+     * Api.MergeShapes([rectangle, ellipse], "union");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/MergeShapes/
      */
     MergeShapes(drawings: Drawing[], operation: ShapesMergeOperation): Drawing[] | null;
@@ -3021,7 +3271,7 @@ export namespace Pdf {
      * const millimeters = 0.2001;
      * const emus = Api.MillimetersToEmus(millimeters);
      *
-     * const rgb = Api.CreateRGBColor(50, 150, 250);
+     * const rgb = Api.RGB(50, 150, 250);
      * const fill = Api.CreateSolidFill(rgb);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 150 * 36000, 150 * 36000, fill, stroke);
@@ -3131,6 +3381,27 @@ export namespace Pdf {
      * Converts pixels to EMUs (English Metric Units).
      *
      * @param px - The number of pixels to convert to EMUs.
+     *
+     * @example
+     * ```js
+     * // The API method performs measurement unit conversion.
+     *
+     * // The result is displayed in a shape text element.
+     *
+     * const pixels = 1080;
+     * const emus = Api.PixelsToEmus(pixels);
+     *
+     * const rgb = Api.RGB(50, 150, 250);
+     * const fill = Api.CreateSolidFill(rgb);
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape('rect', 150 * 36000, 150 * 36000, fill, stroke);
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText(pixels + ' pixels are equal to ' + emus + ' english metric units.');
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * page.AddObject(shape);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/Api/Methods/PixelsToEmus/
      */
@@ -3555,6 +3826,34 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let priceField = Api.CreateTextField([10, 10, 160, 30]);
+     * priceField.SetPartialName("Price");
+     * priceField.SetValue("100");
+     * page.AddObject(priceField);
+     *
+     * let qtyField = Api.CreateTextField([10, 40, 160, 60]);
+     * qtyField.SetPartialName("Qty");
+     * qtyField.SetValue("3");
+     * page.AddObject(qtyField);
+     *
+     * let totalField = Api.CreateTextField([10, 70, 160, 90]);
+     * totalField.SetPartialName("Total");
+     * page.AddObject(totalField);
+     *
+     * let calcAction = Api.CreateJsAction("event.value = this.getField('Price').value * this.getField('Qty').value;");
+     * let widgets = totalField.GetAllWidgets();
+     * let actions = widgets[0].GetActions();
+     * actions.SetCalculate(calcAction);
+     *
+     * let action = actions.GetCalculate();
+     * console.log('Calculate action script: ' + action.GetScript());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/GetCalculate/
      */
     GetCalculate(): ApiJsAction;
@@ -3563,6 +3862,19 @@ export namespace Pdf {
      * Gets class type of this object.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let widgets = buttonField.GetAllWidgets();
+     * let actions = widgets[0].GetActions();
+     *
+     * console.log('Actions class type: ' + actions.GetClassType());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/GetClassType/
      */
@@ -3573,6 +3885,22 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * let formatAction = Api.CreateJsAction("AFNumber_Format(2, 0, 0, 0, '$', true);");
+     * let widgets = textField.GetAllWidgets();
+     * let actions = widgets[0].GetActions();
+     * actions.SetFormat(formatAction);
+     *
+     * let action = actions.GetFormat();
+     * console.log('Format action script: ' + action.GetScript());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/GetFormat/
      */
     GetFormat(): ApiJsAction;
@@ -3581,6 +3909,22 @@ export namespace Pdf {
      * Gets Keystroke action.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * let keystrokeAction = Api.CreateJsAction("AFNumber_Keystroke(2, 0, 0, 0, '$', true);");
+     * let widgets = textField.GetAllWidgets();
+     * let actions = widgets[0].GetActions();
+     * actions.SetKeystroke(keystrokeAction);
+     *
+     * let action = actions.GetKeystroke();
+     * console.log('Keystroke action script: ' + action.GetScript());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/GetKeystroke/
      */
@@ -3591,6 +3935,22 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Mouse down!');");
+     * let widgets = buttonField.GetAllWidgets();
+     * let actions = widgets[0].GetActions();
+     * actions.SetMouseDown(jsAction);
+     *
+     * let mouseDownAction = actions.GetMouseDown();
+     * console.log('MouseDown action class type: ' + mouseDownAction.GetClassType());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/GetMouseDown/
      */
     GetMouseDown(): ApiBaseAction;
@@ -3599,6 +3959,22 @@ export namespace Pdf {
      * Gets MouseEnter action.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Mouse enter!');");
+     * let widgets = buttonField.GetAllWidgets();
+     * let actions = widgets[0].GetActions();
+     * actions.SetMouseEnter(jsAction);
+     *
+     * let mouseEnterAction = actions.GetMouseEnter();
+     * console.log('MouseEnter action class type: ' + mouseEnterAction.GetClassType());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/GetMouseEnter/
      */
@@ -3609,6 +3985,22 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Mouse exit!');");
+     * let widgets = buttonField.GetAllWidgets();
+     * let actions = widgets[0].GetActions();
+     * actions.SetMouseExit(jsAction);
+     *
+     * let mouseExitAction = actions.GetMouseExit();
+     * console.log('MouseExit action class type: ' + mouseExitAction.GetClassType());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/GetMouseExit/
      */
     GetMouseExit(): ApiBaseAction;
@@ -3617,6 +4009,22 @@ export namespace Pdf {
      * Gets MouseUp action.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Mouse up!');");
+     * let widgets = buttonField.GetAllWidgets();
+     * let actions = widgets[0].GetActions();
+     * actions.SetMouseUp(jsAction);
+     *
+     * let mouseUpAction = actions.GetMouseUp();
+     * console.log('MouseUp action class type: ' + mouseUpAction.GetClassType());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/GetMouseUp/
      */
@@ -3627,6 +4035,22 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Field blurred!');");
+     * let widgets = textField.GetAllWidgets();
+     * let actions = widgets[0].GetActions();
+     * actions.SetOnBlur(jsAction);
+     *
+     * let onBlurAction = actions.GetOnBlur();
+     * console.log('OnBlur action class type: ' + onBlurAction.GetClassType());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/GetOnBlur/
      */
     GetOnBlur(): ApiBaseAction;
@@ -3636,6 +4060,22 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Field focused!');");
+     * let widgets = textField.GetAllWidgets();
+     * let actions = widgets[0].GetActions();
+     * actions.SetOnFocus(jsAction);
+     *
+     * let onFocusAction = actions.GetOnFocus();
+     * console.log('OnFocus action class type: ' + onFocusAction.GetClassType());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/GetOnFocus/
      */
     GetOnFocus(): ApiBaseAction;
@@ -3644,6 +4084,22 @@ export namespace Pdf {
      * Gets Validate action.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * let validateAction = Api.CreateJsAction("if (event.value < 0) { app.alert('Value must be positive'); event.rc = false; }");
+     * let widgets = textField.GetAllWidgets();
+     * let actions = widgets[0].GetActions();
+     * actions.SetValidate(validateAction);
+     *
+     * let action = actions.GetValidate();
+     * console.log('Validate action script: ' + action.GetScript());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/GetValidate/
      */
@@ -3655,6 +4111,32 @@ export namespace Pdf {
      * @param action - The action to set, or `null` to remove it.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let priceField = Api.CreateTextField([10, 10, 160, 30]);
+     * priceField.SetPartialName("Price");
+     * priceField.SetValue("100");
+     * page.AddObject(priceField);
+     *
+     * let qtyField = Api.CreateTextField([10, 40, 160, 60]);
+     * qtyField.SetPartialName("Qty");
+     * qtyField.SetValue("3");
+     * page.AddObject(qtyField);
+     *
+     * let totalField = Api.CreateTextField([10, 70, 160, 90]);
+     * totalField.SetPartialName("Total");
+     * page.AddObject(totalField);
+     *
+     * let calcAction = Api.CreateJsAction("event.value = this.getField('Price').value * this.getField('Qty').value;");
+     * let widgets = totalField.GetAllWidgets();
+     * let result = widgets[0].GetActions().SetCalculate(calcAction);
+     *
+     * console.log('Calculate action set: ' + result);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/SetCalculate/
      */
     SetCalculate(action: ApiJsAction | null): boolean;
@@ -3664,6 +4146,20 @@ export namespace Pdf {
      *
      * @param action - The action to set, or `null` to remove it.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * let formatAction = Api.CreateJsAction("AFNumber_Format(2, 0, 0, 0, '$', true);");
+     * let widgets = textField.GetAllWidgets();
+     * let result = widgets[0].GetActions().SetFormat(formatAction);
+     *
+     * console.log('Format action set: ' + result);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/SetFormat/
      */
@@ -3675,6 +4171,20 @@ export namespace Pdf {
      * @param action - The action to set, or `null` to remove it.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * let keystrokeAction = Api.CreateJsAction("AFNumber_Keystroke(2, 0, 0, 0, '$', true);");
+     * let widgets = textField.GetAllWidgets();
+     * let result = widgets[0].GetActions().SetKeystroke(keystrokeAction);
+     *
+     * console.log('Keystroke action set: ' + result);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/SetKeystroke/
      */
     SetKeystroke(action: ApiJsAction | null): boolean;
@@ -3684,6 +4194,20 @@ export namespace Pdf {
      *
      * @param action - The action to set, or `null` to remove it.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Mouse down!');");
+     * let widgets = buttonField.GetAllWidgets();
+     * let result = widgets[0].GetActions().SetMouseDown(jsAction);
+     *
+     * console.log('MouseDown set: ' + result);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/SetMouseDown/
      */
@@ -3695,6 +4219,20 @@ export namespace Pdf {
      * @param action - The action to set, or `null` to remove it.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Mouse enter!');");
+     * let widgets = buttonField.GetAllWidgets();
+     * let result = widgets[0].GetActions().SetMouseEnter(jsAction);
+     *
+     * console.log('MouseEnter set: ' + result);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/SetMouseEnter/
      */
     SetMouseEnter(action: ApiBaseAction | null): boolean;
@@ -3704,6 +4242,20 @@ export namespace Pdf {
      *
      * @param action - The action to set, or `null` to remove it.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Mouse exit!');");
+     * let widgets = buttonField.GetAllWidgets();
+     * let result = widgets[0].GetActions().SetMouseExit(jsAction);
+     *
+     * console.log('MouseExit set: ' + result);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/SetMouseExit/
      */
@@ -3715,6 +4267,20 @@ export namespace Pdf {
      * @param action - The action to set, or `null` to remove it.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Mouse up!');");
+     * let widgets = buttonField.GetAllWidgets();
+     * let result = widgets[0].GetActions().SetMouseUp(jsAction);
+     *
+     * console.log('MouseUp set: ' + result);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/SetMouseUp/
      */
     SetMouseUp(action: ApiBaseAction | null): boolean;
@@ -3724,6 +4290,20 @@ export namespace Pdf {
      *
      * @param action - The action to set, or `null` to remove it.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Field blurred!');");
+     * let widgets = textField.GetAllWidgets();
+     * let result = widgets[0].GetActions().SetOnBlur(jsAction);
+     *
+     * console.log('OnBlur set: ' + result);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/SetOnBlur/
      */
@@ -3735,6 +4315,20 @@ export namespace Pdf {
      * @param action - The action to set, or `null` to remove it.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Field focused!');");
+     * let widgets = textField.GetAllWidgets();
+     * let result = widgets[0].GetActions().SetOnFocus(jsAction);
+     *
+     * console.log('OnFocus set: ' + result);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/SetOnFocus/
      */
     SetOnFocus(action: ApiBaseAction | null): boolean;
@@ -3744,6 +4338,20 @@ export namespace Pdf {
      *
      * @param action - The action to set, or `null` to remove it.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * let validateAction = Api.CreateJsAction("if (event.value < 0) { app.alert('Value must be positive'); event.rc = false; }");
+     * let widgets = textField.GetAllWidgets();
+     * let result = widgets[0].GetActions().SetValidate(validateAction);
+     *
+     * console.log('Validate action set: ' + result);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiActionCollection/Methods/SetValidate/
      */
@@ -3761,6 +4369,24 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let firstAction = Api.CreateJsAction("app.alert('First action');");
+     * let secondAction = Api.CreateNamedAction("NextPage");
+     * firstAction.SetNext(secondAction);
+     *
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(firstAction);
+     *
+     * let nextAction = firstAction.GetNext();
+     * console.log('Next action class type: ' + nextAction.GetClassType());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAction/Methods/GetNext/
      */
     GetNext(): ApiBaseAction;
@@ -3770,6 +4396,23 @@ export namespace Pdf {
      *
      * @returns returns next action
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let firstAction = Api.CreateJsAction("app.alert('Going to next page...');");
+     * let secondAction = Api.CreateNamedAction("NextPage");
+     * let result = firstAction.SetNext(secondAction);
+     *
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(firstAction);
+     *
+     * console.log('Next action set, class type: ' + result.GetClassType());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAction/Methods/SetNext/
      */
@@ -3784,6 +4427,11 @@ export namespace Pdf {
   export interface ApiBaseAnnotation {
     /**
      * Adds reply on this annot.
+     *
+     * **Note:**
+     * If this annotation is itself a reply, the new reply is added to the thread of its root annotation
+     * (the reply then refers to the root and is listed by the root's
+     * {@link ApiBaseAnnotation#GetReplies}).
      *
      * @param textAnnot - The text annotation to use as a reply.
      *
@@ -3939,6 +4587,9 @@ export namespace Pdf {
     /**
      * Gets annotation border width.
      *
+     * **Note:**
+     * Returns null for stamps, they have no border width.
+     *
      * @example
      * ```js
      * // How thick is the border around an annotation in a PDF?
@@ -3954,7 +4605,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetBorderWidth/
      */
-    GetBorderWidth(): pt;
+    GetBorderWidth(): pt | null;
 
     /**
      * Gets annotation contents.
@@ -4066,6 +4717,20 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving an annotation's internal ID.
+     *
+     * // Create an annotation and print its internal ID.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let squareAnnot = Api.CreateSquareAnnot([10, 10, 160, 32]);
+     * page.AddObject(squareAnnot);
+     *
+     * console.log(`Annotation internal ID is: ${squareAnnot.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -4093,6 +4758,8 @@ export namespace Pdf {
     /**
      * Gets annotation opacity.
      *
+     * @returns The opacity from 0 (transparent) to 100 (opaque).
+     *
      * @example
      * ```js
      * // How transparent is an annotation in a PDF?
@@ -4108,7 +4775,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetOpacity/
      */
-    GetOpacity(): string;
+    GetOpacity(): percentage;
 
     /**
      * Gets annotation position.
@@ -4271,7 +4938,7 @@ export namespace Pdf {
      * **Note:**
      * Can be applied to circle, square, freeText and polygon annotations.
      *
-     * @param value - The border effect intensity. Must be greater than or equal to 0.
+     * @param value - The border effect intensity from 0 to 2.
      *
      * @example
      * ```js
@@ -4320,6 +4987,10 @@ export namespace Pdf {
     /**
      * Sets annotation border style.
      *
+     * **Note:**
+     * If the `"dashed"` style is set and the annotation has no dash pattern yet,
+     * the default pattern `[2, 2]` is applied. Use {@link ApiBaseAnnotation#SetDashPattern} to change it.
+     *
      * @param borderStyle - The border style: `"solid"` or `"dashed"`.
      *
      * @example
@@ -4343,7 +5014,10 @@ export namespace Pdf {
     /**
      * Sets annotation border width.
      *
-     * @param width - The border width in points.
+     * **Note:**
+     * Not for stamps, they have no border width.
+     *
+     * @param width - The border width in points. Must be greater than or equal to 0.
      *
      * @example
      * ```js
@@ -4382,7 +5056,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetContents/
      */
-    SetContents(contents: string | null): boolean;
+    SetContents(contents?: string): boolean;
 
     /**
      * Sets annotation creation date.
@@ -4415,7 +5089,7 @@ export namespace Pdf {
      *
      * @param pattern - A dash array defining a pattern of dashes and gaps to be used in drawing a dashed border. For
      *   example, a value of [3, 2] specifies a border drawn with 3-point dashes alternating with 2-point
-     *   gaps.
+     *   gaps. The values must be non-negative and not all zero.
      *
      * @example
      * ```js
@@ -4591,7 +5265,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetSubject/
      */
-    SetSubject(subject: string | null): boolean;
+    SetSubject(subject?: string): boolean;
 
     /**
      * Sets annotation unique name.
@@ -4728,6 +5402,20 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving a field's internal ID.
+     *
+     * // Create a text field and print its internal ID.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * console.log(`Field internal ID is: ${textField.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -4747,7 +5435,7 @@ export namespace Pdf {
      * page.AddObject(textField);
      *
      * textField.SetPartialName('EXAMPLE');
-     * textField.SetValue('Field partial name is: ' + textField.GetFullName());
+     * textField.SetValue('Field partial name is: ' + textField.GetPartialName());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetPartialName/
@@ -4755,14 +5443,61 @@ export namespace Pdf {
     GetPartialName(): string;
 
     /**
+     * Returns the role of the current field.
+     * If the field isn't attached to any role explicitly, the default role name is returned.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Get the role of a form field in a PDF.
+     *
+     * // Fields that are not attached to any role belong to the default role in a PDF.
+     *
+     * // Display the role of a field before and after assigning it in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     *
+     * let textField = Api.CreateTextField([10, 10, 300, 32]);
+     * page.AddObject(textField);
+     *
+     * let defaultRole = textField.GetRole();
+     * textField.SetRole("Customer");
+     * textField.SetValue("Role: " + defaultRole + " -> " + textField.GetRole());
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetRole/
+     */
+    GetRole(): string;
+
+    /**
      * Gets field tooltip
      *
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for getting the helper text assigned to a field.
+     *
+     * // Set a field tooltip and read it back.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.SetTooltip("Enter your full name");
+     * textField.SetValue(textField.GetTooltip());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetTooltip/
      */
-    GetTooltip(): boolean;
+    GetTooltip(): string | null;
 
     /**
      * Gets field value
@@ -4859,6 +5594,9 @@ export namespace Pdf {
     /**
      * Sets new field partial name.
      *
+     * **Note:**
+     * The name parameter must not contain a dot.
+     *
      * @param name - The new partial name for the field.
      *
      * @example
@@ -4929,11 +5667,57 @@ export namespace Pdf {
     SetRequired(required: boolean): boolean;
 
     /**
+     * Sets the role to the current field.
+     * The role must be added to the document beforehand with the {@link ApiFormRoles#Add} method.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param role - The role which will be attached to the current field.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Assign a role to a form field to control who fills it in a PDF.
+     *
+     * // Only the users of this role can fill in the field in a PDF.
+     *
+     * // Restrict which participants are responsible for a given field in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Manager", {color: Api.RGB(255, 239, 191)});
+     *
+     * let textField = Api.CreateTextField([10, 10, 160, 32]);
+     * page.AddObject(textField);
+     *
+     * textField.SetRole("Manager");
+     * textField.SetValue("Field role: " + textField.GetRole());
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/SetRole/
+     */
+    SetRole(role: string): boolean;
+
+    /**
      * Sets field tooltip
      *
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @param tooltip - The tooltip text for the field.
      * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // Useful for adding helper text to a field.
+     *
+     * // Assign a tooltip to a text field.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.SetTooltip("Enter your full name");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/SetTooltip/
      */
@@ -5103,6 +5887,20 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving a field's internal ID.
+     *
+     * // Create a text field and print its internal ID.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * console.log(`Field internal ID is: ${textField.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -5172,7 +5970,7 @@ export namespace Pdf {
      * page.AddObject(textField);
      *
      * textField.SetPartialName('EXAMPLE');
-     * textField.SetValue('Field partial name is: ' + textField.GetFullName());
+     * textField.SetValue('Field partial name is: ' + textField.GetPartialName());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetPartialName/
@@ -5180,14 +5978,40 @@ export namespace Pdf {
     GetPartialName(): string;
 
     /**
+     * Returns the role of the current field.
+     * If the field isn't attached to any role explicitly, the default role name is returned.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @since 10.0.5
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetRole/
+     */
+    GetRole(): string;
+
+    /**
      * Gets field tooltip
      *
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for getting the helper text assigned to a field.
+     *
+     * // Set a field tooltip and read it back.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.SetTooltip("Enter your full name");
+     * textField.SetValue(textField.GetTooltip());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetTooltip/
      */
-    GetTooltip(): boolean;
+    GetTooltip(): string | null;
 
     /**
      * Gets field value
@@ -5415,6 +6239,9 @@ export namespace Pdf {
     /**
      * Sets new field partial name.
      *
+     * **Note:**
+     * The name parameter must not contain a dot.
+     *
      * @param name - The new partial name for the field.
      *
      * @example
@@ -5485,11 +6312,37 @@ export namespace Pdf {
     SetRequired(required: boolean): boolean;
 
     /**
+     * Sets the role to the current field.
+     * The role must be added to the document beforehand with the {@link ApiFormRoles#Add} method.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param role - The role which will be attached to the current field.
+     * @since 10.0.5
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/SetRole/
+     */
+    SetRole(role: string): boolean;
+
+    /**
      * Sets field tooltip
      *
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @param tooltip - The tooltip text for the field.
      * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // Useful for adding helper text to a field.
+     *
+     * // Assign a tooltip to a text field.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.SetTooltip("Enter your full name");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/SetTooltip/
      */
@@ -5553,6 +6406,11 @@ export namespace Pdf {
   export interface ApiBaseMarkupAnnotation extends ApiBaseAnnotation {
     /**
      * Adds reply on this annot.
+     *
+     * **Note:**
+     * If this annotation is itself a reply, the new reply is added to the thread of its root annotation
+     * (the reply then refers to the root and is listed by the root's
+     * {@link ApiBaseAnnotation#GetReplies}).
      *
      * @param textAnnot - The text annotation to use as a reply.
      *
@@ -5708,6 +6566,9 @@ export namespace Pdf {
     /**
      * Gets annotation border width.
      *
+     * **Note:**
+     * Returns null for stamps, they have no border width.
+     *
      * @example
      * ```js
      * // How thick is the border around an annotation in a PDF?
@@ -5723,7 +6584,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetBorderWidth/
      */
-    GetBorderWidth(): pt;
+    GetBorderWidth(): pt | null;
 
     /**
      * Gets annotation contents.
@@ -5835,6 +6696,20 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving an annotation's internal ID.
+     *
+     * // Create an annotation and print its internal ID.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let squareAnnot = Api.CreateSquareAnnot([10, 10, 160, 32]);
+     * page.AddObject(squareAnnot);
+     *
+     * console.log(`Annotation internal ID is: ${squareAnnot.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -5862,6 +6737,8 @@ export namespace Pdf {
     /**
      * Gets annotation opacity.
      *
+     * @returns The opacity from 0 (transparent) to 100 (opaque).
+     *
      * @example
      * ```js
      * // How transparent is an annotation in a PDF?
@@ -5877,7 +6754,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetOpacity/
      */
-    GetOpacity(): string;
+    GetOpacity(): percentage;
 
     /**
      * Gets annotation position.
@@ -6060,7 +6937,7 @@ export namespace Pdf {
      * **Note:**
      * Can be applied to circle, square, freeText and polygon annotations.
      *
-     * @param value - The border effect intensity. Must be greater than or equal to 0.
+     * @param value - The border effect intensity from 0 to 2.
      *
      * @example
      * ```js
@@ -6109,6 +6986,10 @@ export namespace Pdf {
     /**
      * Sets annotation border style.
      *
+     * **Note:**
+     * If the `"dashed"` style is set and the annotation has no dash pattern yet,
+     * the default pattern `[2, 2]` is applied. Use {@link ApiBaseAnnotation#SetDashPattern} to change it.
+     *
      * @param borderStyle - The border style: `"solid"` or `"dashed"`.
      *
      * @example
@@ -6132,7 +7013,10 @@ export namespace Pdf {
     /**
      * Sets annotation border width.
      *
-     * @param width - The border width in points.
+     * **Note:**
+     * Not for stamps, they have no border width.
+     *
+     * @param width - The border width in points. Must be greater than or equal to 0.
      *
      * @example
      * ```js
@@ -6171,7 +7055,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetContents/
      */
-    SetContents(contents: string | null): boolean;
+    SetContents(contents?: string): boolean;
 
     /**
      * Sets annotation creation date.
@@ -6204,7 +7088,7 @@ export namespace Pdf {
      *
      * @param pattern - A dash array defining a pattern of dashes and gaps to be used in drawing a dashed border. For
      *   example, a value of [3, 2] specifies a border drawn with 3-point dashes alternating with 2-point
-     *   gaps.
+     *   gaps. The values must be non-negative and not all zero.
      *
      * @example
      * ```js
@@ -6403,7 +7287,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetSubject/
      */
-    SetSubject(subject: string | null): boolean;
+    SetSubject(subject?: string): boolean;
 
     /**
      * Sets annotation unique name.
@@ -6463,6 +7347,22 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let widgets = buttonField.GetAllWidgets();
+     * let actions = widgets[0].GetActions();
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Clicked!');");
+     * actions.SetMouseUp(jsAction);
+     *
+     * console.log('Actions class type: ' + actions.GetClassType());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/GetActions/
      */
     GetActions(): ApiActionCollection;
@@ -6472,6 +7372,22 @@ export namespace Pdf {
      *
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // Useful for inspecting actions assigned to a widget.
+     *
+     * // Read the actions JSON object from a field widget.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * let widgets = textField.GetAllWidgets();
+     * let actionsJSON = widgets[0].GetActionsJSON();
+     * console.log(JSON.stringify(actionsJSON));
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/GetActionsJSON/
      */
@@ -6619,6 +7535,21 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // How do I retrieve a widget's internal ID?
+     *
+     * // Create a text field and print the internal ID of its widget.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * let widgets = textField.GetAllWidgets();
+     * console.log(`Widget internal ID is: ${widgets[0].GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -6627,6 +7558,19 @@ export namespace Pdf {
      * Gets parent field.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * textField.SetPartialName("myField");
+     * page.AddObject(textField);
+     *
+     * let widgets = textField.GetAllWidgets();
+     * let parent = widgets[0].GetParent();
+     * console.log('Parent field name: ' + parent.GetPartialName());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/GetParent/
      */
@@ -6656,7 +7600,7 @@ export namespace Pdf {
     GetPosition(): Point;
 
     /**
-     * Sets field rect.
+     * Gets widget rect.
      *
      * @example
      * ```js
@@ -6681,6 +7625,26 @@ export namespace Pdf {
      * Gets widget text alignment.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I retrieve the text alignment of a widget in a PDF?
+     *
+     * // Read and display the text alignment setting of a form field widget in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.AddWidget(0, [10, 40, 160, 60]);
+     * let widgets = textField.GetAllWidgets();
+     * widgets.forEach(function(widget) {
+     *     widget.SetTextAlign('center');
+     * });
+     * let textAlign = widgets[0].GetTextAlign();
+     * textField.SetValue('Widget text alignment is: ' + textAlign);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/GetTextAlign/
      */
@@ -6734,7 +7698,7 @@ export namespace Pdf {
      * textField.AddWidget(0, [10, 40, 160, 60]);
      * let widgets = textField.GetAllWidgets();
      * widgets.forEach(function(widget) {
-     *     widget.SetTextSize(15);
+     *     widget.SetTextSize(30);
      * });
      * let textSize = widgets[0].GetTextSize();
      * textField.SetValue('Text size is: ' + textSize);
@@ -6773,6 +7737,9 @@ export namespace Pdf {
 
     /**
      * Sets text autofit.
+     *
+     * **Note:**
+     * Enabling autofit sets the text size to 0. Disabling it sets the text size to 22 (in half-points).
      *
      * @param auto - Specifies whether text autofit is enabled.
      *
@@ -6972,6 +7939,25 @@ export namespace Pdf {
      * @param textAlign - The text alignment.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I align text in form field widgets in a PDF?
+     *
+     * // Center the text displayed in all widgets of a form field in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.SetValue('Example text');
+     * textField.AddWidget(0, [10, 40, 160, 60]);
+     * let widgets = textField.GetAllWidgets();
+     * widgets.forEach(function(widget) {
+     *     widget.SetTextAlign('center');
+     * });
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/SetTextAlign/
      */
     SetTextAlign(textAlign: WidgetTextAlign): boolean;
@@ -7030,7 +8016,7 @@ export namespace Pdf {
      * let rgbColor = Api.RGB(255, 100, 0);
      * widgets.forEach(function(widget) {
      *     widget.SetTextColor(rgbColor);
-     *     widget.SetTextSize(15);
+     *     widget.SetTextSize(30);
      * });
      * ```
      *
@@ -7041,10 +8027,6 @@ export namespace Pdf {
 
   /** Class representing a container for the document content. */
   export interface ApiBlockLvlSdt {
-  }
-
-  /** Class representing a bookmark in the document. */
-  export interface ApiBookmark {
   }
 
   /**
@@ -7090,6 +8072,30 @@ export namespace Pdf {
 
     /**
      * Converts the ApiBullet object into the JSON object.
+     *
+     * @example
+     * ```js
+     * // ToJSON serializes an ApiBullet created with Api.CreateBullet for storage or transfer.
+     *
+     * // Create a character bullet, apply it to a paragraph, and write its JSON string into the shape.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * const bullet = Api.CreateBullet("-");
+     * paragraph.SetBullet(bullet);
+     * paragraph.AddText(" Bulleted paragraph.");
+     * const json = bullet.ToJSON();
+     * const newParagraph = Api.CreateParagraph();
+     * newParagraph.AddText("Bullet JSON: " + json);
+     * docContent.Push(newParagraph);
+     * page.AddObject(shape);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBullet/Methods/ToJSON/
      */
@@ -7229,6 +8235,20 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving a field's internal ID.
+     *
+     * // Create a text field and print its internal ID.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * console.log(`Field internal ID is: ${textField.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -7248,7 +8268,7 @@ export namespace Pdf {
      * page.AddObject(textField);
      *
      * textField.SetPartialName('EXAMPLE');
-     * textField.SetValue('Field partial name is: ' + textField.GetFullName());
+     * textField.SetValue('Field partial name is: ' + textField.GetPartialName());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetPartialName/
@@ -7256,39 +8276,46 @@ export namespace Pdf {
     GetPartialName(): string;
 
     /**
+     * Returns the role of the current field.
+     * If the field isn't attached to any role explicitly, the default role name is returned.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @since 10.0.5
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetRole/
+     */
+    GetRole(): string;
+
+    /**
      * Gets field tooltip
      *
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for getting the helper text assigned to a field.
+     *
+     * // Set a field tooltip and read it back.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.SetTooltip("Enter your full name");
+     * textField.SetValue(textField.GetTooltip());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetTooltip/
      */
-    GetTooltip(): boolean;
+    GetTooltip(): string | null;
 
     /**
      * Gets image of the button field
      *
      * @returns The image URL, or an empty string if the field has no image.
      * @since 10.0.0
-     *
-     * @example
-     * ```js
-     * // How do I read the value entered in a form field in a PDF?
-     *
-     * // Transfer text content between form fields in a PDF.
-     *
-     * let doc = Api.GetDocument();
-     * let page = doc.GetPage(0);
-     *
-     * let textField1 = Api.CreateTextField([10, 10, 160, 30]);
-     * let textField2 = Api.CreateTextField([10, 40, 160, 60]);
-     *
-     * page.AddObject(textField1);
-     * page.AddObject(textField2);
-     *
-     * textField1.SetValue('Name Surname');
-     * textField2.SetValue(textField1.GetValue());
-     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiButtonField/Methods/GetValue/
      */
@@ -7363,6 +8390,9 @@ export namespace Pdf {
     /**
      * Sets new field partial name.
      *
+     * **Note:**
+     * The name parameter must not contain a dot.
+     *
      * @param name - The new partial name for the field.
      *
      * @example
@@ -7433,11 +8463,37 @@ export namespace Pdf {
     SetRequired(required: boolean): boolean;
 
     /**
+     * Sets the role to the current field.
+     * The role must be added to the document beforehand with the {@link ApiFormRoles#Add} method.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param role - The role which will be attached to the current field.
+     * @since 10.0.5
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/SetRole/
+     */
+    SetRole(role: string): boolean;
+
+    /**
      * Sets field tooltip
      *
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @param tooltip - The tooltip text for the field.
      * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // Useful for adding helper text to a field.
+     *
+     * // Assign a tooltip to a text field.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.SetTooltip("Enter your full name");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/SetTooltip/
      */
@@ -7453,6 +8509,20 @@ export namespace Pdf {
      *   are supported)
      * @default imageUrl = ""
      * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // Useful for assigning an image to a button field.
+     *
+     * // Create an image field and set the image for its widgets.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateImageField([10, 10, 100, 100]);
+     * page.AddObject(buttonField);
+     *
+     * buttonField.SetValue("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiButtonField/Methods/SetValue/
      */
@@ -7494,6 +8564,22 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let widgets = buttonField.GetAllWidgets();
+     * let actions = widgets[0].GetActions();
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Clicked!');");
+     * actions.SetMouseUp(jsAction);
+     *
+     * console.log('Actions class type: ' + actions.GetClassType());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/GetActions/
      */
     GetActions(): ApiActionCollection;
@@ -7503,6 +8589,22 @@ export namespace Pdf {
      *
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // Useful for inspecting actions assigned to a widget.
+     *
+     * // Read the actions JSON object from a field widget.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * let widgets = textField.GetAllWidgets();
+     * let actionsJSON = widgets[0].GetActionsJSON();
+     * console.log(JSON.stringify(actionsJSON));
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/GetActionsJSON/
      */
@@ -7697,7 +8799,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I get the Y coordinate of an icon in a PDF button?
+     * // Useful for getting the Y coordinate of an icon in a PDF button.
      *
      * // Retrieve the icon's top position in a button widget in a PDF.
      *
@@ -7709,7 +8811,7 @@ export namespace Pdf {
      * let widgets = buttonField.GetAllWidgets();
      * widgets[0].SetLayout('iconTextV');
      * widgets[0].SetImage('https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png', 'normal');
-     * widgets[0].SetLabel('Icon Y position is: ' + widgets[0].GetIconXPos());
+     * widgets[0].SetLabel('Icon Y position is: ' + widgets[0].GetIconYPos());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiButtonWidget/Methods/GetIconYPos/
@@ -7721,6 +8823,21 @@ export namespace Pdf {
      *
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // How do I retrieve a widget's internal ID?
+     *
+     * // Create a text field and print the internal ID of its widget.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * let widgets = textField.GetAllWidgets();
+     * console.log(`Widget internal ID is: ${widgets[0].GetInternalId()}`);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/GetInternalId/
      */
@@ -7787,6 +8904,19 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * textField.SetPartialName("myField");
+     * page.AddObject(textField);
+     *
+     * let widgets = textField.GetAllWidgets();
+     * let parent = widgets[0].GetParent();
+     * console.log('Parent field name: ' + parent.GetPartialName());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/GetParent/
      */
     GetParent(): ApiField;
@@ -7815,7 +8945,7 @@ export namespace Pdf {
     GetPosition(): Point;
 
     /**
-     * Sets field rect.
+     * Gets widget rect.
      *
      * @example
      * ```js
@@ -7837,7 +8967,7 @@ export namespace Pdf {
     GetRect(): Rect;
 
     /**
-     * Gets button widget scale when type
+     * Gets button widget scale how type
      *
      * @example
      * ```js
@@ -7888,6 +9018,26 @@ export namespace Pdf {
      * Gets widget text alignment.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I retrieve the text alignment of a widget in a PDF?
+     *
+     * // Read and display the text alignment setting of a form field widget in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.AddWidget(0, [10, 40, 160, 60]);
+     * let widgets = textField.GetAllWidgets();
+     * widgets.forEach(function(widget) {
+     *     widget.SetTextAlign('center');
+     * });
+     * let textAlign = widgets[0].GetTextAlign();
+     * textField.SetValue('Widget text alignment is: ' + textAlign);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/GetTextAlign/
      */
@@ -7941,7 +9091,7 @@ export namespace Pdf {
      * textField.AddWidget(0, [10, 40, 160, 60]);
      * let widgets = textField.GetAllWidgets();
      * widgets.forEach(function(widget) {
-     *     widget.SetTextSize(15);
+     *     widget.SetTextSize(30);
      * });
      * let textSize = widgets[0].GetTextSize();
      * textField.SetValue('Text size is: ' + textSize);
@@ -8004,6 +9154,9 @@ export namespace Pdf {
 
     /**
      * Sets text autofit.
+     *
+     * **Note:**
+     * Enabling autofit sets the text size to 0. Disabling it sets the text size to 22 (in half-points).
      *
      * @param auto - Specifies whether text autofit is enabled.
      *
@@ -8449,6 +9602,25 @@ export namespace Pdf {
      * @param textAlign - The text alignment.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I align text in form field widgets in a PDF?
+     *
+     * // Center the text displayed in all widgets of a form field in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.SetValue('Example text');
+     * textField.AddWidget(0, [10, 40, 160, 60]);
+     * let widgets = textField.GetAllWidgets();
+     * widgets.forEach(function(widget) {
+     *     widget.SetTextAlign('center');
+     * });
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/SetTextAlign/
      */
     SetTextAlign(textAlign: WidgetTextAlign): boolean;
@@ -8507,7 +9679,7 @@ export namespace Pdf {
      * let rgbColor = Api.RGB(255, 100, 0);
      * widgets.forEach(function(widget) {
      *     widget.SetTextColor(rgbColor);
-     *     widget.SetTextSize(15);
+     *     widget.SetTextSize(30);
      * });
      * ```
      *
@@ -8591,7 +9763,7 @@ export namespace Pdf {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiChart/
    */
-  export interface ApiChart extends Omit<ApiDrawing, "GetClassType" | "SetTitle"> {
+  export interface ApiChart extends Omit<ApiDrawing, "GetClassType" | "SetTitle" | "Copy"> {
     /**
      * Sets a style to the current chart by style ID.
      *
@@ -8606,7 +9778,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -8614,13 +9786,13 @@ export namespace Pdf {
      * chart.SetPosition(608400, 1267200);
      * chart.ApplyChartStyle(2);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
-     * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51)));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
      * chart.SetSeriesFill(fill, 0, false);
      * chart.SetSeriesOutLine(stroke, 0, false);
      *
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
-     * stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61)));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetSeriesFill(fill, 1, false);
      * chart.SetSeriesOutLine(stroke, 1, false);
      * page.AddObject(chart);
@@ -8628,7 +9800,37 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiChart/Methods/ApplyChartStyle/
      */
-    ApplyChartStyle(nStyleId: unknown): boolean;
+    ApplyChartStyle(nStyleId: number): boolean;
+
+    /**
+     * Creates a copy of the current chart.
+     *
+     * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // Make a copy of a chart in a PDF.
+     *
+     * // Create an exact duplicate of a chart and add it to a new page in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const chart = Api.CreateChart("3DColumnClustered", [
+     *     [200, 240, 280],
+     *     [250, 260, 280]
+     * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595);
+     * chart.SetPosition(608400, 1267200);
+     * page.AddObject(chart);
+     *
+     * const copyChart = chart.Copy();
+     * const newPage = doc.AddPage(0);
+     * newPage.AddObject(copyChart);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiChart/Methods/Copy/
+     */
+    Copy(): ApiChart;
 
     /**
      * Returns all series from the chart space.
@@ -8642,12 +9844,12 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("comboBarLine", [
+     * const chart = Api.CreateChart("ComboColumnClusteredLine", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
      *
@@ -8658,13 +9860,13 @@ export namespace Pdf {
      * 	seriesType = series.GetChartType();
      * 	title += ((seriesIndex + 1) + " Series Type = " + seriesType + "\n");
      * }
-     * chart.SetTitle(title, 20);
+     * chart.SetTitle(title, 40);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
@@ -8674,7 +9876,8 @@ export namespace Pdf {
     GetAllSeries(): ApiChartSeries[];
 
     /**
-     * Returns a type of the chart object.
+     * Returns a type of the chart object using the legacy chart type names. To get a chart type name that
+     * can be used to create a chart, use the GetType method.
      *
      * @example
      * ```js
@@ -8691,12 +9894,12 @@ export namespace Pdf {
      * ], ['Projected Revenue', 'Estimated Costs'], [2014, 2015, 2016], 4051300, 2347595, 24);
      * chart.SetPosition(608400, 1267200);
      *
-     * const solidGrey = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
-     * const solidOrange = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const solidGrey = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * const solidOrange = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(solidGrey, 0, false);
      * chart.SetSeriesFill(solidOrange, 1, false);
      * const chartType = chart.GetChartType();
-     * chart.SetTitle('This chart is of the ' + chartType + ' type', 14);
+     * chart.SetTitle('This chart is of the ' + chartType + ' type', 28);
      *
      * page.AddObject(chart);
      * ```
@@ -8717,22 +9920,22 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
      * const classType = chart.GetClassType();
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview: Class Type = " + classType, 20);
+     * chart.SetTitle("Financial Overview: Class Type = " + classType, 40);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
@@ -8747,35 +9950,53 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving a drawing object's internal ID.
+     *
+     * // Create a shape and print its internal ID.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 50 * 36000, 60 * 36000, fill, stroke);
+     * drawing.SetPosition(608400, 1267200);
+     * page.AddObject(drawing);
+     *
+     * console.log(`Drawing internal ID is: ${drawing.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetInternalId/
      */
     GetInternalId(): string;
 
     /**
-     * Returns the type of the ApiDrawing class.
+     * Returns the parent page of the current drawing.
      *
      * @example
      * ```js
-     * // How do I identify the category of a drawing object in a PDF?
+     * // How do I get the page number of a shape I'm viewing in a PDF?
      *
-     * // Determine the kind of object you're working with in a PDF.
+     * // Locate which page an object belongs to in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const drawing = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
-     * drawing.SetPosition(608400, 1267200);
-     * drawing.SetSize(150 * 36000, 65 * 36000);
-     * page.AddObject(drawing);
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * shape.SetSize(150 * 36000, 65 * 36000);
      *
-     * const aDrawings = page.GetAllDrawings();
-     * const sType = aDrawings[0].GetClassType();
-     * const docContent = drawing.GetContent();
+     * page.AddObject(shape);
+     *
+     * const parentPage = shape.GetParentPage();
+     * const sType = parentPage.GetClassType();
+     * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
      * paragraph.SetJc("left");
-     * paragraph.AddText("Class Type = " + sType);
+     * paragraph.AddText("The index of the shape parent page = " + parentPage.GetIndex());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetParentPage/
@@ -8794,7 +10015,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -8824,7 +10045,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -8856,26 +10077,25 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("comboBarLine", [
+     * const chart = Api.CreateChart("ComboColumnClusteredLine", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
      *
-     * const allSeries = chart.GetAllSeries();
-     * const series = allSeries[0];
+     * const series = chart.GetSeries(0);
      * const seriesType = series.GetChartType();
      * const title = "Series Type = " + seriesType + "\n";
-     * chart.SetTitle(title, 20);
+     * chart.SetTitle(title, 40);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
@@ -8907,7 +10127,7 @@ export namespace Pdf {
      * 	24
      * );
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle('Financial Overview', 13);
+     * chart.SetTitle('Financial Overview', 26);
      *
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
@@ -8930,8 +10150,33 @@ export namespace Pdf {
     GetTitle(): string | null;
 
     /**
-     * Returns a type of the chart object using the chart type names from the {@link ChartType}
+     * Returns a type of the chart object using the chart type names from the {@link global#ChartType}
      * enumeration.
+     *
+     * @example
+     * ```js
+     * // Useful for confirming a chart's type before applying type-specific formatting in a PDF.
+     *
+     * // Retrieve the chart type and show it as text in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const chart = Api.CreateChart('3DColumnClustered', [
+     * 	[200, 240, 280],
+     * 	[250, 260, 280]
+     * ], ['Projected Revenue', 'Estimated Costs'], [2014, 2015, 2016], 4051300, 2347595, 24);
+     * chart.SetPosition(608400, 1267200);
+     *
+     * const solidGrey = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * const solidOrange = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * chart.SetSeriesFill(solidGrey, 0, false);
+     * chart.SetSeriesFill(solidOrange, 1, false);
+     * const chartType = chart.GetType();
+     * chart.SetTitle('This chart is of the ' + chartType + ' type', 28);
+     *
+     * page.AddObject(chart);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiChart/Methods/GetType/
      */
@@ -8951,7 +10196,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -8959,7 +10204,7 @@ export namespace Pdf {
      * chart.SetPosition(608400, 1267200);
      * chart.RemoveSeria(1);
      * chart.SetTitle("The Estimated Costs series was removed from the current chart.");
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 0, false);
      * page.AddObject(chart);
      * ```
@@ -8969,10 +10214,44 @@ export namespace Pdf {
     RemoveSeria(nSeria: number): boolean;
 
     /**
+     * Replaces the fonts embedded in the PDF in the text of the drawing with the fonts chosen for them
+     * when the page was
+     * recognized, as editing the text does. Needed before writing new text: the embedded fonts have only
+     * the source glyphs.
+     *
+     * @returns Returns true if the drawing had text in embedded fonts.
+     * @since 10.0.5
+     */
+    ResetEmbeddedFonts(): boolean;
+
+    /**
      * Sets the specified numeric format to the axis values.
      *
      * @param sFormat - Numeric format (can be custom format).
      * @param sAxisPos - Axis position in the chart.
+     *
+     * @example
+     * ```js
+     * // How do I control how numbers appear on a chart's axis in a PDF?
+     *
+     * // Change the number format of axis labels in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const chart = Api.CreateChart("3DColumnClustered", [
+     * 	[200, 240, 280],
+     * 	[250, 260, 280]
+     * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24, ["0", "0.00"]);
+     * chart.SetSize(150 * 36000, 65 * 36000);
+     * chart.SetPosition(608400, 1267200);
+     * chart.SetAxisNumFormat("0.00", "left");
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * chart.SetSeriesFill(fill, 0, false);
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * chart.SetSeriesFill(fill, 1, false);
+     * page.AddObject(chart);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiChart/Methods/SetAxisNumFormat/
      */
@@ -8993,7 +10272,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -9001,9 +10280,9 @@ export namespace Pdf {
      * chart.SetPosition(608400, 1267200);
      * chart.SetCategoryName("2013", 0);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
@@ -9030,18 +10309,18 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(128, 128, 128));
+     * fill = Api.CreateSolidFill(Api.RGB(128, 128, 128));
      * chart.SetDataPointFill(fill, 0, 0, false);
      * page.AddObject(chart);
      * ```
@@ -9067,7 +10346,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24, ["0", "0.00"]);
@@ -9076,9 +10355,9 @@ export namespace Pdf {
      * chart.SetShowPointDataLabel(1, 0, false, false, true, false);
      * chart.SetDataPointNumFormat("0.00", 0, 0, true);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
@@ -9104,18 +10383,18 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61)));
+     * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetDataPointOutLine(stroke, 0, 0, false);
      * page.AddObject(chart);
      * ```
@@ -9138,15 +10417,15 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
-     * chart.SetVertAxisLabelsFontSize(13);
+     * chart.SetHorAxisLabelsFontSize(20);
      * chart.SetPosition(608400, 1267200);
      *
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
@@ -9174,24 +10453,24 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("scatter", [
+     * const chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetHorAxisMajorTickMark("cross");
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
-     * let stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51)));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * let stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
      * chart.SetMarkerFill(fill, 0, 0, true);
      * chart.SetMarkerOutLine(stroke, 0, 0, true);
      *
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
-     * stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61)));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetMarkerFill(fill, 1, 0, true);
      * chart.SetMarkerOutLine(stroke, 1, 0, true);
      *
@@ -9216,24 +10495,24 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("scatter", [
+     * const chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetHorAxisMinorTickMark("in");
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
-     * let stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51)));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * let stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
      * chart.SetMarkerFill(fill, 0, 0, true);
      * chart.SetMarkerOutLine(stroke, 0, 0, true);
      *
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
-     * stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61)));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetMarkerFill(fill, 1, 0, true);
      * chart.SetMarkerOutLine(stroke, 1, 0, true);
      *
@@ -9259,20 +10538,20 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetHorAxisOrientation(false);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
@@ -9295,20 +10574,20 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetHorAxisTickLabelPosition("high");
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
@@ -9333,28 +10612,28 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiChart/Methods/SetHorAxisTitle/
      */
-    SetHorAxisTitle(sTitle: string, fontSize: hps, bIsBold?: boolean): boolean;
+    SetHorAxisTitle(sTitle: string, fontSize?: hps, bIsBold?: boolean): boolean;
 
     /**
      * Sets the fill to the chart legend.
@@ -9370,18 +10649,18 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(128, 128, 128));
+     * fill = Api.CreateSolidFill(Api.RGB(128, 128, 128));
      * chart.SetLegendFill(fill);
      * page.AddObject(chart);
      * ```
@@ -9404,20 +10683,20 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
-     * chart.SetLegendFontSize(16);
+     * chart.SetLegendFontSize(32);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
@@ -9440,18 +10719,18 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51)));
+     * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
      * chart.SetLegendOutLine(stroke);
      * page.AddObject(chart);
      * ```
@@ -9474,21 +10753,21 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
@@ -9511,21 +10790,21 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * let stroke = Api.CreateStroke(1 * 15000, Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61)));
+     * let stroke = Api.CreateStroke(1 * 15000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetMajorHorizontalGridlines(stroke);
      * page.AddObject(chart);
      * ```
@@ -9548,21 +10827,21 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * let stroke = Api.CreateStroke(1 * 15000, Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61)));
+     * let stroke = Api.CreateStroke(1 * 15000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetMajorVerticalGridlines(stroke);
      * page.AddObject(chart);
      * ```
@@ -9589,20 +10868,20 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("scatter", [
+     * const chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
-     * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51)));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
      * chart.SetMarkerFill(fill, 0, 0, true);
      * chart.SetMarkerOutLine(stroke, 0, 0, true);
      *
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
-     * stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61)));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetMarkerFill(fill, 1, 0, true);
      * chart.SetMarkerOutLine(stroke, 1, 0, true);
      * page.AddObject(chart);
@@ -9630,18 +10909,18 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("scatter", [
+     * const chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
-     * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51)));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
      * chart.SetMarkerFill(fill, 0, 0, true);
      * chart.SetMarkerOutLine(stroke, 0, 0, true);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetMarkerFill(fill, 1, 0, true);
      * chart.SetMarkerOutLine(stroke, 1, 0, true);
      * page.AddObject(chart);
@@ -9665,21 +10944,21 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * let stroke = Api.CreateStroke(1 * 10000, Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61)));
+     * let stroke = Api.CreateStroke(1 * 10000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetMinorHorizontalGridlines(stroke);
      * page.AddObject(chart);
      * ```
@@ -9702,21 +10981,21 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * let stroke = Api.CreateStroke(1 * 10000, Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61)));
+     * let stroke = Api.CreateStroke(1 * 10000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetMinorVerticalGridlines(stroke);
      * page.AddObject(chart);
      * ```
@@ -9739,18 +11018,18 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(128, 128, 128));
+     * fill = Api.CreateSolidFill(Api.RGB(128, 128, 128));
      * chart.SetPlotAreaFill(fill);
      * page.AddObject(chart);
      * ```
@@ -9773,18 +11052,18 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61)));
+     * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetPlotAreaOutLine(stroke);
      * page.AddObject(chart);
      * ```
@@ -9808,7 +11087,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosX(608400);
@@ -9841,7 +11120,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosY(808400);
@@ -9876,7 +11155,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -9910,7 +11189,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -9918,9 +11197,9 @@ export namespace Pdf {
      * chart.SetPosition(608400, 1267200);
      * chart.SetSeriaName("Projected Sales", 0);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
@@ -9944,7 +11223,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24, ["0", "0.00"]);
@@ -9952,9 +11231,9 @@ export namespace Pdf {
      * chart.SetPosition(608400, 1267200);
      * chart.SetSeriaNumFormat("0.00", 0);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
@@ -9978,7 +11257,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -9989,9 +11268,9 @@ export namespace Pdf {
      * chart.SetShowPointDataLabel(1, 1, false, false, true, false);
      * chart.SetShowPointDataLabel(1, 2, false, false, true, false);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
@@ -10021,16 +11300,16 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
@@ -10056,18 +11335,18 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
-     * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51)));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
      * chart.SetSeriesFill(fill, 0, false);
      * chart.SetSeriesOutLine(stroke, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * chart.SetSeriesOutLine(stroke, 1, false);
      * page.AddObject(chart);
@@ -10085,7 +11364,8 @@ export namespace Pdf {
      * @param bShowCatName - Whether to show or hide the source table row names used for the data which the chart will be
      *   build from.
      * @param bShowVal - Whether to show or hide the chart data values.
-     * @param bShowPercent - Whether to show or hide the percent for the data values (works with stacked chart types).
+     * @param bShowPercent - Whether to show or hide the percent for the data values (works with pie and doughnut charts
+     *   only).
      *
      * @example
      * ```js
@@ -10095,21 +11375,21 @@ export namespace Pdf {
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
@@ -10126,6 +11406,33 @@ export namespace Pdf {
      * @default bShowKeys = false
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // List the chart's source values in a grid under the plot area, with the legend keys.
+     *
+     * // Toggle on the data table with legend keys for a 3D bar chart in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const chart = Api.CreateChart("3DColumnClustered", [
+     * 	[200, 240, 280],
+     * 	[250, 260, 280]
+     * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetLegendPos("bottom");
+     * chart.SetShowDataTable(true, true);
+     * chart.SetTitle("Financial Overview", 26);
+     * chart.SetSize(150 * 36000, 65 * 36000);
+     * chart.SetPosition(608400, 1267200);
+     *
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * chart.SetSeriesFill(fill, 0, false);
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * chart.SetSeriesFill(fill, 1, false);
+     * page.AddObject(chart);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiChart/Methods/SetShowDataTable/
      */
     SetShowDataTable(bShow: boolean, bShowKeys?: boolean): boolean;
@@ -10140,7 +11447,8 @@ export namespace Pdf {
      * @param bShowCatName - Whether to show or hide the source table row names used for the data which the chart will be
      *   build from.
      * @param bShowVal - Whether to show or hide the chart data values.
-     * @param bShowPercent - Whether to show or hide the percent for the data values (works with stacked chart types).
+     * @param bShowPercent - Whether to show or hide the percent for the data values (works with pie and doughnut charts
+     *   only).
      *
      * @example
      * ```js
@@ -10151,20 +11459,20 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetShowPointDataLabel(1, 0, false, false, true, false);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
@@ -10189,28 +11497,28 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiChart/Methods/SetTitle/
      */
-    SetTitle(sTitle: string, fontSize: hps, bIsBold?: boolean): boolean;
+    SetTitle(sTitle: string, fontSize?: hps, bIsBold?: boolean): boolean;
 
     /**
      * Sets the fill to the chart title.
@@ -10226,19 +11534,19 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(128, 128, 128));
-     * chart.SetTitle("Financial Overview", 13);
+     * fill = Api.CreateSolidFill(Api.RGB(128, 128, 128));
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetTitleFill(fill);
      * page.AddObject(chart);
      * ```
@@ -10261,19 +11569,19 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51)));
+     * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
      * chart.SetTitleOutLine(stroke);
      * page.AddObject(chart);
      * ```
@@ -10297,20 +11605,19 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
-     * const stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51)));
-     * chart.SetTitleOutLine(stroke);
+     * chart.SetVerAxisOrientation(false);
      * page.AddObject(chart);
      * ```
      *
@@ -10334,28 +11641,28 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiChart/Methods/SetVerAxisTitle/
      */
-    SetVerAxisTitle(sTitle: string, fontSize: hps, bIsBold?: boolean): boolean;
+    SetVerAxisTitle(sTitle: string, fontSize?: hps, bIsBold?: boolean): boolean;
 
     /**
      * Specifies font size for labels of the vertical axis.
@@ -10371,15 +11678,15 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
-     * chart.SetVertAxisLabelsFontSize(13);
+     * chart.SetVertAxisLabelsFontSize(26);
      * chart.SetPosition(608400, 1267200);
      *
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
@@ -10407,23 +11714,23 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("scatter", [
+     * const chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetVertAxisMajorTickMark("cross");
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
-     * let stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51)));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * let stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
      * chart.SetMarkerFill(fill, 0, 0, true);
      * chart.SetMarkerOutLine(stroke, 0, 0, true);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
-     * stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61)));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetMarkerFill(fill, 1, 0, true);
      * chart.SetMarkerOutLine(stroke, 1, 0, true);
      * page.AddObject(chart);
@@ -10447,22 +11754,22 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("scatter", [
+     * const chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetVertAxisMinorTickMark("out");
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
-     * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51)));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
      * chart.SetMarkerFill(fill, 0, 0, true);
      * chart.SetMarkerOutLine(stroke, 0, 0, true);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetMarkerFill(fill, 1, 0, true);
      * chart.SetMarkerOutLine(stroke, 1, 0, true);
      * page.AddObject(chart);
@@ -10486,20 +11793,20 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
-     * chart.SetTitle("Financial Overview", 13);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetVertAxisTickLabelPosition("high");
      * chart.SetPosition(608400, 1267200);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 1, false);
      * page.AddObject(chart);
      * ```
@@ -10524,7 +11831,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("scatter", [
+     * const chart = Api.CreateChart("XYScatter", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
@@ -10532,12 +11839,12 @@ export namespace Pdf {
      * chart.SetPosition(608400, 1267200);
      * chart.SetXValues(["2020", "2021", "2022"]);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
-     * let stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51)));
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * let stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
      * chart.SetMarkerFill(fill, 0, 0, true);
      * chart.SetMarkerOutLine(stroke, 0, 0, true);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
-     * stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61)));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * stroke = Api.CreateStroke(1 * 36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * chart.SetMarkerFill(fill, 1, 0, true);
      * chart.SetMarkerOutLine(stroke, 1, 0, true);
      * page.AddObject(chart);
@@ -10572,12 +11879,12 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("comboBarLine", [
+     * const chart = Api.CreateChart("ComboColumnClusteredLine", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
      *
@@ -10585,11 +11892,11 @@ export namespace Pdf {
      * let seriesType = series.GetChartType();
      * let title = "Old Series Type = " + seriesType + "\n";
      *
-     * series.ChangeChartType("area");
+     * series.ChangeChartType("Area");
      * seriesType = series.GetChartType();
      * title += "New Series Type = " + seriesType;
      *
-     * chart.SetTitle(title, 20);
+     * chart.SetTitle(title, 40);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
@@ -10604,7 +11911,8 @@ export namespace Pdf {
     ChangeChartType(sType: ChartType): boolean;
 
     /**
-     * Returns a chart type of the current series.
+     * Returns a chart type of the current series using the legacy chart type names. To get a chart type
+     * name that can be passed to the ChangeChartType method, use the GetType method.
      *
      * @example
      * ```js
@@ -10615,19 +11923,19 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("comboBarLine", [
+     * const chart = Api.CreateChart("ComboColumnClusteredLine", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
      *
      * const series = chart.GetSeries(0);
      * const seriesType = series.GetChartType();
      * const title = "Series Type = " + seriesType + "\n";
-     * chart.SetTitle(title, 20);
+     * chart.SetTitle(title, 40);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
@@ -10653,19 +11961,19 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("comboBarLine", [
+     * const chart = Api.CreateChart("ComboColumnClusteredLine", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
      *
      * const series = chart.GetSeries(0);
      * const classType = series.GetClassType();
      * const title = "Class Type = " + classType + "\n";
-     * chart.SetTitle(title, 20);
+     * chart.SetTitle(title, 40);
      * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
@@ -10681,8 +11989,39 @@ export namespace Pdf {
     GetClassType(): "chartSeries";
 
     /**
-     * Returns a chart type of the current series using the chart type names from the {@link ChartType}
-     * enumeration.
+     * Returns a chart type of the current series using the chart type names from the
+     * {@link global#ChartType} enumeration.
+     *
+     * @example
+     * ```js
+     * // Useful for getting the chart type name a particular series uses in a PDF.
+     *
+     * // Display the chart type of a series as text in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const chart = Api.CreateChart("ComboColumnClusteredLine", [
+     * 	[200, 240, 280],
+     * 	[250, 260, 280]
+     * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
+     * chart.SetLegendPos("bottom");
+     * chart.SetShowDataLabels(false, false, true, false);
+     *
+     * const series = chart.GetSeries(0);
+     * const seriesType = series.GetType();
+     * const title = "Series Type = " + seriesType + "\n";
+     * chart.SetTitle(title, 40);
+     * chart.SetSize(150 * 36000, 65 * 36000);
+     * chart.SetPosition(608400, 1267200);
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * chart.SetSeriesFill(fill, 0, false);
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * chart.SetSeriesFill(fill, 1, false);
+     * page.AddObject(chart);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiChartSeries/Methods/GetType/
      */
@@ -10856,6 +12195,20 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving a field's internal ID.
+     *
+     * // Create a text field and print its internal ID.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * console.log(`Field internal ID is: ${textField.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -10875,7 +12228,7 @@ export namespace Pdf {
      * page.AddObject(textField);
      *
      * textField.SetPartialName('EXAMPLE');
-     * textField.SetValue('Field partial name is: ' + textField.GetFullName());
+     * textField.SetValue('Field partial name is: ' + textField.GetPartialName());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetPartialName/
@@ -10883,14 +12236,40 @@ export namespace Pdf {
     GetPartialName(): string;
 
     /**
+     * Returns the role of the current field.
+     * If the field isn't attached to any role explicitly, the default role name is returned.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @since 10.0.5
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetRole/
+     */
+    GetRole(): string;
+
+    /**
      * Gets field tooltip
      *
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for getting the helper text assigned to a field.
+     *
+     * // Set a field tooltip and read it back.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.SetTooltip("Enter your full name");
+     * textField.SetValue(textField.GetTooltip());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetTooltip/
      */
-    GetTooltip(): boolean;
+    GetTooltip(): string | null;
 
     /**
      * Gets field value
@@ -11009,6 +12388,9 @@ export namespace Pdf {
     /**
      * Sets new field partial name.
      *
+     * **Note:**
+     * The name parameter must not contain a dot.
+     *
      * @param name - The new partial name for the field.
      *
      * @example
@@ -11079,6 +12461,18 @@ export namespace Pdf {
     SetRequired(required: boolean): boolean;
 
     /**
+     * Sets the role to the current field.
+     * The role must be added to the document beforehand with the {@link ApiFormRoles#Add} method.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param role - The role which will be attached to the current field.
+     * @since 10.0.5
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/SetRole/
+     */
+    SetRole(role: string): boolean;
+
+    /**
      * Sets whether the checked state can be toggled off.
      *
      * @param allowToggleOff - Specifies whether the checked state can be toggled off.
@@ -11107,6 +12501,20 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @param tooltip - The tooltip text for the field.
      * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // Useful for adding helper text to a field.
+     *
+     * // Assign a tooltip to a text field.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.SetTooltip("Enter your full name");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/SetTooltip/
      */
@@ -11171,6 +12579,22 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let widgets = buttonField.GetAllWidgets();
+     * let actions = widgets[0].GetActions();
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Clicked!');");
+     * actions.SetMouseUp(jsAction);
+     *
+     * console.log('Actions class type: ' + actions.GetClassType());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/GetActions/
      */
     GetActions(): ApiActionCollection;
@@ -11180,6 +12604,22 @@ export namespace Pdf {
      *
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // Useful for inspecting actions assigned to a widget.
+     *
+     * // Read the actions JSON object from a field widget.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * let widgets = textField.GetAllWidgets();
+     * let actionsJSON = widgets[0].GetActionsJSON();
+     * console.log(JSON.stringify(actionsJSON));
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/GetActionsJSON/
      */
@@ -11372,6 +12812,21 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // How do I retrieve a widget's internal ID?
+     *
+     * // Create a text field and print the internal ID of its widget.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * let widgets = textField.GetAllWidgets();
+     * console.log(`Widget internal ID is: ${widgets[0].GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -11380,6 +12835,19 @@ export namespace Pdf {
      * Gets parent field.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * textField.SetPartialName("myField");
+     * page.AddObject(textField);
+     *
+     * let widgets = textField.GetAllWidgets();
+     * let parent = widgets[0].GetParent();
+     * console.log('Parent field name: ' + parent.GetPartialName());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/GetParent/
      */
@@ -11409,7 +12877,7 @@ export namespace Pdf {
     GetPosition(): Point;
 
     /**
-     * Sets field rect.
+     * Gets widget rect.
      *
      * @example
      * ```js
@@ -11434,6 +12902,26 @@ export namespace Pdf {
      * Gets widget text alignment.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I retrieve the text alignment of a widget in a PDF?
+     *
+     * // Read and display the text alignment setting of a form field widget in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.AddWidget(0, [10, 40, 160, 60]);
+     * let widgets = textField.GetAllWidgets();
+     * widgets.forEach(function(widget) {
+     *     widget.SetTextAlign('center');
+     * });
+     * let textAlign = widgets[0].GetTextAlign();
+     * textField.SetValue('Widget text alignment is: ' + textAlign);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/GetTextAlign/
      */
@@ -11487,7 +12975,7 @@ export namespace Pdf {
      * textField.AddWidget(0, [10, 40, 160, 60]);
      * let widgets = textField.GetAllWidgets();
      * widgets.forEach(function(widget) {
-     *     widget.SetTextSize(15);
+     *     widget.SetTextSize(30);
      * });
      * let textSize = widgets[0].GetTextSize();
      * textField.SetValue('Text size is: ' + textSize);
@@ -11577,6 +13065,9 @@ export namespace Pdf {
 
     /**
      * Sets text autofit.
+     *
+     * **Note:**
+     * Enabling autofit sets the text size to 0. Disabling it sets the text size to 22 (in half-points).
      *
      * @param auto - Specifies whether text autofit is enabled.
      *
@@ -11879,6 +13370,25 @@ export namespace Pdf {
      * @param textAlign - The text alignment.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I align text in form field widgets in a PDF?
+     *
+     * // Center the text displayed in all widgets of a form field in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.SetValue('Example text');
+     * textField.AddWidget(0, [10, 40, 160, 60]);
+     * let widgets = textField.GetAllWidgets();
+     * widgets.forEach(function(widget) {
+     *     widget.SetTextAlign('center');
+     * });
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseWidget/Methods/SetTextAlign/
      */
     SetTextAlign(textAlign: WidgetTextAlign): boolean;
@@ -11937,7 +13447,7 @@ export namespace Pdf {
      * let rgbColor = Api.RGB(255, 100, 0);
      * widgets.forEach(function(widget) {
      *     widget.SetTextColor(rgbColor);
-     *     widget.SetTextSize(15);
+     *     widget.SetTextSize(30);
      * });
      * ```
      *
@@ -11954,6 +13464,11 @@ export namespace Pdf {
   export interface ApiCircleAnnotation extends ApiBaseAnnotation {
     /**
      * Adds reply on this annot.
+     *
+     * **Note:**
+     * If this annotation is itself a reply, the new reply is added to the thread of its root annotation
+     * (the reply then refers to the root and is listed by the root's
+     * {@link ApiBaseAnnotation#GetReplies}).
      *
      * @param textAnnot - The text annotation to use as a reply.
      *
@@ -12109,6 +13624,9 @@ export namespace Pdf {
     /**
      * Gets annotation border width.
      *
+     * **Note:**
+     * Returns null for stamps, they have no border width.
+     *
      * @example
      * ```js
      * // How thick is the border around an annotation in a PDF?
@@ -12124,7 +13642,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetBorderWidth/
      */
-    GetBorderWidth(): pt;
+    GetBorderWidth(): pt | null;
 
     /**
      * Returns a type of the ApiCircleAnnotation class.
@@ -12258,6 +13776,20 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving an annotation's internal ID.
+     *
+     * // Create an annotation and print its internal ID.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let squareAnnot = Api.CreateSquareAnnot([10, 10, 160, 32]);
+     * page.AddObject(squareAnnot);
+     *
+     * console.log(`Annotation internal ID is: ${squareAnnot.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -12285,6 +13817,8 @@ export namespace Pdf {
     /**
      * Gets annotation opacity.
      *
+     * @returns The opacity from 0 (transparent) to 100 (opaque).
+     *
      * @example
      * ```js
      * // How transparent is an annotation in a PDF?
@@ -12300,7 +13834,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetOpacity/
      */
-    GetOpacity(): string;
+    GetOpacity(): percentage;
 
     /**
      * Gets annotation position.
@@ -12485,7 +14019,7 @@ export namespace Pdf {
      * **Note:**
      * Can be applied to circle, square, freeText and polygon annotations.
      *
-     * @param value - The border effect intensity. Must be greater than or equal to 0.
+     * @param value - The border effect intensity from 0 to 2.
      *
      * @example
      * ```js
@@ -12534,6 +14068,10 @@ export namespace Pdf {
     /**
      * Sets annotation border style.
      *
+     * **Note:**
+     * If the `"dashed"` style is set and the annotation has no dash pattern yet,
+     * the default pattern `[2, 2]` is applied. Use {@link ApiBaseAnnotation#SetDashPattern} to change it.
+     *
      * @param borderStyle - The border style: `"solid"` or `"dashed"`.
      *
      * @example
@@ -12557,7 +14095,10 @@ export namespace Pdf {
     /**
      * Sets annotation border width.
      *
-     * @param width - The border width in points.
+     * **Note:**
+     * Not for stamps, they have no border width.
+     *
+     * @param width - The border width in points. Must be greater than or equal to 0.
      *
      * @example
      * ```js
@@ -12596,7 +14137,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetContents/
      */
-    SetContents(contents: string | null): boolean;
+    SetContents(contents?: string): boolean;
 
     /**
      * Sets annotation creation date.
@@ -12629,7 +14170,7 @@ export namespace Pdf {
      *
      * @param pattern - A dash array defining a pattern of dashes and gaps to be used in drawing a dashed border. For
      *   example, a value of [3, 2] specifies a border drawn with 3-point dashes alternating with 2-point
-     *   gaps.
+     *   gaps. The values must be non-negative and not all zero.
      *
      * @example
      * ```js
@@ -12830,7 +14371,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetSubject/
      */
-    SetSubject(subject: string | null): boolean;
+    SetSubject(subject?: string): boolean;
 
     /**
      * Sets annotation unique name.
@@ -13076,6 +14617,27 @@ export namespace Pdf {
      * @returns The shift from -1 (the darkest shade) to 1 (the lightest tint), 0 when the color is not shifted.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The shift is kept together with the theme name, so a lightened accent stays a theme color.
+     *
+     * // Fill a shape with a lightened accent and show the shift in a second shape.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const accent = Api.ThemeColor("accent1", 0.4);
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, Api.CreateSolidFill(accent), stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const report = Api.CreateShape("rect", 200 * 36000, 40 * 36000, Api.CreateSolidFill(Api.RGB(240, 240, 240)), stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     * report.GetContent().GetElement(0).AddText("Tint: " + accent.GetTintAndShade() + ", color: " + accent.GetHex());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiColor/Methods/GetTintAndShade/
      */
     GetTintAndShade(): number;
@@ -13242,6 +14804,24 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving a currency value as it appears in a PDF combobox field.
+     *
+     * // Read the displayed value of a formatted combobox field in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let comboboxField = Api.CreateComboboxField([10, 10, 160, 30]);
+     * let resultField = Api.CreateTextField([10, 40, 160, 60]);
+     * page.AddObject(comboboxField);
+     * page.AddObject(resultField);
+     *
+     * comboboxField.SetNumberFormat(0, "us", "black-minus", "$", true);
+     * comboboxField.SetValue('-1000.50');
+     * resultField.SetValue(comboboxField.GetFormattedValue());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiComboboxField/Methods/GetFormattedValue/
      */
     GetFormattedValue(): string;
@@ -13297,22 +14877,52 @@ export namespace Pdf {
     GetOptions(): ListOption[];
 
     /**
-     * Gets text field placeholder.
+     * Gets combobox field placeholder.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for reading the hint text in a combobox field in a PDF.
+     *
+     * // Access the placeholder message displayed in a combobox field in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let comboboxField = Api.CreateComboboxField([10, 10, 160, 30]);
+     * page.AddObject(comboboxField);
+     *
+     * comboboxField.SetPlaceholder("Your text here");
+     * comboboxField.SetValue('Combobox field placeholder is: "' + comboboxField.GetPlaceholder() + '"');
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiComboboxField/Methods/GetPlaceholder/
      */
     GetPlaceholder(): string;
 
     /**
-     * Gets text widget regular validate expression.
+     * Gets regular expression validate string of field.
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for accessing the validation pattern from a combobox field in a PDF.
+     *
+     * // Display what text pattern is required for a combobox field in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let comboboxField = Api.CreateComboboxField([10, 10, 160, 30]);
+     * page.AddObject(comboboxField);
+     *
+     * comboboxField.SetRegularExp("\\S+@\\S+\\.\\S+");
+     * comboboxField.SetValue('Combobox field reg exp is: "' + comboboxField.GetRegularExp() + '"');
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiComboboxField/Methods/GetRegularExp/
      */
-    GetRegularExp(): boolean;
+    GetRegularExp(): string | null;
 
     /**
      * Gets selected value indexes.
@@ -13542,12 +15152,14 @@ export namespace Pdf {
     /**
      * Sets number format for field.
      *
-     * @param decimalPlaces - The number of digits after the decimal point.
+     * @param decimalPlaces - The number of digits after the decimal point (a non-negative integer).
      * @param separatorStyle - The number separator style.
      * @param negativeStyle - The negative number display style.
      * @param currency - The currency symbol.
      * @param currencyPrepend - If true, places the currency symbol before the number (e.g., $1,234.56); if false, places it
      *   after (e.g., 1,234.56$).
+     * @default currency = ""
+     * @default currencyPrepend = false
      *
      * @example
      * ```js
@@ -13566,12 +15178,12 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiComboboxField/Methods/SetNumberFormat/
      */
-    SetNumberFormat(decimalPlaces: number, separatorStyle: NumberSepStyle, negativeStyle: NumberNegStyle, currency: string, currencyPrepend: boolean): boolean;
+    SetNumberFormat(decimalPlaces: number, separatorStyle: NumberSepStyle, negativeStyle: NumberNegStyle, currency?: string, currencyPrepend?: boolean): boolean;
 
     /**
      * Sets percentage format for field.
      *
-     * @param decimalPlaces - The number of digits after the decimal point.
+     * @param decimalPlaces - The number of digits after the decimal point (a non-negative integer).
      * @param separatorStyle - The number separator style.
      *
      * @example
@@ -13594,17 +15206,31 @@ export namespace Pdf {
     SetPercentageFormat(decimalPlaces: number, separatorStyle: NumberSepStyle): boolean;
 
     /**
-     * Sets text field placeholder.
+     * Sets combobox field placeholder.
      *
      * **Note:**
      * Makes combobox editable
      *
-     * @param sPlaceholder - field placeholder
+     * @param sText - field placeholder
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for adding a hint text to an empty combobox field in a PDF.
+     *
+     * // Configure what example text shows when a combobox field is empty in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let comboboxField = Api.CreateComboboxField([10, 10, 160, 30]);
+     * page.AddObject(comboboxField);
+     *
+     * comboboxField.SetPlaceholder("Your text here");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiComboboxField/Methods/SetPlaceholder/
      */
-    SetPlaceholder(sPlaceholder: string): boolean;
+    SetPlaceholder(sText: string): boolean;
 
     /**
      * Sets regular expression validate string for field.
@@ -13685,9 +15311,9 @@ export namespace Pdf {
      * Can only be applied to fields with a percentage or number format.
      *
      * @param greaterThan - If true, enables minimum value validation using `greaterThanValue`.
-     * @param greaterThanValue - The minimum allowed value.
+     * @param greaterThanValue - The minimum allowed value. Required if `greaterThan` is true.
      * @param lessThan - If true, enables maximum value validation using `lessThanValue`.
-     * @param lessThanValue - The maximum allowed value.
+     * @param lessThanValue - The maximum allowed value. Required if `lessThan` is true.
      * @default greaterThan = false
      * @default lessThan = false
      *
@@ -13738,59 +15364,12 @@ export namespace Pdf {
     SetValueIndexes(valueIndexes: number[]): boolean;
   }
 
-  /** Class representing a comment. */
-  export interface ApiComment {
-  }
-
-  /** Class representing a comment reply. */
-  export interface ApiCommentReply {
-  }
-
   /**
    * Class representing a complex field.
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiComplexForm/
    */
   export interface ApiComplexForm extends ApiFormBase {
-  }
-
-  /** Class representing a list of values of the combo box / drop-down list content control. */
-  export interface ApiContentControlList {
-  }
-
-  /** Class representing an entry of the combo box / drop-down list content control. */
-  export interface ApiContentControlListEntry {
-  }
-
-  /** Class representing document properties (similar to BuiltInDocumentProperties in VBA). */
-  export interface ApiCore {
-  }
-
-  /** Class representing custom properties of the document. */
-  export interface ApiCustomProperties {
-  }
-
-  /**
-   * Class representing a custom XML node.
-   *
-   * @since 9.0.0
-   */
-  export interface ApiCustomXmlNode {
-  }
-
-  /**
-   * Class representing a custom XML part.
-   *
-   * @since 9.0.0
-   */
-  export interface ApiCustomXmlPart {
-  }
-
-  /**
-   * Class representing a custom XML manager, which provides methods to manage custom XML parts in the
-   * document.
-   */
-  export interface ApiCustomXmlParts {
   }
 
   /**
@@ -13833,7 +15412,7 @@ export namespace Pdf {
      * // Place additional pages at specific positions in a PDF.
      *
      * let doc = Api.GetDocument();
-     * doc.AddPage(1);
+     * doc.AddPage(0);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDocument/Methods/AddPage/
@@ -13866,6 +15445,7 @@ export namespace Pdf {
      *
      * let doc = Api.GetDocument();
      * let redactAnnot = Api.CreateRedactAnnot([84, 60, 231, 70]);
+     * doc.AddPage(0);
      * let page = doc.GetPage(0);
      * page.AddObject(redactAnnot);
      * doc.ApplyRedact();
@@ -13881,11 +15461,12 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I retrieve all the form fields from a PDF?
+     * // Useful for retrieving all the form fields from a PDF.
      *
      * // Locate and list each field's type in a PDF.
      *
      * let doc = Api.GetDocument();
+     * doc.AddPage(0);
      * let page = doc.GetPage(0);
      *
      * let textField = Api.CreateTextField([10, 10, 160, 30]);
@@ -13919,6 +15500,36 @@ export namespace Pdf {
      * @returns order of fields names
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let priceField = Api.CreateTextField([10, 10, 160, 30]);
+     * priceField.SetPartialName("Price");
+     * priceField.SetValue("100");
+     * page.AddObject(priceField);
+     *
+     * let taxField = Api.CreateTextField([10, 40, 160, 60]);
+     * taxField.SetPartialName("Tax");
+     * page.AddObject(taxField);
+     *
+     * let totalField = Api.CreateTextField([10, 70, 160, 90]);
+     * totalField.SetPartialName("Total");
+     * page.AddObject(totalField);
+     *
+     * let taxCalc = Api.CreateJsAction("event.value = this.getField('Price').value * 0.2;");
+     * let taxWidgets = taxField.GetAllWidgets();
+     * taxWidgets[0].GetActions().SetCalculate(taxCalc);
+     *
+     * let totalCalc = Api.CreateJsAction("event.value = this.getField('Price').value + this.getField('Tax').value;");
+     * let totalWidgets = totalField.GetAllWidgets();
+     * totalWidgets[0].GetActions().SetCalculate(totalCalc);
+     *
+     * let order = doc.GetCalculateOrder();
+     * console.log('Calculate order: ' + order);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDocument/Methods/GetCalculateOrder/
      */
     GetCalculateOrder(): string[];
@@ -13933,6 +15544,7 @@ export namespace Pdf {
      * // Display the classification of a PDF document in a PDF.
      *
      * let doc = Api.GetDocument();
+     * doc.AddPage(0);
      * let page = doc.GetPage(0);
      * let textField = Api.CreateTextField([10, 10, 160, 32]);
      * page.AddObject(textField);
@@ -13984,11 +15596,12 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I search for a field using its assigned name in a PDF?
+     * // Useful for searching for a field using its assigned name in a PDF.
      *
      * // Retrieve a field and set its value by name in a PDF.
      *
      * let doc = Api.GetDocument();
+     * doc.AddPage(0);
      * let page = doc.GetPage(0);
      * let textField = Api.CreateTextField([10, 10, 160, 30]);
      * page.AddObject(textField);
@@ -14003,7 +15616,86 @@ export namespace Pdf {
     GetFieldByName(name: string): ApiField | null;
 
     /**
+     * Returns a list of all fields in the document with the specified role name.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param role - The field role.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Retrieve all fields assigned to a specific role in a PDF.
+     *
+     * // Filter form fields by their assigned role in a PDF.
+     *
+     * // Separate employee and manager fields by querying each role independently in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Employee");
+     * roles.Add("Manager");
+     *
+     * let firstNameField = Api.CreateTextField([10, 10, 160, 30]);
+     * let lastNameField = Api.CreateTextField([10, 40, 160, 60]);
+     * let approvalField = Api.CreateTextField([10, 70, 160, 90]);
+     * page.AddObject(firstNameField);
+     * page.AddObject(lastNameField);
+     * page.AddObject(approvalField);
+     *
+     * firstNameField.SetFullName("Employee first name");
+     * lastNameField.SetFullName("Employee last name");
+     * approvalField.SetFullName("Manager approval");
+     *
+     * firstNameField.SetRole("Employee");
+     * lastNameField.SetRole("Employee");
+     * approvalField.SetRole("Manager");
+     *
+     * let employeeFields = doc.GetFieldsByRole("Employee");
+     * employeeFields.forEach(function(field) {
+     *     field.SetValue("Employee field");
+     * });
+     * approvalField.SetValue("Manager fields: " + doc.GetFieldsByRole("Manager").length);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDocument/Methods/GetFieldsByRole/
+     */
+    GetFieldsByRole(role: string): ApiField[];
+
+    /**
+     * Returns a collection of form roles.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Retrieve the collection of form roles in a PDF.
+     *
+     * // Use the collection to manage the roles that fill form fields in a PDF.
+     *
+     * // Add roles to the collection and list their names in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     * roles.Add("Seller");
+     *
+     * let textField = Api.CreateTextField([10, 10, 300, 32]);
+     * page.AddObject(textField);
+     * textField.SetValue("Roles: " + roles.GetAllRoles().join(", "));
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDocument/Methods/GetFormRoles/
+     */
+    GetFormRoles(): ApiFormRoles;
+
+    /**
      * Returns an internal ID of the current document content.
+     * The internal ID is valid only for the current editing session: it stays the same while the document
+     * is open,
+     * but it is not saved to the file and can be different after the document is reopened.
      *
      * @since 9.0.4
      *
@@ -14018,11 +15710,12 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I work with a specific page in a PDF?
+     * // Useful for working with a specific page in a PDF.
      *
      * // Retrieve a page and rotate it in a PDF.
      *
      * let doc = Api.GetDocument();
+     * doc.AddPage(0);
      * let page = doc.GetPage(0);
      * page.SetRotation(90);
      * ```
@@ -14036,11 +15729,12 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I find out how many pages my PDF has?
+     * // Useful for finding out how many pages a PDF has.
      *
      * // Show the page count in a text field in a PDF.
      *
      * let doc = Api.GetDocument();
+     * doc.AddPage(0);
      * let page = doc.GetPage(0);
      * let textField = Api.CreateTextField([10, 10, 160, 32]);
      * page.AddObject(textField);
@@ -14056,6 +15750,36 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Set a selection over the found text, then read the plain text it contains.
+     *
+     * // Search for a phrase, select the matching range, and log the selected text.
+     *
+     * let doc = Api.GetDocument();
+     * doc.AddPage(0);
+     * let pageIndex = doc.GetPagesCount() - 1;
+     * let page = doc.GetPage(pageIndex);
+     * let fill = Api.CreateSolidFill(Api.RGB(50, 150, 250));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = Api.CreateShape("rect", 150 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(10 * 12700, 10 * 12700);
+     * let paragraph = shape.GetContent().GetElement(0);
+     * paragraph.SetJc("left");
+     * paragraph.AddText("Lorem selected text");
+     * page.AddObject(shape);
+     *
+     * let results = page.Search({text: "Lorem selected text", matchCase: true, wholeWords: false});
+     * let quads = results[0];
+     * let firstQuad = quads[0];
+     * let lastQuad = quads[quads.length - 1];
+     * doc.SetSelection({
+     * 	start: { page: pageIndex, point: { x: firstQuad[0], y: firstQuad[1] } },
+     * 	end:   { page: pageIndex, point: { x: lastQuad[2], y: lastQuad[3] } }
+     * });
+     * console.log(`The selected text is: ${doc.GetSelectedText()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDocument/Methods/GetSelectedText/
      */
     GetSelectedText(): string;
@@ -14064,6 +15788,38 @@ export namespace Pdf {
      * Gets document selection info
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Read back the selection range set on the document as start and end page points.
+     *
+     * // Search for text, select it, then log the selection's start and end coordinates.
+     *
+     * let doc = Api.GetDocument();
+     * doc.AddPage(0);
+     * let pageIndex = doc.GetPagesCount() - 1;
+     * let page = doc.GetPage(pageIndex);
+     * let fill = Api.CreateSolidFill(Api.RGB(50, 150, 250));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = Api.CreateShape("rect", 150 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(10 * 12700, 10 * 12700);
+     * let paragraph = shape.GetContent().GetElement(0);
+     * paragraph.SetJc("left");
+     * paragraph.AddText("Lorem selected text");
+     * page.AddObject(shape);
+     *
+     * let results = page.Search({text: "Lorem selected text", matchCase: true, wholeWords: false});
+     * let quads = results[0];
+     * let firstQuad = quads[0];
+     * let lastQuad = quads[quads.length - 1];
+     * doc.SetSelection({
+     * 	start: { page: pageIndex, point: { x: firstQuad[0], y: firstQuad[1] } },
+     * 	end:   { page: pageIndex, point: { x: lastQuad[2], y: lastQuad[3] } }
+     * });
+     * let selection = doc.GetSelection();
+     * console.log('Selection start - page: ' + selection.start.page + ', x: ' + selection.start.point.x + ', y: ' + selection.start.point.y);
+     * console.log('Selection end - page: ' + selection.end.page + ', x: ' + selection.end.point.x + ', y: ' + selection.end.point.y);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDocument/Methods/GetSelection/
      */
@@ -14074,6 +15830,43 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for marking the areas where text is selected in a PDF.
+     *
+     * // Get the boundaries of selected text and apply highlighting in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * doc.AddPage(0);
+     * let pageIndex = doc.GetPagesCount() - 1;
+     * let textPage = doc.GetPage(pageIndex);
+     * let fill = Api.CreateSolidFill(Api.RGB(50, 150, 250));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = Api.CreateShape("rect", 150 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(10 * 12700, 10 * 12700);
+     * let paragraph = shape.GetContent().GetElement(0);
+     * paragraph.SetJc("left");
+     * paragraph.AddText("Lorem selected text");
+     * textPage.AddObject(shape);
+     *
+     * let results = textPage.Search({text: "Lorem selected text", matchCase: true, wholeWords: false});
+     * let textQuads = results[0];
+     * let firstQuad = textQuads[0];
+     * let lastQuad = textQuads[textQuads.length - 1];
+     * doc.SetSelection({
+     * 	start: { page: pageIndex, point: { x: firstQuad[0], y: firstQuad[1] } },
+     * 	end:   { page: pageIndex, point: { x: lastQuad[2], y: lastQuad[3] } }
+     * });
+     * let docQuads = doc.GetSelectionQuads();
+     * Object.entries(docQuads).forEach(([pageIdx, quads]) => {
+     *     let page = doc.GetPage(Number(pageIdx));
+     *     let annot = Api.CreateHighlightAnnot(quads);
+     *     page.AddObject(annot);
+     * });
+     *
+     * console.log('We highlight the selected text on the first page');
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDocument/Methods/GetSelectionQuads/
      */
     GetSelectionQuads(): DocQuads;
@@ -14083,6 +15876,26 @@ export namespace Pdf {
      *
      * @param sStyleName - The name of the table style to look up.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Look up a built-in table style by name in a PDF document.
+     *
+     * // Fetch "Dark Style 1 - Accent 2", rename it, and apply it to a 3x3 table in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * const style = doc.GetStyle('Dark Style 1 - Accent 2');
+     * style.SetName('My Custom Table Style');
+     * table.SetStyle(style);
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('New style name: ' + style.GetName());
+     * table.GetCell(0, 0).GetContent().Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDocument/Methods/GetStyle/
      */
@@ -14132,17 +15945,20 @@ export namespace Pdf {
     GetTextRange(start?: number, end?: number): ApiTextRange | null;
 
     /**
-     * Merges pdf files to current document in specified position.
+     * Merges pdf files and images to current document in specified position.
+     * An image becomes a page of its size: the size is taken from the loaded image, or updated after it
+     * has been loaded.
      *
-     * @param position - page index to merge pdf files (paste to end if omitted)
+     * @param position - page index to merge files (paste to end if omitted)
      * @param deleteCount - number of existing pages to replace starting at position, limited to the remaining pages
-     * @param files - pdf files
+     * @param files - pdf files (PdfFile or Base64) and images (internet URL, Base64 encoded image starting with
+     *   "data:image/" or local path(native/desktop))
      * @default deleteCount = 0
      * @since 10.0.0
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDocument/Methods/Merge/
      */
-    Merge(position?: number, deleteCount?: number, files?: PdfFile[] | Base64[]): boolean;
+    Merge(position?: number, deleteCount?: number, files?: (PdfFile | Base64 | string)[]): boolean;
 
     /**
      * Pushes a paragraph or a table to actually add it to the document.
@@ -14184,12 +16000,12 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I remove an unwanted page from a PDF?
+     * // Remove an unwanted page from a PDF.
      *
      * // Delete a specific page number from a PDF.
      *
      * let doc = Api.GetDocument();
-     * doc.AddPage(1);
+     * doc.AddPage(0);
      * doc.RemovePage(0);
      * ```
      *
@@ -14204,14 +16020,26 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I black out certain words throughout a PDF?
+     * // Useful for blacking out certain words throughout a PDF.
      *
      * // Search for a word and apply redaction to all matches in a PDF.
      *
      * let doc = Api.GetDocument();
-     * doc.SearchAndRedact({text: "Lorem", matchCase: false, wholeWords: false});
+     * doc.AddPage(0);
+     * let page = doc.GetPage(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(50, 150, 250));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = Api.CreateShape("rect", 150 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(10 * 12700, 10 * 12700);
+     * let paragraph = shape.GetContent().GetElement(0);
+     * paragraph.SetJc("left");
+     * let searchText = "ApiDocument SearchAndRedact sensitive text";
+     * paragraph.AddText(searchText);
+     * page.AddObject(shape);
+     *
+     * doc.SearchAndRedact({text: searchText, matchCase: true, wholeWords: false});
      * doc.ApplyRedact();
-     * console.log(`We searched for the word lorem in the document and applied redact annotation to all matches.`);
+     * console.log(`We searched for the added text in the document and applied redact annotation to all matches.`);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDocument/Methods/SearchAndRedact/
@@ -14224,6 +16052,37 @@ export namespace Pdf {
      * @param names - order of fields names
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let priceField = Api.CreateTextField([10, 10, 160, 30]);
+     * priceField.SetPartialName("Price");
+     * priceField.SetValue("100");
+     * page.AddObject(priceField);
+     *
+     * let taxField = Api.CreateTextField([10, 40, 160, 60]);
+     * taxField.SetPartialName("Tax");
+     * page.AddObject(taxField);
+     *
+     * let totalField = Api.CreateTextField([10, 70, 160, 90]);
+     * totalField.SetPartialName("Total");
+     * page.AddObject(totalField);
+     *
+     * let taxCalc = Api.CreateJsAction("event.value = this.getField('Price').value * 0.2;");
+     * let taxWidgets = taxField.GetAllWidgets();
+     * taxWidgets[0].GetActions().SetCalculate(taxCalc);
+     *
+     * let totalCalc = Api.CreateJsAction("event.value = this.getField('Price').value + this.getField('Tax').value;");
+     * let totalWidgets = totalField.GetAllWidgets();
+     * totalWidgets[0].GetActions().SetCalculate(totalCalc);
+     *
+     * let result = doc.SetCalculateOrder(["Total", "Tax"]);
+     * console.log('Calculate order set: ' + result);
+     * console.log('Current order: ' + doc.GetCalculateOrder());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDocument/Methods/SetCalculateOrder/
      */
     SetCalculateOrder(names: string[]): boolean;
@@ -14232,6 +16091,36 @@ export namespace Pdf {
      * Sets document selection
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for marking a portion of text as selected in a PDF.
+     *
+     * // Choose a region of text and mark it as selected in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * doc.AddPage(0);
+     * let pageIndex = doc.GetPagesCount() - 1;
+     * let page = doc.GetPage(pageIndex);
+     * let fill = Api.CreateSolidFill(Api.RGB(50, 150, 250));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = Api.CreateShape("rect", 150 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(10 * 12700, 10 * 12700);
+     * let paragraph = shape.GetContent().GetElement(0);
+     * paragraph.SetJc("left");
+     * paragraph.AddText("Lorem selected text");
+     * page.AddObject(shape);
+     *
+     * let results = page.Search({text: "Lorem selected text", matchCase: true, wholeWords: false});
+     * let quads = results[0];
+     * let firstQuad = quads[0];
+     * let lastQuad = quads[quads.length - 1];
+     * doc.SetSelection({
+     * 	start: { page: pageIndex, point: { x: firstQuad[0], y: firstQuad[1] } },
+     * 	end:   { page: pageIndex, point: { x: lastQuad[2], y: lastQuad[3] } }
+     * });
+     * console.log('We selected the text on the page');
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDocument/Methods/SetSelection/
      */
@@ -14539,6 +16428,9 @@ export namespace Pdf {
 
     /**
      * Returns an internal ID of the current document content.
+     * The internal ID is valid only for the current editing session: it stays the same while the document
+     * is open,
+     * but it is not saved to the file and can be different after the document is reopened.
      *
      * @since 9.0.4
      *
@@ -14627,6 +16519,29 @@ export namespace Pdf {
      * @default start = 0
      * @returns returns null if the specified range is empty.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The text of a shape is addressed by character positions, so a range can cover any part of it.
+     *
+     * // Get the range of the shape text body and apply bold to the first word.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = docContent.GetTextRange(0, 5);
+     * range.SetBold(true);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDocumentContent/Methods/GetTextRange/
      */
@@ -14777,14 +16692,14 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I copy a shape to another location in a PDF?
+     * // Copy a shape to another location in a PDF.
      *
      * // Make an identical copy of a drawing object in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -14792,7 +16707,7 @@ export namespace Pdf {
      * page.AddObject(shape);
      *
      * const copyShape = shape.Copy();
-     * const newPage = doc.AddPage(1);
+     * const newPage = doc.AddPage(0);
      * newPage.AddObject(copyShape);
      * ```
      *
@@ -14814,27 +16729,27 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const gs1 = Api.CreateGradientStop(Api.CreateRGBColor(255, 213, 191), 0);
-     * const gs2 = Api.CreateGradientStop(Api.CreateRGBColor(255, 111, 61), 100000);
+     * const gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
+     * const gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
      * let fill = Api.CreateLinearGradientFill([gs1, gs2], 5400000);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const drawing1 = Api.CreateShape("rect", 3212465, 963295, fill, stroke);
      * page.AddObject(drawing1);
      * drawing1.SetPosition(100000, 100000);
      *
-     * const drawing2 = Api.CreateChart("bar3D", [
+     * const drawing2 = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * drawing2.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * drawing2.SetHorAxisTitle("Year", 11);
+     * drawing2.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * drawing2.SetHorAxisTitle("Year", 22);
      * drawing2.SetLegendPos("bottom");
      * drawing2.SetShowDataLabels(false, false, true, false);
-     * drawing2.SetTitle("Financial Overview", 13);
+     * drawing2.SetTitle("Financial Overview", 26);
      *
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * drawing2.SetSeriesFill(fill, 0, false);
-     * fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * drawing2.SetSeriesFill(fill, 1, false);
      * page.AddObject(drawing2);
      *
@@ -14850,26 +16765,55 @@ export namespace Pdf {
     Delete(): boolean;
 
     /**
+     * Sets the fill formatting properties to the current graphic object.
+     *
+     * @param fill - The fill type used to fill the graphic object.
+     * @returns returns false if param is invalid or not supported for the current graphic object.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Fill a shape with a radial gradient using the drawing's fill setter.
+     *
+     * // Create a shape, build a two-stop radial gradient, and apply it with Fill.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 150 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(20 * 36000, 20 * 36000);
+     * page.AddObject(shape);
+     * const gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
+     * const gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
+     * const gradientFill = Api.CreateRadialGradientFill([gs1, gs2]);
+     * shape.Fill(gradientFill);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/Fill/
+     */
+    Fill(fill: ApiFill): boolean;
+
+    /**
      * Returns the type of the ApiDrawing class.
      *
      * @example
      * ```js
-     * // How do I identify the category of a drawing object in a PDF?
+     * // Useful for identifying the category of a drawing object in a PDF.
      *
      * // Determine the kind of object you're working with in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const drawing = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * drawing.SetPosition(608400, 1267200);
      * drawing.SetSize(150 * 36000, 65 * 36000);
      * page.AddObject(drawing);
      *
-     * const aDrawings = page.GetAllDrawings();
-     * const sType = aDrawings[0].GetClassType();
+     * const sType = drawing.GetClassType();
      * const docContent = drawing.GetContent();
      * const paragraph = docContent.GetElement(0);
      * paragraph.SetJc("left");
@@ -14886,6 +16830,25 @@ export namespace Pdf {
      * @returns The description of the current drawing, or null if not set.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Read the accessibility description previously assigned to the shape.
+     *
+     * // Create a shape, set its description, then read it and display it.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * shape.SetPosition(20 * 36000, 20 * 36000);
+     * page.AddObject(shape);
+     * shape.SetDescription("My Drawing Description");
+     * const description = shape.GetDescription();
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText("Drawing description: " + description);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetDescription/
      */
     GetDescription(): string | null;
@@ -14894,6 +16857,25 @@ export namespace Pdf {
      * Gets the fill formatting properties from the current graphic object.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // GetFill returns the ApiFill applied to any graphic object in a PDF, or null when the object has no fill.
+     *
+     * // Read back the fill type of a filled rectangle and show it inside the shape.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(96, 125, 139));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
+     * drawing.SetPosition(2000000, 1000000);
+     * page.AddObject(drawing);
+     * const currentFill = drawing.GetFill();
+     * if (currentFill) {
+     * 	drawing.GetContent().GetElement(0).AddText("Fill type: " + currentFill.GetType());
+     * }
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetFill/
      */
@@ -14906,6 +16888,25 @@ export namespace Pdf {
      *   properties are not available.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Read the horizontal flip state of a shape after applying a mirror transform.
+     *
+     * // Create a shape, flip it horizontally, then read and display the flip state.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rightArrow", 120 * 36000, 60 * 36000, fill, stroke);
+     * shape.SetPosition(20 * 36000, 20 * 36000);
+     * page.AddObject(shape);
+     * shape.SetFlipH(true);
+     * const flip = shape.GetFlipH();
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText("Drawing is flipped horizontally: " + flip);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetFlipH/
      */
     GetFlipH(): boolean | null;
@@ -14916,6 +16917,25 @@ export namespace Pdf {
      * @returns Returns true if the figure is flipped vertically, false if not, or null if the drawing
      *   properties are not available.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Read the vertical flip state of a shape after applying a mirror transform.
+     *
+     * // Create a shape, flip it vertically, then read and display the flip state.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("upArrow", 60 * 36000, 120 * 36000, fill, stroke);
+     * shape.SetPosition(20 * 36000, 20 * 36000);
+     * page.AddObject(shape);
+     * shape.SetFlipV(true);
+     * const flip = shape.GetFlipV();
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText("Drawing is flipped vertically: " + flip);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetFlipV/
      */
@@ -14933,7 +16953,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -14955,6 +16975,23 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving a drawing object's internal ID.
+     *
+     * // Create a shape and print its internal ID.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 50 * 36000, 60 * 36000, fill, stroke);
+     * drawing.SetPosition(608400, 1267200);
+     * page.AddObject(drawing);
+     *
+     * console.log(`Drawing internal ID is: ${drawing.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -14964,6 +17001,25 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // GetLine returns the ApiStroke applied to any graphic object in a PDF, or null when no outline is set.
+     *
+     * // Read back the outline width of a drawing and show it inside the shape.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
+     * const drawing = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
+     * drawing.SetPosition(2000000, 1000000);
+     * page.AddObject(drawing);
+     * const currentLine = drawing.GetLine();
+     * if (currentLine) {
+     * 	drawing.GetContent().GetElement(0).AddText("Outline width (EMU): " + currentLine.GetWidth());
+     * }
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetLine/
      */
     GetLine(): ApiStroke | null;
@@ -14972,6 +17028,25 @@ export namespace Pdf {
      * Returns whether the aspect ratio of the drawing is locked.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Query the aspect-ratio lock before resizing the shape.
+     *
+     * // Create a shape, lock its aspect ratio, then read and display that lock state.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * shape.SetPosition(20 * 36000, 20 * 36000);
+     * page.AddObject(shape);
+     * shape.SetLockAspect(true);
+     * const locked = shape.GetLockAspect();
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText("Aspect ratio locked: " + locked);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetLockAspect/
      */
@@ -14983,6 +17058,25 @@ export namespace Pdf {
      * @param sType - Lock type in the string format.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Query whether a specific lock is applied to a shape before editing it.
+     *
+     * // Create a shape, lock it against moving, then read and display that lock value.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * shape.SetPosition(20 * 36000, 20 * 36000);
+     * page.AddObject(shape);
+     * shape.SetLockValue("noMove", true);
+     * const lockValue = shape.GetLockValue("noMove");
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText("This drawing cannot be moved: " + lockValue);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetLockValue/
      */
     GetLockValue(sType: DrawingLockType): boolean;
@@ -14992,35 +17086,55 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Read the name assigned to a drawing to identify it among page objects.
+     *
+     * // Create a shape, set its name, then read the name and display it.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * shape.SetPosition(20 * 36000, 20 * 36000);
+     * page.AddObject(shape);
+     * shape.SetName("MyShape");
+     * const name = shape.GetName();
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText("Drawing name: " + name);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetName/
      */
     GetName(): string;
 
     /**
-     * Returns the type of the ApiDrawing class.
+     * Returns the parent page of the current drawing.
      *
      * @example
      * ```js
-     * // How do I identify the category of a drawing object in a PDF?
+     * // How do I get the page number of a shape I'm viewing in a PDF?
      *
-     * // Determine the kind of object you're working with in a PDF.
+     * // Locate which page an object belongs to in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const drawing = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
-     * drawing.SetPosition(608400, 1267200);
-     * drawing.SetSize(150 * 36000, 65 * 36000);
-     * page.AddObject(drawing);
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * shape.SetSize(150 * 36000, 65 * 36000);
      *
-     * const aDrawings = page.GetAllDrawings();
-     * const sType = aDrawings[0].GetClassType();
-     * const docContent = drawing.GetContent();
+     * page.AddObject(shape);
+     *
+     * const parentPage = shape.GetParentPage();
+     * const sType = parentPage.GetClassType();
+     * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
      * paragraph.SetJc("left");
-     * paragraph.AddText("Class Type = " + sType);
+     * paragraph.AddText("The index of the shape parent page = " + parentPage.GetIndex());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetParentPage/
@@ -15039,7 +17153,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -15069,7 +17183,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -15099,7 +17213,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("rect", 65 * 36000, 10 * 36000, fill, stroke);
      * shape.SetPosition(100000, 2500000);
@@ -15121,6 +17235,27 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Retrieve the shadow applied to one shape and apply the same shadow to another.
+     *
+     * // Set a shadow on the first shape, read it with GetShadow, and apply it to a second shape.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
+     * shape.SetPosition(30 * 36000, 30 * 36000);
+     * page.AddObject(shape);
+     * shape.SetShadow(Api.CreateShadow({ color: Api.RGB(0, 0, 0), transparency: 0.4, offsetX: 3, offsetY: 3 }));
+     * const shadow = shape.GetShadow();
+     * const shape2 = Api.CreateShape("ellipse", 50 * 36000, 50 * 36000, fill, stroke);
+     * shape2.SetPosition(30 * 36000, 90 * 36000);
+     * page.AddObject(shape2);
+     * shape2.SetShadow(shadow);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetShadow/
      */
     GetShadow(): ApiShadow | null;
@@ -15131,6 +17266,34 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The range covers the entire text body of the drawing, so no positions have to be given.
+     *
+     * // Read the text covered by the range and show it in a second drawing.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * const reportFill = Api.CreateSolidFill(Api.RGB(200, 230, 255));
+     * const report = Api.CreateShape("rect", 150 * 36000, 65 * 36000, reportFill, stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     * report.GetContent().GetElement(0).AddText("GetTextRange result: " + range.GetText());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetTextRange/
      */
     GetTextRange(): ApiTextRange | null;
@@ -15140,6 +17303,25 @@ export namespace Pdf {
      *
      * @returns The title of the current drawing, or null if not set.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Read the accessibility title previously assigned to the shape.
+     *
+     * // Create a shape, set its title, then read the title and display it.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * shape.SetPosition(20 * 36000, 20 * 36000);
+     * page.AddObject(shape);
+     * shape.SetTitle("My Drawing Title");
+     * const title = shape.GetTitle();
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText("Drawing title: " + title);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetTitle/
      */
@@ -15157,7 +17339,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -15178,9 +17360,48 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Images and tables have no text body, so the check tells a text drawing from the others.
+     *
+     * // Show the answer in a second drawing before and after the text body is created.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const reportFill = Api.CreateSolidFill(Api.RGB(200, 230, 255));
+     * const report = Api.CreateShape("rect", 150 * 36000, 65 * 36000, reportFill, stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     *
+     * const reportParagraph = report.GetContent().GetElement(0);
+     * reportParagraph.AddText("before: " + shape.HasTextContent());
+     *
+     * shape.GetTextRange().SetText("Sample");
+     *
+     * reportParagraph.AddText(" after: " + shape.HasTextContent());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/HasTextContent/
      */
     HasTextContent(): boolean;
+
+    /**
+     * Replaces the fonts embedded in the PDF in the text of the drawing with the fonts chosen for them
+     * when the page was
+     * recognized, as editing the text does. Needed before writing new text: the embedded fonts have only
+     * the source glyphs.
+     *
+     * @returns Returns true if the drawing had text in embedded fonts.
+     * @since 10.0.5
+     */
+    ResetEmbeddedFonts(): boolean;
 
     /**
      * Selects the current graphic object.
@@ -15191,29 +17412,30 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I select a drawing object on a page in a PDF?
+     * // Combine replace mode and additive mode to control which shapes stay selected.
      *
-     * // Pick an object to activate it for changes in a PDF.
+     * // Create three shapes, replace the selection with each of the first two, then add the third to it.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
-     *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
-     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
-     * shape.SetPosition(608400, 1267200);
-     *
-     * const height = shape.GetHeight();
-     * const docContent = shape.GetContent();
-     * const paragraph = docContent.GetElement(0);
-     * paragraph.AddText("Example drawing");
-     * page.AddObject(shape);
-     *
-     * const allDrawings = page.GetAllDrawings();
-     * if (allDrawings.length > 0) {
-     * 	const drawing = allDrawings[0];
-     * 	drawing.Select();
-     * }
+     * const fill1 = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke1 = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing1 = Api.CreateShape("rect", 60 * 36000, 35 * 36000, fill1, stroke1);
+     * page.AddObject(drawing1);
+     * drawing1.SetPosition(0, 0);
+     * const fill2 = Api.CreateSolidFill(Api.RGB(51, 133, 255));
+     * const stroke2 = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing2 = Api.CreateShape("rect", 60 * 36000, 35 * 36000, fill2, stroke2);
+     * page.AddObject(drawing2);
+     * drawing2.SetPosition(70 * 36000, 0);
+     * const fill3 = Api.CreateSolidFill(Api.RGB(61, 255, 111));
+     * const stroke3 = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing3 = Api.CreateShape("rect", 60 * 36000, 35 * 36000, fill3, stroke3);
+     * page.AddObject(drawing3);
+     * drawing3.SetPosition(140 * 36000, 0);
+     * drawing1.Select(true);
+     * drawing2.Select(true);
+     * drawing3.Select();
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/Select/
@@ -15227,6 +17449,24 @@ export namespace Pdf {
      * @returns Returns true if the operation is successful, false otherwise.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Assign an accessibility description used by assistive tools for the shape.
+     *
+     * // Create a shape, set its description, and display the description inside it.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * shape.SetPosition(20 * 36000, 20 * 36000);
+     * page.AddObject(shape);
+     * shape.SetDescription("My Drawing Description");
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText("Drawing description: " + shape.GetDescription());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/SetDescription/
      */
     SetDescription(description: string): boolean;
@@ -15237,6 +17477,22 @@ export namespace Pdf {
      * @param fill - The fill type used to fill the graphic object.
      * @returns returns false if param is invalid or not supported for the current graphic object.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The SetFill method works for any graphic object in a PDF, not only shapes.
+     *
+     * // Add a rectangle to a PDF page and fill it with a solid blue-grey color.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 50 * 36000, 50 * 36000, Api.CreateNoFill(), stroke);
+     * drawing.SetPosition(2000000, 1000000);
+     * page.AddObject(drawing);
+     * const fill = Api.CreateSolidFill(Api.RGB(96, 125, 139));
+     * drawing.SetFill(fill);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/SetFill/
      */
@@ -15249,6 +17505,24 @@ export namespace Pdf {
      * @returns Returns true if the operation is successful, false otherwise.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Reverse a shape horizontally so its geometry is mirrored across the vertical axis.
+     *
+     * // Create a shape, flip it horizontally, and display the resulting flip state.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rightArrow", 120 * 36000, 60 * 36000, fill, stroke);
+     * shape.SetPosition(20 * 36000, 20 * 36000);
+     * page.AddObject(shape);
+     * shape.SetFlipH(true);
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText("Drawing is flipped horizontally: " + shape.GetFlipH());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/SetFlipH/
      */
     SetFlipH(bFlip: boolean): boolean;
@@ -15259,6 +17533,24 @@ export namespace Pdf {
      * @param bFlip - Specifies if the figure will be flipped vertically or not.
      * @returns Returns true if the operation is successful, false otherwise.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Reverse a shape vertically so its geometry is mirrored across the horizontal axis.
+     *
+     * // Create a shape, flip it vertically, and display the resulting flip state.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("upArrow", 60 * 36000, 120 * 36000, fill, stroke);
+     * shape.SetPosition(20 * 36000, 20 * 36000);
+     * page.AddObject(shape);
+     * shape.SetFlipV(true);
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText("Drawing is flipped vertically: " + shape.GetFlipV());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/SetFlipV/
      */
@@ -15271,6 +17563,23 @@ export namespace Pdf {
      * @returns returns false if param is invalid or not supported for the current graphic object.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // SetLine is the base method for the outline and works for any graphic object in a PDF, not only shapes.
+     *
+     * // Add a rectangle to a PDF page and give it a dark solid outline.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
+     * drawing.SetPosition(2000000, 1000000);
+     * page.AddObject(drawing);
+     * const outline = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
+     * drawing.SetLine(outline);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/SetLine/
      */
     SetLine(stroke: ApiStroke): boolean;
@@ -15282,6 +17591,24 @@ export namespace Pdf {
      * @returns Returns `true` if the lock aspect was successfully set, otherwise returns `false`.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Keep width and height proportional so resizing preserves the shape's proportions.
+     *
+     * // Create a shape, lock its aspect ratio, and display the applied lock state.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * shape.SetPosition(20 * 36000, 20 * 36000);
+     * page.AddObject(shape);
+     * shape.SetLockAspect(true);
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText("Aspect ratio locked: " + shape.GetLockAspect());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/SetLockAspect/
      */
     SetLockAspect(bAspect: boolean): boolean;
@@ -15292,6 +17619,24 @@ export namespace Pdf {
      * @param sType - Lock type in the string format.
      * @param bValue - Specifies if the specified lock is applied to the current drawing.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Apply a lock so the shape cannot be repositioned by the user.
+     *
+     * // Create a shape, lock it against moving, and display the applied lock state.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * shape.SetPosition(20 * 36000, 20 * 36000);
+     * page.AddObject(shape);
+     * shape.SetLockValue("noMove", true);
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText("This drawing cannot be moved: " + shape.GetLockValue("noMove"));
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/SetLockValue/
      */
@@ -15307,9 +17652,55 @@ export namespace Pdf {
      * @returns Returns true if the name was successfully set, otherwise returns false.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Give a page shape a recognizable name so tools can reference it.
+     *
+     * // Create a shape, assign a name, and display the applied name inside it.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * shape.SetPosition(20 * 36000, 20 * 36000);
+     * page.AddObject(shape);
+     * shape.SetName("CustomShapeName");
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText("Shape name was set to: " + shape.GetName());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/SetName/
      */
     SetName(name: string): boolean;
+
+    /**
+     * Sets the outline properties to the current graphic object.
+     *
+     * @param stroke - The stroke used to create the graphic object outline.
+     * @returns returns false if param is invalid or not supported for the current graphic object.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Apply a colored stroke as the shape's outline using the drawing's outline setter.
+     *
+     * // Create a shape, build a stroke, and set it as the outline with SetOutLine.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 150 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(20 * 36000, 20 * 36000);
+     * page.AddObject(shape);
+     * const outline = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
+     * shape.SetOutLine(outline);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/SetOutLine/
+     */
+    SetOutLine(stroke: ApiStroke): boolean;
 
     /**
      * Sets the x position of the drawing on the page.
@@ -15326,7 +17717,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosX(608400);
@@ -15359,7 +17750,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosY(808400);
@@ -15394,7 +17785,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -15427,7 +17818,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("rect", 65 * 36000, 10 * 36000, fill, stroke);
      * shape.SetPosition(100000, 2500000);
@@ -15451,6 +17842,22 @@ export namespace Pdf {
      * @returns returns false if the graphic object does not support shadow.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Give a shape a soft offset shadow so it appears lifted off the page.
+     *
+     * // Create a shape, build a shadow, and set it on the drawing with SetShadow.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * shape.SetPosition(30 * 36000, 30 * 36000);
+     * page.AddObject(shape);
+     * shape.SetShadow(Api.CreateShadow({ color: Api.RGB(64, 64, 64), transparency: 0.3, offsetX: 4, offsetY: 4 }));
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/SetShadow/
      */
     SetShadow(shadow: ApiShadow | null): boolean;
@@ -15470,7 +17877,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -15496,6 +17903,24 @@ export namespace Pdf {
      * @returns Returns true if the operation is successful, false otherwise.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Assign an accessibility title used by assistive tools for the shape.
+     *
+     * // Create a shape, set its title, and display the title inside it.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * shape.SetPosition(20 * 36000, 20 * 36000);
+     * page.AddObject(shape);
+     * shape.SetTitle("My Drawing Title");
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText("Drawing title: " + shape.GetTitle());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/SetTitle/
      */
     SetTitle(title: string): boolean;
@@ -15505,17 +17930,38 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Deselect a single drawing without clearing the whole multi-shape selection.
+     *
+     * // Create three shapes, select all of them, then unselect the second one so the first and third stay selected.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill1 = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke1 = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing1 = Api.CreateShape("rect", 60 * 36000, 35 * 36000, fill1, stroke1);
+     * page.AddObject(drawing1);
+     * drawing1.SetPosition(0, 0);
+     * const fill2 = Api.CreateSolidFill(Api.RGB(51, 133, 255));
+     * const stroke2 = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing2 = Api.CreateShape("rect", 60 * 36000, 35 * 36000, fill2, stroke2);
+     * page.AddObject(drawing2);
+     * drawing2.SetPosition(70 * 36000, 0);
+     * const fill3 = Api.CreateSolidFill(Api.RGB(61, 255, 111));
+     * const stroke3 = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing3 = Api.CreateShape("rect", 60 * 36000, 35 * 36000, fill3, stroke3);
+     * page.AddObject(drawing3);
+     * drawing3.SetPosition(140 * 36000, 0);
+     * drawing1.Select(true);
+     * drawing2.Select();
+     * drawing3.Select();
+     * drawing2.Unselect();
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/Unselect/
      */
     Unselect(): boolean;
-  }
-
-  /**
-   * Class representing a drop cap. A drop cap is a large initial letter that is split off from a
-   * paragraph into a
-   * separate framed paragraph.
-   */
-  export interface ApiDropCap {
   }
 
   /**
@@ -15529,7 +17975,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I identify what kind of fill is applied to a shape in a PDF?
+     * // Identify what kind of fill is applied to a shape in a PDF.
      *
      * // Retrieve the classification of a fill pattern in a PDF.
      *
@@ -15540,9 +17986,9 @@ export namespace Pdf {
      * const gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
      * const fill = Api.CreateRadialGradientFill([gs1, gs2]);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const shape = Api.CreateShape("flowChartMagneticTape", 300 * 36000, 130 * 36000, fill, stroke);
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
-     * shape.SetSize(300 * 36000, 130 * 36000);
+     * shape.SetSize(150 * 36000, 65 * 36000);
      *
      * const docContent = shape.GetContent();
      * const classType = fill.GetClassType();
@@ -15561,6 +18007,27 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out which color a shape is filled with in a PDF?
+     *
+     * // Inspect the color of a solid fill on the page in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * const color = shape.GetFill().GetColor();
+     * paragraph.AddText("Solid fill color: " + color.GetHex());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFill/Methods/GetColor/
      */
     GetColor(): ApiColor | null;
@@ -15570,6 +18037,28 @@ export namespace Pdf {
      *
      * @returns The transparency value, from 0 (fully opaque) to 1 (fully transparent).
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Find out how transparent a shape's fill is in a PDF.
+     *
+     * // Check the transparency that was applied to a shape's fill in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * fill.SetTransparent(0.4);
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * const appliedFill = shape.GetFill();
+     * paragraph.AddText("Fill transparency: " + appliedFill.GetTransparent());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFill/Methods/GetTransparent/
      */
@@ -15590,7 +18079,7 @@ export namespace Pdf {
      * const page = doc.GetPage(0);
      *
      * // Solid fill
-     * let solidFill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
+     * let solidFill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let shape1 = Api.CreateShape("rect", 50 * 36000, 30 * 36000, solidFill, stroke);
      * shape1.SetPosition(2000000, 1000000);
@@ -15601,8 +18090,8 @@ export namespace Pdf {
      * para1.AddText("Solid: " + fill1.GetType());
      *
      * // Gradient fill
-     * let gs1 = Api.CreateGradientStop(Api.CreateRGBColor(255, 213, 191), 0);
-     * let gs2 = Api.CreateGradientStop(Api.CreateRGBColor(255, 111, 61), 100000);
+     * let gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
+     * let gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
      * let gradientFill = Api.CreateLinearGradientFill([gs1, gs2], 5400000);
      * let shape2 = Api.CreateShape("rect", 50 * 36000, 30 * 36000, gradientFill, stroke);
      * shape2.SetPosition(2000000, 2000000);
@@ -15633,6 +18122,23 @@ export namespace Pdf {
      * @param transparent - The transparency value, from 0 (fully opaque) to 1 (fully transparent).
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Adjust how see-through a shape's fill is in a PDF.
+     *
+     * // Fade a shape's solid fill so the page content behind it shows through in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * fill.SetTransparent(0.4);
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFill/Methods/SetTransparent/
      */
     SetTransparent(transparent: number): boolean;
@@ -15643,6 +18149,521 @@ export namespace Pdf {
   }
 
   /**
+   * Class representing a collection of form roles.
+   *
+   * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFormRoles/
+   */
+  export interface ApiFormRoles {
+    /**
+     * Adds a new form role.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param name - The name of role being added.
+     * @param props - The role properties.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Create a new user role for form access control in a PDF.
+     *
+     * // Add a role that can fill form fields in a PDF.
+     *
+     * // Define role names and colors that control who fills form fields in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     * roles.Add("Seller", {color: Api.RGB(198, 224, 179)});
+     *
+     * let textField = Api.CreateTextField([10, 10, 300, 32]);
+     * page.AddObject(textField);
+     * textField.SetValue("Roles: " + roles.GetAllRoles().join(", "));
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFormRoles/Methods/Add/
+     */
+    Add(name: string, props?: RoleProperties): boolean;
+
+    /**
+     * Checks if the specified role can be filled now: the role is not filled yet and all the roles that
+     * precede it in the filling order are filled.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param name - The role name.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Check if a role can be filled now in a PDF.
+     *
+     * // A role can be filled only after all the roles that precede it in the filling order are filled.
+     *
+     * // Check the Seller role before and after the Customer role is filled and show the result in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     * roles.Add("Seller");
+     * roles.GetAllRoles().forEach(function(roleName) {
+     *     if (roleName !== "Customer" && roleName !== "Seller") {
+     *         roles.SetRoleFilled(roleName, true);
+     *     }
+     * });
+     *
+     * let customerField = Api.CreateTextField([10, 10, 300, 32]);
+     * let sellerField = Api.CreateTextField([10, 40, 300, 62]);
+     * page.AddObject(customerField);
+     * page.AddObject(sellerField);
+     * customerField.SetRole("Customer");
+     * sellerField.SetRole("Seller");
+     *
+     * let canFillBefore = roles.CanFillRole("Seller");
+     * customerField.SetValue("John Smith");
+     * roles.SetRoleFilled("Customer", true);
+     * let canFillAfter = roles.CanFillRole("Seller");
+     *
+     * let resultField = Api.CreateTextField([10, 70, 400, 92]);
+     * page.AddObject(resultField);
+     * resultField.SetValue("Seller can fill before Customer: " + canFillBefore + "; after: " + canFillAfter);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFormRoles/Methods/CanFillRole/
+     */
+    CanFillRole(name: string): boolean;
+
+    /**
+     * Lists all available roles.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // View all user roles defined for the form in a PDF.
+     *
+     * // Get every role that can fill form fields in a PDF.
+     *
+     * // List all the role names in their filling order in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     * roles.Add("Seller");
+     *
+     * let textField = Api.CreateTextField([10, 10, 300, 32]);
+     * page.AddObject(textField);
+     * textField.SetValue(roles.GetAllRoles().map(function(role, index) {
+     *     return (index + 1) + ": " + role;
+     * }).join(", "));
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFormRoles/Methods/GetAllRoles/
+     */
+    GetAllRoles(): string[];
+
+    /**
+     * Returns a type of the ApiFormRoles class.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Identify the object type of a form roles collection in a PDF.
+     *
+     * // Useful for determining what kind of object this is in a PDF.
+     *
+     * // Retrieve the classification name of the roles collection in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     *
+     * let textField = Api.CreateTextField([10, 10, 160, 32]);
+     * page.AddObject(textField);
+     * textField.SetValue(roles.GetClassType());
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFormRoles/Methods/GetClassType/
+     */
+    GetClassType(): "formRoles";
+
+    /**
+     * Returns a number of form roles.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Count how many user roles are set up for the form in a PDF.
+     *
+     * // Find out how many roles exist in a PDF.
+     *
+     * // Check the total number of roles that have been created in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     * roles.Add("Seller");
+     *
+     * let textField = Api.CreateTextField([10, 10, 160, 32]);
+     * page.AddObject(textField);
+     * textField.SetValue("Number of roles: " + roles.GetCount());
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFormRoles/Methods/GetCount/
+     */
+    GetCount(): number;
+
+    /**
+     * Returns the color of the specified role.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param name - The role name.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Retrieve the color assigned to a role in a PDF.
+     *
+     * // Find out which color a role uses to highlight its fields in a PDF.
+     *
+     * // Check the color value for a specific role in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer", {color: Api.RGB(198, 224, 179)});
+     * let color = roles.GetRoleColor("Customer");
+     *
+     * let textField = Api.CreateTextField([10, 10, 300, 32]);
+     * page.AddObject(textField);
+     * textField.SetValue("Role color: #" + color.GetHex());
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFormRoles/Methods/GetRoleColor/
+     */
+    GetRoleColor(name: string): ApiColor | null;
+
+    /**
+     * Checks if a role with the specified name exists.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param name - The role name.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Check if a role exists in a PDF.
+     *
+     * // Verify whether a specific role is available in a PDF.
+     *
+     * // Test for the presence of a role and display the result in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     *
+     * let textField = Api.CreateTextField([10, 10, 300, 32]);
+     * page.AddObject(textField);
+     * textField.SetValue("Customer: " + roles.HaveRole("Customer") + ", CEO: " + roles.HaveRole("CEO"));
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFormRoles/Methods/HaveRole/
+     */
+    HaveRole(name: string): boolean;
+
+    /**
+     * Checks if the form is final (the form preparation is complete and the form is ready to be filled in
+     * by roles).
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Check if a form is final in a PDF.
+     *
+     * // The structure of a final form cannot be changed, only its fields can be filled in.
+     *
+     * // Add and fill in a text field for a new role only if the form is not final yet in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     * if (!roles.IsFinal()) {
+     *     roles.Add("Customer");
+     *     let textField = Api.CreateTextField([10, 10, 300, 32]);
+     *     page.AddObject(textField);
+     *     textField.SetRole("Customer");
+     *     textField.SetValue("John Smith");
+     * }
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFormRoles/Methods/IsFinal/
+     */
+    IsFinal(): boolean;
+
+    /**
+     * Checks if the specified role is filled.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param name - The role name.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Check if a role is filled in a PDF.
+     *
+     * // Find out which roles have already submitted their part of the form in a PDF.
+     *
+     * // Fill in and mark one of two roles as filled and show the state of both roles in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     * roles.Add("Seller");
+     *
+     * let customerField = Api.CreateTextField([10, 10, 300, 32]);
+     * let sellerField = Api.CreateTextField([10, 40, 300, 62]);
+     * page.AddObject(customerField);
+     * page.AddObject(sellerField);
+     * customerField.SetRole("Customer");
+     * sellerField.SetRole("Seller");
+     *
+     * customerField.SetValue("John Smith");
+     * roles.SetRoleFilled("Customer", true);
+     *
+     * let resultField = Api.CreateTextField([10, 70, 400, 92]);
+     * page.AddObject(resultField);
+     * resultField.SetValue(["Customer", "Seller"].map(function(roleName) {
+     *     return roleName + " is filled: " + roles.IsRoleFilled(roleName);
+     * }).join("; "));
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFormRoles/Methods/IsRoleFilled/
+     */
+    IsRoleFilled(name: string): boolean;
+
+    /**
+     * Moves a role down in filling order.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param name - The role name.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Shift a role to a lower position in the fill order in a PDF.
+     *
+     * // Change the order of roles to place one later in the sequence in a PDF.
+     *
+     * // Make a role the last one to fill and display the updated order in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     * roles.Add("Seller");
+     *
+     * while (roles.MoveDown("Customer"));
+     *
+     * let textField = Api.CreateTextField([10, 10, 300, 32]);
+     * page.AddObject(textField);
+     * textField.SetValue("Fill order: " + roles.GetAllRoles().join(", "));
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFormRoles/Methods/MoveDown/
+     */
+    MoveDown(name: string): boolean;
+
+    /**
+     * Moves a role up in filling order.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param name - The role name.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Shift a role to a higher position in the fill order in a PDF.
+     *
+     * // Change the order of roles to place one earlier in the sequence in a PDF.
+     *
+     * // Make a role the first one to fill and display the updated order in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     * roles.Add("Seller");
+     *
+     * while (roles.MoveUp("Seller"));
+     *
+     * let textField = Api.CreateTextField([10, 10, 300, 32]);
+     * page.AddObject(textField);
+     * textField.SetValue("Fill order: " + roles.GetAllRoles().join(", "));
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFormRoles/Methods/MoveUp/
+     */
+    MoveUp(name: string): boolean;
+
+    /**
+     * Removes a role with the specified name.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param name - The name of role to be removed.
+     * @param delegateRole - The name of the role to which all fields bound to this role will be delegated.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Delete a role from a PDF.
+     *
+     * // The fields of the removed role can be passed to another role in a PDF.
+     *
+     * // Remove a role, delegate its fields to another role and show the remaining roles in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     * roles.Add("Seller");
+     *
+     * let textField = Api.CreateTextField([10, 10, 300, 32]);
+     * page.AddObject(textField);
+     * textField.SetRole("Seller");
+     *
+     * roles.Remove("Seller", "Customer");
+     * textField.SetValue("Field role: " + textField.GetRole() + "; roles: " + roles.GetAllRoles().join(", "));
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFormRoles/Methods/Remove/
+     */
+    Remove(name: string, delegateRole?: string): boolean;
+
+    /**
+     * Marks the form as final (the form preparation is complete and the form is ready to be filled in by
+     * roles) or removes this mark.
+     * The filled state of the roles is not changed.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param isFinal - Specifies whether the form is final.
+     * @default isFinal = true
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Mark a form as final to complete its preparation in a PDF.
+     *
+     * // A final form can only be filled in, so mark it as final at the end of the script.
+     *
+     * // Add a role with a filled text field and mark the form as final in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     *
+     * let textField = Api.CreateTextField([10, 10, 300, 32]);
+     * page.AddObject(textField);
+     * textField.SetRole("Customer");
+     * textField.SetValue("John Smith");
+     *
+     * roles.SetFinal(true);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFormRoles/Methods/SetFinal/
+     */
+    SetFinal(isFinal?: boolean): boolean;
+
+    /**
+     * Sets the color for the specified role.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param name - The role name.
+     * @param color - The role color.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Assign a color to a role in a PDF.
+     *
+     * // Apply a specific color to identify a role in a PDF.
+     *
+     * // Change the role color to highlight the fields of this role in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     * roles.SetRoleColor("Customer", Api.RGB(198, 224, 179));
+     *
+     * let textField = Api.CreateTextField([10, 10, 160, 32]);
+     * page.AddObject(textField);
+     * textField.SetRole("Customer");
+     * textField.SetValue("Customer field");
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFormRoles/Methods/SetRoleColor/
+     */
+    SetRoleColor(name: string, color: ApiColor | string): boolean;
+
+    /**
+     * Marks the specified role as filled or not filled, the same way as submitting the form for this role
+     * does.
+     * When a role is marked as not filled, the information about the user who filled it is cleared.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param name - The role name.
+     * @param isFilled - Specifies whether the role is filled.
+     * @param user - The user who filled in the role. It is used only when the role is marked as filled.
+     * @default isFilled = true
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Mark a role as filled after its fields are filled in a PDF.
+     *
+     * // Save the name, ID and email of the user who filled in the role in a PDF.
+     *
+     * // Fill in the customer field, mark the Customer role as filled and show the result in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     *
+     * let textField = Api.CreateTextField([10, 10, 300, 32]);
+     * page.AddObject(textField);
+     * textField.SetRole("Customer");
+     * textField.SetValue("John Smith");
+     *
+     * roles.SetRoleFilled("Customer", true, {
+     *     name: "John Smith",
+     *     id: "uid-1",
+     *     email: "john.smith@example.com"
+     * });
+     *
+     * let resultField = Api.CreateTextField([10, 40, 300, 62]);
+     * page.AddObject(resultField);
+     * resultField.SetValue("Customer role is filled: " + roles.IsRoleFilled("Customer"));
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFormRoles/Methods/SetRoleFilled/
+     */
+    SetRoleFilled(name: string, isFilled?: boolean, user?: RoleUser): boolean;
+  }
+
+  /**
    * Class representing a freeText annotation.
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFreeTextAnnotation/
@@ -15650,6 +18671,11 @@ export namespace Pdf {
   export interface ApiFreeTextAnnotation extends ApiBaseAnnotation {
     /**
      * Adds reply on this annot.
+     *
+     * **Note:**
+     * If this annotation is itself a reply, the new reply is added to the thread of its root annotation
+     * (the reply then refers to the root and is listed by the root's
+     * {@link ApiBaseAnnotation#GetReplies}).
      *
      * @param textAnnot - The text annotation to use as a reply.
      *
@@ -15805,6 +18831,9 @@ export namespace Pdf {
     /**
      * Gets annotation border width.
      *
+     * **Note:**
+     * Returns null for stamps, they have no border width.
+     *
      * @example
      * ```js
      * // How thick is the border around an annotation in a PDF?
@@ -15820,7 +18849,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetBorderWidth/
      */
-    GetBorderWidth(): pt;
+    GetBorderWidth(): pt | null;
 
     /**
      * Gets annot callout.
@@ -15980,6 +19009,23 @@ export namespace Pdf {
     /**
      * Gets a line end style.
      *
+     * @example
+     * ```js
+     * // Inspect the endpoint marker of a free text callout annotation.
+     *
+     * // Read and display the configured line ending style.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     * freeTextAnnot.SetEndStyle("square");
+     * console.log(`End style is: ${freeTextAnnot.GetEndStyle()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFreeTextAnnotation/Methods/GetEndStyle/
      */
     GetEndStyle(): LineEndStyle;
@@ -16032,6 +19078,20 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving an annotation's internal ID.
+     *
+     * // Create an annotation and print its internal ID.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let squareAnnot = Api.CreateSquareAnnot([10, 10, 160, 32]);
+     * page.AddObject(squareAnnot);
+     *
+     * console.log(`Annotation internal ID is: ${squareAnnot.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -16059,6 +19119,8 @@ export namespace Pdf {
     /**
      * Gets annotation opacity.
      *
+     * @returns The opacity from 0 (transparent) to 100 (opaque).
+     *
      * @example
      * ```js
      * // How transparent is an annotation in a PDF?
@@ -16074,7 +19136,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetOpacity/
      */
-    GetOpacity(): string;
+    GetOpacity(): percentage;
 
     /**
      * Gets annotation position.
@@ -16260,7 +19322,7 @@ export namespace Pdf {
      * **Note:**
      * Can be applied to circle, square, freeText and polygon annotations.
      *
-     * @param value - The border effect intensity. Must be greater than or equal to 0.
+     * @param value - The border effect intensity from 0 to 2.
      *
      * @example
      * ```js
@@ -16309,6 +19371,10 @@ export namespace Pdf {
     /**
      * Sets annotation border style.
      *
+     * **Note:**
+     * If the `"dashed"` style is set and the annotation has no dash pattern yet,
+     * the default pattern `[2, 2]` is applied. Use {@link ApiBaseAnnotation#SetDashPattern} to change it.
+     *
      * @param borderStyle - The border style: `"solid"` or `"dashed"`.
      *
      * @example
@@ -16332,7 +19398,10 @@ export namespace Pdf {
     /**
      * Sets annotation border width.
      *
-     * @param width - The border width in points.
+     * **Note:**
+     * Not for stamps, they have no border width.
+     *
+     * @param width - The border width in points. Must be greater than or equal to 0.
      *
      * @example
      * ```js
@@ -16397,7 +19466,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetContents/
      */
-    SetContents(contents: string | null): boolean;
+    SetContents(contents?: string): boolean;
 
     /**
      * Sets annotation creation date.
@@ -16430,7 +19499,7 @@ export namespace Pdf {
      *
      * @param pattern - A dash array defining a pattern of dashes and gaps to be used in drawing a dashed border. For
      *   example, a value of [3, 2] specifies a border drawn with 3-point dashes alternating with 2-point
-     *   gaps.
+     *   gaps. The values must be non-negative and not all zero.
      *
      * @example
      * ```js
@@ -16476,6 +19545,23 @@ export namespace Pdf {
      * Sets a line end style.
      *
      * @param style - The style of the polyline end endpoint.
+     *
+     * @example
+     * ```js
+     * // Customize the endpoint marker of a free text callout annotation.
+     *
+     * // Apply a square line ending and verify the resulting style.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     * freeTextAnnot.SetEndStyle("square");
+     * console.log(`End style set to: ${freeTextAnnot.GetEndStyle()}`);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiFreeTextAnnotation/Methods/SetEndStyle/
      */
@@ -16663,7 +19749,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetSubject/
      */
-    SetSubject(subject: string | null): boolean;
+    SetSubject(subject?: string): boolean;
 
     /**
      * Sets annotation unique name.
@@ -16703,7 +19789,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I add a value that changes how a shape is drawn in a PDF?
+     * // Add a value that changes how a shape is drawn in a PDF.
      *
      * // Define an adjustment control and apply it to a shape in a PDF.
      *
@@ -16727,7 +19813,7 @@ export namespace Pdf {
      * path.Close();
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * shape.GetContent().GetElement(0).AddText("Adj value: " + customGeometry.GetAdjValue("adj1"));
      * shape.SetPosition(1500000, 1500000);
@@ -16748,7 +19834,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I specify where lines can connect to my shape in a PDF?
+     * // Specify where lines can connect to my shape in a PDF.
      *
      * // Define attachment points and apply them to a custom shape in a PDF.
      *
@@ -16772,7 +19858,7 @@ export namespace Pdf {
      * path.Close();
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * shape.GetContent().GetElement(0).AddText("Adj value: " + customGeometry.GetAdjValue("adj1"));
      * shape.SetPosition(1500000, 1500000);
@@ -16795,7 +19881,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I add helper lines to position content inside a shape in a PDF?
+     * // Add helper lines to position content inside a shape in a PDF.
      *
      * // Set up positioning guides and use them in a custom shape in a PDF.
      *
@@ -16819,7 +19905,7 @@ export namespace Pdf {
      * path.Close();
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * shape.GetContent().GetElement(0).AddText("Adj value: " + customGeometry.GetAdjValue("adj1"));
      * shape.SetPosition(1500000, 1500000);
@@ -16837,7 +19923,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I create the boundary of a unique shape in a PDF?
+     * // Create the boundary of a unique shape in a PDF.
      *
      * // Define the shape's outline using lines and curves in a PDF.
      *
@@ -16846,19 +19932,19 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.SetStroke(true);
      * path.SetFill("norm");
      * path.MoveTo(50 * 36000, 0);
      * path.LineTo(70 * 36000, 45 * 36000);
      * path.LineTo(55 * 36000, 70 * 36000);
-     * path.LineTo(100 * 36000, 100 * 36000);
-     * path.LineTo(0, 100 * 36000);
+     * path.LineTo(50 * 36000, 50 * 36000);
+     * path.LineTo(0, 50 * 36000);
      * path.Close();
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * shape.SetPosition(2000000, 1000000);
      * page.AddObject(shape);
@@ -16876,7 +19962,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I check what value a shape's adjustment is set to in a PDF?
+     * // Check what value a shape's adjustment is set to in a PDF.
      *
      * // Retrieve and display an adjustment parameter's current value in a PDF.
      *
@@ -16900,7 +19986,7 @@ export namespace Pdf {
      * path.Close();
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * shape.GetContent().GetElement(0).AddText("Adj value: " + customGeometry.GetAdjValue("adj1"));
      * shape.SetPosition(1500000, 1500000);
@@ -16926,7 +20012,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I access one of the outline segments from a shape in a PDF?
+     * // Access one of the outline segments from a shape in a PDF.
      *
      * // Retrieve a specific path and examine its properties in a PDF.
      *
@@ -16935,7 +20021,7 @@ export namespace Pdf {
      *
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("cloud", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("cloud", 50 * 36000, 50 * 36000, fill, stroke);
      * let geometry = shape.GetGeometry();
      * let path = geometry.GetPath(0);
      * let paths = geometry.GetPaths();
@@ -16958,7 +20044,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I find out how many separate paths a shape contains in a PDF?
+     * // Find out how many separate paths a shape contains in a PDF.
      *
      * // Get the total number of paths and display it in a PDF.
      *
@@ -16967,7 +20053,7 @@ export namespace Pdf {
      *
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("cloud", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("cloud", 50 * 36000, 50 * 36000, fill, stroke);
      * let geometry = shape.GetGeometry();
      * let path = geometry.GetPath(0);
      * let paths = geometry.GetPaths();
@@ -16990,7 +20076,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I retrieve every path that makes up a shape in a PDF?
+     * // Retrieve every path that makes up a shape in a PDF.
      *
      * // Access all paths from a shape and review their details in a PDF.
      *
@@ -16999,7 +20085,7 @@ export namespace Pdf {
      *
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("cloud", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("cloud", 50 * 36000, 50 * 36000, fill, stroke);
      * let geometry = shape.GetGeometry();
      * let path = geometry.GetPath(0);
      * let paths = geometry.GetPaths();
@@ -17022,7 +20108,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I find out what preset shape type is being used in a PDF?
+     * // Find out what preset shape type is being used in a PDF.
      *
      * // Check whether a shape is using a preset or a custom design in a PDF.
      *
@@ -17031,7 +20117,7 @@ export namespace Pdf {
      *
      * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(200, 100, 0)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * let geometry = shape.GetGeometry();
      * shape.GetContent().GetElement(0).AddText("Preset: " + geometry.GetPreset() + ", IsCustom: " + geometry.IsCustom());
      * shape.SetPosition(1000000, 1000000);
@@ -17049,7 +20135,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How can I check if a shape has custom geometry in a PDF?
+     * // Check if a shape has custom geometry in a PDF.
      *
      * // Determine custom geometry status for a star shape in a PDF.
      *
@@ -17058,7 +20144,7 @@ export namespace Pdf {
      *
      * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(200, 100, 0)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * let geometry = shape.GetGeometry();
      * shape.GetContent().GetElement(0).AddText("Preset: " + geometry.GetPreset() + ", IsCustom: " + geometry.IsCustom());
      * shape.SetPosition(1000000, 1000000);
@@ -17078,7 +20164,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I change adjustment parameters for a shape in a PDF?
+     * // Change adjustment parameters for a shape in a PDF.
      *
      * // Apply custom adjustment settings to geometry in a PDF.
      *
@@ -17102,7 +20188,7 @@ export namespace Pdf {
      * path.Close();
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * shape.GetContent().GetElement(0).AddText("Adj value: " + customGeometry.GetAdjValue("adj1"));
      * shape.SetPosition(1500000, 1500000);
@@ -17124,7 +20210,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How can I set where text appears inside a shape in a PDF?
+     * // Set where text appears inside a shape in a PDF.
      *
      * // Establish custom text placement boundaries in a PDF.
      *
@@ -17148,7 +20234,7 @@ export namespace Pdf {
      * path.Close();
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * shape.GetContent().GetElement(0).AddText("Adj value: " + customGeometry.GetAdjValue("adj1"));
      * shape.SetPosition(1500000, 1500000);
@@ -17165,20 +20251,57 @@ export namespace Pdf {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiGoToAction/
    */
-  export interface ApiGoToAction {
+  export interface ApiGoToAction extends ApiBaseAction {
     /**
      * Returns a type of the ApiGoToAction class.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let goToAction = Api.CreateGoToAction(0, "fit", null, [0, 0, 200, 300]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(goToAction);
+     *
+     * console.log('GoTo action class type: ' + goToAction.GetClassType());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiGoToAction/Methods/GetClassType/
      */
     GetClassType(): "goToAction";
 
     /**
+     * Returns next action.
+     *
+     * @since 10.0.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAction/Methods/GetNext/
+     */
+    GetNext(): ApiBaseAction;
+
+    /**
      * Gets desctination page index
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let goToAction = Api.CreateGoToAction(0, "fit", null, [0, 0, 200, 300]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(goToAction);
+     *
+     * console.log('GoTo page index: ' + goToAction.GetPage());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiGoToAction/Methods/GetPage/
      */
@@ -17192,6 +20315,21 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let goToAction = Api.CreateGoToAction(0, "fitR", null, [20, 20, 200, 200]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(goToAction);
+     *
+     * let rect = goToAction.GetRect();
+     * console.log('GoTo rect: ' + rect);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiGoToAction/Methods/GetRect/
      */
     GetRect(): Rect | null;
@@ -17200,6 +20338,20 @@ export namespace Pdf {
      * Gets goto type
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let goToAction = Api.CreateGoToAction(0, "fitH", null, [0, 0, 200, 300]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(goToAction);
+     *
+     * console.log('GoTo type: ' + goToAction.GetType());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiGoToAction/Methods/GetType/
      */
@@ -17210,14 +20362,55 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let goToAction = Api.CreateGoToAction(0, "xyz", 1.5, [0, 0, 200, 300]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(goToAction);
+     *
+     * let zoom = goToAction.GetZoom();
+     * console.log('GoTo zoom: ' + zoom);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiGoToAction/Methods/GetZoom/
      */
     GetZoom(): number | null;
 
     /**
+     * Sets next action.
+     *
+     * @returns returns next action
+     * @since 10.0.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAction/Methods/SetNext/
+     */
+    SetNext(action: ApiBaseAction): ApiBaseAction;
+
+    /**
      * Sets desctination page index
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let goToAction = Api.CreateGoToAction(0, "fit", null, [0, 0, 200, 300]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(goToAction);
+     *
+     * let result = goToAction.SetPage(0);
+     * console.log('Page set: ' + result);
+     * console.log('Current page: ' + goToAction.GetPage());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiGoToAction/Methods/SetPage/
      */
@@ -17231,6 +20424,21 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let goToAction = Api.CreateGoToAction(0, "fitR", null, [0, 0, 200, 200]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(goToAction);
+     *
+     * let result = goToAction.SetRect([50, 50, 250, 300]);
+     * console.log('Rect set: ' + result);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiGoToAction/Methods/SetRect/
      */
     SetRect(rect: Rect): boolean;
@@ -17239,6 +20447,22 @@ export namespace Pdf {
      * Sets goto type
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let goToAction = Api.CreateGoToAction(0, "fit", null, [0, 0, 200, 300]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(goToAction);
+     *
+     * let result = goToAction.SetType("fitH");
+     * console.log('Type set: ' + result);
+     * console.log('Current type: ' + goToAction.GetType());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiGoToAction/Methods/SetType/
      */
@@ -17250,6 +20474,22 @@ export namespace Pdf {
      * @param zoom - zoom ratio, 1 is equal 100% (used only for goToType == "xyz")
      * @default zoom = 1
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let goToAction = Api.CreateGoToAction(0, "xyz", 1, [0, 0, 200, 300]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(goToAction);
+     *
+     * let result = goToAction.SetZoom(1.5);
+     * console.log('Zoom set: ' + result);
+     * console.log('Current zoom: ' + goToAction.GetZoom());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiGoToAction/Methods/SetZoom/
      */
@@ -17267,7 +20507,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How can I find the object type of a gradient stop in a PDF?
+     * // Find the object type of a gradient stop in a PDF.
      *
      * // Retrieve the class type information for a gradient color stop in a PDF.
      *
@@ -17278,9 +20518,9 @@ export namespace Pdf {
      * const gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
      * const fill = Api.CreateRadialGradientFill([gs1, gs2]);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const shape = Api.CreateShape("flowChartMagneticTape", 300 * 36000, 130 * 36000, fill, stroke);
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
-     * shape.SetSize(300 * 36000, 130 * 36000);
+     * shape.SetSize(150 * 36000, 65 * 36000);
      *
      * const docContent = shape.GetContent();
      * const classType = gs1.GetClassType();
@@ -17314,35 +20554,53 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving a drawing object's internal ID.
+     *
+     * // Create a shape and print its internal ID.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 50 * 36000, 60 * 36000, fill, stroke);
+     * drawing.SetPosition(608400, 1267200);
+     * page.AddObject(drawing);
+     *
+     * console.log(`Drawing internal ID is: ${drawing.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetInternalId/
      */
     GetInternalId(): string;
 
     /**
-     * Returns the type of the ApiDrawing class.
+     * Returns the parent page of the current drawing.
      *
      * @example
      * ```js
-     * // How do I identify the category of a drawing object in a PDF?
+     * // How do I get the page number of a shape I'm viewing in a PDF?
      *
-     * // Determine the kind of object you're working with in a PDF.
+     * // Locate which page an object belongs to in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const drawing = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
-     * drawing.SetPosition(608400, 1267200);
-     * drawing.SetSize(150 * 36000, 65 * 36000);
-     * page.AddObject(drawing);
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * shape.SetSize(150 * 36000, 65 * 36000);
      *
-     * const aDrawings = page.GetAllDrawings();
-     * const sType = aDrawings[0].GetClassType();
-     * const docContent = drawing.GetContent();
+     * page.AddObject(shape);
+     *
+     * const parentPage = shape.GetParentPage();
+     * const sType = parentPage.GetClassType();
+     * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
      * paragraph.SetJc("left");
-     * paragraph.AddText("Class Type = " + sType);
+     * paragraph.AddText("The index of the shape parent page = " + parentPage.GetIndex());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetParentPage/
@@ -17361,7 +20619,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -17391,7 +20649,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -17410,6 +20668,17 @@ export namespace Pdf {
     GetPosY(): EMU;
 
     /**
+     * Replaces the fonts embedded in the PDF in the text of the drawing with the fonts chosen for them
+     * when the page was
+     * recognized, as editing the text does. Needed before writing new text: the embedded fonts have only
+     * the source glyphs.
+     *
+     * @returns Returns true if the drawing had text in embedded fonts.
+     * @since 10.0.5
+     */
+    ResetEmbeddedFonts(): boolean;
+
+    /**
      * Sets the x position of the drawing on the page.
      *
      * @param posX - The distance from the left side of the page to the left side of the drawing measured in English
@@ -17424,7 +20693,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosX(608400);
@@ -17457,7 +20726,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosY(808400);
@@ -17492,7 +20761,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -17517,11 +20786,30 @@ export namespace Pdf {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiHideShowFormsAction/
    */
-  export interface ApiHideShowFormsAction {
+  export interface ApiHideShowFormsAction extends ApiBaseAction {
     /**
      * Returns a type of the ApiHideShowFormsAction class.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * textField.SetPartialName("myTextField");
+     * page.AddObject(textField);
+     *
+     * let buttonField = Api.CreateButtonField([10, 40, 160, 60]);
+     * page.AddObject(buttonField);
+     *
+     * let hideAction = Api.CreateHideShowFormsAction(true, ["myTextField"]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(hideAction);
+     *
+     * console.log('Hide action class type: ' + hideAction.GetClassType());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiHideShowFormsAction/Methods/GetClassType/
      */
@@ -17532,15 +20820,66 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let field1 = Api.CreateTextField([10, 10, 160, 30]);
+     * field1.SetPartialName("fieldA");
+     * page.AddObject(field1);
+     *
+     * let field2 = Api.CreateTextField([10, 40, 160, 60]);
+     * field2.SetPartialName("fieldB");
+     * page.AddObject(field2);
+     *
+     * let buttonField = Api.CreateButtonField([10, 70, 160, 90]);
+     * page.AddObject(buttonField);
+     *
+     * let hideAction = Api.CreateHideShowFormsAction(true, ["fieldA", "fieldB"]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(hideAction);
+     *
+     * console.log('Field names: ' + hideAction.GetNames());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiHideShowFormsAction/Methods/GetNames/
      */
     GetNames(): string[];
+
+    /**
+     * Returns next action.
+     *
+     * @since 10.0.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAction/Methods/GetNext/
+     */
+    GetNext(): ApiBaseAction;
 
     /**
      * Checks if action hide fields
      *
      * @returns if false then show fields
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * textField.SetPartialName("myTextField");
+     * page.AddObject(textField);
+     *
+     * let buttonField = Api.CreateButtonField([10, 40, 160, 60]);
+     * page.AddObject(buttonField);
+     *
+     * let hideAction = Api.CreateHideShowFormsAction(true, ["myTextField"]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(hideAction);
+     *
+     * console.log('Is hide: ' + hideAction.IsHide());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiHideShowFormsAction/Methods/IsHide/
      */
@@ -17551,6 +20890,26 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * textField.SetPartialName("myTextField");
+     * page.AddObject(textField);
+     *
+     * let buttonField = Api.CreateButtonField([10, 40, 160, 60]);
+     * page.AddObject(buttonField);
+     *
+     * let hideAction = Api.CreateHideShowFormsAction(true, ["myTextField"]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(hideAction);
+     *
+     * hideAction.SetHide(false);
+     * console.log('Is hide after change: ' + hideAction.IsHide());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiHideShowFormsAction/Methods/SetHide/
      */
     SetHide(isHide: boolean): boolean;
@@ -17560,9 +20919,43 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let field1 = Api.CreateTextField([10, 10, 160, 30]);
+     * field1.SetPartialName("fieldA");
+     * page.AddObject(field1);
+     *
+     * let field2 = Api.CreateTextField([10, 40, 160, 60]);
+     * field2.SetPartialName("fieldB");
+     * page.AddObject(field2);
+     *
+     * let buttonField = Api.CreateButtonField([10, 70, 160, 90]);
+     * page.AddObject(buttonField);
+     *
+     * let hideAction = Api.CreateHideShowFormsAction(true, ["fieldA"]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(hideAction);
+     *
+     * hideAction.SetNames(["fieldA", "fieldB"]);
+     * console.log('Updated field names: ' + hideAction.GetNames());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiHideShowFormsAction/Methods/SetNames/
      */
     SetNames(names: string[]): boolean;
+
+    /**
+     * Sets next action.
+     *
+     * @returns returns next action
+     * @since 10.0.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAction/Methods/SetNext/
+     */
+    SetNext(action: ApiBaseAction): ApiBaseAction;
   }
 
   /**
@@ -17660,8 +21053,8 @@ export namespace Pdf {
      *
      * const docContent = shape.GetContent();
      * let paragraph = docContent.GetElement(0);
-     * paragraph.AddText("ONLYOFFICE Document Builder");
-     * const hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com/docbuilder/basic");
+     * paragraph.AddText("Visit ONLYOFFICE for developers");
+     * const hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com");
      * const classType = hyperlink.GetClassType();
      *
      * paragraph = Api.CreateParagraph();
@@ -17696,12 +21089,12 @@ export namespace Pdf {
      * let paragraph = docContent.GetElement(0);
      *
      * let run1 = Api.CreateRun();
-     * run1.AddText("Api Document Builder.");
+     * run1.AddText("Visit ONLYOFFICE");
      * paragraph.AddElement(run1, 0);
      * let run2 = Api.CreateRun();
-     * run2.AddText(" ONLYOFFICE for developers");
+     * run2.AddText(" for developers");
      * paragraph.AddElement(run2, 1);
-     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com/docbuilder/basic");
+     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com");
      * let element = hyperlink.GetElement(1);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Element text: " + element.GetText());
@@ -17733,12 +21126,12 @@ export namespace Pdf {
      * let paragraph = docContent.GetElement(0);
      *
      * let run1 = Api.CreateRun();
-     * run1.AddText("Api Document Builder.");
+     * run1.AddText("Visit ONLYOFFICE");
      * paragraph.AddElement(run1, 0);
      * let run2 = Api.CreateRun();
-     * run2.AddText(" ONLYOFFICE for developers");
+     * run2.AddText(" for developers");
      * paragraph.AddElement(run2, 1);
-     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com/docbuilder/basic");
+     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com");
      * let elementsCount = hyperlink.GetElementsCount();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Number of elements in hyperlink: " + elementsCount);
@@ -17772,10 +21165,10 @@ export namespace Pdf {
      * let paragraph = docContent.GetElement(0);
      *
      * let run = Api.CreateRun();
-     * run.AddText("ONLYOFFICE Document Builder");
+     * run.AddText("Visit ONLYOFFICE for developers");
      * paragraph.AddElement(run);
-     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com/docbuilder/basic");
-     * hyperlink.SetLink("https://api.onlyoffice.com/");
+     * let hyperlink = paragraph.AddHyperlink("https://www.onlyoffice.com");
+     * hyperlink.SetLink("https://api.onlyoffice.com");
      * let linkedText = hyperlink.GetLinkedText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Linked text: " + linkedText);
@@ -17807,9 +21200,9 @@ export namespace Pdf {
      * let paragraph = docContent.GetElement(0);
      *
      * let run = Api.CreateRun();
-     * run.AddText("ONLYOFFICE Document Builder");
+     * run.AddText("Visit ONLYOFFICE for developers");
      * paragraph.AddElement(run);
-     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com/docbuilder/basic");
+     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com");
      * hyperlink.SetScreenTipText("ONLYOFFICE for developers");
      * let screenTipText = hyperlink.GetScreenTipText();
      * paragraph = Api.CreateParagraph();
@@ -17830,6 +21223,30 @@ export namespace Pdf {
      * @default start = 0
      * @returns returns null if the hyperlink is not attached to the document or the specified range is empty.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // A hyperlink keeps its own runs, and the range covers exactly the text of the link.
+     *
+     * // Take the range of the whole hyperlink text and apply italic to it.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Open ");
+     * const hyperlink = paragraph.AddHyperlink("https://www.onlyoffice.com", "ONLYOFFICE");
+     *
+     * const range = hyperlink.GetTextRange();
+     * range.SetItalic(true);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiHyperlink/Methods/GetTextRange/
      */
@@ -17858,10 +21275,10 @@ export namespace Pdf {
      * let paragraph = docContent.GetElement(0);
      *
      * let run = Api.CreateRun();
-     * run.AddText("ONLYOFFICE Document Builder");
+     * run.AddText("Visit ONLYOFFICE for developers");
      * paragraph.AddElement(run);
-     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com/docbuilder/basic");
-     * hyperlink.SetLink("https://api.onlyoffice.com/");
+     * let hyperlink = paragraph.AddHyperlink("https://www.onlyoffice.com");
+     * hyperlink.SetLink("https://api.onlyoffice.com");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiHyperlink/Methods/SetLink/
@@ -17891,9 +21308,9 @@ export namespace Pdf {
      * let paragraph = docContent.GetElement(0);
      *
      * let run = Api.CreateRun();
-     * run.AddText("ONLYOFFICE Document Builder");
+     * run.AddText("Visit ONLYOFFICE for developers");
      * paragraph.AddElement(run);
-     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com/docbuilder/basic");
+     * let hyperlink = paragraph.AddHyperlink("https://api.onlyoffice.com");
      * hyperlink.SetScreenTipText("ONLYOFFICE for developers");
      * let screenTipText = hyperlink.GetScreenTipText();
      * paragraph = Api.CreateParagraph();
@@ -17911,7 +21328,34 @@ export namespace Pdf {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiImage/
    */
-  export interface ApiImage extends Omit<ApiDrawing, "GetClassType"> {
+  export interface ApiImage extends Omit<ApiDrawing, "Copy" | "GetClassType"> {
+    /**
+     * Creates a copy of the current image.
+     *
+     * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // Make a copy of an image in a PDF.
+     *
+     * // Create an exact duplicate of an image and add it to a new page in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const image = Api.CreateImage('https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png', 60 * 36000, 60 * 36000);
+     * image.SetPosition(608400, 1267200);
+     * page.AddObject(image);
+     *
+     * const copyImage = image.Copy();
+     * const newPage = doc.AddPage(0);
+     * newPage.AddObject(copyImage);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiImage/Methods/Copy/
+     */
+    Copy(): ApiImage;
+
     /**
      * Returns the type of the ApiImage class.
      *
@@ -17930,8 +21374,8 @@ export namespace Pdf {
      * );
      * page.AddObject(image);
      *
-     * const gs1 = Api.CreateGradientStop(Api.CreateRGBColor(255, 213, 191), 0);
-     * const gs2 = Api.CreateGradientStop(Api.CreateRGBColor(255, 111, 61), 100000);
+     * const gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
+     * const gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
      * const fill = Api.CreateRadialGradientFill([gs1, gs2]);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('flowChartMagneticTape', 150 * 36000, 65 * 36000, fill, stroke);
@@ -17955,35 +21399,53 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving a drawing object's internal ID.
+     *
+     * // Create a shape and print its internal ID.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 50 * 36000, 60 * 36000, fill, stroke);
+     * drawing.SetPosition(608400, 1267200);
+     * page.AddObject(drawing);
+     *
+     * console.log(`Drawing internal ID is: ${drawing.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetInternalId/
      */
     GetInternalId(): string;
 
     /**
-     * Returns the type of the ApiDrawing class.
+     * Returns the parent page of the current drawing.
      *
      * @example
      * ```js
-     * // How do I identify the category of a drawing object in a PDF?
+     * // How do I get the page number of a shape I'm viewing in a PDF?
      *
-     * // Determine the kind of object you're working with in a PDF.
+     * // Locate which page an object belongs to in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const drawing = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
-     * drawing.SetPosition(608400, 1267200);
-     * drawing.SetSize(150 * 36000, 65 * 36000);
-     * page.AddObject(drawing);
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * shape.SetSize(150 * 36000, 65 * 36000);
      *
-     * const aDrawings = page.GetAllDrawings();
-     * const sType = aDrawings[0].GetClassType();
-     * const docContent = drawing.GetContent();
+     * page.AddObject(shape);
+     *
+     * const parentPage = shape.GetParentPage();
+     * const sType = parentPage.GetClassType();
+     * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
      * paragraph.SetJc("left");
-     * paragraph.AddText("Class Type = " + sType);
+     * paragraph.AddText("The index of the shape parent page = " + parentPage.GetIndex());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetParentPage/
@@ -18002,7 +21464,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -18032,7 +21494,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -18051,6 +21513,17 @@ export namespace Pdf {
     GetPosY(): EMU;
 
     /**
+     * Replaces the fonts embedded in the PDF in the text of the drawing with the fonts chosen for them
+     * when the page was
+     * recognized, as editing the text does. Needed before writing new text: the embedded fonts have only
+     * the source glyphs.
+     *
+     * @returns Returns true if the drawing had text in embedded fonts.
+     * @since 10.0.5
+     */
+    ResetEmbeddedFonts(): boolean;
+
+    /**
      * Sets the x position of the drawing on the page.
      *
      * @param posX - The distance from the left side of the page to the left side of the drawing measured in English
@@ -18065,7 +21538,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosX(608400);
@@ -18098,7 +21571,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosY(808400);
@@ -18133,7 +21606,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -18161,6 +21634,11 @@ export namespace Pdf {
   export interface ApiInkAnnotation extends ApiBaseAnnotation {
     /**
      * Adds reply on this annot.
+     *
+     * **Note:**
+     * If this annotation is itself a reply, the new reply is added to the thread of its root annotation
+     * (the reply then refers to the root and is listed by the root's
+     * {@link ApiBaseAnnotation#GetReplies}).
      *
      * @param textAnnot - The text annotation to use as a reply.
      *
@@ -18316,6 +21794,9 @@ export namespace Pdf {
     /**
      * Gets annotation border width.
      *
+     * **Note:**
+     * Returns null for stamps, they have no border width.
+     *
      * @example
      * ```js
      * // How thick is the border around an annotation in a PDF?
@@ -18331,19 +21812,19 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetBorderWidth/
      */
-    GetBorderWidth(): pt;
+    GetBorderWidth(): pt | null;
 
     /**
      * Returns a type of the ApiInkAnnotation class.
      *
      * @example
      * ```js
-     * // How do I verify the category of an ink annotation in a PDF?
+     * // Useful for verifying the category of an ink annotation in a PDF.
      *
      * // Determine the classification of an ink annotation in a PDF.
      *
      * let doc = Api.GetDocument();
-     * let inkPaths = [[{"x":328.002,"y":222.017},{"x":328.648,"y":222.017},{"x":329.294,"y":222.017},{"x":329.617,"y":222.34},{"x":330.91,"y":222.663},{"x":331.556,"y":222.663},{"x":332.203,"y":222.986},{"x":333.495,"y":223.633},{"x":334.141,"y":223.956},{"x":334.788,"y":224.279},{"x":335.434,"y":224.602},{"x":336.08,"y":224.602},{"x":336.727,"y":224.925},{"x":337.373,"y":225.248},{"x":337.696,"y":225.248},{"x":338.342,"y":225.572},{"x":338.989,"y":225.895},{"x":341.897,"y":225.895},{"x":343.513,"y":226.218},{"x":346.098,"y":226.218},{"x":348.683,"y":226.541},{"x":350.622,"y":226.541},{"x":352.238,"y":226.541},{"x":353.208,"y":226.541},{"x":353.854,"y":226.541},{"x":355.146,"y":226.541},{"x":356.439,"y":226.541},{"x":357.732,"y":226.541},{"x":358.378,"y":226.541},{"x":359.024,"y":226.541},{"x":360.64,"y":226.541},{"x":361.286,"y":226.541},{"x":361.933,"y":226.541},{"x":362.256,"y":226.541},{"x":362.902,"y":226.541},{"x":363.548,"y":226.541},{"x":363.872,"y":226.541},{"x":363.872,"y":226.218},{"x":365.164,"y":226.218},{"x":365.487,"y":226.218},{"x":365.811,"y":226.218},{"x":367.103,"y":226.218},{"x":367.749,"y":226.218},{"x":368.719,"y":226.218},{"x":370.012,"y":226.218},{"x":370.981,"y":226.218},{"x":371.627,"y":226.218},{"x":372.597,"y":225.895},{"x":372.92,"y":225.895},{"x":373.243,"y":225.895},{"x":373.243,"y":225.572},{"x":373.566,"y":225.572},{"x":374.213,"y":225.248},{"x":374.536,"y":225.248},{"x":375.182,"y":224.602},{"x":375.182,"y":224.279},{"x":375.828,"y":223.956},{"x":376.475,"y":223.31},{"x":377.121,"y":222.986},{"x":377.767,"y":222.986},{"x":378.414,"y":222.017},{"x":379.383,"y":221.371},{"x":379.706,"y":220.724},{"x":380.029,"y":219.432},{"x":380.676,"y":219.109},{"x":380.676,"y":218.462},{"x":381.645,"y":217.493},{"x":381.968,"y":217.17},{"x":381.968,"y":216.523},{"x":382.291,"y":215.554},{"x":382.615,"y":215.231},{"x":382.615,"y":214.261},{"x":382.938,"y":213.292},{"x":382.938,"y":212.645},{"x":382.938,"y":211.999},{"x":382.938,"y":211.353},{"x":382.938,"y":210.707},{"x":382.938,"y":209.737},{"x":382.938,"y":208.768},{"x":382.938,"y":208.444},{"x":382.615,"y":207.475},{"x":382.615,"y":206.829},{"x":382.291,"y":206.505},{"x":382.291,"y":205.859},{"x":381.968,"y":204.89},{"x":381.968,"y":204.243},{"x":381.645,"y":203.92},{"x":380.999,"y":203.274},{"x":380.999,"y":202.951},{"x":380.676,"y":202.305},{"x":380.353,"y":201.658},{"x":380.029,"y":201.335},{"x":380.029,"y":200.689},{"x":380.029,"y":200.366},{"x":379.383,"y":199.719},{"x":379.06,"y":199.719},{"x":378.737,"y":199.073},{"x":377.767,"y":198.103},{"x":377.121,"y":197.78},{"x":376.475,"y":197.457},{"x":375.505,"y":196.488},{"x":374.859,"y":196.165},{"x":374.536,"y":195.841},{"x":372.92,"y":195.195},{"x":371.951,"y":194.549},{"x":370.658,"y":194.226},{"x":368.719,"y":193.902},{"x":367.426,"y":193.256},{"x":366.457,"y":193.256},{"x":363.872,"y":192.933},{"x":362.902,"y":192.933},{"x":361.61,"y":192.61},{"x":359.024,"y":192.61},{"x":357.409,"y":192.61},{"x":356.439,"y":192.61},{"x":353.531,"y":192.61},{"x":352.561,"y":192.61},{"x":350.945,"y":192.61},{"x":349.007,"y":192.933},{"x":348.36,"y":193.256},{"x":347.391,"y":193.256},{"x":346.098,"y":193.902},{"x":345.452,"y":193.902},{"x":344.806,"y":193.902},{"x":343.513,"y":193.902},{"x":342.867,"y":193.902},{"x":342.22,"y":193.902},{"x":341.574,"y":193.902},{"x":341.251,"y":194.226},{"x":340.928,"y":194.226},{"x":340.928,"y":194.549},{"x":340.605,"y":194.549},{"x":340.605,"y":194.872},{"x":339.635,"y":195.195},{"x":339.635,"y":195.518},{"x":338.989,"y":195.518},{"x":338.989,"y":195.841},{"x":338.666,"y":196.165},{"x":338.019,"y":196.811},{"x":338.019,"y":197.134},{"x":337.373,"y":197.457},{"x":336.404,"y":198.427},{"x":335.757,"y":198.427},{"x":335.434,"y":198.75},{"x":334.141,"y":199.719},{"x":333.818,"y":199.719},{"x":333.818,"y":200.042},{"x":332.849,"y":200.366},{"x":332.203,"y":200.366},{"x":331.556,"y":201.335},{"x":330.91,"y":201.981},{"x":330.587,"y":202.305},{"x":330.264,"y":202.305},{"x":329.294,"y":202.628},{"x":328.971,"y":202.951},{"x":328.002,"y":203.274},{"x":328.002,"y":203.597},{"x":327.355,"y":204.243},{"x":326.709,"y":204.567},{"x":326.386,"y":204.89},{"x":326.063,"y":205.536},{"x":325.416,"y":205.859},{"x":325.093,"y":205.859},{"x":324.447,"y":205.859},{"x":324.124,"y":206.182},{"x":324.124,"y":206.505},{"x":323.477,"y":206.829},{"x":323.477,"y":207.152},{"x":323.477,"y":207.798},{"x":322.831,"y":207.798},{"x":322.831,"y":208.121},{"x":322.831,"y":208.444},{"x":322.508,"y":208.444},{"x":322.508,"y":209.091},{"x":322.185,"y":209.414},{"x":322.185,"y":209.737},{"x":322.185,"y":210.383},{"x":322.185,"y":211.03},{"x":322.185,"y":211.353},{"x":322.185,"y":211.676},{"x":322.185,"y":212.322},{"x":323.154,"y":213.292},{"x":323.154,"y":213.938},{"x":324.447,"y":214.584},{"x":325.093,"y":215.877},{"x":325.416,"y":216.2},{"x":325.416,"y":216.846},{"x":325.739,"y":217.17},{"x":326.063,"y":217.493},{"x":326.386,"y":218.139},{"x":326.709,"y":218.139},{"x":326.709,"y":218.462},{"x":327.032,"y":219.109},{"x":327.032,"y":219.432},{"x":327.032,"y":219.755},{"x":327.355,"y":220.078},{"x":327.355,"y":220.401},{"x":327.678,"y":221.371},{"x":328.002,"y":221.371},{"x":328.002,"y":222.017},{"x":328.325,"y":222.663},{"x":328.648,"y":222.663},{"x":328.971,"y":222.986},{"x":329.294,"y":223.31},{"x":329.617,"y":223.956},{"x":329.617,"y":224.279}]];
+     * let inkPaths = [[{x: 328.002, y: 222.017}, {x: 328.648, y: 222.017}, {x: 329.294, y: 222.017}]];
      * let inkAnnot = Api.CreateInkAnnot([10, 10, 160, 32], inkPaths);
      * inkAnnot.SetBorderColor(Api.RGB(255, 0, 0));
      * let page = doc.GetPage(0);
@@ -18465,6 +21946,20 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving an annotation's internal ID.
+     *
+     * // Create an annotation and print its internal ID.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let squareAnnot = Api.CreateSquareAnnot([10, 10, 160, 32]);
+     * page.AddObject(squareAnnot);
+     *
+     * console.log(`Annotation internal ID is: ${squareAnnot.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -18492,6 +21987,8 @@ export namespace Pdf {
     /**
      * Gets annotation opacity.
      *
+     * @returns The opacity from 0 (transparent) to 100 (opaque).
+     *
      * @example
      * ```js
      * // How transparent is an annotation in a PDF?
@@ -18507,19 +22004,19 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetOpacity/
      */
-    GetOpacity(): string;
+    GetOpacity(): percentage;
 
     /**
      * Gets ink path list.
      *
      * @example
      * ```js
-     * // How do I retrieve the path coordinates from an ink drawing in a PDF?
+     * // Useful for retrieving the path coordinates from an ink drawing in a PDF.
      *
      * // Read the collection of drawn lines in an ink annotation in a PDF.
      *
      * let doc = Api.GetDocument();
-     * let inkPaths = [[{x:328.002,y:222.017},{x:328.648,y:222.017},{x:329.294,y:222.017},{x:329.617,y:222.34},{x:330.91,y:222.663},{x:331.556,y:222.663},{x:332.203,y:222.986},{x:333.495,y:223.633},{x:334.141,y:223.956},{x:334.788,y:224.279},{x:335.434,y:224.602},{x:336.08,y:224.602},{x:336.727,y:224.925},{x:337.373,y:225.248},{x:337.696,y:225.248},{x:338.342,y:225.572},{x:338.989,y:225.895},{x:341.897,y:225.895},{x:343.513,y:226.218},{x:346.098,y:226.218},{x:348.683,y:226.541},{x:350.622,y:226.541},{x:352.238,y:226.541},{x:353.208,y:226.541},{x:353.854,y:226.541},{x:355.146,y:226.541},{x:356.439,y:226.541},{x:357.732,y:226.541},{x:358.378,y:226.541},{x:359.024,y:226.541},{x:360.64,y:226.541},{x:361.286,y:226.541},{x:361.933,y:226.541},{x:362.256,y:226.541},{x:362.902,y:226.541},{x:363.548,y:226.541},{x:363.872,y:226.541},{x:363.872,y:226.218},{x:365.164,y:226.218},{x:365.487,y:226.218},{x:365.811,y:226.218},{x:367.103,y:226.218},{x:367.749,y:226.218},{x:368.719,y:226.218},{x:370.012,y:226.218},{x:370.981,y:226.218},{x:371.627,y:226.218},{x:372.597,y:225.895},{x:372.92,y:225.895},{x:373.243,y:225.895},{x:373.243,y:225.572},{x:373.566,y:225.572},{x:374.213,y:225.248},{x:374.536,y:225.248},{x:375.182,y:224.602},{x:375.182,y:224.279},{x:375.828,y:223.956},{x:376.475,y:223.31},{x:377.121,y:222.986},{x:377.767,y:222.986},{x:378.414,y:222.017},{x:379.383,y:221.371},{x:379.706,y:220.724},{x:380.029,y:219.432},{x:380.676,y:219.109},{x:380.676,y:218.462},{x:381.645,y:217.493},{x:381.968,y:217.17},{x:381.968,y:216.523},{x:382.291,y:215.554},{x:382.615,y:215.231},{x:382.615,y:214.261},{x:382.938,y:213.292},{x:382.938,y:212.645},{x:382.938,y:211.999},{x:382.938,y:211.353},{x:382.938,y:210.707},{x:382.938,y:209.737},{x:382.938,y:208.768},{x:382.938,y:208.444},{x:382.615,y:207.475},{x:382.615,y:206.829},{x:382.291,y:206.505},{x:382.291,y:205.859},{x:381.968,y:204.89},{x:381.968,y:204.243},{x:381.645,y:203.92},{x:380.999,y:203.274},{x:380.999,y:202.951},{x:380.676,y:202.305},{x:380.353,y:201.658},{x:380.029,y:201.335},{x:380.029,y:200.689},{x:380.029,y:200.366},{x:379.383,y:199.719},{x:379.06,y:199.719},{x:378.737,y:199.073},{x:377.767,y:198.103},{x:377.121,y:197.78},{x:376.475,y:197.457},{x:375.505,y:196.488},{x:374.859,y:196.165},{x:374.536,y:195.841},{x:372.92,y:195.195},{x:371.951,y:194.549},{x:370.658,y:194.226},{x:368.719,y:193.902},{x:367.426,y:193.256},{x:366.457,y:193.256},{x:363.872,y:192.933},{x:362.902,y:192.933},{x:361.61,y:192.61},{x:359.024,y:192.61},{x:357.409,y:192.61},{x:356.439,y:192.61},{x:353.531,y:192.61},{x:352.561,y:192.61},{x:350.945,y:192.61},{x:349.007,y:192.933},{x:348.36,y:193.256},{x:347.391,y:193.256},{x:346.098,y:193.902},{x:345.452,y:193.902},{x:344.806,y:193.902},{x:343.513,y:193.902},{x:342.867,y:193.902},{x:342.22,y:193.902},{x:341.574,y:193.902},{x:341.251,y:194.226},{x:340.928,y:194.226},{x:340.928,y:194.549},{x:340.605,y:194.549},{x:340.605,y:194.872},{x:339.635,y:195.195},{x:339.635,y:195.518},{x:338.989,y:195.518},{x:338.989,y:195.841},{x:338.666,y:196.165},{x:338.019,y:196.811},{x:338.019,y:197.134},{x:337.373,y:197.457},{x:336.404,y:198.427},{x:335.757,y:198.427},{x:335.434,y:198.75},{x:334.141,y:199.719},{x:333.818,y:199.719},{x:333.818,y:200.042},{x:332.849,y:200.366},{x:332.203,y:200.366},{x:331.556,y:201.335},{x:330.91,y:201.981},{x:330.587,y:202.305},{x:330.264,y:202.305},{x:329.294,y:202.628},{x:328.971,y:202.951},{x:328.002,y:203.274},{x:328.002,y:203.597},{x:327.355,y:204.243},{x:326.709,y:204.567},{x:326.386,y:204.89},{x:326.063,y:205.536},{x:325.416,y:205.859},{x:325.093,y:205.859},{x:324.447,y:205.859},{x:324.124,y:206.182},{x:324.124,y:206.505},{x:323.477,y:206.829},{x:323.477,y:207.152},{x:323.477,y:207.798},{x:322.831,y:207.798},{x:322.831,y:208.121},{x:322.831,y:208.444},{x:322.508,y:208.444},{x:322.508,y:209.091},{x:322.185,y:209.414},{x:322.185,y:209.737},{x:322.185,y:210.383},{x:322.185,y:211.03},{x:322.185,y:211.353},{x:322.185,y:211.676},{x:322.185,y:212.322},{x:323.154,y:213.292},{x:323.154,y:213.938},{x:324.447,y:214.584},{x:325.093,y:215.877},{x:325.416,y:216.2},{x:325.416,y:216.846},{x:325.739,y:217.17},{x:326.063,y:217.493},{x:326.386,y:218.139},{x:326.709,y:218.139},{x:326.709,y:218.462},{x:327.032,y:219.109},{x:327.032,y:219.432},{x:327.032,y:219.755},{x:327.355,y:220.078},{x:327.355,y:220.401},{x:327.678,y:221.371},{x:328.002,y:221.371},{x:328.002,y:222.017},{x:328.325,y:222.663},{x:328.648,y:222.663},{x:328.971,y:222.986},{x:329.294,y:223.31},{x:329.617,y:223.956},{x:329.617,y:224.279}]];
+     * let inkPaths = [[{x: 328.002, y: 222.017}, {x: 328.648, y: 222.017}, {x: 329.294, y: 222.017}]];
      * let inkAnnot = Api.CreateInkAnnot([10, 10, 160, 32], inkPaths);
      * inkAnnot.SetBorderColor(Api.RGB(255, 0, 0));
      * let page = doc.GetPage(0);
@@ -18692,7 +22189,7 @@ export namespace Pdf {
      * **Note:**
      * Can be applied to circle, square, freeText and polygon annotations.
      *
-     * @param value - The border effect intensity. Must be greater than or equal to 0.
+     * @param value - The border effect intensity from 0 to 2.
      *
      * @example
      * ```js
@@ -18741,6 +22238,10 @@ export namespace Pdf {
     /**
      * Sets annotation border style.
      *
+     * **Note:**
+     * If the `"dashed"` style is set and the annotation has no dash pattern yet,
+     * the default pattern `[2, 2]` is applied. Use {@link ApiBaseAnnotation#SetDashPattern} to change it.
+     *
      * @param borderStyle - The border style: `"solid"` or `"dashed"`.
      *
      * @example
@@ -18764,7 +22265,10 @@ export namespace Pdf {
     /**
      * Sets annotation border width.
      *
-     * @param width - The border width in points.
+     * **Note:**
+     * Not for stamps, they have no border width.
+     *
+     * @param width - The border width in points. Must be greater than or equal to 0.
      *
      * @example
      * ```js
@@ -18803,7 +22307,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetContents/
      */
-    SetContents(contents: string | null): boolean;
+    SetContents(contents?: string): boolean;
 
     /**
      * Sets annotation creation date.
@@ -18836,7 +22340,7 @@ export namespace Pdf {
      *
      * @param pattern - A dash array defining a pattern of dashes and gaps to be used in drawing a dashed border. For
      *   example, a value of [3, 2] specifies a border drawn with 3-point dashes alternating with 2-point
-     *   gaps.
+     *   gaps. The values must be non-negative and not all zero.
      *
      * @example
      * ```js
@@ -18952,12 +22456,12 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I change the lines that make up an ink drawing in a PDF?
+     * // Useful for changing the lines that make up an ink drawing in a PDF.
      *
      * // Replace the path coordinates for an ink annotation in a PDF.
      *
      * let doc = Api.GetDocument();
-     * let inkPaths = [[{x:328.002,y:222.017},{x:328.648,y:222.017},{x:329.294,y:222.017},{x:329.617,y:222.34},{x:330.91,y:222.663},{x:331.556,y:222.663},{x:332.203,y:222.986},{x:333.495,y:223.633},{x:334.141,y:223.956},{x:334.788,y:224.279},{x:335.434,y:224.602},{x:336.08,y:224.602},{x:336.727,y:224.925},{x:337.373,y:225.248},{x:337.696,y:225.248},{x:338.342,y:225.572},{x:338.989,y:225.895},{x:341.897,y:225.895},{x:343.513,y:226.218},{x:346.098,y:226.218},{x:348.683,y:226.541},{x:350.622,y:226.541},{x:352.238,y:226.541},{x:353.208,y:226.541},{x:353.854,y:226.541},{x:355.146,y:226.541},{x:356.439,y:226.541},{x:357.732,y:226.541},{x:358.378,y:226.541},{x:359.024,y:226.541},{x:360.64,y:226.541},{x:361.286,y:226.541},{x:361.933,y:226.541},{x:362.256,y:226.541},{x:362.902,y:226.541},{x:363.548,y:226.541},{x:363.872,y:226.541},{x:363.872,y:226.218},{x:365.164,y:226.218},{x:365.487,y:226.218},{x:365.811,y:226.218},{x:367.103,y:226.218},{x:367.749,y:226.218},{x:368.719,y:226.218},{x:370.012,y:226.218},{x:370.981,y:226.218},{x:371.627,y:226.218},{x:372.597,y:225.895},{x:372.92,y:225.895},{x:373.243,y:225.895},{x:373.243,y:225.572},{x:373.566,y:225.572},{x:374.213,y:225.248},{x:374.536,y:225.248},{x:375.182,y:224.602},{x:375.182,y:224.279},{x:375.828,y:223.956},{x:376.475,y:223.31},{x:377.121,y:222.986},{x:377.767,y:222.986},{x:378.414,y:222.017},{x:379.383,y:221.371},{x:379.706,y:220.724},{x:380.029,y:219.432},{x:380.676,y:219.109},{x:380.676,y:218.462},{x:381.645,y:217.493},{x:381.968,y:217.17},{x:381.968,y:216.523},{x:382.291,y:215.554},{x:382.615,y:215.231},{x:382.615,y:214.261},{x:382.938,y:213.292},{x:382.938,y:212.645},{x:382.938,y:211.999},{x:382.938,y:211.353},{x:382.938,y:210.707},{x:382.938,y:209.737},{x:382.938,y:208.768},{x:382.938,y:208.444},{x:382.615,y:207.475},{x:382.615,y:206.829},{x:382.291,y:206.505},{x:382.291,y:205.859},{x:381.968,y:204.89},{x:381.968,y:204.243},{x:381.645,y:203.92},{x:380.999,y:203.274},{x:380.999,y:202.951},{x:380.676,y:202.305},{x:380.353,y:201.658},{x:380.029,y:201.335},{x:380.029,y:200.689},{x:380.029,y:200.366},{x:379.383,y:199.719},{x:379.06,y:199.719},{x:378.737,y:199.073},{x:377.767,y:198.103},{x:377.121,y:197.78},{x:376.475,y:197.457},{x:375.505,y:196.488},{x:374.859,y:196.165},{x:374.536,y:195.841},{x:372.92,y:195.195},{x:371.951,y:194.549},{x:370.658,y:194.226},{x:368.719,y:193.902},{x:367.426,y:193.256},{x:366.457,y:193.256},{x:363.872,y:192.933},{x:362.902,y:192.933},{x:361.61,y:192.61},{x:359.024,y:192.61},{x:357.409,y:192.61},{x:356.439,y:192.61},{x:353.531,y:192.61},{x:352.561,y:192.61},{x:350.945,y:192.61},{x:349.007,y:192.933},{x:348.36,y:193.256},{x:347.391,y:193.256},{x:346.098,y:193.902},{x:345.452,y:193.902},{x:344.806,y:193.902},{x:343.513,y:193.902},{x:342.867,y:193.902},{x:342.22,y:193.902},{x:341.574,y:193.902},{x:341.251,y:194.226},{x:340.928,y:194.226},{x:340.928,y:194.549},{x:340.605,y:194.549},{x:340.605,y:194.872},{x:339.635,y:195.195},{x:339.635,y:195.518},{x:338.989,y:195.518},{x:338.989,y:195.841},{x:338.666,y:196.165},{x:338.019,y:196.811},{x:338.019,y:197.134},{x:337.373,y:197.457},{x:336.404,y:198.427},{x:335.757,y:198.427},{x:335.434,y:198.75},{x:334.141,y:199.719},{x:333.818,y:199.719},{x:333.818,y:200.042},{x:332.849,y:200.366},{x:332.203,y:200.366},{x:331.556,y:201.335},{x:330.91,y:201.981},{x:330.587,y:202.305},{x:330.264,y:202.305},{x:329.294,y:202.628},{x:328.971,y:202.951},{x:328.002,y:203.274},{x:328.002,y:203.597},{x:327.355,y:204.243},{x:326.709,y:204.567},{x:326.386,y:204.89},{x:326.063,y:205.536},{x:325.416,y:205.859},{x:325.093,y:205.859},{x:324.447,y:205.859},{x:324.124,y:206.182},{x:324.124,y:206.505},{x:323.477,y:206.829},{x:323.477,y:207.152},{x:323.477,y:207.798},{x:322.831,y:207.798},{x:322.831,y:208.121},{x:322.831,y:208.444},{x:322.508,y:208.444},{x:322.508,y:209.091},{x:322.185,y:209.414},{x:322.185,y:209.737},{x:322.185,y:210.383},{x:322.185,y:211.03},{x:322.185,y:211.353},{x:322.185,y:211.676},{x:322.185,y:212.322},{x:323.154,y:213.292},{x:323.154,y:213.938},{x:324.447,y:214.584},{x:325.093,y:215.877},{x:325.416,y:216.2},{x:325.416,y:216.846},{x:325.739,y:217.17},{x:326.063,y:217.493},{x:326.386,y:218.139},{x:326.709,y:218.139},{x:326.709,y:218.462},{x:327.032,y:219.109},{x:327.032,y:219.432},{x:327.032,y:219.755},{x:327.355,y:220.078},{x:327.355,y:220.401},{x:327.678,y:221.371},{x:328.002,y:221.371},{x:328.002,y:222.017},{x:328.325,y:222.663},{x:328.648,y:222.663},{x:328.971,y:222.986},{x:329.294,y:223.31},{x:329.617,y:223.956},{x:329.617,y:224.279}]];
+     * let inkPaths = [[{x: 328.002, y: 222.017}, {x: 328.648, y: 222.017}, {x: 329.294, y: 222.017}]];
      * let inkAnnot = Api.CreateInkAnnot([10, 10, 160, 32], inkPaths);
      * inkAnnot.SetBorderColor(Api.RGB(255, 0, 0));
      * inkAnnot.SetPathList([[{x: 10, y: 10}, {x: 50, y: 50}]]);
@@ -19037,7 +22541,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetSubject/
      */
-    SetSubject(subject: string | null): boolean;
+    SetSubject(subject?: string): boolean;
 
     /**
      * Sets annotation unique name.
@@ -19071,29 +22575,91 @@ export namespace Pdf {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiJsAction/
    */
-  export interface ApiJsAction {
+  export interface ApiJsAction extends ApiBaseAction {
     /**
      * Returns a type of the ApiJsAction class.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Hello World!');");
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(jsAction);
+     *
+     * console.log('JS action class type: ' + jsAction.GetClassType());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiJsAction/Methods/GetClassType/
      */
     GetClassType(): "jsAction";
 
     /**
+     * Returns next action.
+     *
+     * @since 10.0.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAction/Methods/GetNext/
+     */
+    GetNext(): ApiBaseAction;
+
+    /**
      * Gets action script
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Hello World!');");
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(jsAction);
+     *
+     * console.log('JS action script: ' + jsAction.GetScript());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiJsAction/Methods/GetScript/
      */
     GetScript(): string;
 
     /**
+     * Sets next action.
+     *
+     * @returns returns next action
+     * @since 10.0.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAction/Methods/SetNext/
+     */
+    SetNext(action: ApiBaseAction): ApiBaseAction;
+
+    /**
      * Sets action script.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let jsAction = Api.CreateJsAction("app.alert('Hello World!');");
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(jsAction);
+     *
+     * jsAction.SetScript("app.alert('Script updated!');");
+     * console.log('Updated script: ' + jsAction.GetScript());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiJsAction/Methods/SetScript/
      */
@@ -19108,6 +22674,11 @@ export namespace Pdf {
   export interface ApiLineAnnotation extends ApiBaseAnnotation {
     /**
      * Adds reply on this annot.
+     *
+     * **Note:**
+     * If this annotation is itself a reply, the new reply is added to the thread of its root annotation
+     * (the reply then refers to the root and is listed by the root's
+     * {@link ApiBaseAnnotation#GetReplies}).
      *
      * @param textAnnot - The text annotation to use as a reply.
      *
@@ -19263,6 +22834,9 @@ export namespace Pdf {
     /**
      * Gets annotation border width.
      *
+     * **Note:**
+     * Returns null for stamps, they have no border width.
+     *
      * @example
      * ```js
      * // How thick is the border around an annotation in a PDF?
@@ -19278,7 +22852,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetBorderWidth/
      */
-    GetBorderWidth(): pt;
+    GetBorderWidth(): pt | null;
 
     /**
      * Returns a type of the ApiLineAnnotation class.
@@ -19453,6 +23027,20 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving an annotation's internal ID.
+     *
+     * // Create an annotation and print its internal ID.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let squareAnnot = Api.CreateSquareAnnot([10, 10, 160, 32]);
+     * page.AddObject(squareAnnot);
+     *
+     * console.log(`Annotation internal ID is: ${squareAnnot.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -19480,6 +23068,8 @@ export namespace Pdf {
     /**
      * Gets annotation opacity.
      *
+     * @returns The opacity from 0 (transparent) to 100 (opaque).
+     *
      * @example
      * ```js
      * // How transparent is an annotation in a PDF?
@@ -19495,7 +23085,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetOpacity/
      */
-    GetOpacity(): string;
+    GetOpacity(): percentage;
 
     /**
      * Gets annotation position.
@@ -19700,7 +23290,7 @@ export namespace Pdf {
      * **Note:**
      * Can be applied to circle, square, freeText and polygon annotations.
      *
-     * @param value - The border effect intensity. Must be greater than or equal to 0.
+     * @param value - The border effect intensity from 0 to 2.
      *
      * @example
      * ```js
@@ -19749,6 +23339,10 @@ export namespace Pdf {
     /**
      * Sets annotation border style.
      *
+     * **Note:**
+     * If the `"dashed"` style is set and the annotation has no dash pattern yet,
+     * the default pattern `[2, 2]` is applied. Use {@link ApiBaseAnnotation#SetDashPattern} to change it.
+     *
      * @param borderStyle - The border style: `"solid"` or `"dashed"`.
      *
      * @example
@@ -19772,7 +23366,10 @@ export namespace Pdf {
     /**
      * Sets annotation border width.
      *
-     * @param width - The border width in points.
+     * **Note:**
+     * Not for stamps, they have no border width.
+     *
+     * @param width - The border width in points. Must be greater than or equal to 0.
      *
      * @example
      * ```js
@@ -19811,7 +23408,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetContents/
      */
-    SetContents(contents: string | null): boolean;
+    SetContents(contents?: string): boolean;
 
     /**
      * Sets annotation creation date.
@@ -19844,7 +23441,7 @@ export namespace Pdf {
      *
      * @param pattern - A dash array defining a pattern of dashes and gaps to be used in drawing a dashed border. For
      *   example, a value of [3, 2] specifies a border drawn with 3-point dashes alternating with 2-point
-     *   gaps.
+     *   gaps. The values must be non-negative and not all zero.
      *
      * @example
      * ```js
@@ -20114,7 +23711,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetSubject/
      */
-    SetSubject(subject: string | null): boolean;
+    SetSubject(subject?: string): boolean;
 
     /**
      * Sets annotation unique name.
@@ -20543,6 +24140,32 @@ export namespace Pdf {
     /**
      * Returns a type of the ApiMath class.
      *
+     * @example
+     * ```js
+     * // Find out what kind of object a formula is in a PDF.
+     *
+     * // Confirm the category a math equation belongs to in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 150 * 36000, 50 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * const math = Api.CreateMath("x^2 + y^2 = z^2", "unicode");
+     * paragraph.AddElement(math);
+     * const classType = math.GetClassType();
+     *
+     * const paragraph2 = Api.CreateParagraph();
+     * paragraph2.AddText("Class Type = " + classType);
+     * docContent.Push(paragraph2);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiMath/Methods/GetClassType/
      */
     GetClassType(): "math";
@@ -20552,6 +24175,33 @@ export namespace Pdf {
      *
      * @param format - The format the text should be returned in.
      * @default format = "unicode"
+     *
+     * @example
+     * ```js
+     * // Get the formula of an equation back as plain text or as LaTeX in a PDF.
+     *
+     * // Build a fraction equation, then read it back both as unicode text and as LaTeX.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 150 * 36000, 50 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * const math = Api.CreateMath("dx/dy", "unicode");
+     * paragraph.AddElement(math);
+     * const unicodeText = math.GetText("unicode");
+     * const latexText = math.GetText("latex");
+     *
+     * const paragraph2 = Api.CreateParagraph();
+     * paragraph2.AddText("Unicode: " + unicodeText + ", LaTeX: " + latexText);
+     * docContent.Push(paragraph2);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiMath/Methods/GetText/
      */
@@ -20563,11 +24213,25 @@ export namespace Pdf {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiNamedAction/
    */
-  export interface ApiNamedAction {
+  export interface ApiNamedAction extends ApiBaseAction {
     /**
      * Returns a type of the ApiNamedAction class.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let namedAction = Api.CreateNamedAction("NextPage");
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(namedAction);
+     *
+     * console.log('Named action class type: ' + namedAction.GetClassType());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiNamedAction/Methods/GetClassType/
      */
@@ -20578,26 +24242,66 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let namedAction = Api.CreateNamedAction("NextPage");
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(namedAction);
+     *
+     * console.log('Named action name: ' + namedAction.GetName());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiNamedAction/Methods/GetName/
      */
     GetName(): NamedActionType;
+
+    /**
+     * Returns next action.
+     *
+     * @since 10.0.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAction/Methods/GetNext/
+     */
+    GetNext(): ApiBaseAction;
 
     /**
      * Sets a name of action.
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let namedAction = Api.CreateNamedAction("NextPage");
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(namedAction);
+     *
+     * namedAction.SetName("LastPage");
+     * console.log('Updated action name: ' + namedAction.GetName());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiNamedAction/Methods/SetName/
      */
     SetName(name: NamedActionType): boolean;
-  }
 
-  /** Class representing the numbering properties. */
-  export interface ApiNumbering {
-  }
-
-  /** Class representing a reference to a specified level of the numbering. */
-  export interface ApiNumberingLevel {
+    /**
+     * Sets next action.
+     *
+     * @returns returns next action
+     * @since 10.0.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAction/Methods/SetNext/
+     */
+    SetNext(action: ApiBaseAction): ApiBaseAction;
   }
 
   /**
@@ -20617,7 +24321,7 @@ export namespace Pdf {
     GetInternalId(): string;
 
     /**
-     * Returns the type of the ApiDrawing class.
+     * Returns the parent page of the current drawing.
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetParentPage/
      */
@@ -20636,6 +24340,17 @@ export namespace Pdf {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetPosY/
      */
     GetPosY(): EMU;
+
+    /**
+     * Replaces the fonts embedded in the PDF in the text of the drawing with the fonts chosen for them
+     * when the page was
+     * recognized, as editing the text does. Needed before writing new text: the embedded fonts have only
+     * the source glyphs.
+     *
+     * @returns Returns true if the drawing had text in embedded fonts.
+     * @since 10.0.5
+     */
+    ResetEmbeddedFonts(): boolean;
 
     /**
      * Sets the x position of the drawing on the page.
@@ -20683,23 +24398,24 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I add content to the page in a PDF?
+     * // Useful for adding content to the page in a PDF.
      *
      * // Place a chart or shape on the current page in a PDF.
      *
      * const doc = Api.GetDocument();
+     * doc.AddPage(0);
      * const page = doc.GetPage(0);
      *
-     * const chart = Api.CreateChart("bar3D", [
+     * const chart = Api.CreateChart("3DColumnClustered", [
      * 	[200, 240, 280],
      * 	[250, 260, 280]
      * ], ["Projected Revenue", "Estimated Costs"], [2014, 2015, 2016], 4051300, 2347595, 24);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
-     * chart.SetHorAxisTitle("Year", 11);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
+     * chart.SetHorAxisTitle("Year", 22);
      * chart.SetLegendPos("bottom");
      * chart.SetShowDataLabels(false, false, true, false);
-     * chart.SetTitle("Financial Overview", 13);
-     * chart.SetSize(300 * 36000, 130 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
+     * chart.SetSize(150 * 36000, 65 * 36000);
      * chart.SetPosition(608400, 1267200);
      *
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
@@ -20718,17 +24434,18 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I access all the annotations in a PDF?
+     * // Useful for accessing all the annotations in a PDF.
      *
      * // List every comment attached to the current page in a PDF.
      *
      * let doc = Api.GetDocument();
      * let freeTextAnnot = Api.CreateFreeTextAnnot([10, 10, 160, 32]);
+     * doc.AddPage(0);
      * let page = doc.GetPage(0);
      * page.AddObject(freeTextAnnot);
      *
      * let annots = page.GetAllAnnots();
-     * annots[0].SetPosition({x: 30, y: 30});
+     * annots[annots.length - 1].SetPosition({x: 30, y: 30});
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiPage/Methods/GetAllAnnots/
@@ -20740,14 +24457,15 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I access all the drawings in a PDF?
+     * // Useful for accessing all the drawings in a PDF.
      *
      * // List every visual element on the current page in a PDF.
      *
      * const doc = Api.GetDocument();
+     * doc.AddPage(0);
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 425, 184, fill, stroke);
      * shape.SetPosition(48, 100);
@@ -20760,7 +24478,7 @@ export namespace Pdf {
      *
      * const allDrawings = page.GetAllDrawings();
      * if (allDrawings.length > 0) {
-     * 	const drawing = allDrawings[0];
+     * 	const drawing = allDrawings[allDrawings.length - 1];
      * 	drawing.Select();
      * }
      * ```
@@ -20774,11 +24492,12 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I access all the form fields in a PDF?
+     * // Useful for accessing all the form fields in a PDF.
      *
      * // List every interactive element on the current page in a PDF.
      *
      * let doc = Api.GetDocument();
+     * doc.AddPage(0);
      * let page = doc.GetPage(0);
      *
      * let textField = Api.CreateTextField([10, 10, 160, 30]);
@@ -20804,11 +24523,12 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I determine what kind of object this is in a PDF?
+     * // Useful for determining what kind of object this is in a PDF.
      *
      * // Retrieve the classification name for this element in a PDF.
      *
      * let doc = Api.GetDocument();
+     * doc.AddPage(0);
      * let page = doc.GetPage(0);
      * let textField = Api.CreateTextField([10, 10, 160, 32]);
      * page.AddObject(textField);
@@ -20822,6 +24542,20 @@ export namespace Pdf {
     /**
      * Gets page height
      *
+     * @example
+     * ```js
+     * // How do I find out the vertical size of a page in a PDF?
+     *
+     * // Read the page height in points to display it in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * doc.AddPage(0);
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 32]);
+     * page.AddObject(textField);
+     * textField.SetValue('Page height is: ' + page.GetHeight());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiPage/Methods/GetHeight/
      */
     GetHeight(): pt;
@@ -20831,11 +24565,12 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I find which page number I'm on in a PDF?
+     * // Useful for finding which page number a page is in a PDF.
      *
      * // Access the page position to identify its location in a PDF.
      *
      * let doc = Api.GetDocument();
+     * doc.AddPage(0);
      * let page = doc.GetPage(0);
      * let textField = Api.CreateTextField([10, 10, 160, 32]);
      * page.AddObject(textField);
@@ -20851,11 +24586,12 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I determine if a page is rotated in a PDF?
+     * // Useful for determining if a page is rotated in a PDF.
      *
      * // Read the page's rotation setting to display its current orientation in a PDF.
      *
      * let doc = Api.GetDocument();
+     * doc.AddPage(0);
      * let page = doc.GetPage(0);
      * let textField = Api.CreateTextField([10, 10, 160, 32]);
      * page.AddObject(textField);
@@ -20871,13 +24607,27 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I capture the text I've selected in a PDF?
+     * // Useful for capturing the text selected in a PDF.
      *
      * // Retrieve what text is currently marked on a page in a PDF.
      *
      * let doc = Api.GetDocument();
+     * doc.AddPage(0);
      * let page = doc.GetPage(0);
-     * page.SetSelection({x: 10, y: 10}, {x: 100, y: 100});
+     * let fill = Api.CreateSolidFill(Api.RGB(50, 150, 250));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = Api.CreateShape("rect", 150 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(10 * 12700, 10 * 12700);
+     * let paragraph = shape.GetContent().GetElement(0);
+     * paragraph.SetJc("left");
+     * paragraph.AddText("Lorem selected text");
+     * page.AddObject(shape);
+     *
+     * let results = page.Search({text: "Lorem selected text", matchCase: true, wholeWords: false});
+     * let quads = results[0];
+     * let firstQuad = quads[0];
+     * let lastQuad = quads[quads.length - 1];
+     * page.SetSelection({start: {x: firstQuad[0], y: firstQuad[1]}, end: {x: lastQuad[2], y: lastQuad[3]}});
      * console.log(`The selected text is: ${page.GetSelectedText()}`);
      * ```
      *
@@ -20890,6 +24640,34 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Read back the selection range set on a single page as start and end points.
+     *
+     * // Search for text on the page, select it, then log the selection's start and end coordinates.
+     *
+     * let doc = Api.GetDocument();
+     * doc.AddPage(0);
+     * let page = doc.GetPage(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(50, 150, 250));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = Api.CreateShape("rect", 150 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(10 * 12700, 10 * 12700);
+     * let paragraph = shape.GetContent().GetElement(0);
+     * paragraph.SetJc("left");
+     * paragraph.AddText("Lorem selected text");
+     * page.AddObject(shape);
+     *
+     * let results = page.Search({text: "Lorem selected text", matchCase: true, wholeWords: false});
+     * let quads = results[0];
+     * let firstQuad = quads[0];
+     * let lastQuad = quads[quads.length - 1];
+     * page.SetSelection({ start: { x: firstQuad[0], y: firstQuad[1] }, end: { x: lastQuad[2], y: lastQuad[3] } });
+     * let selection = page.GetSelection();
+     * console.log('Selection start - x: ' + selection.start.x + ', y: ' + selection.start.y);
+     * console.log('Selection end - x: ' + selection.end.x + ', y: ' + selection.end.y);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiPage/Methods/GetSelection/
      */
     GetSelection(): PageSelection | null;
@@ -20899,16 +24677,32 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I find the coordinates of highlighted text in a PDF?
+     * // Useful for finding the coordinates of highlighted text in a PDF.
      *
      * // Fetch the selection areas to mark them with visual highlights in a PDF.
      *
      * let doc = Api.GetDocument();
+     * doc.AddPage(0);
      * let page = doc.GetPage(0);
-     * page.SetSelection({x: 10, y: 10}, {x: 100, y: 100});
+     * let fill = Api.CreateSolidFill(Api.RGB(50, 150, 250));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = Api.CreateShape("rect", 150 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(10 * 12700, 10 * 12700);
+     * let paragraph = shape.GetContent().GetElement(0);
+     * paragraph.SetJc("left");
+     * paragraph.AddText("Lorem selected text");
+     * page.AddObject(shape);
+     *
+     * let results = page.Search({text: "Lorem selected text", matchCase: true, wholeWords: false});
+     * let textQuads = results[0];
+     * let firstQuad = textQuads[0];
+     * let lastQuad = textQuads[textQuads.length - 1];
+     * page.SetSelection({start: {x: firstQuad[0], y: firstQuad[1]}, end: {x: lastQuad[2], y: lastQuad[3]}});
      * let quads = page.GetSelectionQuads();
-     * let annot = Api.CreateHighlightAnnot(quads);
-     * page.AddObject(annot);
+     * if (quads.length > 0) {
+     * 	let annot = Api.CreateHighlightAnnot(quads);
+     * 	page.AddObject(annot);
+     * }
      * console.log('We highlight the selected text on the page');
      * ```
      *
@@ -20922,6 +24716,27 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for reading the text on a PDF page.
+     *
+     * // Extract page text after adding a shape with text content in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * doc.AddPage(0);
+     * let page = doc.GetPage(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(50, 150, 250));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = Api.CreateShape("rect", 150 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(10 * 12700, 10 * 12700);
+     * let paragraph = shape.GetContent().GetElement(0);
+     * paragraph.SetJc("left");
+     * paragraph.AddText("Lorem selected text");
+     * page.AddObject(shape);
+     *
+     * console.log(`Page text is: ${page.GetText()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiPage/Methods/GetText/
      */
     GetText(): string;
@@ -20932,12 +24747,50 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for reading PDF page text together with its location.
+     *
+     * // Extract page text lines with quadrilateral coordinates in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * doc.AddPage(0);
+     * let page = doc.GetPage(0);
+     * let fill = Api.CreateSolidFill(Api.RGB(50, 150, 250));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = Api.CreateShape("rect", 150 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(10 * 12700, 10 * 12700);
+     * let paragraph = shape.GetContent().GetElement(0);
+     * paragraph.SetJc("left");
+     * paragraph.AddText("Lorem selected text");
+     * page.AddObject(shape);
+     *
+     * let textWithQuads = page.GetTextWithQuads();
+     * textWithQuads.forEach(function(item) {
+     * 	console.log(`Text: ${item.text}, quads: ${item.quads}`);
+     * });
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiPage/Methods/GetTextWithQuads/
      */
     GetTextWithQuads(): TextWithQuads[];
 
     /**
      * Gets page width
+     *
+     * @example
+     * ```js
+     * // How do I find out the horizontal size of a page in a PDF?
+     *
+     * // Read the page width in points to display it in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * doc.AddPage(0);
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 32]);
+     * page.AddObject(textField);
+     * textField.SetValue('Page width is: ' + page.GetWidth());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiPage/Methods/GetWidth/
      */
@@ -20946,22 +24799,29 @@ export namespace Pdf {
     /**
      * Recognizes content on the page and returns an array of recognized objects.
      *
+     * @param sMode - "block" puts every block of text (a column, a box) in one shape, "paragraph" puts every
+     *   paragraph in a shape of its own. Since 10.0.5.
+     * @default sMode = "block"
+     *
      * @example
      * ```js
-     * // How do I find what objects are drawn on a page in a PDF?
+     * // Useful for finding what objects are drawn on a page in a PDF.
      *
      * // Extract recognized elements from a page to work with them in a PDF.
      *
      * const doc = Api.GetDocument();
+     * doc.AddPage(0);
      * const page = doc.GetPage(0);
      *
      * let drawings = page.RecognizeContent();
-     * drawings[0].Select();
+     * if (drawings.length > 0) {
+     * 	drawings[0].Select();
+     * }
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiPage/Methods/RecognizeContent/
      */
-    RecognizeContent(): Drawing[];
+    RecognizeContent(sMode?: "block" | "paragraph"): Drawing[];
 
     /**
      * Search words and returns their quads.
@@ -20971,15 +24831,27 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I search for text on a page in a PDF?
+     * // Useful for searching for text on a page in a PDF.
      *
      * // Look up a specific word and identify all matching locations in a PDF.
      *
      * let doc = Api.GetDocument();
+     * doc.AddPage(0);
      * let page = doc.GetPage(0);
-     * let quads = page.Search({text: "Lorem", matchCase: false, wholeWords: false});
-     * let annot = Api.CreateHighlightAnnot(quads);
-     * page.AddObject(annot);
+     * let fill = Api.CreateSolidFill(Api.RGB(50, 150, 250));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = Api.CreateShape("rect", 150 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(10 * 12700, 10 * 12700);
+     * let paragraph = shape.GetContent().GetElement(0);
+     * paragraph.SetJc("left");
+     * paragraph.AddText("Lorem selected text");
+     * page.AddObject(shape);
+     *
+     * let results = page.Search({text: "Lorem", matchCase: false, wholeWords: false});
+     * results.forEach((quads) => {
+     * 	let annot = Api.CreateHighlightAnnot(quads);
+     * 	page.AddObject(annot);
+     * });
      * console.log('We added a highlight annotations searched word');
      * ```
      *
@@ -20994,11 +24866,12 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I turn a page to face the right direction in a PDF?
+     * // Useful for turning a page to face the right direction in a PDF.
      *
      * // Apply a rotation transformation to change the page orientation in a PDF.
      *
      * let doc = Api.GetDocument();
+     * doc.AddPage(0);
      * let page = doc.GetPage(0);
      * page.SetRotation(90);
      * ```
@@ -21014,13 +24887,27 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I highlight a range of text on a page in a PDF?
+     * // Useful for highlighting a range of text on a page in a PDF.
      *
      * // Define and activate a text selection within given coordinates in a PDF.
      *
      * let doc = Api.GetDocument();
+     * doc.AddPage(0);
      * let page = doc.GetPage(0);
-     * page.SetSelection({x: 10, y: 10}, {x: 100, y: 100});
+     * let fill = Api.CreateSolidFill(Api.RGB(50, 150, 250));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = Api.CreateShape("rect", 150 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(10 * 12700, 10 * 12700);
+     * let paragraph = shape.GetContent().GetElement(0);
+     * paragraph.SetJc("left");
+     * paragraph.AddText("Lorem selected text");
+     * page.AddObject(shape);
+     *
+     * let results = page.Search({text: "Lorem selected text", matchCase: true, wholeWords: false});
+     * let quads = results[0];
+     * let firstQuad = quads[0];
+     * let lastQuad = quads[quads.length - 1];
+     * page.SetSelection({start: {x: firstQuad[0], y: firstQuad[1]}, end: {x: lastQuad[2], y: lastQuad[3]}});
      * console.log('We selected the text on the page');
      * ```
      *
@@ -21258,7 +25145,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const rgb = Api.CreateRGBColor(50, 100, 150);
+     * const rgb = Api.RGB(50, 100, 150);
      * const fill = Api.CreateSolidFill(rgb);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 200 * 36000, 50 * 36000, fill, stroke);
@@ -21658,7 +25545,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const rgb = Api.CreateRGBColor(50, 100, 150);
+     * const rgb = Api.RGB(50, 100, 150);
      * const fill = Api.CreateSolidFill(rgb);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 200 * 36000, 50 * 36000, fill, stroke);
@@ -21941,7 +25828,10 @@ export namespace Pdf {
     AddLineBreak(): ApiRun;
 
     /**
-     * Adds a tab stop to the current paragraph.
+     * Adds a tab character to the end of the current paragraph.
+     * Use the AddText method with the "\t" character instead.
+     *
+     * @deprecated since 10.0.3 version.
      *
      * @example
      * ```js
@@ -22245,9 +26135,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I get the first line indent measurement in a PDF?
+     * // How do I find the first line indentation of a paragraph in a PDF?
      *
-     * // Obtain the starting line offset amount in a PDF.
+     * // Retrieve the indent distance for the first line of a paragraph in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -22262,17 +26152,15 @@ export namespace Pdf {
      *
      * const docContent = shape.GetContent();
      * let paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndFirstLine(1440);
-     * paragraph.AddText("This is the first paragraph with the indent of 1 inch set to the first line. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
+     * paragraph.AddText("This is a paragraph with the indent of 1 inch set to the first line. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetIndFirstLine(1440);
      *
-     * const indFirstLine = paraPr.GetIndFirstLine();
+     * const firstLineIndentation = paragraph.GetIndFirstLine();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("First line indent: " + indFirstLine);
+     * paragraph.AddText("First line indent: " + firstLineIndentation);
      * docContent.Push(paragraph);
      * ```
      *
@@ -22287,9 +26175,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I get the left side indent measurement in a PDF?
+     * // How do I find the left indentation of a paragraph in a PDF?
      *
-     * // Obtain the left edge offset amount in a PDF.
+     * // Retrieve the left margin spacing for a paragraph in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -22304,15 +26192,13 @@ export namespace Pdf {
      *
      * const docContent = shape.GetContent();
      * let paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndLeft(2880);
-     * paragraph.AddText("This is the first paragraph with the indent of 2 inches set to it. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
+     * paragraph.AddText("This is a paragraph with the indent of 2 inches set to it. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetIndLeft(2880);
      *
-     * const indLeft = paraPr.GetIndLeft();
+     * const indLeft = paragraph.GetIndLeft();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Left indent: " + indLeft);
      * docContent.Push(paragraph);
@@ -22330,9 +26216,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I get the right side indent measurement in a PDF?
+     * // How do I find the right indentation of a paragraph in a PDF?
      *
-     * // Obtain the right edge offset amount in a PDF.
+     * // Retrieve the right margin spacing for a paragraph in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -22347,16 +26233,14 @@ export namespace Pdf {
      *
      * const docContent = shape.GetContent();
      * let paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndRight(2880);
-     * paraPr.SetJc("right");
-     * paragraph.AddText("This is the first paragraph with the right offset of 2 inches set to it. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
+     * paragraph.AddText("This is a paragraph with the right offset of 2 inches set to it. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetJc("right");
+     * paragraph.SetIndRight(2880);
      *
-     * const indRight = paraPr.GetIndRight();
+     * const indRight = paragraph.GetIndRight();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Right indent: " + indRight);
      * docContent.Push(paragraph);
@@ -22368,6 +26252,9 @@ export namespace Pdf {
 
     /**
      * Returns an internal ID of the current paragraph.
+     * The internal ID is valid only for the current editing session: it stays the same while the document
+     * is open,
+     * but it is not saved to the file and can be different after the document is reopened.
      *
      * @since 9.2.0
      *
@@ -22403,9 +26290,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I find out how text is aligned in a PDF?
+     * // How do I check the text alignment of a paragraph in a PDF?
      *
-     * // Retrieve the paragraph justification type in a PDF.
+     * // Retrieve the alignment setting from a paragraph in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -22420,17 +26307,14 @@ export namespace Pdf {
      *
      * const docContent = shape.GetContent();
      * let paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetJc("center");
      * paragraph.AddText("This is a paragraph with the text in it aligned by the center. ");
-     * paragraph.AddText("The justification is specified in the paragraph style. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetJc("center");
      *
-     * const jc = paraPr.GetJc();
+     * const sJc = paragraph.GetJc();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Justification: " + jc);
+     * paragraph.AddText("Justification: " + sJc);
      * docContent.Push(paragraph);
      * ```
      *
@@ -22522,14 +26406,14 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I check the outline level for document structure in a PDF?
+     * // How do I determine the outline level of a paragraph in a PDF?
      *
-     * // Get the nesting level used in document outline in a PDF.
+     * // Read the current heading level setting for a paragraph in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const rgb = Api.CreateRGBColor(50, 100, 150);
+     * const rgb = Api.RGB(50, 100, 150);
      * const fill = Api.CreateSolidFill(rgb);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 200 * 36000, 50 * 36000, fill, stroke);
@@ -22538,11 +26422,10 @@ export namespace Pdf {
      *
      * const content = shape.GetContent();
      * const paragraph = content.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
      *
-     * const levelBefore = paraPr.GetOutlineLvl();
-     * paraPr.SetOutlineLvl(8);
-     * const levelAfter = paraPr.GetOutlineLvl();
+     * const levelBefore = paragraph.GetOutlineLvl();
+     * paragraph.SetOutlineLvl(8);
+     * const levelAfter = paragraph.GetOutlineLvl();
      *
      * let text =  'Outline level (index) for this paragraph is currently set to ' + levelAfter;
      * text += ',\n';
@@ -22641,9 +26524,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I find the bottom margin spacing for text in a PDF?
+     * // How do I check the spacing that appears after a paragraph in a PDF?
      *
-     * // Retrieve the gap size following paragraph content in a PDF.
+     * // Retrieve the amount of space positioned below a paragraph in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -22657,19 +26540,19 @@ export namespace Pdf {
      * page.AddObject(shape);
      *
      * const docContent = shape.GetContent();
-     * let paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingAfter(1440);
-     * paragraph.AddText("This is an example of setting a space after a paragraph. ");
-     * paragraph.AddText("The second paragraph will have an offset of one inch from the top. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * const paragraph1 = docContent.GetElement(0);
+     * paragraph1.AddText("This is an example of setting a space after a paragraph. ");
+     * paragraph1.AddText("The second paragraph will have an offset of one inch from the top. ");
+     * paragraph1.AddText("This is due to the fact that the first paragraph has this offset enabled.");
+     * paragraph1.SetSpacingAfter(1440);
      *
-     * const spacingAfter = paraPr.GetSpacingAfter();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Spacing after : " + spacingAfter);
-     * docContent.Push(paragraph);
+     * const paragraph2 = Api.CreateParagraph();
+     * paragraph2.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
+     * paragraph2.AddLineBreak();
+     *
+     * const spacingAfter = paragraph1.GetSpacingAfter();
+     * paragraph2.AddText("Spacing after: " + spacingAfter);
+     * docContent.Push(paragraph2);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiParaPr/Methods/GetSpacingAfter/
@@ -22684,9 +26567,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I check the space above a paragraph in a PDF?
+     * // How do I check the spacing that appears before a paragraph in a PDF?
      *
-     * // Retrieve the space measurement before a paragraph in a PDF.
+     * // Retrieve the amount of space positioned above a paragraph in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -22707,13 +26590,12 @@ export namespace Pdf {
      *
      * const paragraph2 = Api.CreateParagraph();
      * paragraph2.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
-     * const paraPr = paragraph2.GetParaPr();
-     * paraPr.SetSpacingBefore(1440);
+     * paragraph2.SetSpacingBefore(1440);
      * docContent.Push(paragraph2);
      *
-     * const spacingBefore = paraPr.GetSpacingBefore();
+     * const spacingBefore = paragraph2.GetSpacingBefore();
      * const paragraph3 = Api.CreateParagraph();
-     * paragraph3.AddText("Spacing before: " + spacingBefore);
+     * paragraph3.AddText("Spacing before second paragraph: " + spacingBefore);
      * docContent.Push(paragraph3);
      * ```
      *
@@ -22726,9 +26608,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I check the line spacing rule for a paragraph in a PDF?
+     * // How do I determine which line spacing rule applies to a paragraph in a PDF?
      *
-     * // Identify the line spacing rule applied to a paragraph in a PDF.
+     * // Read the line spacing method assigned to a paragraph in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -22742,18 +26624,16 @@ export namespace Pdf {
      * page.AddObject(shape);
      *
      * const docContent = shape.GetContent();
-     * let paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingLine(3 * 240, "auto");
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.SetSpacingLine(3 * 240, "auto");
      * paragraph.AddText("Paragraph 1. Spacing: 3 times of a common paragraph line spacing.");
      * paragraph.AddLineBreak();
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddLineBreak();
      *
-     * const spacingLineRule = paraPr.GetSpacingLineRule();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Spacing line rule : " + spacingLineRule);
-     * docContent.Push(paragraph);
+     * const spacingLineRule = paragraph.GetSpacingLineRule();
+     * paragraph.AddText("Spacing line rule: " + spacingLineRule);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiParaPr/Methods/GetSpacingLineRule/
@@ -22767,9 +26647,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I check the space between lines in a paragraph in a PDF?
+     * // How do I check the line spacing measurement for a paragraph in a PDF?
      *
-     * // Find the line spacing distance used in a paragraph in a PDF.
+     * // Extract the line spacing value used within a paragraph in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -22783,18 +26663,16 @@ export namespace Pdf {
      * page.AddObject(shape);
      *
      * const docContent = shape.GetContent();
-     * let paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingLine(3 * 240, "auto");
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.SetSpacingLine(3 * 240, "auto");
      * paragraph.AddText("Paragraph 1. Spacing: 3 times of a common paragraph line spacing.");
      * paragraph.AddLineBreak();
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddLineBreak();
      *
-     * const spacingLineValue = paraPr.GetSpacingLineValue();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Spacing line value : " + spacingLineValue);
-     * docContent.Push(paragraph);
+     * const spacingLineValue = paragraph.GetSpacingLineValue();
+     * paragraph.AddText("Spacing line value: " + spacingLineValue);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiParaPr/Methods/GetSpacingLineValue/
@@ -22865,18 +26743,45 @@ export namespace Pdf {
      * @returns returns null if the specified range is empty.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Positions are counted from the beginning of the paragraph, the end position is excluded.
+     *
+     * // Take the range of the first five characters of the paragraph and underline it.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = paragraph.GetTextRange(0, 5);
+     * range.SetUnderline(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiParagraph/Methods/GetTextRange/
      */
     GetTextRange(start?: number, end?: number): ApiTextRange | null;
 
     /**
-     * Inserts a paragraph at the specified position.
+     * Inserts a paragraph before or after the current paragraph.
      *
-     * @param paragraph - Text or paragraph.
-     * @param sPosition - The position where the text or paragraph will be inserted ("before" or "after" the paragraph
-     *   specified).
-     * @param beRNewPara - Defines if this method returns a new paragraph (true) or the current paragraph (false).
-     * @returns returns null if param paragraph is invalid.
+     * Throws: Error if the current paragraph is not added to any document content.
+     *
+     * @param paragraph - The text of the new paragraph or the paragraph to insert. A new paragraph created from the text
+     *   continues the current one: it gets the same paragraph and text properties.
+     * @param sPosition - Where to insert the paragraph relative to the current one: "before" or "after". Any other value
+     *   is treated as "after".
+     * @default sPosition = "after"
+     * @returns The inserted paragraph, or null if the paragraph parameter is neither a string nor an
+     *   ApiParagraph.
      *
      * @example
      * ```js
@@ -22903,12 +26808,39 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiParagraph/Methods/InsertParagraph/
      */
-    InsertParagraph(paragraph: string | ApiParagraph, sPosition: string, beRNewPara: boolean): ApiParagraph | null;
+    InsertParagraph(paragraph: string | ApiParagraph, sPosition?: string): ApiParagraph | null;
 
     /**
      * Returns true if the paragraph has no content elements (only the paragraph end mark).
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Verify that a newly created paragraph reports as empty.
+     *
+     * // Confirm the empty state changes once text is added.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
+     * const gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
+     * const fill = Api.CreateRadialGradientFill([gs1, gs2]);
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * const docContent = shape.GetContent();
+     * const paragraph = Api.CreateParagraph();
+     * const emptyBefore = paragraph.IsEmpty();
+     * paragraph.AddText("This is a sample text.");
+     * const emptyAfter = paragraph.IsEmpty();
+     * docContent.Push(paragraph);
+     * const resultParagraph = Api.CreateParagraph();
+     * resultParagraph.AddText("The paragraph was empty before adding text: " + emptyBefore + ". After adding text: " + emptyAfter + ".");
+     * docContent.Push(resultParagraph);
+     * page.AddObject(shape);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiParagraph/Methods/IsEmpty/
      */
@@ -22952,15 +26884,34 @@ export namespace Pdf {
     Last(): ParagraphContent | null;
 
     /**
+     * Moves the cursor to the end of the current paragraph.
+     *
+     * @since 9.4.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiParagraph/Methods/MoveCursorToEnd/
+     */
+    MoveCursorToEnd(): boolean;
+
+    /**
+     * Moves the cursor to the start of the current paragraph.
+     *
+     * @since 9.4.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiParagraph/Methods/MoveCursorToStart/
+     */
+    MoveCursorToStart(): boolean;
+
+    /**
      * Adds an element to the current paragraph.
      *
-     * @param oElement - The document element which will be added at the current position. Returns false if the oElement
-     *   type is not supported by a paragraph.
-     * @returns Returns `false` if the type of `oElement` is not supported by paragraph content.
+     * @param oElement - The document element which will be added at the current position. A string is added as a new run
+     *   with the text properties of the last run with text.
+     * @returns Returns `false` if the type of `oElement` is not supported by paragraph content or the element
+     *   is already in the document.
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiParagraph/Methods/Push/
      */
-    Push(oElement: ParagraphContent): boolean;
+    Push(oElement: ParagraphContent | string): boolean;
 
     /**
      * Removes all the elements from the current paragraph.
@@ -23011,7 +26962,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I remove an element by its position in a paragraph in a PDF?
+     * // Useful for removing an element by its position in a paragraph in a PDF.
      *
      * // Eliminate an element at a given index from a paragraph in a PDF.
      *
@@ -23030,26 +26981,25 @@ export namespace Pdf {
      * paragraph.RemoveAllElements();
      *
      * let run = Api.CreateRun();
-     * run.AddText("This is the first paragraph element. ");
+     * run.AddText("Run 1. ");
      * paragraph.AddElement(run);
      *
      * run = Api.CreateRun();
-     * run.AddText("This is the second paragraph element. ");
+     * run.AddText("Run 2. ");
      * paragraph.AddElement(run);
      *
      * run = Api.CreateRun();
-     * run.AddText("This is the third paragraph element (it will be removed from the paragraph and we will not see it). ");
+     * run.AddText("Run 3. ");
      * paragraph.AddElement(run);
-     * paragraph.AddLineBreak();
      *
      * run = Api.CreateRun();
-     * run.AddText("This is the fourth paragraph element - it became the third, because we removed the previous run from the paragraph. ");
+     * run.AddText("Run 4. ");
      * paragraph.AddElement(run);
-     * paragraph.AddLineBreak();
      *
      * run = Api.CreateRun();
-     * run.AddText("Please note that line breaks are not counted into paragraph elements!");
+     * run.AddText("Run 5. ");
      * paragraph.AddElement(run);
+     *
      * paragraph.RemoveElement(3);
      *
      * page.AddObject(shape);
@@ -23058,6 +27008,16 @@ export namespace Pdf {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiParagraph/Methods/RemoveElement/
      */
     RemoveElement(nPos: number): boolean;
+
+    /**
+     * Replaces the fonts embedded in the PDF in the paragraph with the fonts chosen for them when the page
+     * was
+     * recognized, as editing the text does (see ApiDrawing.ResetEmbeddedFonts).
+     *
+     * @returns Returns true if the paragraph had text in embedded fonts.
+     * @since 10.0.5
+     */
+    ResetEmbeddedFonts(): boolean;
 
     /**
      * Selects the current paragraph.
@@ -23125,9 +27085,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I add a bullet to a paragraph in a PDF?
+     * // How do I mark a paragraph with a bullet symbol in a PDF?
      *
-     * // Create a bulleted list item in a paragraph in a PDF.
+     * // Assign a bullet character to a paragraph in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -23141,9 +27101,8 @@ export namespace Pdf {
      *
      * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
      * const bullet = Api.CreateBullet("-");
-     * paraPr.SetBullet(bullet);
+     * paragraph.SetBullet(bullet);
      * paragraph.AddText(" This is an example of the bulleted paragraph.");
      * page.AddObject(shape);
      * ```
@@ -23318,9 +27277,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I indent the first line of a paragraph in a PDF?
+     * // Useful for adding a first line indent in a PDF.
      *
-     * // Apply first-line indentation to a paragraph in a PDF.
+     * // Create space before the first line of text in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -23334,13 +27293,17 @@ export namespace Pdf {
      *
      * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndFirstLine(1440);
-     * paragraph.AddText("This is the first paragraph with the indent of 1 inch set to the first line. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
+     * paragraph.AddText("This is a paragraph with the indent of 1 inch set to the first line. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetIndFirstLine(1440);
+     *
+     * const paragraph2 = Api.CreateParagraph();
+     * paragraph2.AddText("This is a paragraph without any indent set to the first line. ");
+     * paragraph2.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph2.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * docContent.Push(paragraph2);
      * page.AddObject(shape);
      * ```
      *
@@ -23355,9 +27318,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I indent a paragraph from the left in a PDF?
+     * // Useful for indenting text from the left edge in a PDF.
      *
-     * // Add left margin indentation to a paragraph in a PDF.
+     * // Push paragraph content away from the left side in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -23371,12 +27334,16 @@ export namespace Pdf {
      *
      * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndLeft(2880);
-     * paragraph.AddText("This is the first paragraph with the indent of 2 inches set to it. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
+     * paragraph.AddText("This is a paragraph with the indent of 2 inches set to it. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.SetIndLeft(2880);
+     *
+     * const paragraph2 = Api.CreateParagraph();
+     * paragraph2.AddText("This is a paragraph without any indent set to it. ");
+     * paragraph2.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph2.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * docContent.Push(paragraph2);
      * page.AddObject(shape);
      * ```
      *
@@ -23392,9 +27359,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I indent a paragraph from the right in a PDF?
+     * // Useful for indenting text from the right edge in a PDF.
      *
-     * // Add right margin indentation to a paragraph in a PDF.
+     * // Push paragraph content away from the right side in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -23408,12 +27375,17 @@ export namespace Pdf {
      *
      * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndRight(2880);
-     * paragraph.AddText("This is the first paragraph with the right offset of 2 inches set to it. ");
-     * paragraph.AddText("This offset is set by the paragraph style. No paragraph inline style is applied. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("This is a paragraph with the right offset of 2 inches set to it. ");
+     * paragraph.AddText("We also aligned the text in it by the right side. ");
+     * paragraph.AddText("This sentence is used to add lines for demonstrative purposes.");
+     * paragraph.SetJc("right");
+     * paragraph.SetIndRight(2880);
+     *
+     * const paragraph2 = Api.CreateParagraph();
+     * paragraph2.AddText("This is a paragraph without any offset set to it. ");
+     * paragraph2.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph2.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * docContent.Push(paragraph2);
      * page.AddObject(shape);
      * ```
      *
@@ -23458,9 +27430,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I change the text alignment in a paragraph in a PDF?
+     * // Useful for positioning text alignment in a PDF.
      *
-     * // Apply text alignment to a paragraph in a PDF.
+     * // Justify paragraphs by distributing text across the width in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -23474,12 +27446,24 @@ export namespace Pdf {
      *
      * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetJc("center");
      * paragraph.AddText("This is a paragraph with the text in it aligned by the center. ");
-     * paragraph.AddText("The justification is specified in the paragraph style. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetJc("center");
+     *
+     * const paragraph2 = Api.CreateParagraph();
+     * paragraph2.AddText("This is a paragraph with the text in it aligned by the right side. ");
+     * paragraph2.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph2.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph2.SetJc("right");
+     * docContent.Push(paragraph2);
+     *
+     * const paragraph3 = Api.CreateParagraph();
+     * paragraph3.AddText("This is a paragraph with the text in it aligned by the left side. ");
+     * paragraph3.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph3.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph3.SetJc("left");
+     * docContent.Push(paragraph3);
      * page.AddObject(shape);
      * ```
      *
@@ -23497,6 +27481,31 @@ export namespace Pdf {
      * @returns returns null if the language identifier is not supported.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I tell the editor which language to use when checking a paragraph of a shape in a PDF?
+     *
+     * // Set the language of the paragraph and print it in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.HexColor('#FF6F3D'));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape('roundRect', Api.MillimetersToEmus(300), Api.MillimetersToEmus(130), fill, stroke);
+     * shape.SetPosition(Api.MillimetersToEmus(20), Api.MillimetersToEmus(35));
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText('This is a paragraph with the spell-check language set.');
+     * paragraph.SetLanguage('en-CA');
+     *
+     * const resultParagraph = Api.CreateParagraph();
+     * resultParagraph.AddText('Paragraph language: ' + shape.GetTextRange().GetTextPr().GetLanguage());
+     * docContent.Push(resultParagraph);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiParagraph/Methods/SetLanguage/
      */
     SetLanguage(langId: string | null): ApiParagraph | null;
@@ -23510,14 +27519,14 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I assign a heading level to a paragraph in a PDF?
+     * // How do I create outline structure for document navigation in a PDF?
      *
-     * // Organize a paragraph as part of the document outline in a PDF.
+     * // Organize text hierarchy by assigning document outline levels in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const rgb = Api.CreateRGBColor(50, 100, 150);
+     * const rgb = Api.RGB(50, 100, 150);
      * const fill = Api.CreateSolidFill(rgb);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape('rect', 200 * 36000, 50 * 36000, fill, stroke);
@@ -23528,9 +27537,8 @@ export namespace Pdf {
      *
      * const content = shape.GetContent();
      * const paragraph = content.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetOutlineLvl(outlineLvlIndex);
-     * paragraph.AddText("This is a paragraph with outline level parameter set to " + (outlineLvlIndex + 1));
+     * paragraph.SetOutlineLvl(outlineLvlIndex);
+     * paragraph.AddText("This is a paragraph with outline level (index) set to " + paragraph.GetOutlineLvl());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiParaPr/Methods/SetOutlineLvl/
@@ -23616,9 +27624,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I add space after a paragraph in a PDF?
+     * // Useful for creating a gap after a paragraph in a PDF.
      *
-     * // Set the space below a paragraph in a PDF.
+     * // Control the margin between a paragraph and the next element in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -23632,15 +27640,14 @@ export namespace Pdf {
      *
      * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingAfter(1440);
      * paragraph.AddText("This is an example of setting a space after a paragraph. ");
      * paragraph.AddText("The second paragraph will have an offset of one inch from the top. ");
      * paragraph.AddText("This is due to the fact that the first paragraph has this offset enabled.");
+     * paragraph.SetSpacingAfter(1440);
      *
-     * const secondParagraph = Api.CreateParagraph();
-     * secondParagraph.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
-     * docContent.Push(secondParagraph);
+     * const paragraph2 = Api.CreateParagraph();
+     * paragraph2.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
+     * docContent.Push(paragraph2);
      * page.AddObject(shape);
      * ```
      *
@@ -23662,9 +27669,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I add space before a paragraph in a PDF?
+     * // How do I create gap before a paragraph in a PDF?
      *
-     * // Set the space above a paragraph in a PDF.
+     * // Control the margin between an element and a paragraph in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -23677,17 +27684,15 @@ export namespace Pdf {
      * shape.SetPosition(608400, 1267200);
      *
      * const docContent = shape.GetContent();
-     * const paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
+     * let paragraph = docContent.GetElement(0);
      * paragraph.AddText("This is an example of setting a space before a paragraph. ");
      * paragraph.AddText("The second paragraph will have an offset of one inch from the top. ");
      * paragraph.AddText("This is due to the fact that the second paragraph has this offset enabled.");
      *
-     * const secondParagraph = Api.CreateParagraph();
-     * const secondParaPr = secondParagraph.GetParaPr();
-     * secondParaPr.SetSpacingBefore(1440);
-     * secondParagraph.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
-     * docContent.Push(secondParagraph);
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
+     * paragraph.SetSpacingBefore(1440);
+     * docContent.Push(paragraph);
      * page.AddObject(shape);
      * ```
      *
@@ -23709,9 +27714,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I change the line spacing in a PDF?
+     * // Useful for changing line height in a paragraph in a PDF.
      *
-     * // Modify the distance between text lines in a PDF.
+     * // Control vertical spacing to make text more compact or spaced out in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -23725,13 +27730,19 @@ export namespace Pdf {
      *
      * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingLine(3 * 240, "auto");
-     * paragraph.AddText("Paragraph 1. Spacing: 3 times of a common paragraph line spacing.");
+     * paragraph.SetSpacingLine(2 * 240, "auto");
+     * paragraph.AddText("Paragraph 1. Spacing: 2 times of a common paragraph line spacing.");
      * paragraph.AddLineBreak();
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     *
+     * const paragraph2 = Api.CreateParagraph();
+     * paragraph2.SetSpacingLine(200, "exact");
+     * paragraph2.AddText("Paragraph 2. Spacing: exact 10 points.");
+     * paragraph2.AddLineBreak();
+     * paragraph2.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph2.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * docContent.Push(paragraph2);
      * page.AddObject(shape);
      * ```
      *
@@ -23784,9 +27795,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I set where tabs align text in a PDF?
+     * // How do I set up custom tabs for indentation in a PDF?
      *
-     * // Configure tab stop locations and alignment styles in a PDF.
+     * // Define tab alignment and spacing for text in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -23800,8 +27811,7 @@ export namespace Pdf {
      *
      * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
-     * paraPr.SetTabs([1440, 4320, 7200], ["left", "center", "right"]);
+     * paragraph.SetTabs([1440, 4320, 7200], ["left", "center", "right"]);
      * paragraph.AddTabStop();
      * paragraph.AddText("Custom tab - 1 inch left");
      * paragraph.AddLineBreak();
@@ -23809,6 +27819,7 @@ export namespace Pdf {
      * paragraph.AddTabStop();
      * paragraph.AddText("Custom tab - 3 inches center");
      * paragraph.AddLineBreak();
+     * paragraph.AddTabStop();
      * paragraph.AddTabStop();
      * paragraph.AddTabStop();
      * paragraph.AddText("Custom tab - 5 inches right");
@@ -23980,7 +27991,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I finish drawing a closed shape in a PDF?
+     * // Finish drawing a closed shape in a PDF.
      *
      * // Seal the outline of a custom shape by closing its path in a PDF.
      *
@@ -23989,19 +28000,19 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.SetStroke(true);
      * path.SetFill("norm");
      * path.MoveTo(50 * 36000, 0);
      * path.LineTo(70 * 36000, 45 * 36000);
      * path.LineTo(55 * 36000, 70 * 36000);
-     * path.LineTo(100 * 36000, 100 * 36000);
-     * path.LineTo(0, 100 * 36000);
+     * path.LineTo(50 * 36000, 50 * 36000);
+     * path.LineTo(0, 50 * 36000);
      * path.Close();
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * shape.SetPosition(2000000, 1000000);
      * page.AddObject(shape);
@@ -24061,7 +28072,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I access one step of a shape's outline in a PDF?
+     * // Access one step of a shape's outline in a PDF.
      *
      * // Find and inspect an individual command that builds a shape in a PDF.
      *
@@ -24070,7 +28081,7 @@ export namespace Pdf {
      *
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * let geometry = shape.GetGeometry();
      * let path = geometry.GetPath(0);
      * let commands = path.GetCommands();
@@ -24102,7 +28113,7 @@ export namespace Pdf {
      *
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * let geometry = shape.GetGeometry();
      * let path = geometry.GetPath(0);
      * let commands = path.GetCommands();
@@ -24125,7 +28136,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I access all steps of a shape's outline in a PDF?
+     * // Access all steps of a shape's outline in a PDF.
      *
      * // Get the complete list of commands that build a shape in a PDF.
      *
@@ -24134,7 +28145,7 @@ export namespace Pdf {
      *
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * let geometry = shape.GetGeometry();
      * let path = geometry.GetPath(0);
      * let commands = path.GetCommands();
@@ -24166,7 +28177,7 @@ export namespace Pdf {
      *
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("cloud", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("cloud", 50 * 36000, 50 * 36000, fill, stroke);
      * let geometry = shape.GetGeometry();
      * let path = geometry.GetPath(0);
      * let paths = geometry.GetPaths();
@@ -24189,7 +28200,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I find the height of a custom shape in a PDF?
+     * // Find the height of a custom shape in a PDF.
      *
      * // Read the vertical measurement of a shape's outline bounds in a PDF.
      *
@@ -24198,7 +28209,7 @@ export namespace Pdf {
      *
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("cloud", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("cloud", 50 * 36000, 50 * 36000, fill, stroke);
      * let geometry = shape.GetGeometry();
      * let path = geometry.GetPath(0);
      * let paths = geometry.GetPaths();
@@ -24230,7 +28241,7 @@ export namespace Pdf {
      *
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("cloud", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("cloud", 50 * 36000, 50 * 36000, fill, stroke);
      * let geometry = shape.GetGeometry();
      * let path = geometry.GetPath(0);
      * let paths = geometry.GetPaths();
@@ -24262,7 +28273,7 @@ export namespace Pdf {
      *
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("cloud", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("cloud", 50 * 36000, 50 * 36000, fill, stroke);
      * let geometry = shape.GetGeometry();
      * let path = geometry.GetPath(0);
      * let paths = geometry.GetPaths();
@@ -24287,7 +28298,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I connect points with lines in a PDF?
+     * // Connect points with lines in a PDF.
      *
      * // Add line segments to create custom shapes in a PDF.
      *
@@ -24296,19 +28307,19 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.SetStroke(true);
      * path.SetFill("norm");
      * path.MoveTo(50 * 36000, 0);
      * path.LineTo(70 * 36000, 45 * 36000);
      * path.LineTo(55 * 36000, 70 * 36000);
-     * path.LineTo(100 * 36000, 100 * 36000);
-     * path.LineTo(0, 100 * 36000);
+     * path.LineTo(50 * 36000, 50 * 36000);
+     * path.LineTo(0, 50 * 36000);
      * path.Close();
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * shape.SetPosition(2000000, 1000000);
      * page.AddObject(shape);
@@ -24336,19 +28347,19 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.SetStroke(true);
      * path.SetFill("norm");
      * path.MoveTo(50 * 36000, 0);
      * path.LineTo(70 * 36000, 45 * 36000);
      * path.LineTo(55 * 36000, 70 * 36000);
-     * path.LineTo(100 * 36000, 100 * 36000);
-     * path.LineTo(0, 100 * 36000);
+     * path.LineTo(50 * 36000, 50 * 36000);
+     * path.LineTo(0, 50 * 36000);
      * path.Close();
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * shape.SetPosition(2000000, 1000000);
      * page.AddObject(shape);
@@ -24406,7 +28417,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I color the interior of a shape in a PDF?
+     * // Color the interior of a shape in a PDF.
      *
      * // Enable shading for a custom drawn shape in a PDF.
      *
@@ -24415,19 +28426,19 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.SetStroke(true);
      * path.SetFill("norm");
      * path.MoveTo(50 * 36000, 0);
      * path.LineTo(70 * 36000, 45 * 36000);
      * path.LineTo(55 * 36000, 70 * 36000);
-     * path.LineTo(100 * 36000, 100 * 36000);
-     * path.LineTo(0, 100 * 36000);
+     * path.LineTo(50 * 36000, 50 * 36000);
+     * path.LineTo(0, 50 * 36000);
      * path.Close();
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * shape.SetPosition(2000000, 1000000);
      * page.AddObject(shape);
@@ -24454,19 +28465,19 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.SetStroke(true);
      * path.SetFill("norm");
      * path.MoveTo(50 * 36000, 0);
      * path.LineTo(70 * 36000, 45 * 36000);
      * path.LineTo(55 * 36000, 70 * 36000);
-     * path.LineTo(100 * 36000, 100 * 36000);
-     * path.LineTo(0, 100 * 36000);
+     * path.LineTo(50 * 36000, 50 * 36000);
+     * path.LineTo(0, 50 * 36000);
      * path.Close();
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * shape.SetPosition(2000000, 1000000);
      * page.AddObject(shape);
@@ -24484,7 +28495,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I add a border to a shape in a PDF?
+     * // Add a border to a shape in a PDF.
      *
      * // Enable or disable the outline of a custom shape in a PDF.
      *
@@ -24493,19 +28504,19 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.SetStroke(true);
      * path.SetFill("norm");
      * path.MoveTo(50 * 36000, 0);
      * path.LineTo(70 * 36000, 45 * 36000);
      * path.LineTo(55 * 36000, 70 * 36000);
-     * path.LineTo(100 * 36000, 100 * 36000);
-     * path.LineTo(0, 100 * 36000);
+     * path.LineTo(50 * 36000, 50 * 36000);
+     * path.LineTo(0, 50 * 36000);
      * path.Close();
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * shape.SetPosition(2000000, 1000000);
      * page.AddObject(shape);
@@ -24532,19 +28543,19 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.SetStroke(true);
      * path.SetFill("norm");
      * path.MoveTo(50 * 36000, 0);
      * path.LineTo(70 * 36000, 45 * 36000);
      * path.LineTo(55 * 36000, 70 * 36000);
-     * path.LineTo(100 * 36000, 100 * 36000);
-     * path.LineTo(0, 100 * 36000);
+     * path.LineTo(50 * 36000, 50 * 36000);
+     * path.LineTo(0, 50 * 36000);
      * path.Close();
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * shape.SetPosition(2000000, 1000000);
      * page.AddObject(shape);
@@ -24568,7 +28579,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I find the height measurement of an arc in a PDF?
+     * // Find the height measurement of an arc in a PDF.
      *
      * // Retrieve the vertical span of a curved arc segment in a PDF.
      *
@@ -24577,17 +28588,17 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.MoveTo(0, 50 * 36000);
      * path.CubicBezTo(0, 0, 50 * 36000, 0, 50 * 36000, 50 * 36000);
-     * path.QuadBezTo(100 * 36000, 50 * 36000, 100 * 36000, 100 * 36000);
+     * path.QuadBezTo(50 * 36000, 50 * 36000, 50 * 36000, 50 * 36000);
      * path.ArcTo(50 * 36000, 50 * 36000, 0, 10800000);
      * path.Close();
      * let cmd = path.GetCommand(3); // arc command
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * let paragraph = shape.GetContent().GetElement(0);
      * paragraph.AddText("Arc WR: " + cmd.GetWR() + ", HR: " + cmd.GetHR());
@@ -24617,17 +28628,17 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.MoveTo(0, 50 * 36000);
      * path.CubicBezTo(0, 0, 50 * 36000, 0, 50 * 36000, 50 * 36000);
-     * path.QuadBezTo(100 * 36000, 50 * 36000, 100 * 36000, 100 * 36000);
+     * path.QuadBezTo(50 * 36000, 50 * 36000, 50 * 36000, 50 * 36000);
      * path.ArcTo(50 * 36000, 50 * 36000, 0, 10800000);
      * path.Close();
      * let cmd = path.GetCommand(3); // arc command
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * let paragraph = shape.GetContent().GetElement(0);
      * paragraph.AddText("Arc WR: " + cmd.GetWR() + ", HR: " + cmd.GetHR());
@@ -24657,17 +28668,17 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.MoveTo(0, 50 * 36000);
      * path.CubicBezTo(0, 0, 50 * 36000, 0, 50 * 36000, 50 * 36000);
-     * path.QuadBezTo(100 * 36000, 50 * 36000, 100 * 36000, 100 * 36000);
+     * path.QuadBezTo(50 * 36000, 50 * 36000, 50 * 36000, 50 * 36000);
      * path.ArcTo(50 * 36000, 50 * 36000, 0, 10800000);
      * path.Close();
      * let cmd = path.GetCommand(3); // arc command
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * let paragraph = shape.GetContent().GetElement(0);
      * paragraph.AddText("Arc WR: " + cmd.GetWR() + ", HR: " + cmd.GetHR());
@@ -24688,7 +28699,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I find out the command type in a PDF?
+     * // Find out the command type in a PDF.
      *
      * // Identify the type value from a path command in a PDF.
      *
@@ -24697,7 +28708,7 @@ export namespace Pdf {
      *
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * let geometry = shape.GetGeometry();
      * let path = geometry.GetPath(0);
      * let commands = path.GetCommands();
@@ -24720,7 +28731,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How can I get the width radius of an arc in a PDF?
+     * // Get the width radius of an arc in a PDF.
      *
      * // Retrieve the arc's horizontal radius measurement in a PDF.
      *
@@ -24729,17 +28740,17 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.MoveTo(0, 50 * 36000);
      * path.CubicBezTo(0, 0, 50 * 36000, 0, 50 * 36000, 50 * 36000);
-     * path.QuadBezTo(100 * 36000, 50 * 36000, 100 * 36000, 100 * 36000);
+     * path.QuadBezTo(50 * 36000, 50 * 36000, 50 * 36000, 50 * 36000);
      * path.ArcTo(50 * 36000, 50 * 36000, 0, 10800000);
      * path.Close();
      * let cmd = path.GetCommand(3); // arc command
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * let paragraph = shape.GetContent().GetElement(0);
      * paragraph.AddText("Arc WR: " + cmd.GetWR() + ", HR: " + cmd.GetHR());
@@ -24769,7 +28780,7 @@ export namespace Pdf {
      *
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * let geometry = shape.GetGeometry();
      * let path = geometry.GetPath(0);
      * let commands = path.GetCommands();
@@ -24792,7 +28803,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How can I get the first control point's horizontal position in a PDF?
+     * // Get the first control point's horizontal position in a PDF.
      *
      * // Extract the first control point's x value from a path in a PDF.
      *
@@ -24801,17 +28812,17 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.MoveTo(0, 50 * 36000);
      * path.CubicBezTo(0, 0, 50 * 36000, 0, 50 * 36000, 50 * 36000);
-     * path.QuadBezTo(100 * 36000, 50 * 36000, 100 * 36000, 100 * 36000);
+     * path.QuadBezTo(50 * 36000, 50 * 36000, 50 * 36000, 50 * 36000);
      * path.ArcTo(50 * 36000, 50 * 36000, 0, 10800000);
      * path.Close();
      * let cmd = path.GetCommand(1);
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * let paragraph = shape.GetContent().GetElement(0);
      * paragraph.AddText("CP1: (" + cmd.GetX0() + ", " + cmd.GetY0() + "), ");
@@ -24842,17 +28853,17 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.MoveTo(0, 50 * 36000);
      * path.CubicBezTo(0, 0, 50 * 36000, 0, 50 * 36000, 50 * 36000);
-     * path.QuadBezTo(100 * 36000, 50 * 36000, 100 * 36000, 100 * 36000);
+     * path.QuadBezTo(50 * 36000, 50 * 36000, 50 * 36000, 50 * 36000);
      * path.ArcTo(50 * 36000, 50 * 36000, 0, 10800000);
      * path.Close();
      * let cmd = path.GetCommand(1);
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * let paragraph = shape.GetContent().GetElement(0);
      * paragraph.AddText("CP1: (" + cmd.GetX0() + ", " + cmd.GetY0() + "), ");
@@ -24883,17 +28894,17 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.MoveTo(0, 50 * 36000);
      * path.CubicBezTo(0, 0, 50 * 36000, 0, 50 * 36000, 50 * 36000);
-     * path.QuadBezTo(100 * 36000, 50 * 36000, 100 * 36000, 100 * 36000);
+     * path.QuadBezTo(50 * 36000, 50 * 36000, 50 * 36000, 50 * 36000);
      * path.ArcTo(50 * 36000, 50 * 36000, 0, 10800000);
      * path.Close();
      * let cmd = path.GetCommand(1);
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * let paragraph = shape.GetContent().GetElement(0);
      * paragraph.AddText("CP1: (" + cmd.GetX0() + ", " + cmd.GetY0() + "), ");
@@ -24924,7 +28935,7 @@ export namespace Pdf {
      *
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * let geometry = shape.GetGeometry();
      * let path = geometry.GetPath(0);
      * let commands = path.GetCommands();
@@ -24947,7 +28958,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How can I get the first control point's vertical position in a PDF?
+     * // Get the first control point's vertical position in a PDF.
      *
      * // Extract the first control point's y value from a path in a PDF.
      *
@@ -24956,17 +28967,17 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.MoveTo(0, 50 * 36000);
      * path.CubicBezTo(0, 0, 50 * 36000, 0, 50 * 36000, 50 * 36000);
-     * path.QuadBezTo(100 * 36000, 50 * 36000, 100 * 36000, 100 * 36000);
+     * path.QuadBezTo(50 * 36000, 50 * 36000, 50 * 36000, 50 * 36000);
      * path.ArcTo(50 * 36000, 50 * 36000, 0, 10800000);
      * path.Close();
      * let cmd = path.GetCommand(1);
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * let paragraph = shape.GetContent().GetElement(0);
      * paragraph.AddText("CP1: (" + cmd.GetX0() + ", " + cmd.GetY0() + "), ");
@@ -24997,17 +29008,17 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.MoveTo(0, 50 * 36000);
      * path.CubicBezTo(0, 0, 50 * 36000, 0, 50 * 36000, 50 * 36000);
-     * path.QuadBezTo(100 * 36000, 50 * 36000, 100 * 36000, 100 * 36000);
+     * path.QuadBezTo(50 * 36000, 50 * 36000, 50 * 36000, 50 * 36000);
      * path.ArcTo(50 * 36000, 50 * 36000, 0, 10800000);
      * path.Close();
      * let cmd = path.GetCommand(1);
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * let paragraph = shape.GetContent().GetElement(0);
      * paragraph.AddText("CP1: (" + cmd.GetX0() + ", " + cmd.GetY0() + "), ");
@@ -25038,17 +29049,17 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.MoveTo(0, 50 * 36000);
      * path.CubicBezTo(0, 0, 50 * 36000, 0, 50 * 36000, 50 * 36000);
-     * path.QuadBezTo(100 * 36000, 50 * 36000, 100 * 36000, 100 * 36000);
+     * path.QuadBezTo(50 * 36000, 50 * 36000, 50 * 36000, 50 * 36000);
      * path.ArcTo(50 * 36000, 50 * 36000, 0, 10800000);
      * path.Close();
      * let cmd = path.GetCommand(1);
      * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * let paragraph = shape.GetContent().GetElement(0);
      * paragraph.AddText("CP1: (" + cmd.GetX0() + ", " + cmd.GetY0() + "), ");
@@ -25080,6 +29091,11 @@ export namespace Pdf {
   export interface ApiPolyLineAnnotation extends ApiBaseAnnotation {
     /**
      * Adds reply on this annot.
+     *
+     * **Note:**
+     * If this annotation is itself a reply, the new reply is added to the thread of its root annotation
+     * (the reply then refers to the root and is listed by the root's
+     * {@link ApiBaseAnnotation#GetReplies}).
      *
      * @param textAnnot - The text annotation to use as a reply.
      *
@@ -25235,6 +29251,9 @@ export namespace Pdf {
     /**
      * Gets annotation border width.
      *
+     * **Note:**
+     * Returns null for stamps, they have no border width.
+     *
      * @example
      * ```js
      * // How thick is the border around an annotation in a PDF?
@@ -25250,7 +29269,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetBorderWidth/
      */
-    GetBorderWidth(): pt;
+    GetBorderWidth(): pt | null;
 
     /**
      * Returns a type of the ApiPolyLineAnnotation class.
@@ -25406,6 +29425,20 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving an annotation's internal ID.
+     *
+     * // Create an annotation and print its internal ID.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let squareAnnot = Api.CreateSquareAnnot([10, 10, 160, 32]);
+     * page.AddObject(squareAnnot);
+     *
+     * console.log(`Annotation internal ID is: ${squareAnnot.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -25433,6 +29466,8 @@ export namespace Pdf {
     /**
      * Gets annotation opacity.
      *
+     * @returns The opacity from 0 (transparent) to 100 (opaque).
+     *
      * @example
      * ```js
      * // How transparent is an annotation in a PDF?
@@ -25448,7 +29483,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetOpacity/
      */
-    GetOpacity(): string;
+    GetOpacity(): percentage;
 
     /**
      * Gets annotation position.
@@ -25584,7 +29619,7 @@ export namespace Pdf {
     GetUniqueName(): string;
 
     /**
-     * Gets ink path list.
+     * Gets vertices of polyline annot.
      *
      * @example
      * ```js
@@ -25655,7 +29690,7 @@ export namespace Pdf {
      * **Note:**
      * Can be applied to circle, square, freeText and polygon annotations.
      *
-     * @param value - The border effect intensity. Must be greater than or equal to 0.
+     * @param value - The border effect intensity from 0 to 2.
      *
      * @example
      * ```js
@@ -25704,6 +29739,10 @@ export namespace Pdf {
     /**
      * Sets annotation border style.
      *
+     * **Note:**
+     * If the `"dashed"` style is set and the annotation has no dash pattern yet,
+     * the default pattern `[2, 2]` is applied. Use {@link ApiBaseAnnotation#SetDashPattern} to change it.
+     *
      * @param borderStyle - The border style: `"solid"` or `"dashed"`.
      *
      * @example
@@ -25727,7 +29766,10 @@ export namespace Pdf {
     /**
      * Sets annotation border width.
      *
-     * @param width - The border width in points.
+     * **Note:**
+     * Not for stamps, they have no border width.
+     *
+     * @param width - The border width in points. Must be greater than or equal to 0.
      *
      * @example
      * ```js
@@ -25766,7 +29808,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetContents/
      */
-    SetContents(contents: string | null): boolean;
+    SetContents(contents?: string): boolean;
 
     /**
      * Sets annotation creation date.
@@ -25799,7 +29841,7 @@ export namespace Pdf {
      *
      * @param pattern - A dash array defining a pattern of dashes and gaps to be used in drawing a dashed border. For
      *   example, a value of [3, 2] specifies a border drawn with 3-point dashes alternating with 2-point
-     *   gaps.
+     *   gaps. The values must be non-negative and not all zero.
      *
      * @example
      * ```js
@@ -26025,7 +30067,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetSubject/
      */
-    SetSubject(subject: string | null): boolean;
+    SetSubject(subject?: string): boolean;
 
     /**
      * Sets annotation unique name.
@@ -26084,6 +30126,11 @@ export namespace Pdf {
   export interface ApiPolygonAnnotation extends ApiBaseAnnotation {
     /**
      * Adds reply on this annot.
+     *
+     * **Note:**
+     * If this annotation is itself a reply, the new reply is added to the thread of its root annotation
+     * (the reply then refers to the root and is listed by the root's
+     * {@link ApiBaseAnnotation#GetReplies}).
      *
      * @param textAnnot - The text annotation to use as a reply.
      *
@@ -26239,6 +30286,9 @@ export namespace Pdf {
     /**
      * Gets annotation border width.
      *
+     * **Note:**
+     * Returns null for stamps, they have no border width.
+     *
      * @example
      * ```js
      * // How thick is the border around an annotation in a PDF?
@@ -26254,7 +30304,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetBorderWidth/
      */
-    GetBorderWidth(): pt;
+    GetBorderWidth(): pt | null;
 
     /**
      * Returns a type of the ApiPolygonAnnotation class.
@@ -26388,6 +30438,20 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving an annotation's internal ID.
+     *
+     * // Create an annotation and print its internal ID.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let squareAnnot = Api.CreateSquareAnnot([10, 10, 160, 32]);
+     * page.AddObject(squareAnnot);
+     *
+     * console.log(`Annotation internal ID is: ${squareAnnot.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -26415,6 +30479,8 @@ export namespace Pdf {
     /**
      * Gets annotation opacity.
      *
+     * @returns The opacity from 0 (transparent) to 100 (opaque).
+     *
      * @example
      * ```js
      * // How transparent is an annotation in a PDF?
@@ -26430,7 +30496,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetOpacity/
      */
-    GetOpacity(): string;
+    GetOpacity(): percentage;
 
     /**
      * Gets annotation position.
@@ -26544,7 +30610,7 @@ export namespace Pdf {
     GetUniqueName(): string;
 
     /**
-     * Gets ink path list.
+     * Gets vertices of polygon annot.
      *
      * @example
      * ```js
@@ -26615,7 +30681,7 @@ export namespace Pdf {
      * **Note:**
      * Can be applied to circle, square, freeText and polygon annotations.
      *
-     * @param value - The border effect intensity. Must be greater than or equal to 0.
+     * @param value - The border effect intensity from 0 to 2.
      *
      * @example
      * ```js
@@ -26664,6 +30730,10 @@ export namespace Pdf {
     /**
      * Sets annotation border style.
      *
+     * **Note:**
+     * If the `"dashed"` style is set and the annotation has no dash pattern yet,
+     * the default pattern `[2, 2]` is applied. Use {@link ApiBaseAnnotation#SetDashPattern} to change it.
+     *
      * @param borderStyle - The border style: `"solid"` or `"dashed"`.
      *
      * @example
@@ -26687,7 +30757,10 @@ export namespace Pdf {
     /**
      * Sets annotation border width.
      *
-     * @param width - The border width in points.
+     * **Note:**
+     * Not for stamps, they have no border width.
+     *
+     * @param width - The border width in points. Must be greater than or equal to 0.
      *
      * @example
      * ```js
@@ -26726,7 +30799,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetContents/
      */
-    SetContents(contents: string | null): boolean;
+    SetContents(contents?: string): boolean;
 
     /**
      * Sets annotation creation date.
@@ -26759,7 +30832,7 @@ export namespace Pdf {
      *
      * @param pattern - A dash array defining a pattern of dashes and gaps to be used in drawing a dashed border. For
      *   example, a value of [3, 2] specifies a border drawn with 3-point dashes alternating with 2-point
-     *   gaps.
+     *   gaps. The values must be non-negative and not all zero.
      *
      * @example
      * ```js
@@ -26935,7 +31008,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetSubject/
      */
-    SetSubject(subject: string | null): boolean;
+    SetSubject(subject?: string): boolean;
 
     /**
      * Sets annotation unique name.
@@ -26997,7 +31070,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I determine the object type of a preset color in a PDF?
+     * // Determine the object type of a preset color in a PDF.
      *
      * // Find the classification name for a preset color in a PDF.
      *
@@ -27009,9 +31082,9 @@ export namespace Pdf {
      * const gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
      * const fill = Api.CreateRadialGradientFill([gs1, gs2]);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const shape = Api.CreateShape("flowChartMagneticTape", 300 * 36000, 130 * 36000, fill, stroke);
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
-     * shape.SetSize(300 * 36000, 130 * 36000);
+     * shape.SetSize(150 * 36000, 65 * 36000);
      *
      * const docContent = shape.GetContent();
      * const classType = presetColor.GetClassType();
@@ -27037,7 +31110,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I check the category of an RGB color in a PDF?
+     * // Check the category of an RGB color in a PDF.
      *
      * // Determine the classification of a red-green-blue color in a PDF.
      *
@@ -27049,9 +31122,9 @@ export namespace Pdf {
      * const gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
      * const fill = Api.CreateRadialGradientFill([gs1, gs2]);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const shape = Api.CreateShape("flowChartMagneticTape", 300 * 36000, 130 * 36000, fill, stroke);
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
-     * shape.SetSize(300 * 36000, 130 * 36000);
+     * shape.SetSize(150 * 36000, 65 * 36000);
      *
      * const docContent = shape.GetContent();
      * const classType = rgbColor.GetClassType();
@@ -27218,13 +31291,6 @@ export namespace Pdf {
     SetToggleToOff(allowToggleOff: boolean): boolean;
   }
 
-  /**
-   * Class representing a continuous region in a document.
-   * Each Range object is determined by the position of the start and end characters.
-   */
-  export interface ApiRange {
-  }
-
   /** @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/ */
   export interface ApiRangeTextPr extends ApiTextPr {
     /**
@@ -27275,11 +31341,13 @@ export namespace Pdf {
      *
      * The method automatically calculates the font from the theme if the font was set via the theme.
      *
+     * @param fontSlot - The font slot. If this parameter is not specified, the "ascii" value is used.
+     * @default fontSlot = "ascii"
      * @since 8.1.0
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/Methods/GetFontFamily/
      */
-    GetFontFamily(): string | null;
+    GetFontFamily(fontSlot?: "ascii" | "eastAsia" | "hAnsi" | "cs"): string | null;
 
     /**
      * Gets the font size from the current text properties.
@@ -27307,6 +31375,15 @@ export namespace Pdf {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/Methods/GetItalic/
      */
     GetItalic(): boolean | null;
+
+    /**
+     * Gets the language from the current text properties.
+     *
+     * @since 8.1.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/Methods/GetLanguage/
+     */
+    GetLanguage(): string | null;
 
     /**
      * Gets the text outline from the current text properties.
@@ -27385,6 +31462,17 @@ export namespace Pdf {
     SetCaps(isCaps: boolean): ApiTextPr;
 
     /**
+     * Sets the text color to the current text run.
+     *
+     * @param color - The text color. Pass _null_ to remove the text color.
+     * @returns this text properties.
+     * @since 9.1.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/Methods/SetColor/
+     */
+    SetColor(color: ApiColor | null): ApiTextPr;
+
+    /**
      * Specifies that the contents of the run are displayed with two horizontal lines through each
      * character displayed on the line.
      *
@@ -27446,6 +31534,19 @@ export namespace Pdf {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/Methods/SetItalic/
      */
     SetItalic(isItalic: boolean): ApiTextPr;
+
+    /**
+     * Specifies the languages which will be used to check spelling and grammar (if requested) when
+     * processing
+     * the contents of the text run.
+     *
+     * @param langId - The possible value for this parameter is a language identifier as defined by RFC 4646/BCP 47.
+     *   Example: "en-CA". Pass _null_ to remove the language.
+     * @returns this text properties.
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/Methods/SetLanguage/
+     */
+    SetLanguage(langId: string | null): ApiTextPr;
 
     /**
      * Sets the text outline to the current text run.
@@ -27610,11 +31711,30 @@ export namespace Pdf {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiResetFormsAction/
    */
-  export interface ApiResetFormsAction {
+  export interface ApiResetFormsAction extends ApiBaseAction {
     /**
      * Returns a type of the ApiResetFormsAction class.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * textField.SetPartialName("myTextField");
+     * page.AddObject(textField);
+     *
+     * let buttonField = Api.CreateButtonField([10, 40, 160, 60]);
+     * page.AddObject(buttonField);
+     *
+     * let resetAction = Api.CreateResetFormsAction(false, ["myTextField"]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(resetAction);
+     *
+     * console.log('Reset action class type: ' + resetAction.GetClassType());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiResetFormsAction/Methods/GetClassType/
      */
@@ -27625,14 +31745,70 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let field1 = Api.CreateTextField([10, 10, 160, 30]);
+     * field1.SetPartialName("fieldA");
+     * page.AddObject(field1);
+     *
+     * let field2 = Api.CreateTextField([10, 40, 160, 60]);
+     * field2.SetPartialName("fieldB");
+     * page.AddObject(field2);
+     *
+     * let buttonField = Api.CreateButtonField([10, 70, 160, 90]);
+     * page.AddObject(buttonField);
+     *
+     * let resetAction = Api.CreateResetFormsAction(false, ["fieldA", "fieldB"]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(resetAction);
+     *
+     * console.log('Field names: ' + resetAction.GetNames());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiResetFormsAction/Methods/GetNames/
      */
     GetNames(): string[];
 
     /**
+     * Returns next action.
+     *
+     * @since 10.0.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAction/Methods/GetNext/
+     */
+    GetNext(): ApiBaseAction;
+
+    /**
      * Will all fields be reset except the fields whose names are specified
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let field1 = Api.CreateTextField([10, 10, 160, 30]);
+     * field1.SetPartialName("fieldA");
+     * page.AddObject(field1);
+     *
+     * let field2 = Api.CreateTextField([10, 40, 160, 60]);
+     * field2.SetPartialName("fieldB");
+     * page.AddObject(field2);
+     *
+     * let buttonField = Api.CreateButtonField([10, 70, 160, 90]);
+     * page.AddObject(buttonField);
+     *
+     * // Reset all fields EXCEPT fieldB
+     * let resetAction = Api.CreateResetFormsAction(true, ["fieldB"]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(resetAction);
+     *
+     * console.log('Is all except: ' + resetAction.IsAllExcept());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiResetFormsAction/Methods/IsAllExcept/
      */
@@ -27643,6 +31819,26 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * textField.SetPartialName("myTextField");
+     * page.AddObject(textField);
+     *
+     * let buttonField = Api.CreateButtonField([10, 40, 160, 60]);
+     * page.AddObject(buttonField);
+     *
+     * let resetAction = Api.CreateResetFormsAction(false, ["myTextField"]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(resetAction);
+     *
+     * resetAction.SetAllExcept(true);
+     * console.log('Is all except after change: ' + resetAction.IsAllExcept());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiResetFormsAction/Methods/SetAllExcept/
      */
     SetAllExcept(isAllExcept: boolean): boolean;
@@ -27652,9 +31848,43 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let field1 = Api.CreateTextField([10, 10, 160, 30]);
+     * field1.SetPartialName("fieldA");
+     * page.AddObject(field1);
+     *
+     * let field2 = Api.CreateTextField([10, 40, 160, 60]);
+     * field2.SetPartialName("fieldB");
+     * page.AddObject(field2);
+     *
+     * let buttonField = Api.CreateButtonField([10, 70, 160, 90]);
+     * page.AddObject(buttonField);
+     *
+     * let resetAction = Api.CreateResetFormsAction(false, ["fieldA"]);
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(resetAction);
+     *
+     * resetAction.SetNames(["fieldA", "fieldB"]);
+     * console.log('Updated field names: ' + resetAction.GetNames());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiResetFormsAction/Methods/SetNames/
      */
     SetNames(names: string[]): boolean;
+
+    /**
+     * Sets next action.
+     *
+     * @returns returns next action
+     * @since 10.0.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAction/Methods/SetNext/
+     */
+    SetNext(action: ApiBaseAction): ApiBaseAction;
   }
 
   /**
@@ -27724,6 +31954,7 @@ export namespace Pdf {
      * Returns an array of rich paragraphs from the current rich content object.
      *
      * @param getCopies - Specifies if the copies of the document elements will be returned or not.
+     * @default getCopies = false
      *
      * @example
      * ```js
@@ -27838,6 +32069,71 @@ export namespace Pdf {
     GetElement(pos: number): ApiRichParagraph | null;
 
     /**
+     * Returns a number of elements in the current document.
+     *
+     * @example
+     * ```js
+     * // How do I count the text elements in rich content in a PDF?
+     *
+     * // Check the total number of paragraphs inside formatted content in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * console.log(`Elements count is: ${richContent.GetElementsCount()}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichContent/Methods/GetElementsCount/
+     */
+    GetElementsCount(): number;
+
+    /**
+     * Returns the inner text of the current document content object.
+     *
+     * @param options - Options for formatting the returned text.
+     * @param options.ParaSeparator - Defines how the paragraph separator will be specified in the resulting string. Any symbol can be
+     *   used. The default separator is "\r\n".
+     * @param options.TabSymbol - Defines how the tab will be specified in the resulting string. Any symbol can be used. The
+     *   default symbol is "\t".
+     * @param options.NewLineSeparator - Defines how the line separator will be specified in the resulting string. Any symbol can be
+     *   used. The default separator is "\r".
+     * @default options.ParaSeparator = '\r\n'
+     * @default options.TabSymbol = '\t'
+     * @default options.NewLineSeparator = '\r'
+     *
+     * @example
+     * ```js
+     * // How can I access text stored in rich content in a PDF?
+     *
+     * // Retrieve and display text from annotated content in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = Api.CreateRichParagraph();
+     * para.AddText("Example text");
+     * richContent.Push(para);
+     *
+     * console.log(`Rich content contains "${richContent.GetText()}" text`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichContent/Methods/GetText/
+     */
+    GetText(options?: { ParaSeparator?: string; TabSymbol?: string; NewLineSeparator?: string }): string;
+
+    /**
      * Pushes a rich paragraph to a rich content.
      *
      * @param richPara - The rich paragraph which will be pushed to the rich content.
@@ -27867,6 +32163,48 @@ export namespace Pdf {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichContent/Methods/Push/
      */
     Push(richPara: ApiRichParagraph): boolean;
+
+    /**
+     * Removes all the elements from the current rich content.
+     *
+     * **Note:**
+     * When all elements are removed, a new empty rich paragraph is automatically created.
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichContent/Methods/RemoveAllElements/
+     */
+    RemoveAllElements(): boolean;
+
+    /**
+     * Removes an element using the position specified.
+     *
+     * @param pos - The element number (position) in the rich content.
+     *
+     * @example
+     * ```js
+     * // How can I remove elements from rich content in a PDF?
+     *
+     * // Take out a specific item from the content area in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = Api.CreateRichParagraph();
+     * para.AddText("Example text");
+     * richContent.Push(para);
+     * richContent.RemoveElement(0);
+     *
+     * console.log(`We removed first paragraph from content`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichContent/Methods/RemoveElement/
+     */
+    RemoveElement(pos: number): boolean;
   }
 
   /**
@@ -27903,6 +32241,67 @@ export namespace Pdf {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichParaPr/Methods/GetClassType/
      */
     GetClassType(): "richParaPr";
+
+    /**
+     * Returns the rich paragraph contents justification.
+     *
+     * @example
+     * ```js
+     * // How do I check the alignment of a paragraph in a PDF?
+     *
+     * // Find out what alignment setting is applied to a paragraph in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * para.AddText("Example text");
+     * let paraPr = para.GetParaPr();
+     *
+     * console.log(`Paragraph justification is "${paraPr.GetJc()}"`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichParaPr/Methods/GetJc/
+     */
+    GetJc(): HorTextAlign;
+
+    /**
+     * Sets the rich paragraph contents justification.
+     *
+     * @param jc - The justification type that will be applied to the rich paragraph contents.
+     *
+     * @example
+     * ```js
+     * // How do I align text differently in a PDF?
+     *
+     * // Apply a specific alignment option to a paragraph in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * para.AddText("Example text");
+     * let paraPr = para.GetParaPr();
+     * paraPr.SetJc("center");
+     *
+     * console.log(`We set "${paraPr.GetJc()}" justification for paragraph properties`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichParaPr/Methods/SetJc/
+     */
+    SetJc(jc: HorTextAlign): boolean;
   }
 
   /**
@@ -28006,6 +32405,38 @@ export namespace Pdf {
     Copy(): ApiRichParagraph;
 
     /**
+     * Deletes the current paragraph.
+     *
+     * @returns returns false if paragraph haven't parent.
+     *
+     * @example
+     * ```js
+     * // How can I delete a paragraph in a PDF?
+     *
+     * // Eliminate a paragraph from the document layout in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = Api.CreateRichParagraph();
+     * para.AddText("Example text");
+     * richContent.AddElement(1, para);
+     * para.Delete();
+     *
+     * console.log(`We deleted paragraph from rich content`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichParagraph/Methods/Delete/
+     */
+    Delete(): boolean;
+
+    /**
      * Returns a type of the ApiRichParagraph class.
      *
      * @example
@@ -28062,6 +32493,72 @@ export namespace Pdf {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichParagraph/Methods/GetElement/
      */
     GetElement(pos: number): ApiRichRun | null;
+
+    /**
+     * Returns a number of elements in the current paragraph.
+     *
+     * @example
+     * ```js
+     * // How do I find out how many items are in a paragraph in a PDF?
+     *
+     * // Determine the total number of elements within a paragraph in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * para.AddText("Example text");
+     *
+     * console.log(`Rich paragraph contains ${para.GetElementsCount()} elements`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichParagraph/Methods/GetElementsCount/
+     */
+    GetElementsCount(): number;
+
+    /**
+     * Returns the rich paragraph contents justification.
+     *
+     * @example
+     * ```js
+     * // How do I check the alignment of a paragraph in a PDF?
+     *
+     * // Find out what alignment setting is applied to a paragraph in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * para.AddText("Example text");
+     * let paraPr = para.GetParaPr();
+     *
+     * console.log(`Paragraph justification is "${paraPr.GetJc()}"`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichParaPr/Methods/GetJc/
+     */
+    GetJc(): HorTextAlign;
+
+    /**
+     * Returns the last Run with text in the current paragraph.
+     *
+     * @since 10.0.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichParagraph/Methods/GetLastRunWithText/
+     */
+    GetLastRunWithText(): ApiRun;
 
     /**
      * Returns the next paragraph.
@@ -28128,6 +32625,37 @@ export namespace Pdf {
     GetParaPr(): ApiRichParaPr;
 
     /**
+     * Returns the paragraph position within its parent element.
+     *
+     * @returns returns -1 if the paragraph parent doesn't exist.
+     *
+     * @example
+     * ```js
+     * // How do I locate where a paragraph sits in a PDF?
+     *
+     * // Determine the placement order of a paragraph in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some text");
+     *
+     * console.log(`Rich paragraph index is: ${para.GetPosInParent()}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichParagraph/Methods/GetPosInParent/
+     */
+    GetPosInParent(): number;
+
+    /**
      * Returns the previous paragraph.
      *
      * @returns returns null if paragraph is first.
@@ -28159,6 +32687,43 @@ export namespace Pdf {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichParagraph/Methods/GetPrevious/
      */
     GetPrevious(): ApiRichParagraph | null;
+
+    /**
+     * Returns the paragraph text.
+     *
+     * @param options - Options for formatting the returned text.
+     * @param options.NewLineSeparator - Defines how the line separator will be specified in the resulting string. Any string can be
+     *   used. The default separator is "\r".
+     * @param options.TabSymbol - Defines how the tab will be specified in the resulting string (does not apply to numbering). Any
+     *   string can be used. The default symbol is "\t".
+     * @default options.NewLineSeparator = '\r'
+     * @default options.TabSymbol = '\t'
+     *
+     * @example
+     * ```js
+     * // How do I read the text content from a paragraph in a PDF?
+     *
+     * // Retrieve the complete text string from a paragraph in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some text");
+     *
+     * console.log(`Rich paragraph text is: ${para.GetText()}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichParagraph/Methods/GetText/
+     */
+    GetText(options?: { NewLineSeparator?: string; TabSymbol?: string }): string;
 
     /**
      * Returns the last element of the paragraph.
@@ -28220,6 +32785,108 @@ export namespace Pdf {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichParagraph/Methods/Push/
      */
     Push(richRun: ParagraphContent): boolean;
+
+    /**
+     * Removes all the elements from the current paragraph.
+     *
+     * **Note:**
+     * When all the elements are removed from the paragraph, a new empty run is automatically created.
+     *
+     * @example
+     * ```js
+     * // How do I delete every element in a paragraph in a PDF?
+     *
+     * // Empty the contents of a paragraph in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     * para.RemoveAllElements();
+     *
+     * console.log("We removed all elements from rich paragraph");
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichParagraph/Methods/RemoveAllElements/
+     */
+    RemoveAllElements(): boolean;
+
+    /**
+     * Removes an element using the position specified.
+     *
+     * **Note:**
+     * If the element you remove is the last paragraph element (i.e. all the elements are removed from the
+     * paragraph),
+     * a new empty run is automatically created.
+     *
+     * @param pos - The element position which we want to remove from the paragraph.
+     *
+     * @example
+     * ```js
+     * // How do I remove a single element from a paragraph in a PDF?
+     *
+     * // Eliminate an item at a certain position from a paragraph in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     * para.RemoveElement(0);
+     *
+     * console.log("We removed first element from rich paragraph");
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichParagraph/Methods/RemoveElement/
+     */
+    RemoveElement(pos: number): boolean;
+
+    /**
+     * Sets the rich paragraph contents justification.
+     *
+     * @param jc - The justification type that will be applied to the rich paragraph contents.
+     *
+     * @example
+     * ```js
+     * // How do I align text differently in a PDF?
+     *
+     * // Apply a specific alignment option to a paragraph in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * para.AddText("Example text");
+     * let paraPr = para.GetParaPr();
+     * paraPr.SetJc("center");
+     *
+     * console.log(`We set "${paraPr.GetJc()}" justification for paragraph properties`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichParaPr/Methods/SetJc/
+     */
+    SetJc(jc: HorTextAlign): boolean;
 
     /**
      * Sets the paragraph properties.
@@ -28302,6 +32969,67 @@ export namespace Pdf {
    */
   export interface ApiRichRun extends Omit<ApiRichTextPr, "GetClassType"> {
     /**
+     * Adds some text to the current run.
+     *
+     * @param text - The text which will be added to the current run.
+     *
+     * @example
+     * ```js
+     * // How do I add words to a text run in a PDF?
+     *
+     * // Write text into a text element in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * console.log("We added some text to rich run object");
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichRun/Methods/AddText/
+     */
+    AddText(text: string): boolean;
+
+    /**
+     * Clears the content from the current run.
+     *
+     * @example
+     * ```js
+     * // How do I empty the text in a text run in a PDF?
+     *
+     * // Delete the content of a text element in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     * run.ClearContent();
+     *
+     * console.log("We cleared content from rich run object");
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichRun/Methods/ClearContent/
+     */
+    ClearContent(): boolean;
+
+    /**
      * Creates a copy of the current run.
      *
      * @example
@@ -28334,6 +33062,67 @@ export namespace Pdf {
     Copy(): ApiRichRun;
 
     /**
+     * Deletes the current run.
+     *
+     * @example
+     * ```js
+     * // How do I delete a text run in a PDF?
+     *
+     * // Take out a text element from a paragraph in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     * run.Delete();
+     *
+     * console.log("We deleted rich run object from parent paragraph");
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichRun/Methods/Delete/
+     */
+    Delete(): boolean;
+
+    /**
+     * Gets the bold property from the current text properties.
+     *
+     * @example
+     * ```js
+     * // How do I find out whether text is bold in a PDF?
+     *
+     * // Retrieve the bold state of formatted text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     *
+     * console.log(`The bold property is: ${textPr.GetBold()}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/GetBold/
+     */
+    GetBold(): boolean | null;
+
+    /**
      * Returns a type of the ApiRichRun class.
      *
      * @example
@@ -28361,6 +33150,138 @@ export namespace Pdf {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichRun/Methods/GetClassType/
      */
     GetClassType(): "richRun";
+
+    /**
+     * Gets the RGB color from the current text properties.
+     *
+     * @example
+     * ```js
+     * // How do I see what color the text has been set to in a PDF?
+     *
+     * // Extract color information from formatted text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     * textPr.SetColor(Api.RGB(255, 0, 0));
+     *
+     * let color = textPr.GetColor();
+     *
+     * console.log(`The color property is {r:${color["r"]}, g:${color["g"]}, b:${color["b"]}}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/GetColor/
+     */
+    GetColor(): ApiColor | null;
+
+    /**
+     * Returns the font family from the current text properties.
+     *
+     * The method automatically calculates the font from the theme if the font was set via the theme.
+     *
+     * @param fontSlot - The font slot. If this parameter is not specified, the "ascii" value is used.
+     * @default fontSlot = "ascii"
+     *
+     * @example
+     * ```js
+     * // How do I check what typeface a text uses in a PDF?
+     *
+     * // Read the font selection for formatted text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     *
+     * console.log(`The font family property is: ${textPr.GetFontFamily()}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/GetFontFamily/
+     */
+    GetFontFamily(fontSlot?: "ascii" | "eastAsia" | "hAnsi" | "cs"): string | null;
+
+    /**
+     * Gets the font size from the current text properties.
+     *
+     * @example
+     * ```js
+     * // How do I see what size the text has been set to in a PDF?
+     *
+     * // Retrieve the font point size from formatted text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     *
+     * console.log(`The font size property is: ${textPr.GetFontSize()}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/GetFontSize/
+     */
+    GetFontSize(): hps | null;
+
+    /**
+     * Gets the italic property from the current text properties.
+     *
+     * @example
+     * ```js
+     * // How do I determine whether text is slanted in a PDF?
+     *
+     * // Retrieve the italic state of formatted text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     *
+     * console.log(`The italic property is: ${textPr.GetItalic()}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/GetItalic/
+     */
+    GetItalic(): boolean | null;
 
     /**
      * Returns a parent paragraph of the current run.
@@ -28395,6 +33316,66 @@ export namespace Pdf {
     GetParentParagraph(): ApiRichParagraph | null;
 
     /**
+     * Gets the strikeout property from the current text properties.
+     *
+     * @example
+     * ```js
+     * // How do I find out if text has a line through it in a PDF?
+     *
+     * // Retrieve the strikeout state of formatted text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     *
+     * console.log(`The strikeout property is: ${textPr.GetStrikeout()}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/GetStrikeout/
+     */
+    GetStrikeout(): boolean | null;
+
+    /**
+     * Returns a text from the text run.
+     *
+     * @example
+     * ```js
+     * // How do I extract the text from a text run in a PDF?
+     *
+     * // Retrieve what words are stored in a text element in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * console.log(`The rich run text is: "${run.GetText()}"`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichRun/Methods/GetText/
+     */
+    GetText(): string;
+
+    /**
      * Returns the text properties of the current run.
      *
      * @example
@@ -28426,6 +33407,310 @@ export namespace Pdf {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichRun/Methods/GetTextPr/
      */
     GetTextPr(): ApiRichTextPr;
+
+    /**
+     * Gets the underline property from the current text properties.
+     *
+     * @example
+     * ```js
+     * // How do I see whether text has an underline in a PDF?
+     *
+     * // Retrieve the underline state of formatted text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     *
+     * console.log(`The underline property is: ${textPr.GetUnderline()}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/GetUnderline/
+     */
+    GetUnderline(): boolean | null;
+
+    /**
+     * Gets the vertical alignment type from the current text properties.
+     *
+     * @example
+     * ```js
+     * // How do I find out if text is positioned higher or lower than normal in a PDF?
+     *
+     * // Retrieve the vertical alignment setting of formatted text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     *
+     * console.log(`The vert align property is: ${textPr.GetVertAlign()}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/GetVertAlign/
+     */
+    GetVertAlign(): TextVertAlign;
+
+    /**
+     * Removes all the elements from the current run.
+     *
+     * @example
+     * ```js
+     * // How do I remove everything inside a text run in a PDF?
+     *
+     * // Delete all subelements contained within a text element in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     * run.RemoveAllElements();
+     *
+     * console.log("We removed all element from rich run object");
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichRun/Methods/RemoveAllElements/
+     */
+    RemoveAllElements(): boolean;
+
+    /**
+     * Sets the bold property to the text character.
+     *
+     * @param isBold - Specifies that the contents of the run are displayed bold.
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I add bold formatting to text in a PDF?
+     *
+     * // Apply bold styling to formatted text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     * textPr.SetBold(true);
+     *
+     * console.log(`We set bold to ${textPr.GetBold()} for rich text properties`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/SetBold/
+     */
+    SetBold(isBold: boolean): ApiRichTextPr;
+
+    /**
+     * Sets the text color to the current text run.
+     *
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I change text color in a PDF?
+     *
+     * // Apply a color to text formatting in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     * textPr.SetColor(Api.RGB(255, 0, 0));
+     *
+     * let color = textPr.GetColor();
+     *
+     * console.log(`We set color to {r:${color["r"]}, g:${color["g"]}, b:${color["b"]}} for rich text properties`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/SetColor/
+     */
+    SetColor(color: ApiColor): ApiRichTextPr;
+
+    /**
+     * Sets all 4 font slots with the specified font family.
+     *
+     * @param fontFamily - The font family or families used for the current text run.
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I choose a different font for text in a PDF?
+     *
+     * // Select a font family for text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     * textPr.SetFontFamily("Calibri");
+     *
+     * console.log(`We set font family to ${textPr.GetFontFamily()} for rich text properties`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/SetFontFamily/
+     */
+    SetFontFamily(fontFamily: string): ApiRichTextPr;
+
+    /**
+     * Sets the font size to the characters of the current text run.
+     *
+     * @param size - The text size value measured in half-points (1/144 of an inch).
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I change how large text appears in a PDF?
+     *
+     * // Modify text size in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     * textPr.SetFontSize(40);
+     *
+     * console.log(`We set font size to ${textPr.GetFontSize()} for rich text properties`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/SetFontSize/
+     */
+    SetFontSize(size: hps): ApiRichTextPr;
+
+    /**
+     * Sets the italic property to the text character.
+     *
+     * @param isItalic - Specifies that the contents of the current run are displayed italicized.
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I apply italic formatting to text in a PDF?
+     *
+     * // Enable italics for text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     * textPr.SetItalic(true);
+     *
+     * console.log(`We set italic to ${textPr.GetItalic()} for rich text properties`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/SetItalic/
+     */
+    SetItalic(isItalic: boolean): ApiRichTextPr;
+
+    /**
+     * Specifies that the contents of the run are displayed with a single horizontal line through the
+     * center of the line.
+     *
+     * @param isStrikeout - Specifies that the contents of the current run are displayed struck through.
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I add strikethrough formatting to text in a PDF?
+     *
+     * // Apply strikeout to text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     * textPr.SetStrikeout(true);
+     *
+     * console.log(`We set strikeout to ${textPr.GetStrikeout()} for rich text properties`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/SetStrikeout/
+     */
+    SetStrikeout(isStrikeout: boolean): ApiRichTextPr;
 
     /**
      * Sets the text properties to the current run.
@@ -28463,6 +33748,79 @@ export namespace Pdf {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichRun/Methods/SetTextPr/
      */
     SetTextPr(textPr: ApiRichTextPr): ApiRichTextPr;
+
+    /**
+     * Specifies that the contents of the run are displayed along with a line appearing directly below the
+     * character
+     * (less than all the spacing above and below the characters on the line).
+     *
+     * @param isUnderline - Specifies that the contents of the current run are displayed underlined.
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I underline text in a PDF?
+     *
+     * // Apply underline formatting in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     * textPr.SetUnderline(true);
+     *
+     * console.log(`We set underline to ${textPr.GetUnderline()} for rich text properties`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/SetUnderline/
+     */
+    SetUnderline(isUnderline: boolean): ApiRichTextPr;
+
+    /**
+     * Specifies the alignment which will be applied to the contents of the run in relation to the default
+     * appearance of the run text:
+     *
+     * @param type - The vertical alignment type applied to the text contents.
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I raise or lower text vertically in a PDF?
+     *
+     * // Apply vertical alignment to text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     * textPr.SetVertAlign("superscript");
+     *
+     * console.log(`We set vert align property to ${textPr.GetVertAlign()} for rich text properties`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/SetVertAlign/
+     */
+    SetVertAlign(type: TextVertAlign): ApiRichTextPr;
   }
 
   /**
@@ -28471,6 +33829,37 @@ export namespace Pdf {
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/
    */
   export interface ApiRichTextPr {
+    /**
+     * Gets the bold property from the current text properties.
+     *
+     * @example
+     * ```js
+     * // How do I find out whether text is bold in a PDF?
+     *
+     * // Retrieve the bold state of formatted text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     *
+     * console.log(`The bold property is: ${textPr.GetBold()}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/GetBold/
+     */
+    GetBold(): boolean | null;
+
     /**
      * Returns a type of the ApiRichTextPr class.
      *
@@ -28501,6 +33890,516 @@ export namespace Pdf {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/GetClassType/
      */
     GetClassType(): "richTextPr";
+
+    /**
+     * Gets the RGB color from the current text properties.
+     *
+     * @example
+     * ```js
+     * // How do I see what color the text has been set to in a PDF?
+     *
+     * // Extract color information from formatted text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     * textPr.SetColor(Api.RGB(255, 0, 0));
+     *
+     * let color = textPr.GetColor();
+     *
+     * console.log(`The color property is {r:${color["r"]}, g:${color["g"]}, b:${color["b"]}}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/GetColor/
+     */
+    GetColor(): ApiColor | null;
+
+    /**
+     * Returns the font family from the current text properties.
+     *
+     * The method automatically calculates the font from the theme if the font was set via the theme.
+     *
+     * @param fontSlot - The font slot. If this parameter is not specified, the "ascii" value is used.
+     * @default fontSlot = "ascii"
+     *
+     * @example
+     * ```js
+     * // How do I check what typeface a text uses in a PDF?
+     *
+     * // Read the font selection for formatted text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     *
+     * console.log(`The font family property is: ${textPr.GetFontFamily()}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/GetFontFamily/
+     */
+    GetFontFamily(fontSlot?: "ascii" | "eastAsia" | "hAnsi" | "cs"): string | null;
+
+    /**
+     * Gets the font size from the current text properties.
+     *
+     * @example
+     * ```js
+     * // How do I see what size the text has been set to in a PDF?
+     *
+     * // Retrieve the font point size from formatted text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     *
+     * console.log(`The font size property is: ${textPr.GetFontSize()}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/GetFontSize/
+     */
+    GetFontSize(): hps | null;
+
+    /**
+     * Gets the italic property from the current text properties.
+     *
+     * @example
+     * ```js
+     * // How do I determine whether text is slanted in a PDF?
+     *
+     * // Retrieve the italic state of formatted text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     *
+     * console.log(`The italic property is: ${textPr.GetItalic()}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/GetItalic/
+     */
+    GetItalic(): boolean | null;
+
+    /**
+     * Gets the strikeout property from the current text properties.
+     *
+     * @example
+     * ```js
+     * // How do I find out if text has a line through it in a PDF?
+     *
+     * // Retrieve the strikeout state of formatted text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     *
+     * console.log(`The strikeout property is: ${textPr.GetStrikeout()}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/GetStrikeout/
+     */
+    GetStrikeout(): boolean | null;
+
+    /**
+     * Gets the underline property from the current text properties.
+     *
+     * @example
+     * ```js
+     * // How do I see whether text has an underline in a PDF?
+     *
+     * // Retrieve the underline state of formatted text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     *
+     * console.log(`The underline property is: ${textPr.GetUnderline()}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/GetUnderline/
+     */
+    GetUnderline(): boolean | null;
+
+    /**
+     * Gets the vertical alignment type from the current text properties.
+     *
+     * @example
+     * ```js
+     * // How do I find out if text is positioned higher or lower than normal in a PDF?
+     *
+     * // Retrieve the vertical alignment setting of formatted text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     *
+     * console.log(`The vert align property is: ${textPr.GetVertAlign()}`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/GetVertAlign/
+     */
+    GetVertAlign(): TextVertAlign;
+
+    /**
+     * Sets the bold property to the text character.
+     *
+     * @param isBold - Specifies that the contents of the run are displayed bold.
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I add bold formatting to text in a PDF?
+     *
+     * // Apply bold styling to formatted text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     * textPr.SetBold(true);
+     *
+     * console.log(`We set bold to ${textPr.GetBold()} for rich text properties`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/SetBold/
+     */
+    SetBold(isBold: boolean): ApiRichTextPr;
+
+    /**
+     * Sets the text color to the current text run.
+     *
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I change text color in a PDF?
+     *
+     * // Apply a color to text formatting in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     * textPr.SetColor(Api.RGB(255, 0, 0));
+     *
+     * let color = textPr.GetColor();
+     *
+     * console.log(`We set color to {r:${color["r"]}, g:${color["g"]}, b:${color["b"]}} for rich text properties`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/SetColor/
+     */
+    SetColor(color: ApiColor): ApiRichTextPr;
+
+    /**
+     * Sets all 4 font slots with the specified font family.
+     *
+     * @param fontFamily - The font family or families used for the current text run.
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I choose a different font for text in a PDF?
+     *
+     * // Select a font family for text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     * textPr.SetFontFamily("Calibri");
+     *
+     * console.log(`We set font family to ${textPr.GetFontFamily()} for rich text properties`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/SetFontFamily/
+     */
+    SetFontFamily(fontFamily: string): ApiRichTextPr;
+
+    /**
+     * Sets the font size to the characters of the current text run.
+     *
+     * @param size - The text size value measured in half-points (1/144 of an inch).
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I change how large text appears in a PDF?
+     *
+     * // Modify text size in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     * textPr.SetFontSize(40);
+     *
+     * console.log(`We set font size to ${textPr.GetFontSize()} for rich text properties`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/SetFontSize/
+     */
+    SetFontSize(size: hps): ApiRichTextPr;
+
+    /**
+     * Sets the italic property to the text character.
+     *
+     * @param isItalic - Specifies that the contents of the current run are displayed italicized.
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I apply italic formatting to text in a PDF?
+     *
+     * // Enable italics for text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     * textPr.SetItalic(true);
+     *
+     * console.log(`We set italic to ${textPr.GetItalic()} for rich text properties`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/SetItalic/
+     */
+    SetItalic(isItalic: boolean): ApiRichTextPr;
+
+    /**
+     * Specifies that the contents of the run are displayed with a single horizontal line through the
+     * center of the line.
+     *
+     * @param isStrikeout - Specifies that the contents of the current run are displayed struck through.
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I add strikethrough formatting to text in a PDF?
+     *
+     * // Apply strikeout to text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     * textPr.SetStrikeout(true);
+     *
+     * console.log(`We set strikeout to ${textPr.GetStrikeout()} for rich text properties`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/SetStrikeout/
+     */
+    SetStrikeout(isStrikeout: boolean): ApiRichTextPr;
+
+    /**
+     * Specifies that the contents of the run are displayed along with a line appearing directly below the
+     * character
+     * (less than all the spacing above and below the characters on the line).
+     *
+     * @param isUnderline - Specifies that the contents of the current run are displayed underlined.
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I underline text in a PDF?
+     *
+     * // Apply underline formatting in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     * textPr.SetUnderline(true);
+     *
+     * console.log(`We set underline to ${textPr.GetUnderline()} for rich text properties`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/SetUnderline/
+     */
+    SetUnderline(isUnderline: boolean): ApiRichTextPr;
+
+    /**
+     * Specifies the alignment which will be applied to the contents of the run in relation to the default
+     * appearance of the run text:
+     *
+     * @param type - The vertical alignment type applied to the text contents.
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I raise or lower text vertically in a PDF?
+     *
+     * // Apply vertical alignment to text in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let freeTextAnnot = Api.CreateFreeTextAnnot([160, 50, 360, 135]);
+     * let page = doc.GetPage(0);
+     * page.AddObject(freeTextAnnot);
+     * freeTextAnnot.SetIntent("freeTextCallout");
+     * freeTextAnnot.SetCallout([{x: 161, y: 51}, {x: 249, y: 125}, {x: 261, y: 125}]);
+     * freeTextAnnot.SetRectDiff([100, 64, 0.5, 0.5]);
+     *
+     * let richContent = freeTextAnnot.GetContent();
+     * let para = richContent.GetElement(0);
+     * let run = para.GetElement(0);
+     * run.AddText("Some example text");
+     *
+     * let textPr = run.GetTextPr();
+     * textPr.SetVertAlign("superscript");
+     *
+     * console.log(`We set vert align property to ${textPr.GetVertAlign()} for rich text properties`);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRichTextPr/Methods/SetVertAlign/
+     */
+    SetVertAlign(type: TextVertAlign): ApiRichTextPr;
   }
 
   /**
@@ -28542,7 +34441,10 @@ export namespace Pdf {
     AddLineBreak(): boolean;
 
     /**
-     * Adds a tab stop to the current run.
+     * Adds a tab character to the end of the current run.
+     * Use the AddText method with the "\t" character instead.
+     *
+     * @deprecated since 10.0.3 version.
      *
      * @example
      * ```js
@@ -28722,9 +34624,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I determine whether text is bold in a PDF?
+     * // How do I determine whether text has bold formatting in a PDF?
      *
-     * // Read the bold property from text formatting settings in a PDF.
+     * // Verify the bold setting of text in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -28741,12 +34643,11 @@ export namespace Pdf {
      * run.AddText("The text properties are changed and the style is added to the paragraph. ");
      * run.AddLineBreak();
      * paragraph.AddElement(run);
-     * const textPr = run.GetTextPr();
-     * textPr.SetBold(true);
+     * run.SetBold(true);
      * page.AddObject(shape);
      *
      * paragraph = Api.CreateParagraph();
-     * const bold = textPr.GetBold();
+     * const bold = run.GetBold();
      * paragraph.AddText("Bold property: " + bold);
      * docContent.Push(paragraph);
      * ```
@@ -28762,9 +34663,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I check whether text letters are set to uppercase in a PDF?
+     * // How do I know if text has uppercase formatting in a PDF?
      *
-     * // Retrieve the capitalization setting from text properties in a PDF.
+     * // Verify the capitalization setting of text in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -28781,12 +34682,11 @@ export namespace Pdf {
      * run.AddText("The text properties are changed and the style is added to the paragraph. ");
      * run.AddLineBreak();
      * paragraph.AddElement(run);
-     * const textPr = run.GetTextPr();
-     * textPr.SetCaps(true);
+     * run.SetCaps(true);
      * page.AddObject(shape);
      *
      * paragraph = Api.CreateParagraph();
-     * const caps = textPr.GetCaps();
+     * const caps = run.GetCaps();
      * paragraph.AddText("Property of the capitalized letters: " + caps);
      * docContent.Push(paragraph);
      * ```
@@ -28833,9 +34733,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I see if text is crossed out with two lines in a PDF?
+     * // How do I determine if text is crossed out with two lines in a PDF?
      *
-     * // Retrieve the double strikethrough property from text formatting in a PDF.
+     * // Verify the double strikethrough setting of text in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -28852,12 +34752,11 @@ export namespace Pdf {
      * run.AddText("The text properties are changed and the style is added to the paragraph. ");
      * run.AddLineBreak();
      * paragraph.AddElement(run);
-     * const textPr = run.GetTextPr();
-     * textPr.SetDoubleStrikeout(true);
+     * run.SetDoubleStrikeout(true);
      * page.AddObject(shape);
      *
      * paragraph = Api.CreateParagraph();
-     * const doubleStrikeout = textPr.GetDoubleStrikeout();
+     * const doubleStrikeout = run.GetDoubleStrikeout();
      * paragraph.AddText("Double strikeout property: " + doubleStrikeout);
      * docContent.Push(paragraph);
      * ```
@@ -28873,9 +34772,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I find out what color text is using in a PDF?
+     * // How do I find out what color text is in a PDF?
      *
-     * // Retrieve the fill color information from text properties in a PDF.
+     * // Read the text color setting in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -28893,13 +34792,12 @@ export namespace Pdf {
      * run.AddLineBreak();
      * paragraph.AddElement(run);
      *
-     * const textPr = run.GetTextPr();
      * fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
-     * textPr.SetFill(fill);
+     * run.SetFill(fill);
      * page.AddObject(shape);
      * paragraph = Api.CreateParagraph();
      *
-     * fill = textPr.GetFill();
+     * fill = run.GetFill();
      * const type = fill.GetClassType();
      * paragraph.AddText("Text color type: " + type);
      * docContent.Push(paragraph);
@@ -28914,13 +34812,15 @@ export namespace Pdf {
      *
      * The method automatically calculates the font from the theme if the font was set via the theme.
      *
+     * @param fontSlot - The font slot. If this parameter is not specified, the "ascii" value is used.
+     * @default fontSlot = "ascii"
      * @since 8.1.0
      *
      * @example
      * ```js
-     * // How do I find out which font is applied to text in a PDF?
+     * // How do I find out what font is used for text in a PDF?
      *
-     * // Look up the font family name from text formatting properties in a PDF.
+     * // Read the font family setting of text in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -28938,19 +34838,18 @@ export namespace Pdf {
      * run.AddLineBreak();
      * paragraph.AddElement(run);
      *
-     * const textPr = run.GetTextPr();
-     * textPr.SetFontFamily("Arial");
+     * run.SetFontFamily("Arial");
      * page.AddObject(shape);
      *
      * paragraph = Api.CreateParagraph();
-     * const fontFamily = textPr.GetFontFamily();
+     * const fontFamily = run.GetFontFamily();
      * paragraph.AddText("Font family: " + fontFamily);
      * docContent.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/Methods/GetFontFamily/
      */
-    GetFontFamily(): string | null;
+    GetFontFamily(fontSlot?: "ascii" | "eastAsia" | "hAnsi" | "cs"): string | null;
 
     /**
      * Returns all font names from all elements inside the current run.
@@ -29006,9 +34905,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I check what font size is used for text in a PDF?
+     * // How do I find out how large the text is in a PDF?
      *
-     * // Retrieve the font size measurement from text properties in a PDF.
+     * // Read the font size setting of text in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -29025,12 +34924,11 @@ export namespace Pdf {
      * run.AddText("The text properties are changed and the style is added to the paragraph. ");
      * run.AddLineBreak();
      * paragraph.AddElement(run);
-     * const textPr = run.GetTextPr();
-     * textPr.SetFontSize(60);
+     * run.SetFontSize(60);
      * page.AddObject(shape);
      *
      * paragraph = Api.CreateParagraph();
-     * const fontSize = textPr.GetFontSize();
+     * const fontSize = run.GetFontSize();
      * paragraph.AddText("Font size: " + fontSize);
      * docContent.Push(paragraph);
      * ```
@@ -29046,9 +34944,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I determine if text is highlighted in a PDF?
+     * // How do I determine whether text has highlight color in a PDF?
      *
-     * // Look up the highlight setting from text formatting properties in a PDF.
+     * // Verify the highlight setting of text in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -29065,12 +34963,11 @@ export namespace Pdf {
      * run.AddText("The text properties are changed and the style is added to the paragraph. ");
      * run.AddLineBreak();
      * paragraph.AddElement(run);
-     * const textPr = run.GetTextPr();
-     * textPr.SetHighlight("lightGray");
+     * run.SetHighlight("lightGray");
      * page.AddObject(shape);
      *
      * paragraph = Api.CreateParagraph();
-     * const highlight = textPr.GetHighlight();
+     * const highlight = run.GetHighlight();
      * paragraph.AddText("Highlight property: " + highlight);
      * docContent.Push(paragraph);
      * ```
@@ -29086,9 +34983,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I check if text is italicized in a PDF?
+     * // How do I check whether text is styled as italic in a PDF?
      *
-     * // Access the italic property from text formatting settings in a PDF.
+     * // Read the italic formatting status of text content in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -29105,12 +35002,11 @@ export namespace Pdf {
      * run.AddText("The text properties are changed and the style is added to the paragraph. ");
      * run.AddLineBreak();
      * paragraph.AddElement(run);
-     * const textPr = run.GetTextPr();
-     * textPr.SetItalic(true);
+     * run.SetItalic(true);
      * page.AddObject(shape);
      *
      * paragraph = Api.CreateParagraph();
-     * const italic = textPr.GetItalic();
+     * const italic = run.GetItalic();
      * paragraph.AddText("Italic property: " + italic);
      * docContent.Push(paragraph);
      * ```
@@ -29120,15 +35016,24 @@ export namespace Pdf {
     GetItalic(): boolean | null;
 
     /**
+     * Gets the language from the current text properties.
+     *
+     * @since 8.1.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/Methods/GetLanguage/
+     */
+    GetLanguage(): string | null;
+
+    /**
      * Gets the text outline from the current text properties.
      *
      * @since 8.1.0
      *
      * @example
      * ```js
-     * // How do I determine if text has an outline applied in a PDF?
+     * // How do I determine if text has an outline effect in a PDF?
      *
-     * // Retrieve the outline properties from text formatting in a PDF.
+     * // Verify the outline property of text in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -29145,13 +35050,12 @@ export namespace Pdf {
      * run.AddText("The text properties are changed and the style is added to the paragraph. ");
      * run.AddLineBreak();
      * paragraph.AddElement(run);
-     * const textPr = run.GetTextPr();
      * stroke = Api.CreateStroke(0.2 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
-     * textPr.SetOutLine(stroke);
+     * run.SetOutLine(stroke);
      * page.AddObject(shape);
      *
      * paragraph = Api.CreateParagraph();
-     * stroke = textPr.GetOutLine();
+     * stroke = run.GetOutLine();
      * const type = stroke.GetClassType();
      * paragraph.AddText("Text outline type: " + type);
      * docContent.Push(paragraph);
@@ -29169,9 +35073,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I determine if text has small capital formatting in a PDF?
+     * // How do I see if text is displayed as small caps in a PDF?
      *
-     * // Retrieve and verify the small capitals setting applied to text in a PDF.
+     * // Determine the small caps setting of text in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -29188,12 +35092,11 @@ export namespace Pdf {
      * run.AddText("The text properties are changed and the style is added to the paragraph. ");
      * run.AddLineBreak();
      * paragraph.AddElement(run);
-     * const textPr = run.GetTextPr();
-     * textPr.SetSmallCaps(true);
+     * run.SetSmallCaps(true);
      * page.AddObject(shape);
      *
      * paragraph = Api.CreateParagraph();
-     * const smallCaps = textPr.GetSmallCaps();
+     * const smallCaps = run.GetSmallCaps();
      * paragraph.AddText("Property of the small capitalized letters: " + smallCaps);
      * docContent.Push(paragraph);
      * ```
@@ -29209,9 +35112,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I find the character spacing setting in a PDF?
+     * // How do I check the character spacing of text in a PDF?
      *
-     * // Read and display the letter spacing value applied to text in a PDF.
+     * // Retrieve the spacing measurement for text in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -29228,12 +35131,11 @@ export namespace Pdf {
      * run.AddText("The text properties are changed and the style is added to the paragraph. ");
      * run.AddLineBreak();
      * paragraph.AddElement(run);
-     * const textPr = run.GetTextPr();
-     * textPr.SetSpacing(80);
+     * run.SetSpacing(80);
      * page.AddObject(shape);
      *
      * paragraph = Api.CreateParagraph();
-     * const spacing = textPr.GetSpacing();
+     * const spacing = run.GetSpacing();
      * paragraph.AddText("Text spacing: " + spacing);
      * docContent.Push(paragraph);
      * ```
@@ -29249,9 +35151,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I see if strikethrough formatting is applied to text in a PDF?
+     * // How do I see if text is formatted with strikethrough in a PDF?
      *
-     * // Verify the strikethrough setting on text content in a PDF.
+     * // Determine whether strikethrough formatting is applied to text in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -29268,12 +35170,11 @@ export namespace Pdf {
      * run.AddText("The text properties are changed and the style is added to the paragraph. ");
      * run.AddLineBreak();
      * paragraph.AddElement(run);
-     * const textPr = run.GetTextPr();
-     * textPr.SetStrikeout(true);
+     * run.SetStrikeout(true);
      * page.AddObject(shape);
      *
      * paragraph = Api.CreateParagraph();
-     * const strikeout = textPr.GetStrikeout();
+     * const strikeout = run.GetStrikeout();
      * paragraph.AddText("Strikeout property: " + strikeout);
      * docContent.Push(paragraph);
      * ```
@@ -29283,15 +35184,59 @@ export namespace Pdf {
     GetStrikeout(): boolean | null;
 
     /**
+     * Returns a text from the text run.
+     *
+     * @param options - Options for formatting the returned text.
+     * @param options.NewLineSeparator - Defines how the line separator will be specified in the resulting string. Any symbol can be
+     *   used. The default separator is "\r".
+     * @param options.TabSymbol - Defines how the tab will be specified in the resulting string. Any symbol can be used. The
+     *   default symbol is "\t".
+     * @default options.NewLineSeparator = '\r'
+     * @default options.TabSymbol = '\t'
+     *
+     * @example
+     * ```js
+     * // Extract the plain text content from a text run in a PDF.
+     *
+     * // Tabs and line breaks of the run are returned with the specified symbols.
+     *
+     * // Read the text of a run in a shape and show it in a new paragraph in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     *
+     * const docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * const run = Api.CreateRun();
+     * run.AddText("\tThis is a text run");
+     * paragraph.AddElement(run);
+     * const text = run.GetText({"NewLineSeparator": "\r", "TabSymbol": "\t"});
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("The text of the specified run: " + text);
+     * docContent.Push(paragraph);
+     * page.AddObject(shape);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRun/Methods/GetText/
+     */
+    GetText(options?: { NewLineSeparator?: string; TabSymbol?: string }): string;
+
+    /**
      * Gets the text fill from the current text properties.
      *
      * @since 8.1.0
      *
      * @example
      * ```js
-     * // How do I check what color the text uses in a PDF?
+     * // How do I find out the text color in a PDF?
      *
-     * // Retrieve the fill properties assigned to text content in a PDF.
+     * // Read the fill color settings of text in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -29308,13 +35253,12 @@ export namespace Pdf {
      * run.AddText("The text properties are changed and the style is added to the paragraph. ");
      * run.AddLineBreak();
      * paragraph.AddElement(run);
-     * const textPr = run.GetTextPr();
      * fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
-     * textPr.SetTextFill(fill);
+     * run.SetTextFill(fill);
      * page.AddObject(shape);
      *
      * paragraph = Api.CreateParagraph();
-     * fill = textPr.GetTextFill();
+     * fill = run.GetTextFill();
      * const type = fill.GetClassType();
      * paragraph.AddText("Text fill type: " + type);
      * docContent.Push(paragraph);
@@ -29366,6 +35310,31 @@ export namespace Pdf {
      * @returns returns null if the specified range is empty.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Positions are counted from the beginning of the run, so the rest of the paragraph is untouched.
+     *
+     * // Take the range of the first word of the run and paint it red.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * const run = Api.CreateRun();
+     * run.AddText("Hello World");
+     * paragraph.AddElement(run);
+     *
+     * const range = run.GetTextRange(0, 5);
+     * range.SetColor(Api.RGB(255, 0, 0));
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRun/Methods/GetTextRange/
      */
     GetTextRange(start?: number, end?: number): ApiTextRange | null;
@@ -29377,9 +35346,9 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I determine if underline formatting exists on text in a PDF?
+     * // How do I determine if text is underlined in a PDF?
      *
-     * // Inspect the underline status of text formatting in a PDF.
+     * // Verify the underline status of text in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
@@ -29396,12 +35365,11 @@ export namespace Pdf {
      * run.AddText("The text properties are changed and the style is added to the paragraph. ");
      * run.AddLineBreak();
      * paragraph.AddElement(run);
-     * const textPr = run.GetTextPr();
-     * textPr.SetUnderline(true);
+     * run.SetUnderline(true);
      * page.AddObject(shape);
      *
      * paragraph = Api.CreateParagraph();
-     * const underline = textPr.GetUnderline();
+     * const underline = run.GetUnderline();
      * paragraph.AddText("Underline property: " + underline);
      * docContent.Push(paragraph);
      * ```
@@ -29440,6 +35408,16 @@ export namespace Pdf {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRun/Methods/RemoveAllElements/
      */
     RemoveAllElements(): boolean;
+
+    /**
+     * Replaces the font embedded in the PDF in the run with the font chosen for it when the page was
+     * recognized, as
+     * editing the text does (see ApiDrawing.ResetEmbeddedFonts).
+     *
+     * @returns Returns true if the run had an embedded font.
+     * @since 10.0.5
+     */
+    ResetEmbeddedFonts(): boolean;
 
     /**
      * Sets the bold property to the text character.
@@ -29515,6 +35493,40 @@ export namespace Pdf {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/Methods/SetCaps/
      */
     SetCaps(isCaps: boolean): ApiTextPr;
+
+    /**
+     * Sets the text color to the current text run.
+     *
+     * @param color - The text color. Pass _null_ to remove the text color.
+     * @returns this text properties.
+     * @since 9.1.0
+     *
+     * @example
+     * ```js
+     * // How do I change the text appearance in a PDF?
+     *
+     * // Modify the color of text characters in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * const run = Api.CreateRun();
+     * run.AddText("This is a text run with the font color set to black.");
+     * paragraph.AddElement(run);
+     * run.SetColor(Api.RGB(51, 51, 51));
+     * page.AddObject(shape);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/Methods/SetColor/
+     */
+    SetColor(color: ApiColor | null): ApiTextPr;
 
     /**
      * Specifies that the contents of the run are displayed with two horizontal lines through each
@@ -29739,6 +35751,42 @@ export namespace Pdf {
     SetItalic(isItalic: boolean): ApiTextPr;
 
     /**
+     * Specifies the languages which will be used to check spelling and grammar (if requested) when
+     * processing
+     * the contents of the text run.
+     *
+     * @param langId - The possible value for this parameter is a language identifier as defined by RFC 4646/BCP 47.
+     *   Example: "en-CA". Pass _null_ to remove the language.
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I set text language for spell checking in a PDF?
+     *
+     * // Configure language detection for text content in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * const run = Api.CreateRun();
+     * run.AddText("This is a text run with the text language set to English (Canada).");
+     * paragraph.AddElement(run);
+     * run.SetLanguage("en-CA");
+     * page.AddObject(shape);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/Methods/SetLanguage/
+     */
+    SetLanguage(langId: string | null): ApiTextPr;
+
+    /**
      * Sets the text outline to the current text run.
      *
      * @param oStroke - The stroke used to create the text outline.
@@ -29746,27 +35794,28 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I create an outline effect on text in a PDF?
+     * // How do I add a stroke effect to text in a PDF?
      *
-     * // Draw a stroke around characters in a PDF.
+     * // Apply a border around text characters in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
      * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
      *
      * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
-     * const run = Api.CreateRun();
-     * const textPr = run.GetTextPr();
-     * textPr.SetFontSize(50);
-     * stroke = Api.CreateStroke(0.2 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
-     * textPr.SetOutLine(stroke);
-     * paragraph.SetJc("left");
-     * run.AddText("This is a text run with the black text outline set using the text properties.");
+     * let run = Api.CreateRun();
+     * run.AddText("This is just a sample text. ");
+     * paragraph.AddElement(run);
+     *
+     * run = Api.CreateRun();
+     * const runStroke = Api.CreateStroke(0.2 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
+     * run.SetOutLine(runStroke);
+     * run.AddText("This is a text run with the black text outline.");
      * paragraph.AddElement(run);
      * page.AddObject(shape);
      * ```
@@ -29899,6 +35948,31 @@ export namespace Pdf {
      * @returns The current run.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I replace the text of a run without losing its formatting in a PDF?
+     *
+     * // Swap the wording of a run on the page while its formatting stays in place in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * const run = Api.CreateRun();
+     * run.SetBold(true);
+     * run.SetFontSize(30);
+     * run.AddText("Draft wording.");
+     * paragraph.AddElement(run);
+     * run.SetText("Final wording, still bold.");
+     * page.AddObject(shape);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiRun/Methods/SetText/
      */
     SetText(text: string | number[]): ApiRun;
@@ -29911,27 +35985,28 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I set the text color in a PDF?
+     * // How can I change the text color in a PDF?
      *
-     * // Apply a color to font characters in a PDF.
+     * // Give text its color using a fill in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
      *
      * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
-     * const run = Api.CreateRun();
-     * const textPr = run.GetTextPr();
-     * textPr.SetFontSize(50);
-     * fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
-     * textPr.SetTextFill(fill);
-     * paragraph.SetJc("left");
-     * run.AddText("This is a sample text inside the shape with the black text fill set using the text properties.");
+     * let run = Api.CreateRun();
+     * run.AddText("This is just a sample text. ");
+     * paragraph.AddElement(run);
+     *
+     * run = Api.CreateRun();
+     * const runTextFill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * run.SetTextFill(runTextFill);
+     * run.AddText("This is a text run with the black text.");
      * paragraph.AddElement(run);
      * page.AddObject(shape);
      * ```
@@ -30094,9 +36169,9 @@ export namespace Pdf {
      * const schemeColor = Api.CreateSchemeColor("dk1");
      * const fill = Api.CreateSolidFill(schemeColor);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const shape = Api.CreateShape("flowChartMagneticTape", 300 * 36000, 130 * 36000, fill, stroke);
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
-     * shape.SetSize(300 * 36000, 130 * 36000);
+     * shape.SetSize(150 * 36000, 65 * 36000);
      *
      * const docContent = shape.GetContent();
      * const classType = schemeColor.GetClassType();
@@ -30111,10 +36186,6 @@ export namespace Pdf {
     GetClassType(): "schemeColor";
   }
 
-  /** Class representing a document section. */
-  export interface ApiSection {
-  }
-
   /**
    * Class representing a shadow.
    *
@@ -30124,6 +36195,25 @@ export namespace Pdf {
     /**
      * Returns a type of the ApiShadow class.
      *
+     * @example
+     * ```js
+     * // Confirm that an object created by Api.CreateShadow reports itself as a shadow.
+     *
+     * // Create a shadow, apply it to a shape, and print the shadow class type inside the shape.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 120 * 36000, 60 * 36000, fill, stroke);
+     * shape.SetPosition(30 * 36000, 30 * 36000);
+     * page.AddObject(shape);
+     * const shadow = Api.CreateShadow({ color: Api.RGB(0, 0, 0), offsetX: 3, offsetY: 3 });
+     * shape.SetShadow(shadow);
+     * const classType = shadow.GetClassType();
+     * shape.GetContent().GetElement(0).AddText("Shadow class type: " + classType);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiShadow/Methods/GetClassType/
      */
     GetClassType(): "shadow";
@@ -30132,6 +36222,24 @@ export namespace Pdf {
      * Returns the settings of the current shadow.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Retrieve the shadow object and inspect its transparency, offset and size.
+     *
+     * // Set a shadow, read its settings with GetSettings, and print the values inside the shape.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 160 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(30 * 36000, 30 * 36000);
+     * page.AddObject(shape);
+     * shape.SetShadow(Api.CreateShadow({ color: Api.RGB(0, 0, 0), transparency: 0.5, offsetX: 3, offsetY: 3 }));
+     * const settings = shape.GetShadow().GetSettings();
+     * shape.GetContent().GetElement(0).AddText("Shadow transparency " + settings.transparency + ", offset " + Math.round(settings.offsetX) + " x " + Math.round(settings.offsetY) + ", size " + settings.size + "%");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiShadow/Methods/GetSettings/
      */
@@ -30143,7 +36251,83 @@ export namespace Pdf {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiShape/
    */
-  export interface ApiShape extends Omit<ApiDrawing, "GetClassType"> {
+  export interface ApiShape extends Omit<ApiDrawing, "Copy" | "GetClassType"> {
+    /**
+     * Creates a copy of the current shape.
+     *
+     * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // Make a copy of a shape in a PDF.
+     *
+     * // Create an exact duplicate of a shape and add it to a new page in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const copyShape = shape.Copy();
+     * const newPage = doc.AddPage(0);
+     * newPage.AddObject(copyShape);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiShape/Methods/Copy/
+     */
+    Copy(): ApiShape;
+
+    /**
+     * Changes the font size of the shape text so that the text fits the shape height.
+     * The text is reduced if it does not fit the shape. If canEnlarge is true, the text is also enlarged
+     * to fill the free space of the shape.
+     * All the font sizes, the character spacing and the paragraph spacing are changed in the same
+     * proportion.
+     * The text is never enlarged if it is not wrapped or the shape is resized to fit the text.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param canEnlarge - Specifies whether the text can be enlarged to fill the shape height.
+     * @default canEnlarge = false
+     * @returns Returns true if the text fits the shape.
+     * @since 10.0.3
+     *
+     * @example
+     * ```js
+     * // Fit the text of shapes on a PDF page by changing its font size.
+     *
+     * // Reduce a long text that overflows a small shape and enlarge a short text in the same shape.
+     *
+     * // The long text fits the first shape and the short text fills the second shape.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(61, 74, 107));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     *
+     * const longShape = Api.CreateShape("rect", Api.MillimetersToEmus(60), Api.MillimetersToEmus(30), fill, stroke);
+     * longShape.SetPosition(Api.MillimetersToEmus(20), Api.MillimetersToEmus(30));
+     * const longRun = longShape.GetContent().GetElement(0).AddText("The quarterly report shows steady growth in every region, with new customers in the north and a strong return rate in the south.");
+     * longRun.SetFontSize(48);
+     * page.AddObject(longShape);
+     *
+     * const shortShape = Api.CreateShape("rect", Api.MillimetersToEmus(60), Api.MillimetersToEmus(30), fill, stroke);
+     * shortShape.SetPosition(Api.MillimetersToEmus(100), Api.MillimetersToEmus(30));
+     * const shortRun = shortShape.GetContent().GetElement(0).AddText("Quarterly report");
+     * shortRun.SetFontSize(20);
+     * page.AddObject(shortShape);
+     *
+     * longShape.FitText();
+     * shortShape.FitText(true);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiShape/Methods/FitText/
+     */
+    FitText(canEnlarge?: boolean): boolean;
+
     /**
      * Returns the type of the ApiShape class.
      *
@@ -30156,7 +36340,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartOnlineStorage", 200 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -30184,7 +36368,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartOnlineStorage", 200 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -30208,6 +36392,30 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for inspecting or modifying a shape's nested content in a PDF.
+     *
+     * // Extract and work with a shape's content in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("flowChartOnlineStorage", 200 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     *
+     * const docContent = shape.GetDocContent();
+     * shape.SetVerticalTextAlign("bottom");
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.SetJc("left");
+     * paragraph.AddText("We removed all elements from the shape and added a new paragraph inside it ");
+     * paragraph.AddText("aligning it vertically by the bottom.");
+     * docContent.Push(paragraph);
+     * page.AddObject(shape);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiShape/Methods/GetDocContent/
      */
     GetDocContent(): ApiDocumentContent | null;
@@ -30223,11 +36431,11 @@ export namespace Pdf {
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
-     * let gs1 = Api.CreateGradientStop(Api.CreateRGBColor(255, 213, 191), 0);
-     * let gs2 = Api.CreateGradientStop(Api.CreateRGBColor(255, 111, 61), 100000);
+     * let gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
+     * let gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
      * let fill = Api.CreateLinearGradientFill([gs1, gs2], 5400000);
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetPosition(2000000, 1000000);
      * page.AddObject(shape);
      * let content = shape.GetContent();
@@ -30247,16 +36455,16 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I check the shape's drawing pattern in a PDF?
+     * // Check the shape's drawing pattern in a PDF.
      *
      * // Access the shape's built-in or custom drawing design in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
-     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.CreateRGBColor(200, 100, 0)));
-     * let shape = Api.CreateShape("star5", 100 * 36000, 100 * 36000, fill, stroke);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(200, 100, 0)));
+     * let shape = Api.CreateShape("star5", 50 * 36000, 50 * 36000, fill, stroke);
      * let geometry = shape.GetGeometry();
      * shape.GetContent().GetElement(0).AddText("Preset: " + geometry.GetPreset() + ", IsCustom: " + geometry.IsCustom());
      * shape.SetPosition(1000000, 1000000);
@@ -30273,6 +36481,23 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving a drawing object's internal ID.
+     *
+     * // Create a shape and print its internal ID.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 50 * 36000, 60 * 36000, fill, stroke);
+     * drawing.SetPosition(608400, 1267200);
+     * page.AddObject(drawing);
+     *
+     * console.log(`Drawing internal ID is: ${drawing.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -30282,15 +36507,15 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I read the outline details of a shape in a PDF?
+     * // Read the outline details of a shape in a PDF.
      *
      * // View the border information including width and color in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
-     * let stroke = Api.CreateStroke(2.5 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(200, 100, 0)));
-     * let shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(2.5 * 12700, Api.CreateSolidFill(Api.RGB(200, 100, 0)));
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetPosition(2000000, 1000000);
      * page.AddObject(shape);
      * let content = shape.GetContent();
@@ -30317,30 +36542,31 @@ export namespace Pdf {
     GetLine(): ApiStroke | null;
 
     /**
-     * Returns the type of the ApiDrawing class.
+     * Returns the parent page of the current drawing.
      *
      * @example
      * ```js
-     * // How do I identify the category of a drawing object in a PDF?
+     * // How do I get the page number of a shape I'm viewing in a PDF?
      *
-     * // Determine the kind of object you're working with in a PDF.
+     * // Locate which page an object belongs to in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const drawing = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
-     * drawing.SetPosition(608400, 1267200);
-     * drawing.SetSize(150 * 36000, 65 * 36000);
-     * page.AddObject(drawing);
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * shape.SetSize(150 * 36000, 65 * 36000);
      *
-     * const aDrawings = page.GetAllDrawings();
-     * const sType = aDrawings[0].GetClassType();
-     * const docContent = drawing.GetContent();
+     * page.AddObject(shape);
+     *
+     * const parentPage = shape.GetParentPage();
+     * const sType = parentPage.GetClassType();
+     * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
      * paragraph.SetJc("left");
-     * paragraph.AddText("Class Type = " + sType);
+     * paragraph.AddText("The index of the shape parent page = " + parentPage.GetIndex());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetParentPage/
@@ -30359,7 +36585,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -30389,7 +36615,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -30413,6 +36639,33 @@ export namespace Pdf {
      * @returns The text autofit type.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Check which text fit mode is applied to a shape in a PDF.
+     *
+     * // Apply an autofit type with SetTextFit, then retrieve it back and display it in the shape in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(60, 50, 80));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     *
+     * const shape = Api.CreateShape(
+     * 	'rect',
+     * 	Api.MillimetersToEmus(100), Api.MillimetersToEmus(40),
+     * 	fill, stroke
+     * );
+     * shape.SetPosition(Api.MillimetersToEmus(50), Api.MillimetersToEmus(50));
+     * shape.SetTextFit('autoFit');
+     *
+     * const fitType = shape.GetTextFit();
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Current text fit: ' + fitType);
+     * shape.GetContent().Push(paragraph);
+     * page.AddObject(shape);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiShape/Methods/GetTextFit/
      */
     GetTextFit(): TextFitType;
@@ -30422,9 +36675,44 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for verifying vertical text placement before adjusting shape layout in a PDF.
+     *
+     * // Retrieve the current vertical alignment of a shape's inner content in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("flowChartOnlineStorage", 200 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     *
+     * shape.SetVerticalTextAlign("center");
+     * const verticalAlign = shape.GetVerticalTextAlign();
+     * const docContent = shape.GetContent();
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.SetJc("left");
+     * paragraph.AddText("The shape vertical text alignment is: " + verticalAlign);
+     * docContent.Push(paragraph);
+     * page.AddObject(shape);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiShape/Methods/GetVerticalTextAlign/
      */
     GetVerticalTextAlign(): VerticalTextAlign;
+
+    /**
+     * Replaces the fonts embedded in the PDF in the text of the drawing with the fonts chosen for them
+     * when the page was
+     * recognized, as editing the text does. Needed before writing new text: the embedded fonts have only
+     * the source glyphs.
+     *
+     * @returns Returns true if the drawing had text in embedded fonts.
+     * @since 10.0.5
+     */
+    ResetEmbeddedFonts(): boolean;
 
     /**
      * Sets the fill properties to the current shape.
@@ -30434,20 +36722,20 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I apply a background color to a shape in a PDF?
+     * // Apply a background color to a shape in a PDF.
      *
      * // Modify a shape's background to use a specific color in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, Api.CreateNoFill(), stroke);
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, Api.CreateNoFill(), stroke);
      * shape.SetPosition(2000000, 1000000);
      * page.AddObject(shape);
      * let content = shape.GetContent();
      * let paragraph = content.GetElement(0);
      * paragraph.AddText("Original shape with no fill");
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 0, 0));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 0, 0));
      * shape.SetFill(fill);
      * paragraph.AddLineBreak();
      * paragraph.AddText("Fill changed to red");
@@ -30464,7 +36752,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I apply a custom shape design in a PDF?
+     * // Apply a custom shape design in a PDF.
      *
      * // Replace a shape's default pattern with a personalized drawing outline in a PDF.
      *
@@ -30473,19 +36761,19 @@ export namespace Pdf {
      *
      * let customGeometry = Api.CreateCustomGeometry();
      * let path = customGeometry.AddPath();
-     * path.SetWidth(100 * 36000);
-     * path.SetHeight(100 * 36000);
+     * path.SetWidth(50 * 36000);
+     * path.SetHeight(50 * 36000);
      * path.SetStroke(true);
      * path.SetFill("norm");
      * path.MoveTo(50 * 36000, 0);
      * path.LineTo(70 * 36000, 45 * 36000);
      * path.LineTo(55 * 36000, 70 * 36000);
-     * path.LineTo(100 * 36000, 100 * 36000);
-     * path.LineTo(0, 100 * 36000);
+     * path.LineTo(50 * 36000, 50 * 36000);
+     * path.LineTo(0, 50 * 36000);
      * path.Close();
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(100, 150, 200));
-     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.CreateRGBColor(50, 75, 100)));
-     * let shape = Api.CreateShape("rect", 100 * 36000, 100 * 36000, fill, stroke);
+     * let fill = Api.CreateSolidFill(Api.RGB(100, 150, 200));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(50, 75, 100)));
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetGeometry(customGeometry);
      * shape.SetPosition(2000000, 1000000);
      * page.AddObject(shape);
@@ -30503,21 +36791,21 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I customize the outline of a shape in a PDF?
+     * // Customize the outline of a shape in a PDF.
      *
      * // Give a shape a colored border with specific thickness in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetPosition(2000000, 1000000);
      * page.AddObject(shape);
      * let content = shape.GetContent();
      * let paragraph = content.GetElement(0);
      * paragraph.AddText("Original shape with no border");
-     * let newStroke = Api.CreateStroke(3 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(0, 0, 255)));
+     * let newStroke = Api.CreateStroke(3 * 12700, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
      * shape.SetLine(newStroke);
      * paragraph.AddLineBreak();
      * paragraph.AddText("Border changed to 3pt blue line");
@@ -30535,6 +36823,24 @@ export namespace Pdf {
      * @param nRight - Right padding.
      * @param nBottom - Bottom padding.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Add text to a shape, then apply asymmetric left, top, right, and bottom paddings.
+     *
+     * // Control where the text sits inside the shape by setting each inset in English measure units.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(20 * 36000, 20 * 36000);
+     * page.AddObject(shape);
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText("Text with paddings: Left 2cm, Top 0.5cm, Right 0.5cm, Bottom 0.3cm");
+     * shape.SetPaddings(20 * 36000, 5 * 36000, 5 * 36000, 3 * 36000);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiShape/Methods/SetPaddings/
      */
@@ -30555,7 +36861,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosX(608400);
@@ -30588,7 +36894,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosY(808400);
@@ -30623,7 +36929,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -30649,6 +36955,55 @@ export namespace Pdf {
      * @returns returns false if the type is invalid or the shape doesn't exist.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Make text shrink or stay the same size when it overflows a shape in a PDF.
+     *
+     * // Create three shapes and apply each of the available text autofit types in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const longText = 'This is a long text to demonstrate how the text fit setting works inside the shape.';
+     *
+     * const shape1 = Api.CreateShape(
+     * 	'rect',
+     * 	Api.MillimetersToEmus(70), Api.MillimetersToEmus(30),
+     * 	Api.CreateSolidFill(Api.RGB(60, 50, 80)), stroke
+     * );
+     * shape1.SetPosition(Api.MillimetersToEmus(5), Api.MillimetersToEmus(30));
+     * const paragraph1 = Api.CreateParagraph();
+     * paragraph1.AddText('noAutoFit: ' + longText);
+     * shape1.GetContent().Push(paragraph1);
+     * shape1.SetTextFit('noAutoFit');
+     * page.AddObject(shape1);
+     *
+     * const shape2 = Api.CreateShape(
+     * 	'rect',
+     * 	Api.MillimetersToEmus(70), Api.MillimetersToEmus(30),
+     * 	Api.CreateSolidFill(Api.RGB(50, 75, 65)), stroke
+     * );
+     * shape2.SetPosition(Api.MillimetersToEmus(85), Api.MillimetersToEmus(30));
+     * const paragraph2 = Api.CreateParagraph();
+     * paragraph2.AddText('autoFit: ' + longText);
+     * shape2.GetContent().Push(paragraph2);
+     * shape2.SetTextFit('autoFit');
+     * page.AddObject(shape2);
+     *
+     * const shape3 = Api.CreateShape(
+     * 	'rect',
+     * 	Api.MillimetersToEmus(70), Api.MillimetersToEmus(30),
+     * 	Api.CreateSolidFill(Api.RGB(75, 55, 55)), stroke
+     * );
+     * shape3.SetPosition(Api.MillimetersToEmus(165), Api.MillimetersToEmus(30));
+     * const paragraph3 = Api.CreateParagraph();
+     * paragraph3.AddText('normAutoFit: ' + longText);
+     * shape3.GetContent().Push(paragraph3);
+     * shape3.SetTextFit('normAutoFit');
+     * page.AddObject(shape3);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiShape/Methods/SetTextFit/
      */
     SetTextFit(fitType: TextFitType): boolean;
@@ -30667,7 +37022,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartOnlineStorage", 200 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -30698,6 +37053,31 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Confirm the type name of a shading object before applying it in a PDF.
+     *
+     * // Shade the text of a shape and write the class type of the shading into it.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.Color('#F2F2F2'));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape('rect', 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     *
+     * const shd = Api.CreateShd('clear', Api.Color('#DDEBF7'));
+     * const paragraph = shape.GetContent().GetElement(0);
+     * const run = Api.CreateRun();
+     * run.SetFontSize(30);
+     * run.SetFill(Api.CreateSolidFill(Api.Color('#000000')));
+     * run.SetShd(shd);
+     * run.AddText('Class type = ' + shd.GetClassType());
+     * paragraph.AddElement(run);
+     * page.AddObject(shape);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiShd/Methods/GetClassType/
      */
     GetClassType(): "shd";
@@ -30707,6 +37087,31 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Read back the color stored in a shading object in a PDF.
+     *
+     * // Shade the text of a shape and write the shading color into it.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.Color('#F2F2F2'));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape('rect', 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     *
+     * const shd = Api.CreateShd('clear', Api.Color('#FCE4D6'));
+     * const paragraph = shape.GetContent().GetElement(0);
+     * const run = Api.CreateRun();
+     * run.SetFontSize(30);
+     * run.SetFill(Api.CreateSolidFill(Api.Color('#000000')));
+     * run.SetShd(shd);
+     * run.AddText('Shading color = ' + shd.GetColor().GetHex());
+     * paragraph.AddElement(run);
+     * page.AddObject(shape);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiShd/Methods/GetColor/
      */
     GetColor(): ApiColor | null;
@@ -30715,6 +37120,31 @@ export namespace Pdf {
      * Returns the shading type.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Check whether a shading fills the background before applying it in a PDF.
+     *
+     * // Shade the text of a shape and write the shading type into it.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.Color('#F2F2F2'));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape('rect', 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     *
+     * const shd = Api.CreateShd('clear', Api.Color('#E2EFDA'));
+     * const paragraph = shape.GetContent().GetElement(0);
+     * const run = Api.CreateRun();
+     * run.SetFontSize(30);
+     * run.SetFill(Api.CreateSolidFill(Api.Color('#000000')));
+     * run.SetShd(shd);
+     * run.AddText('Shading type = ' + shd.GetType());
+     * paragraph.AddElement(run);
+     * page.AddObject(shape);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiShd/Methods/GetType/
      */
@@ -30733,6 +37163,33 @@ export namespace Pdf {
      * Returns a type of the ApiSignatureField class.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I find out what class a signature field belongs to in a PDF?
+     *
+     * // Identify the type category of a signature field in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     *
+     * let signatureField = Api.CreateSignatureField([10, 10, 100, 100]);
+     * page.AddObject(signatureField);
+     * signatureField.SetValue('https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png');
+     *
+     * const gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
+     * const gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
+     * const fill = Api.CreateRadialGradientFill([gs1, gs2]);
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     *
+     * paragraph.SetJc("left");
+     * paragraph.AddText('Signature field class type is: ' + '"' + signatureField.GetClassType() + '"');
+     * page.AddObject(shape);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiSignatureField/Methods/GetClassType/
      */
@@ -30758,6 +37215,20 @@ export namespace Pdf {
      *   are supported)
      * @default imageUrl = ""
      * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // Useful for assigning an image to a button field.
+     *
+     * // Create an image field and set the image for its widgets.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateImageField([10, 10, 100, 100]);
+     * page.AddObject(buttonField);
+     *
+     * buttonField.SetValue("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiButtonField/Methods/SetValue/
      */
@@ -30791,35 +37262,53 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving a drawing object's internal ID.
+     *
+     * // Create a shape and print its internal ID.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 50 * 36000, 60 * 36000, fill, stroke);
+     * drawing.SetPosition(608400, 1267200);
+     * page.AddObject(drawing);
+     *
+     * console.log(`Drawing internal ID is: ${drawing.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetInternalId/
      */
     GetInternalId(): string;
 
     /**
-     * Returns the type of the ApiDrawing class.
+     * Returns the parent page of the current drawing.
      *
      * @example
      * ```js
-     * // How do I identify the category of a drawing object in a PDF?
+     * // How do I get the page number of a shape I'm viewing in a PDF?
      *
-     * // Determine the kind of object you're working with in a PDF.
+     * // Locate which page an object belongs to in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const drawing = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
-     * drawing.SetPosition(608400, 1267200);
-     * drawing.SetSize(150 * 36000, 65 * 36000);
-     * page.AddObject(drawing);
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * shape.SetSize(150 * 36000, 65 * 36000);
      *
-     * const aDrawings = page.GetAllDrawings();
-     * const sType = aDrawings[0].GetClassType();
-     * const docContent = drawing.GetContent();
+     * page.AddObject(shape);
+     *
+     * const parentPage = shape.GetParentPage();
+     * const sType = parentPage.GetClassType();
+     * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
      * paragraph.SetJc("left");
-     * paragraph.AddText("Class Type = " + sType);
+     * paragraph.AddText("The index of the shape parent page = " + parentPage.GetIndex());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetParentPage/
@@ -30838,7 +37327,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -30868,7 +37357,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -30887,6 +37376,17 @@ export namespace Pdf {
     GetPosY(): EMU;
 
     /**
+     * Replaces the fonts embedded in the PDF in the text of the drawing with the fonts chosen for them
+     * when the page was
+     * recognized, as editing the text does. Needed before writing new text: the embedded fonts have only
+     * the source glyphs.
+     *
+     * @returns Returns true if the drawing had text in embedded fonts.
+     * @since 10.0.5
+     */
+    ResetEmbeddedFonts(): boolean;
+
+    /**
      * Sets the x position of the drawing on the page.
      *
      * @param posX - The distance from the left side of the page to the left side of the drawing measured in English
@@ -30901,7 +37401,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosX(608400);
@@ -30934,7 +37434,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosY(808400);
@@ -30969,7 +37469,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -30997,6 +37497,11 @@ export namespace Pdf {
   export interface ApiSquareAnnotation extends ApiBaseAnnotation {
     /**
      * Adds reply on this annot.
+     *
+     * **Note:**
+     * If this annotation is itself a reply, the new reply is added to the thread of its root annotation
+     * (the reply then refers to the root and is listed by the root's
+     * {@link ApiBaseAnnotation#GetReplies}).
      *
      * @param textAnnot - The text annotation to use as a reply.
      *
@@ -31152,6 +37657,9 @@ export namespace Pdf {
     /**
      * Gets annotation border width.
      *
+     * **Note:**
+     * Returns null for stamps, they have no border width.
+     *
      * @example
      * ```js
      * // How thick is the border around an annotation in a PDF?
@@ -31167,7 +37675,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetBorderWidth/
      */
-    GetBorderWidth(): pt;
+    GetBorderWidth(): pt | null;
 
     /**
      * Returns a type of the ApiSquareAnnotation class.
@@ -31301,6 +37809,20 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving an annotation's internal ID.
+     *
+     * // Create an annotation and print its internal ID.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let squareAnnot = Api.CreateSquareAnnot([10, 10, 160, 32]);
+     * page.AddObject(squareAnnot);
+     *
+     * console.log(`Annotation internal ID is: ${squareAnnot.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -31328,6 +37850,8 @@ export namespace Pdf {
     /**
      * Gets annotation opacity.
      *
+     * @returns The opacity from 0 (transparent) to 100 (opaque).
+     *
      * @example
      * ```js
      * // How transparent is an annotation in a PDF?
@@ -31343,7 +37867,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetOpacity/
      */
-    GetOpacity(): string;
+    GetOpacity(): percentage;
 
     /**
      * Gets annotation position.
@@ -31528,7 +38052,7 @@ export namespace Pdf {
      * **Note:**
      * Can be applied to circle, square, freeText and polygon annotations.
      *
-     * @param value - The border effect intensity. Must be greater than or equal to 0.
+     * @param value - The border effect intensity from 0 to 2.
      *
      * @example
      * ```js
@@ -31577,6 +38101,10 @@ export namespace Pdf {
     /**
      * Sets annotation border style.
      *
+     * **Note:**
+     * If the `"dashed"` style is set and the annotation has no dash pattern yet,
+     * the default pattern `[2, 2]` is applied. Use {@link ApiBaseAnnotation#SetDashPattern} to change it.
+     *
      * @param borderStyle - The border style: `"solid"` or `"dashed"`.
      *
      * @example
@@ -31600,7 +38128,10 @@ export namespace Pdf {
     /**
      * Sets annotation border width.
      *
-     * @param width - The border width in points.
+     * **Note:**
+     * Not for stamps, they have no border width.
+     *
+     * @param width - The border width in points. Must be greater than or equal to 0.
      *
      * @example
      * ```js
@@ -31639,7 +38170,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetContents/
      */
-    SetContents(contents: string | null): boolean;
+    SetContents(contents?: string): boolean;
 
     /**
      * Sets annotation creation date.
@@ -31672,7 +38203,7 @@ export namespace Pdf {
      *
      * @param pattern - A dash array defining a pattern of dashes and gaps to be used in drawing a dashed border. For
      *   example, a value of [3, 2] specifies a border drawn with 3-point dashes alternating with 2-point
-     *   gaps.
+     *   gaps. The values must be non-negative and not all zero.
      *
      * @example
      * ```js
@@ -31873,7 +38404,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetSubject/
      */
-    SetSubject(subject: string | null): boolean;
+    SetSubject(subject?: string): boolean;
 
     /**
      * Sets annotation unique name.
@@ -31906,6 +38437,11 @@ export namespace Pdf {
   export interface ApiStampAnnotation extends ApiBaseAnnotation {
     /**
      * Adds reply on this annot.
+     *
+     * **Note:**
+     * If this annotation is itself a reply, the new reply is added to the thread of its root annotation
+     * (the reply then refers to the root and is listed by the root's
+     * {@link ApiBaseAnnotation#GetReplies}).
      *
      * @param textAnnot - The text annotation to use as a reply.
      *
@@ -32061,6 +38597,9 @@ export namespace Pdf {
     /**
      * Gets annotation border width.
      *
+     * **Note:**
+     * Returns null for stamps, they have no border width.
+     *
      * @example
      * ```js
      * // How thick is the border around an annotation in a PDF?
@@ -32076,7 +38615,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetBorderWidth/
      */
-    GetBorderWidth(): pt;
+    GetBorderWidth(): pt | null;
 
     /**
      * Returns a type of the ApiStampAnnotation class.
@@ -32208,6 +38747,20 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving an annotation's internal ID.
+     *
+     * // Create an annotation and print its internal ID.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let squareAnnot = Api.CreateSquareAnnot([10, 10, 160, 32]);
+     * page.AddObject(squareAnnot);
+     *
+     * console.log(`Annotation internal ID is: ${squareAnnot.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -32235,6 +38788,8 @@ export namespace Pdf {
     /**
      * Gets annotation opacity.
      *
+     * @returns The opacity from 0 (transparent) to 100 (opaque).
+     *
      * @example
      * ```js
      * // How transparent is an annotation in a PDF?
@@ -32250,7 +38805,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetOpacity/
      */
-    GetOpacity(): string;
+    GetOpacity(): percentage;
 
     /**
      * Gets annotation position.
@@ -32352,14 +38907,14 @@ export namespace Pdf {
      * ```js
      * // What is the current size setting for a stamp annotation in a PDF?
      *
-     * // Display the scale measurement retrieved from a stamp annotation in a PDF
+     * // Display the scale measurement retrieved from a stamp annotation in a PDF.
      *
      * let doc = Api.GetDocument();
      * let stampAnnot = Api.CreateStampAnnot([10, 10, 0, 0], 'D_Reviewed', 'Joe Doe');
      * stampAnnot.SetScale(0.5);
      * let page = doc.GetPage(0);
      * page.AddObject(stampAnnot);
-     * console.log(`We set scale: ${stampAnnot.GetType()} for stamp annotation`);
+     * console.log(`We set scale: ${stampAnnot.GetScale()} for stamp annotation`);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiStampAnnotation/Methods/GetScale/
@@ -32394,7 +38949,7 @@ export namespace Pdf {
      * ```js
      * // What kind of stamp annotation is being used in a PDF?
      *
-     * // Look up and print the identifier type assigned to a stamp annotation in a PDF
+     * // Look up and print the identifier type assigned to a stamp annotation in a PDF.
      *
      * let doc = Api.GetDocument();
      * let stampAnnot = Api.CreateStampAnnot([10, 10, 0, 0], 'D_Reviewed', 'Joe Doe');
@@ -32477,7 +39032,7 @@ export namespace Pdf {
      * **Note:**
      * Can be applied to circle, square, freeText and polygon annotations.
      *
-     * @param value - The border effect intensity. Must be greater than or equal to 0.
+     * @param value - The border effect intensity from 0 to 2.
      *
      * @example
      * ```js
@@ -32526,6 +39081,10 @@ export namespace Pdf {
     /**
      * Sets annotation border style.
      *
+     * **Note:**
+     * If the `"dashed"` style is set and the annotation has no dash pattern yet,
+     * the default pattern `[2, 2]` is applied. Use {@link ApiBaseAnnotation#SetDashPattern} to change it.
+     *
      * @param borderStyle - The border style: `"solid"` or `"dashed"`.
      *
      * @example
@@ -32549,7 +39108,10 @@ export namespace Pdf {
     /**
      * Sets annotation border width.
      *
-     * @param width - The border width in points.
+     * **Note:**
+     * Not for stamps, they have no border width.
+     *
+     * @param width - The border width in points. Must be greater than or equal to 0.
      *
      * @example
      * ```js
@@ -32588,7 +39150,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetContents/
      */
-    SetContents(contents: string | null): boolean;
+    SetContents(contents?: string): boolean;
 
     /**
      * Sets annotation creation date.
@@ -32621,7 +39183,7 @@ export namespace Pdf {
      *
      * @param pattern - A dash array defining a pattern of dashes and gaps to be used in drawing a dashed border. For
      *   example, a value of [3, 2] specifies a border drawn with 3-point dashes alternating with 2-point
-     *   gaps.
+     *   gaps. The values must be non-negative and not all zero.
      *
      * @example
      * ```js
@@ -32786,7 +39348,7 @@ export namespace Pdf {
      * ```js
      * // Can I adjust the rotation angle for a stamp annotation in a PDF?
      *
-     * // Set the turn angle and verify it on a stamp annotation in a PDF
+     * // Set the turn angle and verify it on a stamp annotation in a PDF.
      *
      * let doc = Api.GetDocument();
      * let stampAnnot = Api.CreateStampAnnot([10, 10, 0, 0], 'D_Reviewed', 'Joe Doe');
@@ -32810,14 +39372,14 @@ export namespace Pdf {
      * ```js
      * // What size options are available for a stamp annotation in a PDF?
      *
-     * // Modify the scale percentage for a stamp annotation in a PDF
+     * // Modify the scale percentage for a stamp annotation in a PDF.
      *
      * let doc = Api.GetDocument();
      * let stampAnnot = Api.CreateStampAnnot([10, 10, 0, 0], 'D_Reviewed', 'Joe Doe');
      * stampAnnot.SetScale(0.5);
      * let page = doc.GetPage(0);
      * page.AddObject(stampAnnot);
-     * console.log(`We set scale: ${stampAnnot.GetType()} for stamp annotation`);
+     * console.log(`We set scale: ${stampAnnot.GetScale()} for stamp annotation`);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiStampAnnotation/Methods/SetScale/
@@ -32844,7 +39406,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetSubject/
      */
-    SetSubject(subject: string | null): boolean;
+    SetSubject(subject?: string): boolean;
 
     /**
      * Sets annotation unique name.
@@ -32950,6 +39512,30 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Find out which arrow is applied to the start of a line in a PDF.
+     *
+     * // Apply a beginning arrow to a line's stroke, read it back, and label the result in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
+     * let line = Api.CreateShape("line", 50 * 36000, 50 * 36000, fill, stroke);
+     * line.SetPosition(2000000, 1000000);
+     * page.AddObject(line);
+     * let retrievedStroke = line.GetLine();
+     * retrievedStroke.SetBeginArrow("triangle", "medium", "large");
+     * let arrow = retrievedStroke.GetBeginArrow();
+     *
+     * let label = Api.CreateShape("rect", 120 * 36000, 30 * 36000, fill, Api.CreateStroke(0, Api.CreateNoFill()));
+     * label.SetPosition(2000000, 3000000);
+     * page.AddObject(label);
+     * label.GetContent().GetElement(0).AddText("Begin arrow type: " + (arrow ? arrow.Type : "not set"));
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiStroke/Methods/GetBeginArrow/
      */
     GetBeginArrow(): { Type: LineEndType; Width: LineEndSize; Length: LineEndSize } | null;
@@ -32958,6 +39544,30 @@ export namespace Pdf {
      * Returns the cap type of the stroke.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Get the cap type to find out how the stroke ends are drawn.
+     *
+     * // Apply a round cap to a line's stroke, then read back its cap type in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(8 * 12700, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
+     * let line = Api.CreateShape("line", 50 * 36000, 50 * 36000, fill, stroke);
+     * line.SetPosition(2000000, 1000000);
+     * page.AddObject(line);
+     * let retrievedStroke = line.GetLine();
+     * retrievedStroke.SetCapType("round");
+     * let capType = retrievedStroke.GetCapType();
+     *
+     * let label = Api.CreateShape("rect", 120 * 36000, 30 * 36000, fill, Api.CreateStroke(0, Api.CreateNoFill()));
+     * label.SetPosition(2000000, 3000000);
+     * page.AddObject(label);
+     * label.GetContent().GetElement(0).AddText("Cap type: " + capType);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiStroke/Methods/GetCapType/
      */
@@ -32980,7 +39590,7 @@ export namespace Pdf {
      * const fill = Api.CreateLinearGradientFill([gs1, gs2], 5400000);
      * const fill1 = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * const stroke = Api.CreateStroke(3 * 36000, fill1);
-     * const shape = Api.CreateShape("flowChartMagneticTape", 300 * 36000, 130 * 36000, fill, stroke);
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      *
      * const classType = stroke.GetClassType();
      * const docContent = shape.GetContent();
@@ -33008,9 +39618,9 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
-     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.CreateRGBColor(0, 0, 255)));
-     * let shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetPosition(2000000, 1000000);
      * page.AddObject(shape);
      * let content = shape.GetContent();
@@ -33029,6 +39639,30 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Find out which arrow is applied to the end of a line in a PDF.
+     *
+     * // Apply an ending arrow to a line's stroke, read it back, and label the result in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
+     * let line = Api.CreateShape("line", 50 * 36000, 50 * 36000, fill, stroke);
+     * line.SetPosition(2000000, 1000000);
+     * page.AddObject(line);
+     * let retrievedStroke = line.GetLine();
+     * retrievedStroke.SetEndArrow("stealth", "medium", "large");
+     * let arrow = retrievedStroke.GetEndArrow();
+     *
+     * let label = Api.CreateShape("rect", 120 * 36000, 30 * 36000, fill, Api.CreateStroke(0, Api.CreateNoFill()));
+     * label.SetPosition(2000000, 3000000);
+     * page.AddObject(label);
+     * label.GetContent().GetElement(0).AddText("End arrow type: " + (arrow ? arrow.Type : "not set"));
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiStroke/Methods/GetEndArrow/
      */
     GetEndArrow(): { Type: LineEndType; Width: LineEndSize; Length: LineEndSize } | null;
@@ -33045,9 +39679,9 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
-     * let stroke = Api.CreateStroke(2 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(0, 0, 255)));
-     * let shape = Api.CreateShape("rect", 100 * 36000, 50 * 36000, fill, stroke);
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(2 * 36000, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
      * shape.SetPosition(2000000, 1000000);
      * page.AddObject(shape);
      * let content = shape.GetContent();
@@ -33070,6 +39704,30 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Get the join type to find out how the stroke corners are drawn.
+     *
+     * // Apply a miter join to a rectangle's stroke, then read back its join type in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(8 * 12700, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
+     * shape.SetPosition(2000000, 1000000);
+     * page.AddObject(shape);
+     * let retrievedStroke = shape.GetLine();
+     * retrievedStroke.SetJoinType("miter");
+     * let joinType = retrievedStroke.GetJoinType();
+     *
+     * let label = Api.CreateShape("rect", 120 * 36000, 30 * 36000, fill, Api.CreateStroke(0, Api.CreateNoFill()));
+     * label.SetPosition(2000000, 3000000);
+     * page.AddObject(label);
+     * label.GetContent().GetElement(0).AddText("Join type: " + joinType);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiStroke/Methods/GetJoinType/
      */
     GetJoinType(): LineJoinType | null;
@@ -33086,10 +39744,10 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
      *
      * // Shape with 1pt border
-     * let stroke1 = Api.CreateStroke(1 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(0, 0, 255)));
+     * let stroke1 = Api.CreateStroke(1 * 12700, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
      * let shape1 = Api.CreateShape("rect", 50 * 36000, 30 * 36000, fill, stroke1);
      * shape1.SetPosition(2000000, 1000000);
      * page.AddObject(shape1);
@@ -33099,7 +39757,7 @@ export namespace Pdf {
      * para1.AddText("1pt: " + width1 + " EMU");
      *
      * // Shape with 2.5pt border
-     * let stroke2 = Api.CreateStroke(2.5 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(255, 0, 0)));
+     * let stroke2 = Api.CreateStroke(2.5 * 12700, Api.CreateSolidFill(Api.RGB(255, 0, 0)));
      * let shape2 = Api.CreateShape("rect", 50 * 36000, 30 * 36000, fill, stroke2);
      * shape2.SetPosition(2000000, 2000000);
      * page.AddObject(shape2);
@@ -33109,7 +39767,7 @@ export namespace Pdf {
      * para2.AddText("2.5pt: " + width2 + " EMU");
      *
      * // Shape with 5pt border
-     * let stroke3 = Api.CreateStroke(5 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(0, 255, 0)));
+     * let stroke3 = Api.CreateStroke(5 * 12700, Api.CreateSolidFill(Api.RGB(0, 255, 0)));
      * let shape3 = Api.CreateShape("rect", 50 * 36000, 30 * 36000, fill, stroke3);
      * shape3.SetPosition(2000000, 3000000);
      * page.AddObject(shape3);
@@ -33133,6 +39791,29 @@ export namespace Pdf {
      * @default length = "medium"
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Set the beginning arrow of a line's stroke in a PDF.
+     *
+     * // Create a line, retrieve its stroke, apply a triangle arrow to the start, and label the result in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
+     * let line = Api.CreateShape("line", 50 * 36000, 50 * 36000, fill, stroke);
+     * line.SetPosition(2000000, 1000000);
+     * page.AddObject(line);
+     * let retrievedStroke = line.GetLine();
+     * let result = retrievedStroke.SetBeginArrow("triangle", "medium", "large");
+     *
+     * let label = Api.CreateShape("rect", 120 * 36000, 30 * 36000, fill, Api.CreateStroke(0, Api.CreateNoFill()));
+     * label.SetPosition(2000000, 3000000);
+     * page.AddObject(label);
+     * label.GetContent().GetElement(0).AddText("Begin arrow set: " + result);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiStroke/Methods/SetBeginArrow/
      */
     SetBeginArrow(type: LineEndType, width?: LineEndSize, length?: LineEndSize): boolean;
@@ -33142,6 +39823,29 @@ export namespace Pdf {
      *
      * @param type - The cap type of the stroke.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Change the cap type to control how the stroke ends are drawn.
+     *
+     * // Create a line, retrieve its stroke, apply the square cap type, and display the result in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(8 * 12700, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
+     * let line = Api.CreateShape("line", 50 * 36000, 50 * 36000, fill, stroke);
+     * line.SetPosition(2000000, 1000000);
+     * page.AddObject(line);
+     * let retrievedStroke = line.GetLine();
+     * let result = retrievedStroke.SetCapType("square");
+     *
+     * let label = Api.CreateShape("rect", 120 * 36000, 30 * 36000, fill, Api.CreateStroke(0, Api.CreateNoFill()));
+     * label.SetPosition(2000000, 3000000);
+     * page.AddObject(label);
+     * label.GetContent().GetElement(0).AddText("Cap type set: " + result);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiStroke/Methods/SetCapType/
      */
@@ -33157,6 +39861,29 @@ export namespace Pdf {
      * @default length = "medium"
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Set the ending arrow of a line's stroke in a PDF.
+     *
+     * // Create a line, retrieve its stroke, apply a stealth arrow to the end, and label the result in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
+     * let line = Api.CreateShape("line", 50 * 36000, 50 * 36000, fill, stroke);
+     * line.SetPosition(2000000, 1000000);
+     * page.AddObject(line);
+     * let retrievedStroke = line.GetLine();
+     * let result = retrievedStroke.SetEndArrow("stealth", "medium", "large");
+     *
+     * let label = Api.CreateShape("rect", 120 * 36000, 30 * 36000, fill, Api.CreateStroke(0, Api.CreateNoFill()));
+     * label.SetPosition(2000000, 3000000);
+     * page.AddObject(label);
+     * label.GetContent().GetElement(0).AddText("End arrow set: " + result);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiStroke/Methods/SetEndArrow/
      */
     SetEndArrow(type: LineEndType, width?: LineEndSize, length?: LineEndSize): boolean;
@@ -33166,6 +39893,29 @@ export namespace Pdf {
      *
      * @param type - The join type of the stroke.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Change the join type to control how the stroke corners are drawn.
+     *
+     * // Create a rectangle, retrieve its stroke, apply the bevel join type, and display the result in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(8 * 12700, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
+     * let shape = Api.CreateShape("rect", 50 * 36000, 50 * 36000, fill, stroke);
+     * shape.SetPosition(2000000, 1000000);
+     * page.AddObject(shape);
+     * let retrievedStroke = shape.GetLine();
+     * let result = retrievedStroke.SetJoinType("bevel");
+     *
+     * let label = Api.CreateShape("rect", 120 * 36000, 30 * 36000, fill, Api.CreateStroke(0, Api.CreateNoFill()));
+     * label.SetPosition(2000000, 3000000);
+     * page.AddObject(label);
+     * label.GetContent().GetElement(0).AddText("Join type set: " + result);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiStroke/Methods/SetJoinType/
      */
@@ -33181,7 +39931,7 @@ export namespace Pdf {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/
    */
-  export interface ApiTable extends Omit<ApiDrawing, "GetClassType"> {
+  export interface ApiTable extends Omit<ApiDrawing, "Copy" | "GetClassType"> {
     /**
      * Adds a new column to the end of the current table.
      *
@@ -33227,6 +39977,25 @@ export namespace Pdf {
      * @default isBefore = false
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Insert several columns into a table at once in a PDF.
+     *
+     * // Create a table and add two columns after the first cell in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 2);
+     * const cell = table.GetCell(0, 0);
+     * table.AddColumns(cell, 2);
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Two columns added. Total columns: ' + table.GetRow(0).GetCellsCount());
+     * cell.GetContent().Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/AddColumns/
      */
     AddColumns(nCount: number): ApiTable;
@@ -33239,6 +40008,23 @@ export namespace Pdf {
      * @param nPos - The position in the cell where the specified element will be added.
      * @param oElement - The document element which will be added at the current position.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Insert a document element into a specific cell of a table in a PDF.
+     *
+     * // Create a table and add a paragraph as the first element of its first cell in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 2);
+     * page.AddObject(table);
+     * const cell = table.GetCell(0, 0);
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Inserted paragraph');
+     * table.AddElement(cell, 0, paragraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/AddElement/
      */
@@ -33287,10 +40073,56 @@ export namespace Pdf {
      * @default isBefore = false
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Insert several rows into a table at once in a PDF.
+     *
+     * // Create a table and add two rows after the first cell in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 2);
+     * const cell = table.GetCell(0, 0);
+     * table.AddRows(cell, 2);
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Two rows were added. Total rows: ' + table.GetRowsCount());
+     * cell.GetContent().Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/AddRows/
      */
     AddRows(nCount: number): ApiTable;
     AddRows(oCell: ApiTableCell, nCount: number, isBefore?: boolean): ApiTable;
+
+    /**
+     * Creates a copy of the current table.
+     *
+     * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // Make a copy of a table in a PDF.
+     *
+     * // Create an exact duplicate of a table and add it to a new page in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * table.SetPosition(608400, 1267200);
+     * page.AddObject(table);
+     *
+     * const copyTable = table.Copy();
+     * const newPage = doc.AddPage(0);
+     * newPage.AddObject(copyTable);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/Copy/
+     */
+    Copy(): ApiTable;
 
     /**
      * Returns a cell by its position.
@@ -33298,6 +40130,24 @@ export namespace Pdf {
      * @param rowIndex - The row index in the current table.
      * @param cellIndex - The cell index in the specified row.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Access a specific cell in a table in a PDF.
+     *
+     * // Create a table and add text to the cell at row 0, column 1 in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * const cell = table.GetCell(0, 1);
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Row 0, Col 1');
+     * cell.GetContent().Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/GetCell/
      */
@@ -33337,6 +40187,29 @@ export namespace Pdf {
      * @param columnIndex - The zero-based column index.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Find out how wide a table column is in a PDF.
+     *
+     * // Read the column width value and display it in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * table.SetColumnWidth(0, Api.MillimetersToEmus(100));
+     * const width = table.GetColumnWidth(0);
+     *
+     * const row = table.GetRow(0);
+     * const cell = row.GetCell(0);
+     * const content = cell.GetContent();
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Column 0 width: ' + width + ' EMU');
+     * content.Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/GetColumnWidth/
      */
     GetColumnWidth(columnIndex: number): EMU | null;
@@ -33345,6 +40218,26 @@ export namespace Pdf {
      * Returns a number of columns in the current table.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Find out how many columns a table has in a PDF.
+     *
+     * // Create a table, add a column, and display the column count in the first cell in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 2);
+     * const countBefore = table.GetColumnsCount();
+     * table.AddColumn();
+     * const countAfter = table.GetColumnsCount();
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Columns before: ' + countBefore + ', after adding: ' + countAfter);
+     * table.GetCell(0, 0).GetContent().Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/GetColumnsCount/
      */
@@ -33356,35 +40249,53 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving a drawing object's internal ID.
+     *
+     * // Create a shape and print its internal ID.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = Api.CreateShape("rect", 50 * 36000, 60 * 36000, fill, stroke);
+     * drawing.SetPosition(608400, 1267200);
+     * page.AddObject(drawing);
+     *
+     * console.log(`Drawing internal ID is: ${drawing.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetInternalId/
      */
     GetInternalId(): string;
 
     /**
-     * Returns the type of the ApiDrawing class.
+     * Returns the parent page of the current drawing.
      *
      * @example
      * ```js
-     * // How do I identify the category of a drawing object in a PDF?
+     * // How do I get the page number of a shape I'm viewing in a PDF?
      *
-     * // Determine the kind of object you're working with in a PDF.
+     * // Locate which page an object belongs to in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const drawing = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
-     * drawing.SetPosition(608400, 1267200);
-     * drawing.SetSize(150 * 36000, 65 * 36000);
-     * page.AddObject(drawing);
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * shape.SetSize(150 * 36000, 65 * 36000);
      *
-     * const aDrawings = page.GetAllDrawings();
-     * const sType = aDrawings[0].GetClassType();
-     * const docContent = drawing.GetContent();
+     * page.AddObject(shape);
+     *
+     * const parentPage = shape.GetParentPage();
+     * const sType = parentPage.GetClassType();
+     * const docContent = shape.GetContent();
      * const paragraph = docContent.GetElement(0);
      * paragraph.SetJc("left");
-     * paragraph.AddText("Class Type = " + sType);
+     * paragraph.AddText("The index of the shape parent page = " + parentPage.GetIndex());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiDrawing/Methods/GetParentPage/
@@ -33403,7 +40314,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -33433,7 +40344,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -33486,14 +40397,142 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Find out how many rows a table has in a PDF.
+     *
+     * // Create a table, add a row, and display the row count in the first cell in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 2);
+     * const countBefore = table.GetRowsCount();
+     * table.AddRow(null, true);
+     * const countAfter = table.GetRowsCount();
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Rows before: ' + countBefore + ', after adding: ' + countAfter);
+     * table.GetCell(0, 0).GetContent().Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/GetRowsCount/
      */
     GetRowsCount(): number;
 
     /**
+     * Returns the selected cells of the current table.
+     *
+     * @returns An array of the currently selected cells (empty if there is no cell selection).
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Find out which cells are currently selected in a table in a PDF.
+     *
+     * // Select a cell and read back the list of selected cells in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * table.GetCell(0, 0).Select();
+     * const selectedCells = table.GetSelectedCells();
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Selected cells count: ' + selectedCells.length);
+     * table.GetCell(0, 0).GetContent().Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/GetSelectedCells/
+     */
+    GetSelectedCells(): ApiTableCell[];
+
+    /**
+     * Returns all cells from the columns that contain the currently selected cells.
+     * This method identifies which columns contain selected cells and then returns all cells
+     * in those columns, not just the selected cells themselves.
+     *
+     * @returns An array of all cells from the columns that contain selected cells.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Retrieve all cells belonging to the currently selected columns in a table in a PDF.
+     *
+     * // Select a cell and read back the cells of its column in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 4);
+     * table.GetCell(0, 0).Select();
+     * const selectedCells = table.GetSelectedColumnsCells();
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Selected column cells count: ' + selectedCells.length);
+     * table.GetCell(0, 0).GetContent().Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/GetSelectedColumnsCells/
+     */
+    GetSelectedColumnsCells(): ApiTableCell[];
+
+    /**
+     * Returns the rows that contain the currently selected cells of the current table.
+     *
+     * @returns An array of the rows that contain selected cells (empty if there is no cell selection).
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Retrieve the rows that contain the currently selected cells in a table in a PDF.
+     *
+     * // Select a cell and read back the rows that contain the selection in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(4, 3);
+     * table.GetCell(0, 0).Select();
+     * const selectedRows = table.GetSelectedRows();
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Selected rows count: ' + selectedRows.length);
+     * table.GetCell(0, 0).GetContent().Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/GetSelectedRows/
+     */
+    GetSelectedRows(): ApiTableRow[];
+
+    /**
      * Returns the table description.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Read back the accessible description of a table in a PDF.
+     *
+     * // Create a table, set its description, and display it in the first cell in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * table.SetTableDescription('Sales data for Q1 2025');
+     * const description = table.GetTableDescription();
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Table description: ' + description);
+     * table.GetCell(0, 0).GetContent().Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/GetTableDescription/
      */
@@ -33504,6 +40543,23 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for checking which formatting options apply to a table before changing its style in a PDF.
+     *
+     * // Retrieve the conditional formatting flags of a table in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 4);
+     * table.SetTableLook(true, false, false, false, false, true);
+     * const tableLook = table.GetTableLook();
+     * table.GetRow(0).GetCell(0).AddText("First column: " + tableLook.firstCol + ", vertical banding: " + tableLook.bandVer);
+     *
+     * page.AddObject(table);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/GetTableLook/
      */
     GetTableLook(): TableLook;
@@ -33512,6 +40568,25 @@ export namespace Pdf {
      * Returns the table title.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Read back the accessible title of a table in a PDF.
+     *
+     * // Create a table, set its title, and display the title in the first cell in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * table.SetTableTitle('Quarterly Report');
+     * const title = table.GetTableTitle();
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Table title: ' + title);
+     * table.GetCell(0, 0).GetContent().Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/GetTableTitle/
      */
@@ -33621,12 +40696,110 @@ export namespace Pdf {
     RemoveRow(rowCell: ApiTableCell): boolean;
 
     /**
+     * Replaces the fonts embedded in the PDF in the text of the drawing with the fonts chosen for them
+     * when the page was
+     * recognized, as editing the text does. Needed before writing new text: the embedded fonts have only
+     * the source glyphs.
+     *
+     * @returns Returns true if the drawing had text in embedded fonts.
+     * @since 10.0.5
+     */
+    ResetEmbeddedFonts(): boolean;
+
+    /**
+     * Selects a range of cells in the current table.
+     *
+     * @param startRowIndex - The start row index.
+     * @param startCellIndex - The start cell index within the start row.
+     * @param endRowIndex - The end row index.
+     * @param endCellIndex - The end cell index within the end row.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Select several adjacent cells in a table at once in a PDF.
+     *
+     * // Create a table and select a 2x2 block of cells starting from the top-left corner.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * page.AddObject(table);
+     *
+     * table.SelectRange(0, 0, 1, 1);
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Selected cells: ' + table.GetSelectedCells().length);
+     * table.GetCell(0, 0).GetContent().Push(paragraph);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/SelectRange/
+     */
+    SelectRange(startRowIndex: number, startCellIndex: number, endRowIndex: number, endCellIndex: number): boolean;
+
+    /**
+     * Sets the background color for all cells in the current table.
+     *
+     * @param color - If not passed, the background color will be cleared.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Apply one background color to an entire table in a PDF.
+     *
+     * // Create a table and apply an orange background color to all cells in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * const color = Api.RGB(255, 111, 61);
+     * table.SetBackgroundColor(color);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/SetBackgroundColor/
+     */
+    SetBackgroundColor(color?: ApiColor): boolean;
+
+    /**
      * Sets the width of the specified column in the current table.
      *
      * @param columnIndex - The zero-based column index.
      * @param width - The column width measured in English measure units.
      * @returns Returns the actual column width set (in EMU), or null if the column index is invalid.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Make one table column wider or narrower than the others in a PDF.
+     *
+     * // Create a table and set custom widths for specific columns in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * const widthCol1 = table.SetColumnWidth(1, Api.MillimetersToEmus(50));
+     * const widthCol2 = table.SetColumnWidth(2, 0);
+     *
+     * page.AddObject(table);
+     *
+     * const row0 = table.GetRow(0);
+     * const cell0 = row0.GetCell(0);
+     * const content0 = cell0.GetContent();
+     * const paragraph1 = Api.CreateParagraph();
+     * paragraph1.AddText('Middle column width: ' + Api.EmusToMillimeters(widthCol1) + ' mm');
+     * content0.Push(paragraph1);
+     *
+     * const row1 = table.GetRow(1);
+     * const cell1 = row1.GetCell(0);
+     * const content1 = cell1.GetContent();
+     * const paragraph2 = Api.CreateParagraph();
+     * paragraph2.AddText('Right column width (set to 0): ' + Api.EmusToMillimeters(widthCol2) + ' mm');
+     * content1.Push(paragraph2);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/SetColumnWidth/
      */
@@ -33640,6 +40813,20 @@ export namespace Pdf {
      * @param nValue - The table height in English measure units.
      * @returns Returns the requested height (in EMU), or null if the table has no rows.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Make a table a specific overall height in a PDF.
+     *
+     * // Distribute the requested height proportionally among the table rows in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * page.AddObject(table);
+     * table.SetHeight(Api.MillimetersToEmus(80));
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/SetHeight/
      */
@@ -33660,7 +40847,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosX(608400);
@@ -33693,7 +40880,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosY(808400);
@@ -33728,7 +40915,7 @@ export namespace Pdf {
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
@@ -33763,7 +40950,7 @@ export namespace Pdf {
      * const page = doc.GetPage(0);
      *
      * const table = Api.CreateTable(2, 4);
-     * table.SetShd("clear", 255, 111, 61);
+     * table.SetShd(Api.CreateShd("clear", Api.Color(255, 111, 61)));
      *
      * page.AddObject(table);
      * ```
@@ -33781,26 +40968,24 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I make a shape larger or smaller in a PDF?
+     * // Give a table specific dimensions in a PDF.
      *
-     * // Modify the width and height of a drawing element in a PDF.
+     * // Create a table and set custom width and height values in a PDF.
      *
      * const doc = Api.GetDocument();
      * const page = doc.GetPage(0);
      *
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
-     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
-     * shape.SetPosition(608400, 1267200);
-     * shape.SetSize(150 * 36000, 65 * 36000);
+     * const table = Api.CreateTable(2, 4);
+     * table.SetSize(220 * 36000, 110 * 36000);
      *
-     * const docContent = shape.GetContent();
-     * docContent.RemoveAllElements();
+     * const row = table.GetRow(0);
+     * const cell = row.GetCell(0);
+     * const content = cell.GetContent();
      * const paragraph = Api.CreateParagraph();
-     * paragraph.SetJc("left");
-     * paragraph.AddText("This is an example of a paragraph inside a shape. Nothing special.");
-     * docContent.Push(paragraph);
-     * page.AddObject(shape);
+     * paragraph.AddText('Table size: 220 x 110 millimeters.');
+     * content.Push(paragraph);
+     *
+     * page.AddObject(table);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/SetSize/
@@ -33813,6 +40998,22 @@ export namespace Pdf {
      * @param oStyle - The table style to apply.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Look up a built-in table style by name and apply it in a PDF.
+     *
+     * // Create a table, retrieve an available style by name, and apply it in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * page.AddObject(table);
+     * const style = doc.GetStyle('Medium Style 2 - Accent 2');
+     * table.SetStyle(style);
+     * table.GetCell(0, 0).AddText('Set style for table: ' + style.GetName());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/SetStyle/
      */
     SetStyle(oStyle: ApiStyle): boolean;
@@ -33822,6 +41023,24 @@ export namespace Pdf {
      *
      * @param descr - The table description to be set.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Give a table an accessible description in a PDF.
+     *
+     * // Create a table, set its description, and display it in the first cell in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * table.SetTableDescription('Sales data for Q1 2025');
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Table description: ' + table.GetTableDescription());
+     * table.GetCell(0, 0).GetContent().Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/SetTableDescription/
      */
@@ -33871,6 +41090,24 @@ export namespace Pdf {
      * @param title - The table title to be set.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Give a table an accessible title in a PDF.
+     *
+     * // Create a table, set its title, and display the title in the first cell in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * table.SetTableTitle('Quarterly Report');
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Table title: ' + table.GetTableTitle());
+     * table.GetCell(0, 0).GetContent().Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTable/Methods/SetTableTitle/
      */
     SetTableTitle(title: string): boolean;
@@ -33882,6 +41119,74 @@ export namespace Pdf {
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/
    */
   export interface ApiTableCell {
+    /**
+     * Adds the new columns to the current table.
+     *
+     * @param nCount - Count of columns to be added.
+     * @param isBefore - Specifies if the new columns will be added before or after the current cell.
+     * @default isBefore = false
+     * @returns returns null if parent table doesn't exist.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Insert columns right after a specific cell in a PDF table.
+     *
+     * // Add two columns after the first cell in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const cell = table.GetRow(0).GetCell(0);
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Two new columns added after this cell.');
+     * cell.GetContent().Push(paragraph);
+     * const paragraph2 = Api.CreateParagraph();
+     * paragraph2.AddText('Second cell.');
+     * const lastCell = table.GetRow(0).GetCell(1);
+     * lastCell.GetContent().Push(paragraph2);
+     * cell.AddColumns(2, false);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/Methods/AddColumns/
+     */
+    AddColumns(nCount: number, isBefore?: boolean): ApiTable | null;
+
+    /**
+     * Adds the new rows to the current table.
+     *
+     * @param nCount - Count of rows to be added.
+     * @param isBefore - Specifies if the new rows will be added before or after the current cell.
+     * @default isBefore = false
+     * @returns returns null if parent table doesn't exist.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Insert rows right after a specific cell in a PDF table.
+     *
+     * // Add two rows after the first cell in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const cell = table.GetRow(0).GetCell(0);
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Two new rows added after this cell.');
+     * cell.GetContent().Push(paragraph);
+     * cell.AddRows(2, false);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/Methods/AddRows/
+     */
+    AddRows(nCount: number, isBefore?: boolean): ApiTable | null;
+
     /**
      * Appends text to the end of the cell content.
      *
@@ -33909,9 +41214,61 @@ export namespace Pdf {
     AddText(text: string): ApiRun;
 
     /**
+     * Clears the content from the current cell.
+     *
+     * @returns returns false if parent row is invalid.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Remove all content from a single table cell in a PDF.
+     *
+     * // Add text to a cell and then clear it in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const cell = table.GetRow(0).GetCell(0);
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('This text will be cleared.');
+     * const paragraph2 = Api.CreateParagraph();
+     * paragraph2.AddText('First cell was cleared.');
+     * cell.GetContent().Push(paragraph);
+     * cell.Clear();
+     * table.GetRow(1).GetCell(0).GetContent().Push(paragraph2);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/Methods/Clear/
+     */
+    Clear(): boolean;
+
+    /**
      * Returns the background color of the current table cell.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Read back the background color applied to a table cell in a PDF.
+     *
+     * // Set a background color and read it back in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const cell = table.GetRow(0).GetCell(0);
+     * cell.SetBackgroundColor(Api.RGB(255, 111, 61));
+     * const color = cell.GetBackgroundColor();
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Background color: ' + (color ? color.GetHex() : 'none'));
+     * cell.GetContent().Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/Methods/GetBackgroundColor/
      */
@@ -33973,10 +41330,91 @@ export namespace Pdf {
     GetContent(): ApiDocumentContent;
 
     /**
+     * Returns the current cell index.
+     *
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Find out the position of a cell within its row in a PDF.
+     *
+     * // Retrieve the cell index and display it in the cell in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * const cell = table.GetRow(0).GetCell(1);
+     * const content = cell.GetContent();
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Cell index: ' + cell.GetIndex());
+     * content.Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/Methods/GetIndex/
+     */
+    GetIndex(): number;
+
+    /**
+     * Returns an internal ID of the current table cell.
+     * The internal ID is valid only for the current editing session: it stays the same while the document
+     * is open,
+     * but it is not saved to the file and can be different after the document is reopened.
+     *
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Get a unique identifier for a table cell in a PDF.
+     *
+     * // Retrieve the internal id and display it in the cell in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const cell = table.GetRow(0).GetCell(0);
+     * const content = cell.GetContent();
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Internal id: ' + cell.GetInternalId());
+     * content.Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/Methods/GetInternalId/
+     */
+    GetInternalId(): string;
+
+    /**
      * Returns the next cell if exists.
      *
      * @returns returns null if cell is last.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Access the cell that follows the current one in a row in a PDF.
+     *
+     * // Add text to the first cell and to the next one in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * const cell = table.GetRow(0).GetCell(0);
+     * const para = Api.CreateParagraph();
+     * para.AddText('Cell 1');
+     * cell.GetContent().Push(para);
+     * const nextCell = cell.GetNext();
+     * const para2 = Api.CreateParagraph();
+     * para2.AddText('Cell 2');
+     * nextCell.GetContent().Push(para2);
+     *
+     * page.AddObject(table);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/Methods/GetNext/
      */
@@ -33988,6 +41426,26 @@ export namespace Pdf {
      * @returns returns null if parent row doesn't exist.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Access the row that contains a given cell in a PDF.
+     *
+     * // Get the parent row and set its height in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const cell = table.GetRow(0).GetCell(0);
+     * const para = Api.CreateParagraph();
+     * para.AddText('Cell 1');
+     * cell.GetContent().Push(para);
+     * const parentRow = cell.GetParentRow();
+     * parentRow.SetHeight(50 * 36000);
+     *
+     * page.AddObject(table);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/Methods/GetParentRow/
      */
     GetParentRow(): ApiTableRow | null;
@@ -33997,6 +41455,23 @@ export namespace Pdf {
      *
      * @returns returns null if parent table doesn't exist.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Access the table that contains a given cell in a PDF.
+     *
+     * // Get the parent table and change its background color in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const cell = table.GetRow(0).GetCell(0);
+     * const parentTable = cell.GetParentTable();
+     * parentTable.SetBackgroundColor(Api.RGB(51, 133, 255));
+     *
+     * page.AddObject(table);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/Methods/GetParentTable/
      */
@@ -34008,6 +41483,28 @@ export namespace Pdf {
      * @returns returns null is cell is first.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Access the cell that precedes the current one in a row in a PDF.
+     *
+     * // Add text to the second cell and to the previous one in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * const cell = table.GetRow(0).GetCell(1);
+     * const para = Api.CreateParagraph();
+     * para.AddText('Cell 2');
+     * cell.GetContent().Push(para);
+     * const prevCell = cell.GetPrevious();
+     * const para2 = Api.CreateParagraph();
+     * para2.AddText('Cell 1');
+     * prevCell.GetContent().Push(para2);
+     *
+     * page.AddObject(table);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/Methods/GetPrevious/
      */
     GetPrevious(): ApiTableCell | null;
@@ -34016,6 +41513,25 @@ export namespace Pdf {
      * Returns an index of the parent row.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Find out which row a table cell belongs to in a PDF.
+     *
+     * // Retrieve the row index and display it in the cell in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const cell = table.GetRow(1).GetCell(0);
+     * const content = cell.GetContent();
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Row index: ' + cell.GetRowIndex());
+     * content.Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/Methods/GetRowIndex/
      */
@@ -34070,13 +41586,113 @@ export namespace Pdf {
     GetText(pr?: { Numbering?: boolean; Math?: boolean; TableCellSeparator?: string; TableRowSeparator?: string; ParaSeparator?: string; TabSymbol?: string; NewLineSeparator?: string }): string;
 
     /**
+     * Removes a column containing the current cell.
+     *
+     * @returns returns false if table doesn't exist.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Delete a table column by referencing one of its cells in a PDF.
+     *
+     * // Get the first cell and remove its entire column in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * const cell = table.GetRow(0).GetCell(0);
+     * const para = Api.CreateParagraph();
+     * para.AddText('This column will be removed.');
+     * cell.GetContent().Push(para);
+     * cell.RemoveColumn();
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/Methods/RemoveColumn/
+     */
+    RemoveColumn(): boolean;
+
+    /**
+     * Removes a row containing the current cell.
+     *
+     * @returns Is the table empty after removing.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Delete a table row by referencing one of its cells in a PDF.
+     *
+     * // Get the first cell and remove its entire row in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * const cell = table.GetRow(0).GetCell(0);
+     * const para = Api.CreateParagraph();
+     * para.AddText('This row will be removed.');
+     * cell.GetContent().Push(para);
+     * cell.RemoveRow();
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/Methods/RemoveRow/
+     */
+    RemoveRow(): boolean;
+
+    /**
      * Selects the current table cell.
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Programmatically select a single cell inside a table in a PDF.
+     *
+     * // Create a table, select one of its cells, then change its background color.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * page.AddObject(table);
+     * const cell = table.GetRow(1).GetCell(1);
+     * cell.Select();
+     * cell.SetBackgroundColor(Api.RGB(0, 122, 204));
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/Methods/Select/
      */
     Select(): boolean;
+
+    /**
+     * Sets the background color of the current cell.
+     *
+     * @param color - If not passed, the background color will be cleared.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Color the background of a single table cell in a PDF.
+     *
+     * // Set an orange background for the first cell in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const cell = table.GetRow(0).GetCell(0);
+     * cell.SetBackgroundColor(Api.RGB(255, 111, 61));
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/Methods/SetBackgroundColor/
+     */
+    SetBackgroundColor(color?: ApiColor): boolean;
 
     /**
      * Sets the border which shall be displayed at the bottom of the current table cell.
@@ -34096,7 +41712,7 @@ export namespace Pdf {
      * const table = Api.CreateTable(2, 4);
      * const row = table.GetRow(0);
      * const cell = row.GetCell(0);
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * const fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * cell.SetCellBorderBottom(2, fill);
      *
      * page.AddObject(table);
@@ -34124,7 +41740,7 @@ export namespace Pdf {
      * const table = Api.CreateTable(2, 4);
      * const row = table.GetRow(0);
      * const cell = row.GetCell(0);
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * const fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * cell.SetCellBorderLeft(2, fill);
      *
      * page.AddObject(table);
@@ -34152,7 +41768,7 @@ export namespace Pdf {
      * const table = Api.CreateTable(2, 4);
      * const row = table.GetRow(0);
      * const cell = row.GetCell(0);
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * const fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * cell.SetCellBorderRight(2, fill);
      *
      * page.AddObject(table);
@@ -34180,7 +41796,7 @@ export namespace Pdf {
      * const table = Api.CreateTable(2, 4);
      * const row = table.GetRow(0);
      * const cell = row.GetCell(0);
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
+     * const fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * cell.SetCellBorderTop(2, fill);
      *
      * page.AddObject(table);
@@ -34328,6 +41944,22 @@ export namespace Pdf {
      * @param color - If not passed, the background color will be cleared.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Color the background of a whole column via one of its cells in a PDF.
+     *
+     * // Set an orange background for the entire first column in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 4);
+     * const cell = table.GetRow(0).GetCell(0);
+     * cell.SetColumnBackgroundColor(Api.RGB(255, 111, 61));
+     *
+     * page.AddObject(table);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/Methods/SetColumnBackgroundColor/
      */
     SetColumnBackgroundColor(color?: ApiColor): boolean;
@@ -34350,8 +41982,8 @@ export namespace Pdf {
      * const table = Api.CreateTable(2, 4);
      * const row = table.GetRow(0);
      * const cell = row.GetCell(0);
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51));
-     * cell.SetShd(fill);
+     * const shd = Api.CreateShd("clear", Api.RGB(51, 51, 51));
+     * cell.SetShd(shd);
      *
      * page.AddObject(table);
      * ```
@@ -34420,6 +42052,35 @@ export namespace Pdf {
     SetTextDirection(textDirection: TextFlowDirection): boolean;
 
     /**
+     * Sets the text properties to the content of the current cell.
+     *
+     * @param oTextPr - The text properties that will be set to the current cell.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Change the font style and size of all text in a table cell at once in a PDF.
+     *
+     * // Style every character in a table cell by setting shared text properties in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * table.GetCell(0, 0).GetContent().AddText('Cell 1');
+     * page.AddObject(table);
+     *
+     * const textPr = Api.CreateTextPr();
+     * textPr.SetFontSize(30);
+     * textPr.SetBold(true);
+     * table.GetCell(0, 0).SetTextPr(textPr);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/Methods/SetTextPr/
+     */
+    SetTextPr(oTextPr: ApiTextPr): boolean;
+
+    /**
      * Specifies the vertical alignment for text within the current table cell.
      *
      * @param verticalAlign - The vertical alignment type.
@@ -34457,17 +42118,26 @@ export namespace Pdf {
      * @param nValue - The table width value measured in positive integers.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Give specific cells a fixed width in a PDF table.
+     *
+     * // Create a table and set the first column cells width in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * for (let r = 0; r < 3; r++) {
+     * 	table.GetRow(r).GetCell(0).SetWidth('twips', 5660);
+     * }
+     *
+     * page.AddObject(table);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableCell/Methods/SetWidth/
      */
     SetWidth(sType: TableWidth, nValue?: number): boolean;
-  }
-
-  /** Class representing the table cell properties. */
-  export interface ApiTableCellPr {
-  }
-
-  /** Class representing the table properties. */
-  export interface ApiTablePr {
   }
 
   /**
@@ -34475,7 +42145,71 @@ export namespace Pdf {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRow/
    */
-  export interface ApiTableRow extends ApiTableRowPr {
+  export interface ApiTableRow extends Omit<ApiTableRowPr, "GetClassType" | "SetHeight"> {
+    /**
+     * Adds the new rows to the current table.
+     *
+     * @param nCount - Count of rows to be added.
+     * @param isBefore - Specifies if the rows will be added before or after the current row.
+     * @default isBefore = false
+     * @returns returns null if parent table doesn't exist.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Insert rows right after a specific row in a table in a PDF.
+     *
+     * // Insert two new rows after the first row in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const row = table.GetRow(0);
+     * const para = Api.CreateParagraph();
+     * para.AddText('First row');
+     * row.GetCell(0).GetContent().Push(para);
+     * row.AddRows(2, false);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRow/Methods/AddRows/
+     */
+    AddRows(nCount: number, isBefore?: boolean): ApiTable | null;
+
+    /**
+     * Clears the content from the current row.
+     *
+     * @returns returns false if parent table doesn't exist.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Remove all content from a row while keeping the row itself in a PDF.
+     *
+     * // Add text to the first row and then clear it in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const row = table.GetRow(0);
+     * const para = Api.CreateParagraph();
+     * para.AddText('This text will be cleared');
+     * row.GetCell(0).GetContent().Push(para);
+     * row.Clear();
+     * const para2 = Api.CreateParagraph();
+     * para2.AddText('First row was cleared');
+     * table.GetRow(1).GetCell(0).GetContent().Push(para2);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRow/Methods/Clear/
+     */
+    Clear(): boolean;
+
     /**
      * Returns a cell by its position in the current row.
      *
@@ -34566,15 +42300,115 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for checking row dimensions before resizing a table in a PDF.
+     *
+     * // Retrieve the current row height measurement in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 4);
+     * page.AddObject(table);
+     *
+     * const row = table.GetRow(0);
+     * row.SetHeight(30 * 36000);
+     * const rowHeight = row.GetHeight();
+     * row.GetCell(0).AddText("Row height: " + rowHeight);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRow/Methods/GetHeight/
      */
     GetHeight(): EMU;
+
+    /**
+     * Returns the current row index.
+     *
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Find out the position of a row within a table in a PDF.
+     *
+     * // Get the index of the second row and display it in the first cell in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const row = table.GetRow(1);
+     * const cell = row.GetCell(0);
+     * const content = cell.GetContent();
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Row index: ' + row.GetIndex());
+     * content.Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRow/Methods/GetIndex/
+     */
+    GetIndex(): number;
+
+    /**
+     * Returns an internal ID of the current table row.
+     * The internal ID is valid only for the current editing session: it stays the same while the document
+     * is open,
+     * but it is not saved to the file and can be different after the document is reopened.
+     *
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Get a unique identifier for a table row in a PDF.
+     *
+     * // Retrieve the internal id and display it in the first cell in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const row = table.GetRow(0);
+     * const cell = row.GetCell(0);
+     * const content = cell.GetContent();
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Internal id: ' + row.GetInternalId());
+     * content.Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRow/Methods/GetInternalId/
+     */
+    GetInternalId(): string;
 
     /**
      * Returns the next row if exists.
      *
      * @returns returns null if row is last.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Access the row that follows the current one in a table in a PDF.
+     *
+     * // Display text in the first and second rows using GetNext in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const firstRow = table.GetRow(0);
+     * const para = Api.CreateParagraph();
+     * para.AddText('First row');
+     * const para2 = Api.CreateParagraph();
+     * para2.AddText('Second row');
+     * firstRow.GetCell(0).GetContent().Push(para);
+     * firstRow.GetNext().GetCell(0).GetContent().Push(para2);
+     *
+     * page.AddObject(table);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRow/Methods/GetNext/
      */
@@ -34586,6 +42420,23 @@ export namespace Pdf {
      * @returns returns null if parent table doesn't exist.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Access the table that contains a given row in a PDF.
+     *
+     * // Get the parent table from a row and change its background color in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const row = table.GetRow(0);
+     * const parentTable = row.GetParentTable();
+     * parentTable.SetBackgroundColor(Api.RGB(51, 133, 255));
+     *
+     * page.AddObject(table);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRow/Methods/GetParentTable/
      */
     GetParentTable(): ApiTable | null;
@@ -34596,9 +42447,117 @@ export namespace Pdf {
      * @returns returns null if row is first.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Access the row that precedes the current one in a table in a PDF.
+     *
+     * // Display text in the second and first rows using GetPrevious in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const secondRow = table.GetRow(1);
+     * const para = Api.CreateParagraph();
+     * para.AddText('First row');
+     * const para2 = Api.CreateParagraph();
+     * para2.AddText('Second row');
+     * secondRow.GetCell(0).GetContent().Push(para2);
+     * secondRow.GetPrevious().GetCell(0).GetContent().Push(para);
+     *
+     * page.AddObject(table);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRow/Methods/GetPrevious/
      */
     GetPrevious(): ApiTableRow | null;
+
+    /**
+     * Merges the cells in the current row.
+     *
+     * @returns return null if can't merge.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Combine all the cells of one row into a single cell in a PDF.
+     *
+     * // Merge all cells of the first row in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * const row = table.GetRow(0);
+     * const para = Api.CreateParagraph();
+     * para.AddText('Merged row');
+     * row.MergeCells();
+     * row.GetCell(0).GetContent().Push(para);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRow/Methods/MergeCells/
+     */
+    MergeCells(): ApiTableCell | null;
+
+    /**
+     * Removes the current table row.
+     *
+     * @returns return false if parent table doesn't exist.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Delete a row from a table in a PDF.
+     *
+     * // Remove the first row from the table in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const row = table.GetRow(0);
+     * const para = Api.CreateParagraph();
+     * para.AddText('First row');
+     * const para2 = Api.CreateParagraph();
+     * para2.AddText('First row was removed');
+     * row.GetCell(0).GetContent().Push(para);
+     * row.Remove();
+     * table.GetRow(0).GetCell(0).GetContent().Push(para2);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRow/Methods/Remove/
+     */
+    Remove(): boolean;
+
+    /**
+     * Sets the background color to all cells in the current table row.
+     *
+     * @param color - If not passed, the background color will be cleared.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Color the background of an entire table row in a PDF.
+     *
+     * // Set an orange background for the second row in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const row = table.GetRow(1);
+     * row.SetBackgroundColor(Api.RGB(255, 111, 61));
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRow/Methods/SetBackgroundColor/
+     */
+    SetBackgroundColor(color?: ApiColor): boolean;
 
     /**
      * Sets the height to the current table row.
@@ -34624,18 +42583,159 @@ export namespace Pdf {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRow/Methods/SetHeight/
      */
     SetHeight(height: EMU): boolean;
-  }
 
-  /** Class representing the table row properties. */
-  export interface ApiTableRowPr {
+    /**
+     * Sets the properties to the current table row.
+     *
+     * @param oApiTableRowPr - The table row properties.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Apply a set of row properties to a table row at once in a PDF.
+     *
+     * // Set the height of the first row using row properties in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const row = table.GetRow(0);
+     * const rowPr = Api.CreateTableRowPr();
+     * rowPr.SetHeight('atLeast', 720 * 3);
+     * row.SetRowPr(rowPr);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRow/Methods/SetRowPr/
+     */
+    SetRowPr(oApiTableRowPr: ApiTableRowPr): boolean;
+
+    /**
+     * Sets the text properties to the current row.
+     *
+     * @param oTextPr - The text properties that will be set to the current row.
+     * @returns returns false if parent table doesn't exist or param is invalid.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Change the text style for an entire row of a table in a PDF.
+     *
+     * // Style the text across a full table row uniformly in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * const row = table.GetRow(0);
+     * row.GetCell(0).GetContent().AddText('First row');
+     * const textPr = Api.CreateTextPr();
+     * textPr.SetBold(true);
+     * row.SetTextPr(textPr);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRow/Methods/SetTextPr/
+     */
+    SetTextPr(oTextPr: ApiTextPr): boolean;
   }
 
   /**
-   * Class representing a set of formatting properties which shall be conditionally applied to the parts
-   * of a table
-   * which match the requirement specified on the `Type`.
+   * Class representing the table row properties.
+   *
+   * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRowPr/
    */
-  export interface ApiTableStylePr {
+  export interface ApiTableRowPr {
+    /**
+     * Returns a type of the ApiTableRowPr class.
+     *
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Check that an object is a table row properties object in a PDF.
+     *
+     * // Create empty row properties and display their class type in a table cell in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(2, 3);
+     * const rowPr = Api.CreateTableRowPr();
+     * const classType = rowPr.GetClassType();
+     * const paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Class type: ' + classType);
+     * table.GetCell(0, 0).GetContent().Push(paragraph);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRowPr/Methods/GetClassType/
+     */
+    GetClassType(): "tableRowPr";
+
+    /**
+     * Sets the height to the current table row within the current table.
+     *
+     * @param sHRule - The rule to apply the height value to the current table row or ignore it.
+     * @param nValue - The height for the current table row measured in twentieths of a point (1/1440 of an inch).
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Apply the same minimum row height to every row of a table in a PDF.
+     *
+     * // Create a table, build row properties with a fixed minimum height, and apply them to each row in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 3);
+     * for (let i = 0; i < 3; i++) {
+     * 	const rowPr = Api.CreateTableRowPr();
+     * 	rowPr.SetHeight('atLeast', 1500);
+     * 	table.GetRow(i).SetRowPr(rowPr);
+     * }
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRowPr/Methods/SetHeight/
+     */
+    SetHeight(sHRule: "auto" | "atLeast", nValue?: twips): boolean;
+
+    /**
+     * Specifies that the current table row will be repeated at the top of each new page wherever this
+     * table is displayed.
+     *
+     * @param isHeader - The true value means that the current table row will be repeated at the top of each new page.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Make a table row repeat as a header row in a PDF.
+     *
+     * // Mark the first row as a header that repeats on each page in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const table = Api.CreateTable(3, 5);
+     * const headerRow = table.GetRow(0);
+     * const para = Api.CreateParagraph();
+     * para.AddText('Header row');
+     * headerRow.SetTableHeader(false);
+     * headerRow.GetCell(0).GetContent().Push(para);
+     *
+     * page.AddObject(table);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTableRowPr/Methods/SetTableHeader/
+     */
+    SetTableHeader(isHeader: boolean): boolean;
   }
 
   /**
@@ -34646,6 +42746,11 @@ export namespace Pdf {
   export interface ApiTextAnnotation extends ApiBaseAnnotation {
     /**
      * Adds reply on this annot.
+     *
+     * **Note:**
+     * If this annotation is itself a reply, the new reply is added to the thread of its root annotation
+     * (the reply then refers to the root and is listed by the root's
+     * {@link ApiBaseAnnotation#GetReplies}).
      *
      * @param textAnnot - The text annotation to use as a reply.
      *
@@ -34801,6 +42906,9 @@ export namespace Pdf {
     /**
      * Gets annotation border width.
      *
+     * **Note:**
+     * Returns null for stamps, they have no border width.
+     *
      * @example
      * ```js
      * // How thick is the border around an annotation in a PDF?
@@ -34816,7 +42924,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetBorderWidth/
      */
-    GetBorderWidth(): pt;
+    GetBorderWidth(): pt | null;
 
     /**
      * Returns a type of the ApiTextAnnotation class.
@@ -34972,6 +43080,20 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving an annotation's internal ID.
+     *
+     * // Create an annotation and print its internal ID.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let squareAnnot = Api.CreateSquareAnnot([10, 10, 160, 32]);
+     * page.AddObject(squareAnnot);
+     *
+     * console.log(`Annotation internal ID is: ${squareAnnot.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -34999,6 +43121,8 @@ export namespace Pdf {
     /**
      * Gets annotation opacity.
      *
+     * @returns The opacity from 0 (transparent) to 100 (opaque).
+     *
      * @example
      * ```js
      * // How transparent is an annotation in a PDF?
@@ -35014,7 +43138,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/GetOpacity/
      */
-    GetOpacity(): string;
+    GetOpacity(): percentage;
 
     /**
      * Gets annotation position.
@@ -35177,7 +43301,7 @@ export namespace Pdf {
      * **Note:**
      * Can be applied to circle, square, freeText and polygon annotations.
      *
-     * @param value - The border effect intensity. Must be greater than or equal to 0.
+     * @param value - The border effect intensity from 0 to 2.
      *
      * @example
      * ```js
@@ -35226,6 +43350,10 @@ export namespace Pdf {
     /**
      * Sets annotation border style.
      *
+     * **Note:**
+     * If the `"dashed"` style is set and the annotation has no dash pattern yet,
+     * the default pattern `[2, 2]` is applied. Use {@link ApiBaseAnnotation#SetDashPattern} to change it.
+     *
      * @param borderStyle - The border style: `"solid"` or `"dashed"`.
      *
      * @example
@@ -35249,7 +43377,10 @@ export namespace Pdf {
     /**
      * Sets annotation border width.
      *
-     * @param width - The border width in points.
+     * **Note:**
+     * Not for stamps, they have no border width.
+     *
+     * @param width - The border width in points. Must be greater than or equal to 0.
      *
      * @example
      * ```js
@@ -35288,7 +43419,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetContents/
      */
-    SetContents(contents: string | null): boolean;
+    SetContents(contents?: string): boolean;
 
     /**
      * Sets annotation creation date.
@@ -35321,7 +43452,7 @@ export namespace Pdf {
      *
      * @param pattern - A dash array defining a pattern of dashes and gaps to be used in drawing a dashed border. For
      *   example, a value of [3, 2] specifies a border drawn with 3-point dashes alternating with 2-point
-     *   gaps.
+     *   gaps. The values must be non-negative and not all zero.
      *
      * @example
      * ```js
@@ -35524,7 +43655,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAnnotation/Methods/SetSubject/
      */
-    SetSubject(subject: string | null): boolean;
+    SetSubject(subject?: string): boolean;
 
     /**
      * Sets annotation unique name.
@@ -35708,6 +43839,24 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving a currency value as it appears in a PDF text field.
+     *
+     * // Read the displayed value of a formatted text field in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * let resultField = Api.CreateTextField([10, 40, 160, 60]);
+     * page.AddObject(textField);
+     * page.AddObject(resultField);
+     *
+     * textField.SetNumberFormat(0, "us", "black-minus", "$", true);
+     * textField.SetValue('-1000.50');
+     * resultField.SetValue(textField.GetFormattedValue());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextField/Methods/GetFormattedValue/
      */
     GetFormattedValue(): string;
@@ -35739,6 +43888,20 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for retrieving a field's internal ID.
+     *
+     * // Create a text field and print its internal ID.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * console.log(`Field internal ID is: ${textField.GetInternalId()}`);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetInternalId/
      */
     GetInternalId(): string;
@@ -35758,7 +43921,7 @@ export namespace Pdf {
      * page.AddObject(textField);
      *
      * textField.SetPartialName('EXAMPLE');
-     * textField.SetValue('Field partial name is: ' + textField.GetFullName());
+     * textField.SetValue('Field partial name is: ' + textField.GetPartialName());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetPartialName/
@@ -35770,6 +43933,21 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for reading the hint text in a text field in a PDF.
+     *
+     * // Access the placeholder message displayed in a text input field in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.SetPlaceholder("Your text here");
+     * textField.SetValue('Text field placeholder is: "' + textField.GetPlaceholder() + '"');
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextField/Methods/GetPlaceholder/
      */
     GetPlaceholder(): string;
@@ -35779,9 +43957,35 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for accessing the validation pattern from a text field in a PDF.
+     *
+     * // Display what text pattern is required for a text field in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.SetRegularExp("\\S+@\\S+\\.\\S+");
+     * textField.SetValue('Text field reg exp is: "' + textField.GetRegularExp() + '"');
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextField/Methods/GetRegularExp/
      */
-    GetRegularExp(): boolean;
+    GetRegularExp(): string | null;
+
+    /**
+     * Returns the role of the current field.
+     * If the field isn't attached to any role explicitly, the default role name is returned.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @since 10.0.5
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetRole/
+     */
+    GetRole(): string;
 
     /**
      * Gets field tooltip
@@ -35789,9 +43993,24 @@ export namespace Pdf {
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for getting the helper text assigned to a field.
+     *
+     * // Set a field tooltip and read it back.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.SetTooltip("Enter your full name");
+     * textField.SetValue(textField.GetTooltip());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetTooltip/
      */
-    GetTooltip(): boolean;
+    GetTooltip(): string | null;
 
     /**
      * Gets field value
@@ -36082,12 +44301,14 @@ export namespace Pdf {
     /**
      * Sets number format for field.
      *
-     * @param decimalPlaces - The number of digits after the decimal point.
+     * @param decimalPlaces - The number of digits after the decimal point (a non-negative integer).
      * @param separatorStyle - The number separator style.
      * @param negativeStyle - The negative number display style.
      * @param currency - The currency symbol.
      * @param currencyPrepend - If true, places the currency symbol before the number (e.g., $1,234.56); if false, places it
      *   after (e.g., 1,234.56$).
+     * @default currency = ""
+     * @default currencyPrepend = false
      *
      * @example
      * ```js
@@ -36106,10 +44327,13 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextField/Methods/SetNumberFormat/
      */
-    SetNumberFormat(decimalPlaces: number, separatorStyle: NumberSepStyle, negativeStyle: NumberNegStyle, currency: string, currencyPrepend: boolean): boolean;
+    SetNumberFormat(decimalPlaces: number, separatorStyle: NumberSepStyle, negativeStyle: NumberNegStyle, currency?: string, currencyPrepend?: boolean): boolean;
 
     /**
      * Sets new field partial name.
+     *
+     * **Note:**
+     * The name parameter must not contain a dot.
      *
      * @param name - The new partial name for the field.
      *
@@ -36135,7 +44359,7 @@ export namespace Pdf {
     /**
      * Sets percentage format for field.
      *
-     * @param decimalPlaces - The number of digits after the decimal point.
+     * @param decimalPlaces - The number of digits after the decimal point (a non-negative integer).
      * @param separatorStyle - The number separator style.
      *
      * @example
@@ -36160,12 +44384,26 @@ export namespace Pdf {
     /**
      * Sets text field placeholder.
      *
-     * @param sPlaceholder - field placeholder
+     * @param sText - field placeholder
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for adding a hint text to an empty text field in a PDF.
+     *
+     * // Configure what example text shows when a text field is empty in a PDF.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.SetPlaceholder("Your text here");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextField/Methods/SetPlaceholder/
      */
-    SetPlaceholder(sPlaceholder: string): boolean;
+    SetPlaceholder(sText: string): boolean;
 
     /**
      * Sets field read only
@@ -36240,6 +44478,18 @@ export namespace Pdf {
     SetRequired(required: boolean): boolean;
 
     /**
+     * Sets the role to the current field.
+     * The role must be added to the document beforehand with the {@link ApiFormRoles#Add} method.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param role - The role which will be attached to the current field.
+     * @since 10.0.5
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/SetRole/
+     */
+    SetRole(role: string): boolean;
+
+    /**
      * Sets whether the text field can scroll long text.
      *
      * @param allowScroll - Specifies whether long text can be scrolled.
@@ -36294,7 +44544,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I show time input in a specific format in a PDF?
+     * // Useful for showing time input in a specific format in a PDF.
      *
      * // Configure time display patterns for a text field in a PDF.
      *
@@ -36318,6 +44568,20 @@ export namespace Pdf {
      * @param tooltip - The tooltip text for the field.
      * @since 9.4.0
      *
+     * @example
+     * ```js
+     * // Useful for adding helper text to a field.
+     *
+     * // Assign a tooltip to a text field.
+     *
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let textField = Api.CreateTextField([10, 10, 160, 30]);
+     * page.AddObject(textField);
+     *
+     * textField.SetTooltip("Enter your full name");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/SetTooltip/
      */
     SetTooltip(tooltip: string | null): boolean;
@@ -36329,9 +44593,9 @@ export namespace Pdf {
      * Can only be applied to fields with a percentage or number format.
      *
      * @param greaterThan - If true, enables minimum value validation using `greaterThanValue`.
-     * @param greaterThanValue - The minimum allowed value.
+     * @param greaterThanValue - The minimum allowed value. Required if `greaterThan` is true.
      * @param lessThan - If true, enables maximum value validation using `lessThanValue`.
-     * @param lessThanValue - The maximum allowed value.
+     * @param lessThanValue - The maximum allowed value. Required if `lessThan` is true.
      * @default greaterThan = false
      * @default lessThan = false
      *
@@ -36594,6 +44858,8 @@ export namespace Pdf {
      *
      * The method automatically calculates the font from the theme if the font was set via the theme.
      *
+     * @param fontSlot - The font slot. If this parameter is not specified, the "ascii" value is used.
+     * @default fontSlot = "ascii"
      * @since 8.1.0
      *
      * @example
@@ -36630,7 +44896,7 @@ export namespace Pdf {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/Methods/GetFontFamily/
      */
-    GetFontFamily(): string | null;
+    GetFontFamily(fontSlot?: "ascii" | "eastAsia" | "hAnsi" | "cs"): string | null;
 
     /**
      * Gets the font size from the current text properties.
@@ -36751,6 +45017,15 @@ export namespace Pdf {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/Methods/GetItalic/
      */
     GetItalic(): boolean | null;
+
+    /**
+     * Gets the language from the current text properties.
+     *
+     * @since 8.1.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/Methods/GetLanguage/
+     */
+    GetLanguage(): string | null;
 
     /**
      * Gets the text outline from the current text properties.
@@ -37071,6 +45346,43 @@ export namespace Pdf {
     SetCaps(isCaps: boolean): ApiTextPr;
 
     /**
+     * Sets the text color to the current text run.
+     *
+     * @param color - The text color. Pass _null_ to remove the text color.
+     * @returns this text properties.
+     * @since 9.1.0
+     *
+     * @example
+     * ```js
+     * // How do I change the text color with text properties in a PDF?
+     *
+     * // Get the text properties of a run and apply a dark blue color to its characters in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * const run = Api.CreateRun();
+     * const textPr = run.GetTextPr();
+     * textPr.SetFontSize(50);
+     * textPr.SetColor(Api.RGB(31, 56, 100));
+     * paragraph.SetJc("left");
+     * run.AddText("This is a sample text inside the shape with the font color set to dark blue using the text properties.");
+     * paragraph.AddElement(run);
+     * page.AddObject(shape);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/Methods/SetColor/
+     */
+    SetColor(color: ApiColor | null): ApiTextPr;
+
+    /**
      * Specifies that the contents of the run are displayed with two horizontal lines through each
      * character displayed on the line.
      *
@@ -37288,6 +45600,45 @@ export namespace Pdf {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/Methods/SetItalic/
      */
     SetItalic(isItalic: boolean): ApiTextPr;
+
+    /**
+     * Specifies the languages which will be used to check spelling and grammar (if requested) when
+     * processing
+     * the contents of the text run.
+     *
+     * @param langId - The possible value for this parameter is a language identifier as defined by RFC 4646/BCP 47.
+     *   Example: "en-CA". Pass _null_ to remove the language.
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I choose the proofing language with text properties in a PDF?
+     *
+     * // Get the text properties of a run and assign a language code so the text is checked against the matching dictionary in a PDF.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * const run = Api.CreateRun();
+     * const textPr = run.GetTextPr();
+     * textPr.SetFontSize(50);
+     * textPr.SetLanguage("en-CA");
+     * paragraph.SetJc("left");
+     * run.AddText("This is a sample text.");
+     * paragraph.AddElement(run);
+     * page.AddObject(shape);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextPr/Methods/SetLanguage/
+     */
+    SetLanguage(langId: string | null): ApiTextPr;
 
     /**
      * Sets the text outline to the current text run.
@@ -37582,6 +45933,31 @@ export namespace Pdf {
      * @returns returns null if the range spans more than one paragraph or the link is invalid.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The range must stay within a single paragraph, otherwise no hyperlink is added.
+     *
+     * // Turn the word "here" into a link to the ONLYOFFICE website.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Click here to learn more");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * const link = range.GetRange(6, 10);
+     * link.AddHyperlink("https://www.onlyoffice.com", "ONLYOFFICE");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/AddHyperlink/
      */
     AddHyperlink(link: string, screenTipText: string): ApiHyperlink | null;
@@ -37595,6 +45971,36 @@ export namespace Pdf {
      * @returns returns true if the text was successfully added.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The range grows to include the added text.
+     *
+     * // Append a word after the range.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.AddText(" World", "after");
+     *
+     * const reportFill = Api.CreateSolidFill(Api.RGB(200, 230, 255));
+     * const report = Api.CreateShape("rect", 200 * 36000, 40 * 36000, reportFill, stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     * report.GetContent().GetElement(0).AddText("AddText: " + shape.GetTextRange().GetText());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/AddText/
      */
     AddText(text: string, position?: "after" | "before"): boolean;
@@ -37605,6 +46011,36 @@ export namespace Pdf {
      * @returns returns false if the range is empty.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Only the covered fragment is removed, the rest of the text stays.
+     *
+     * // Delete the middle word.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello cruel World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.GetRange(5, 11).Delete();
+     *
+     * const reportFill = Api.CreateSolidFill(Api.RGB(200, 230, 255));
+     * const report = Api.CreateShape("rect", 200 * 36000, 40 * 36000, reportFill, stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     * report.GetContent().GetElement(0).AddText("Delete: " + shape.GetTextRange().GetText());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/Delete/
      */
     Delete(): boolean;
@@ -37614,6 +46050,39 @@ export namespace Pdf {
      * changed.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The union covers everything from the first start to the last end, including the text between them.
+     *
+     * // Join the first and the last word and make the whole fragment italic.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello brave World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * const first = range.GetRange(0, 5);
+     * const second = range.GetRange(12, 17);
+     * const united = first.ExpandTo(second);
+     * united.SetItalic(true);
+     *
+     * const reportFill = Api.CreateSolidFill(Api.RGB(200, 230, 255));
+     * const report = Api.CreateShape("rect", 200 * 36000, 40 * 36000, reportFill, stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     * report.GetContent().GetElement(0).AddText("ExpandTo: " + united.GetText());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/ExpandTo/
      */
@@ -37632,6 +46101,37 @@ export namespace Pdf {
      * @default wholeWords = false
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The result is a range that covers exactly the match.
+     *
+     * // Paint the match red and report where it starts.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("alpha TARGET omega");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * const found = range.Find("TARGET");
+     * found.SetColor(Api.RGB(255, 0, 0));
+     *
+     * const reportFill = Api.CreateSolidFill(Api.RGB(200, 230, 255));
+     * const report = Api.CreateShape("rect", 200 * 36000, 40 * 36000, reportFill, stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     * report.GetContent().GetElement(0).AddText("Find: " + found.GetStartPos());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/Find/
      */
     Find(findWhat: string, after?: number, matchCase?: boolean, wholeWords?: boolean): ApiTextRange | null;
@@ -37640,6 +46140,42 @@ export namespace Pdf {
      * Returns all Paragraph objects within this range.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Lets a single range be processed paragraph by paragraph.
+     *
+     * // Make the first of the covered paragraphs bold.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * docContent.GetElement(0).AddText("First paragraph");
+     * const secondPara = Api.CreateParagraph();
+     * secondPara.AddText("Second paragraph");
+     * docContent.Push(secondPara);
+     * const thirdPara = Api.CreateParagraph();
+     * thirdPara.AddText("Third paragraph");
+     * docContent.Push(thirdPara);
+     *
+     * const range = shape.GetTextRange();
+     *
+     * const paragraphs = range.GetAllParagraphs();
+     * paragraphs[0].SetBold(true);
+     *
+     * const reportFill = Api.CreateSolidFill(Api.RGB(200, 230, 255));
+     * const report = Api.CreateShape("rect", 200 * 36000, 40 * 36000, reportFill, stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     * report.GetContent().GetElement(0).AddText("GetAllParagraphs: " + paragraphs.length);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/GetAllParagraphs/
      */
@@ -37650,6 +46186,36 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Confirms the object type before calling the range methods on it.
+     *
+     * // Read the class type of a range covering the whole text.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * const classType = range.GetClassType();
+     *
+     * const reportFill = Api.CreateSolidFill(Api.RGB(200, 230, 255));
+     * const report = Api.CreateShape("rect", 200 * 36000, 40 * 36000, reportFill, stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     * report.GetContent().GetElement(0).AddText("GetClassType: " + classType);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/GetClassType/
      */
     GetClassType(): "textRange";
@@ -37658,6 +46224,37 @@ export namespace Pdf {
      * Returns the end position of the current range.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The end position points right after the last character of the range.
+     *
+     * // Read where a sub-range covering the second word ends.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * const word = range.GetRange(6, 11);
+     * const end = word.GetEndPos();
+     *
+     * const reportFill = Api.CreateSolidFill(Api.RGB(200, 230, 255));
+     * const report = Api.CreateShape("rect", 200 * 36000, 40 * 36000, reportFill, stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     * report.GetContent().GetElement(0).AddText("GetEndPos: " + end);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/GetEndPos/
      */
@@ -37669,6 +46266,37 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // A range may span several paragraphs, which are addressed by index.
+     *
+     * // Append text to the second paragraph of the range and make it bold.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * docContent.GetElement(0).AddText("First paragraph");
+     * const secondPara = Api.CreateParagraph();
+     * secondPara.AddText("Second paragraph");
+     * docContent.Push(secondPara);
+     * const thirdPara = Api.CreateParagraph();
+     * thirdPara.AddText("Third paragraph");
+     * docContent.Push(thirdPara);
+     *
+     * const range = shape.GetTextRange();
+     *
+     * const secondParagraph = range.GetParagraph(1);
+     * secondParagraph.AddText(" (edited)");
+     * secondParagraph.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/GetParagraph/
      */
     GetParagraph(index: number): ApiParagraph | null;
@@ -37677,19 +46305,81 @@ export namespace Pdf {
      * Returns a new ApiTextRange that represents a sub-range of the current range.
      *
      * @param start - Start offset (0-based) relative to the beginning of this range.
-     * @param rangeEnd - End offset relative to the beginning of this range. -1 means the end of this range.
+     * @param end - End offset relative to the beginning of this range. -1 means the end of this range.
      * @default start = 0
-     * @default rangeEnd = -1
+     * @default end = -1
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Positions are counted from the beginning of the text body, not of the parent range.
+     *
+     * // Take the second word as a sub-range and make it bold.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * const part = range.GetRange(6, 11);
+     * part.SetBold(true);
+     *
+     * const reportFill = Api.CreateSolidFill(Api.RGB(200, 230, 255));
+     * const report = Api.CreateShape("rect", 200 * 36000, 40 * 36000, reportFill, stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     * report.GetContent().GetElement(0).AddText("GetRange: " + part.GetText());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/GetRange/
      */
-    GetRange(start?: number, rangeEnd?: number): ApiTextRange | null;
+    GetRange(start?: number, end?: number): ApiTextRange | null;
 
     /**
      * Returns the start position of the current range.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Positions are counted in characters from the beginning of the text body.
+     *
+     * // Read where a sub-range covering the second word starts.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * const word = range.GetRange(6, 11);
+     * const start = word.GetStartPos();
+     *
+     * const reportFill = Api.CreateSolidFill(Api.RGB(200, 230, 255));
+     * const report = Api.CreateShape("rect", 200 * 36000, 40 * 36000, reportFill, stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     * report.GetContent().GetElement(0).AddText("GetStartPos: " + start);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/GetStartPos/
      */
@@ -37718,6 +46408,36 @@ export namespace Pdf {
      * @default options.TabSymbol = '\t'
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The range of a whole text body returns every character it holds.
+     *
+     * // Read the text of the range.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * const text = range.GetText();
+     *
+     * const reportFill = Api.CreateSolidFill(Api.RGB(200, 230, 255));
+     * const report = Api.CreateShape("rect", 200 * 36000, 40 * 36000, reportFill, stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     * report.GetContent().GetElement(0).AddText("GetText: " + text);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/GetText/
      */
     GetText(options?: { Math?: boolean; NewLineSeparator?: string; TableCellSeparator?: string; TableRowSeparator?: string; ParaSeparator?: string; TabSymbol?: string }): string;
@@ -37726,6 +46446,37 @@ export namespace Pdf {
      * Returns the merged text properties of the entire range.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The properties describe the formatting of the text the range covers.
+     *
+     * // Read back the bold flag applied to the first word.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetBold(true);
+     * const textPr = range.GetRange(0, 5).GetTextPr();
+     *
+     * const reportFill = Api.CreateSolidFill(Api.RGB(200, 230, 255));
+     * const report = Api.CreateShape("rect", 200 * 36000, 40 * 36000, reportFill, stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     * report.GetContent().GetElement(0).AddText("GetTextPr: " + textPr.GetBold());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/GetTextPr/
      */
@@ -37737,6 +46488,39 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The result is null when the two ranges do not overlap.
+     *
+     * // Underline the fragment that belongs to both ranges.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * const first = range.GetRange(0, 8);
+     * const second = range.GetRange(4, 11);
+     * const common = first.IntersectWith(second);
+     * common.SetUnderline(true);
+     *
+     * const reportFill = Api.CreateSolidFill(Api.RGB(200, 230, 255));
+     * const report = Api.CreateShape("rect", 200 * 36000, 40 * 36000, reportFill, stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     * report.GetContent().GetElement(0).AddText("IntersectWith: " + common.GetText());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/IntersectWith/
      */
     IntersectWith(range: ApiTextRange): ApiTextRange | null;
@@ -37747,6 +46531,30 @@ export namespace Pdf {
      * @param pos - The desired cursor position.
      * @default pos = 0
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Places the cursor precisely before further editing.
+     *
+     * // Move the cursor between the two words.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.MoveCursorToPos(6);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/MoveCursorToPos/
      */
@@ -37764,6 +46572,36 @@ export namespace Pdf {
      * @returns this
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The replacement keeps the formatting of the text it replaces.
+     *
+     * // Replace every occurrence of "foo" with "bar".
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("foo bar foo");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.Replace("foo", "bar");
+     *
+     * const reportFill = Api.CreateSolidFill(Api.RGB(200, 230, 255));
+     * const report = Api.CreateShape("rect", 200 * 36000, 40 * 36000, reportFill, stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     * report.GetContent().GetElement(0).AddText("Replace: " + shape.GetTextRange().GetText());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/Replace/
      */
     Replace(findWhat: string, replaceWith: string, matchCase?: boolean, wholeWords?: boolean): ApiTextRange;
@@ -37772,6 +46610,30 @@ export namespace Pdf {
      * Selects the text range in the editor.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The selection is made in the editor, as if the user had made it.
+     *
+     * // Select the second word.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.GetRange(6, 11).Select();
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/Select/
      */
@@ -37782,6 +46644,30 @@ export namespace Pdf {
      *
      * @param isBold - Pass _null_ to remove the bold formatting.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The formatting applies to the covered fragment only.
+     *
+     * // Make the first word bold.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetBold(true);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/SetBold/
      */
@@ -37795,6 +46681,30 @@ export namespace Pdf {
      *   capitalization.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The formatting applies to the covered fragment only.
+     *
+     * // Show the first word in capitals.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetCaps(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/SetCaps/
      */
     SetCaps(isCaps: boolean | null): ApiTextRange;
@@ -37804,6 +46714,30 @@ export namespace Pdf {
      *
      * @param color - Pass _null_ to remove the text color.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The colour is passed as an ApiColor object and applies to the covered fragment only.
+     *
+     * // Paint the first word red.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetColor(Api.RGB(255, 0, 0));
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/SetColor/
      */
@@ -37816,6 +46750,30 @@ export namespace Pdf {
      * @param isDoubleStrikeout - Pass _null_ to remove the double strikeout.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The formatting applies to the covered fragment only.
+     *
+     * // Double strike out the first word.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetDoubleStrikeout(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/SetDoubleStrikeout/
      */
     SetDoubleStrikeout(isDoubleStrikeout: boolean | null): ApiTextRange;
@@ -37825,6 +46783,37 @@ export namespace Pdf {
      *
      * @param pos - End position.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The range keeps its start and stops at the new position.
+     *
+     * // Cut the range down to the first word.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * const part = range.GetRange(0, 11);
+     * part.SetEndPos(5);
+     *
+     * const reportFill = Api.CreateSolidFill(Api.RGB(200, 230, 255));
+     * const report = Api.CreateShape("rect", 200 * 36000, 40 * 36000, reportFill, stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     * report.GetContent().GetElement(0).AddText("SetEndPos: " + part.GetText());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/SetEndPos/
      */
@@ -37837,6 +46826,30 @@ export namespace Pdf {
      *   the font family.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The font applies to the covered fragment only.
+     *
+     * // Set a monospaced font on the first word.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetFontFamily("Courier New");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/SetFontFamily/
      */
     SetFontFamily(fontFamily?: string | null): ApiTextRange | null;
@@ -37848,6 +46861,30 @@ export namespace Pdf {
      *   size.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The size is measured in half-points, so 40 means 20pt.
+     *
+     * // Enlarge the first word.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetFontSize(40);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/SetFontSize/
      */
     SetFontSize(fontSize: hps | null): ApiTextRange | null;
@@ -37858,6 +46895,30 @@ export namespace Pdf {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The highlight applies to the covered fragment only.
+     *
+     * // Highlight the first word in yellow.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetHighlight("yellow");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/SetHighlight/
      */
     SetHighlight(colorName: highlightColor): ApiTextRange | null;
@@ -37867,6 +46928,30 @@ export namespace Pdf {
      *
      * @param isItalic - Pass _null_ to remove the italic formatting.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The formatting applies to the covered fragment only.
+     *
+     * // Make the first word italic.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetItalic(true);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/SetItalic/
      */
@@ -37882,6 +46967,29 @@ export namespace Pdf {
      * @returns returns null if the language identifier is not supported.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The language applies to the covered fragment only.
+     *
+     * // Set the language of the first word and print it.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText("This is a sample text.");
+     *
+     * const firstWord = shape.GetTextRange().GetRange(0, 4);
+     * firstWord.SetLanguage("en-CA");
+     * paragraph.AddText(" Language of the first word: " + firstWord.GetTextPr().GetLanguage());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/SetLanguage/
      */
     SetLanguage(langId: string | null): ApiTextRange | null;
@@ -37896,6 +47004,30 @@ export namespace Pdf {
      *   not. Pass _null_ to remove the small capitals.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The formatting applies to the covered fragment only.
+     *
+     * // Show the first word in small capitals.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetSmallCaps(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/SetSmallCaps/
      */
     SetSmallCaps(isSmallCaps: boolean | null): ApiTextRange;
@@ -37907,6 +47039,30 @@ export namespace Pdf {
      *   to remove the text spacing.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The spacing is measured in twentieths of a point.
+     *
+     * // Spread the letters of the first word apart.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetSpacing(150);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/SetSpacing/
      */
     SetSpacing(spacing: twips | null): ApiTextRange | null;
@@ -37916,6 +47072,37 @@ export namespace Pdf {
      *
      * @param pos - Start position.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The range keeps its end and starts covering a shorter fragment.
+     *
+     * // Move the start of the range past the first word.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * const part = range.GetRange(0, 11);
+     * part.SetStartPos(6);
+     *
+     * const reportFill = Api.CreateSolidFill(Api.RGB(200, 230, 255));
+     * const report = Api.CreateShape("rect", 200 * 36000, 40 * 36000, reportFill, stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     * report.GetContent().GetElement(0).AddText("SetStartPos: " + part.GetText());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/SetStartPos/
      */
@@ -37928,6 +47115,30 @@ export namespace Pdf {
      * @param isStrikeout - Pass _null_ to remove the strikeout.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The formatting applies to the covered fragment only.
+     *
+     * // Strike out the first word.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetStrikeout(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/SetStrikeout/
      */
     SetStrikeout(isStrikeout: boolean | null): ApiTextRange;
@@ -37939,6 +47150,36 @@ export namespace Pdf {
      * @returns this
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The new text takes the formatting of the text it replaces.
+     *
+     * // Replace the second word.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.GetRange(6, 11).SetText("Everyone");
+     *
+     * const reportFill = Api.CreateSolidFill(Api.RGB(200, 230, 255));
+     * const report = Api.CreateShape("rect", 200 * 36000, 40 * 36000, reportFill, stroke);
+     * report.SetPosition(608400, 4000000);
+     * page.AddObject(report);
+     * report.GetContent().GetElement(0).AddText("SetText: " + shape.GetTextRange().GetText());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/SetText/
      */
     SetText(text: string): ApiTextRange;
@@ -37948,6 +47189,33 @@ export namespace Pdf {
      *
      * @param textPr - The text properties that will be applied to the current range.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // One call replaces several separate formatting calls.
+     *
+     * // Apply bold and a larger font size in a single step.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * const textPr = Api.CreateRun().GetTextPr();
+     * textPr.SetBold(true);
+     * textPr.SetFontSize(32);
+     * range.GetRange(0, 5).SetTextPr(textPr);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/SetTextPr/
      */
@@ -37961,6 +47229,30 @@ export namespace Pdf {
      * @param isUnderline - Specifies if the contents of the current Range are displayed underlined or not. Pass _null_ to
      *   remove the underline.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The formatting applies to the covered fragment only.
+     *
+     * // Underline the first word.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetUnderline(true);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/SetUnderline/
      */
@@ -37980,6 +47272,30 @@ export namespace Pdf {
      *   alignment.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Superscript and subscript are both set through this method.
+     *
+     * // Turn the trailing digit into a superscript.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("E=mc2");
+     *
+     * const range = shape.GetTextRange();
+     *
+     * range.GetRange(4, 5).SetVertAlign("superscript");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/SetVertAlign/
      */
     SetVertAlign(type: "baseline" | "subscript" | "superscript" | null): ApiTextRange | null;
@@ -37990,6 +47306,34 @@ export namespace Pdf {
      * @param options - The HTML conversion options.
      * @default options = {}
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // A text range limits the HTML export to the characters between its start and end positions.
+     *
+     * // Convert the end of a sentence with its bold words to HTML and show the markup in a second paragraph of the shape on a PDF page.
+     *
+     * const doc = Api.GetDocument();
+     * const page = doc.GetPage(0);
+     *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = Api.CreateShape("rect", 200 * 36000, 80 * 36000, fill, stroke);
+     * shape.SetPosition(608400, 1267200);
+     * page.AddObject(shape);
+     *
+     * const docContent = shape.GetContent();
+     * const paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Convert only ");
+     * const boldRun = paragraph.AddText("this part");
+     * boldRun.SetBold(true);
+     *
+     * const range = paragraph.GetTextRange(8, 22);
+     * const html = range.ToHtml({"RenderHTMLTags": true});
+     * const htmlParagraph = Api.CreateParagraph();
+     * htmlParagraph.AddText("HTML output: " + html.trim());
+     * docContent.Push(htmlParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiTextRange/Methods/ToHtml/
      */
@@ -38007,15 +47351,15 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I find out what type of annotation mark has been used in a PDF?
+     * // Useful for finding out what type of annotation mark has been used in a PDF.
      *
      * // Determine the kind of highlight or underline effect on text in a PDF.
      *
      * let doc = Api.GetDocument();
-     * let strikeoutAnnot = Api.CreateStrikeoutAnnot([84, 60, 231, 70]);
+     * let underlineAnnot = Api.CreateUnderlineAnnot([84, 60, 231, 70]);
      * let page = doc.GetPage(0);
-     * page.AddObject(strikeoutAnnot);
-     * console.log(`Annot class type is: ${strikeoutAnnot.GetClassType()}`);
+     * page.AddObject(underlineAnnot);
+     * console.log(`Annot class type is: ${underlineAnnot.GetClassType()}`);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiUnderlineAnnotation/Methods/GetClassType/
@@ -38077,7 +47421,7 @@ export namespace Pdf {
      *
      * @example
      * ```js
-     * // How do I identify the type of color being used in a PDF?
+     * // Identify the type of color being used in a PDF.
      *
      * // Determine what color system defines a color in a PDF.
      *
@@ -38089,9 +47433,9 @@ export namespace Pdf {
      * const gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
      * const fill = Api.CreateRadialGradientFill([gs1, gs2]);
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const shape = Api.CreateShape("flowChartMagneticTape", 300 * 36000, 130 * 36000, fill, stroke);
+     * const shape = Api.CreateShape("flowChartMagneticTape", 150 * 36000, 65 * 36000, fill, stroke);
      * shape.SetPosition(608400, 1267200);
-     * shape.SetSize(300 * 36000, 130 * 36000);
+     * shape.SetSize(150 * 36000, 65 * 36000);
      *
      * const docContent = shape.GetContent();
      * const classType = presetColor.GetClassType();
@@ -38125,37 +47469,95 @@ export namespace Pdf {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiUriAction/
    */
-  export interface ApiUriAction {
+  export interface ApiUriAction extends ApiBaseAction {
     /**
      * Returns a type of the ApiUriAction class.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let uriAction = Api.CreateUriAction("https://www.onlyoffice.com");
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(uriAction);
+     *
+     * console.log('URI action class type: ' + uriAction.GetClassType());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiUriAction/Methods/GetClassType/
      */
     GetClassType(): "uriAction";
 
     /**
+     * Returns next action.
+     *
+     * @since 10.0.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAction/Methods/GetNext/
+     */
+    GetNext(): ApiBaseAction;
+
+    /**
      * Gets uri string
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let uriAction = Api.CreateUriAction("https://www.onlyoffice.com");
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(uriAction);
+     *
+     * console.log('URI: ' + uriAction.GetUri());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiUriAction/Methods/GetUri/
      */
     GetUri(): string;
 
     /**
+     * Sets next action.
+     *
+     * @returns returns next action
+     * @since 10.0.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseAction/Methods/SetNext/
+     */
+    SetNext(action: ApiBaseAction): ApiBaseAction;
+
+    /**
      * Sets uri to action
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * let doc = Api.GetDocument();
+     * let page = doc.GetPage(0);
+     * let buttonField = Api.CreateButtonField([10, 10, 100, 30]);
+     * page.AddObject(buttonField);
+     *
+     * let uriAction = Api.CreateUriAction("https://www.onlyoffice.com");
+     * let widgets = buttonField.GetAllWidgets();
+     * widgets[0].GetActions().SetMouseUp(uriAction);
+     *
+     * uriAction.SetUri("https://api.onlyoffice.com");
+     * console.log('Updated URI: ' + uriAction.GetUri());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiUriAction/Methods/SetUri/
      */
     SetUri(uri: string): boolean;
-  }
-
-  /** Class representing the settings which are used to create a watermark. */
-  export interface ApiWatermarkSettings {
   }
 
   /**
@@ -38217,6 +47619,7 @@ export namespace Pdf {
     "documentContent": ApiDocumentContent;
     "drawing": ApiDrawing;
     "fill": ApiFill;
+    "formRoles": ApiFormRoles;
     "freeTextAnnot": ApiFreeTextAnnotation;
     "geometry": ApiGeometry;
     "goToAction": ApiGoToAction;
@@ -38263,6 +47666,7 @@ export namespace Pdf {
     "table": ApiTable;
     "tableCell": ApiTableCell;
     "tableRow": ApiTableRow;
+    "tableRowPr": ApiTableRowPr;
     "textAnnot": ApiTextAnnotation;
     "textField": ApiTextField;
     "textPr": ApiRangeTextPr | ApiTextPr;

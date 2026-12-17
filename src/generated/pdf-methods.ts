@@ -49,7 +49,7 @@ interface ContextMenuItem {
   id: string;
 
   /** The item text. */
-  text: string;
+  text: string | Record<string, string>;
 
   /** The item data (this data will be sent to the click event callback). */
   data?: string;
@@ -64,7 +64,10 @@ interface ContextMenuItem {
   icons?: string;
 
   /** An array containing the context menu items for the current item. */
-  items: ContextMenuItem[];
+  items?: ContextMenuItem[];
+
+  /** Specifies if a separator is drawn above the current item. */
+  separator?: boolean;
 }
 
 /**
@@ -259,6 +262,12 @@ interface OLEProperties {
 
   /** The OLE object image height in pixels. */
   heightPix?: number;
+
+  /**
+   * The internal ID of the OLE object to change. Required by EditOleObject, which does nothing without
+   * it; when the plugin was opened on the object, it is `Asc.plugin.info.objectId`.
+   */
+  objectId?: string;
 }
 
 /** The plugin object. */
@@ -332,6 +341,33 @@ interface ReplaceXmlOptions {
   content: string[];
 }
 
+/** A drawing in the selection description. */
+interface SelectionDrawingInfo {
+  /** The drawing type: "shape", "image", "chart", "group", "table", "oleObject", "slicer" or "smartArt". */
+  type: string;
+
+  /** The internal ID of the drawing. Api.GetByInternalId in callCommand returns the drawing by it. */
+  id: string;
+
+  /** The drawing name. */
+  name: string;
+
+  /** The shape text, if the shape has text. */
+  text?: string;
+
+  /** The chart title, if the chart has a title. */
+  title?: string;
+
+  /** The number of drawings in the group. */
+  count?: number;
+
+  /** The number of table columns. */
+  cols?: number;
+
+  /** The number of table rows. */
+  rows?: number;
+}
+
 /** The current selection type ("none", "text", "drawing", or "slide"). */
 type SelectionType = "none" | "text" | "drawing" | "slide" | "image";
 
@@ -378,10 +414,10 @@ interface ToolbarMenuItem {
 }
 
 /**
- * The possible values of the base which the relative vertical position of the toolbar menu item will
- * be calculated from.
+ * The toolbar menu item type. `"button"` and `"big-button"` both add the same large toolbar button;
+ * any other value adds nothing.
  */
-type ToolbarMenuItemType = "button" | "...";
+type ToolbarMenuItemType = "button" | "big-button";
 
 /** The main toolbar menu item. */
 interface ToolbarMenuMainItem {
@@ -502,10 +538,13 @@ type pt = number;
 
 /** An object containing the watermark properties. */
 interface watermark_on_draw {
-  /** The watermark transparency degree. */
+  /** The watermark opacity, from **0** (invisible) to **1** (opaque). The default value is **0.3**. */
   transparent: number;
 
-  /** The type which specifies the preset shape geometry for the current watermark. */
+  /**
+   * The type which specifies the preset shape geometry for the current watermark. The default value is
+   * **rect**.
+   */
   type: ShapeType;
 
   /** The watermark width measured in millimeters. */
@@ -517,7 +556,10 @@ interface watermark_on_draw {
   /** The watermark rotation angle measured in degrees. */
   rotate: number;
 
-  /** The text margins measured in millimeters in the watermark shape. */
+  /**
+   * The text margins measured in millimeters in the watermark shape, in the order: left, top, right,
+   * bottom. Applies only when all four values are specified.
+   */
   margins: number[];
 
   /**
@@ -526,20 +568,34 @@ interface watermark_on_draw {
    */
   fill: number[] | string;
 
-  /** The watermark stroke width measured in millimeters. */
+  /**
+   * The watermark stroke width measured in millimeters. If only **stroke** is specified, the width is
+   * **0.35** mm (1 pt).
+   */
   "stroke-width": number;
 
   /**
-   * The watermark stroke color in the RGB format. The empty array [] means that the watermark stroke has
-   * no fill.
+   * The watermark stroke color in the RGB format. The empty array [] means that the watermark has no
+   * stroke. If only **stroke-width** is specified, the stroke is black.
    */
   stroke: number[];
 
-  /** The vertical text align in the watermark shape: **0** - bottom, **1** - center, **4** - top. */
+  /**
+   * The vertical text align in the watermark shape: **0** - bottom, **1** - center, **4** - top. The
+   * default value is **1**.
+   */
   align: number;
 
   /** The array with paragraphs from the current watermark with their properties. */
   paragraphs: { align: number; fill: number[]; linespacing: number; runs: object[] };
+
+  /**
+   * Where the watermark is drawn: **screen** - in the editor, **print** - when the document is printed,
+   * **download** - in the downloaded file. A single string is the same as an array of one value. The
+   * empty array [] means that the watermark is not drawn. The default value is **["screen", "print",
+   * "download"]**.
+   */
+  "draw-on": string | string[];
 }
 
 // Cross-file type stubs
@@ -564,9 +620,6 @@ type PdfMethodArgs = {
   CoAuthoringChatSendMessage: [sText: string];
   /**
    * Specifies the end action for long operations.
-   *
-   * **Note:**
-   * GroupActions are available only for ONLYOFFICE Docs Enterprise and ONLYOFFICE Docs Developer.
    *
    * @param type - The action type: **"Information"** - ends a non-blocking informational action, **"Block"** -
    *   ends a blocking interaction action.
@@ -682,6 +735,14 @@ type PdfMethodArgs = {
    *
    * @returns The current restrictions.
    * @since 10.0.0
+   *
+   * @example
+   * ```js
+   * window.Asc.plugin.executeMethod("GetRestrictions", [], function(restrictions) {
+   * 	if (restrictions & 0x80)
+   * 		console.log("The document cannot be changed");
+   * });
+   * ```
    */
   GetRestrictions: [];
   /**
@@ -721,6 +782,14 @@ type PdfMethodArgs = {
    * ```
    */
   GetSelectedText: [prop?: { Numbering?: boolean; Math?: boolean; TableCellSeparator?: string; TableRowSeparator?: string; ParaSeparator?: string; TabSymbol?: string; NewLineSeparator?: string }];
+  /**
+   * Returns the reasons why the editor toolbar is disabled, the same as the
+   * onChangeToolbarDisableReasons event passes.
+   *
+   * @returns The current reasons. An empty array means that the editor toolbar is not disabled.
+   * @since 10.0.3
+   */
+  GetToolbarDisableReasons: [];
   /**
    * Returns the editor version.
    *
@@ -875,7 +944,7 @@ type PdfMethodArgs = {
    * };
    * ```
    */
-  RemovePlugin: [guid: string, backup: string];
+  RemovePlugin: [guid: string, backup?: boolean];
   /**
    * Replaces the page content with the specified parameters.
    *
@@ -961,7 +1030,7 @@ type PdfMethodArgs = {
    *             "111" : {
    *                 "text" : "Text in form with tag 111",
    *                 "checkBox" : "true",
-   *                 "picture" : "https://upload.wikimedia.org/wikipedia/commons/9/91/ONLYOFFICE_logo.png",
+   *                 "picture" : "https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png",
    *                 "comboBox" : "item1"
    *             },
    *             "222" : {
@@ -970,7 +1039,7 @@ type PdfMethodArgs = {
    *                 "comboBox" : "item2"
    *             },
    *             "333" : {
-   *                 "text" : "OnlyOffice"
+   *                 "text" : "ONLYOFFICE"
    *             }
    *         }
    *     })
@@ -1020,9 +1089,6 @@ type PdfMethodArgs = {
   ShowInputHelper: [guid: string, w: number, h: number, isKeyboardTake: boolean];
   /**
    * Specifies the start action for long operations.
-   *
-   * **Note:**
-   * GroupActions are available only for ONLYOFFICE Docs Enterprise and ONLYOFFICE Docs Developer.
    *
    * @param type - The action type: **"Information"** - a non-blocking informational action, **"Block"** - a
    *   blocking interaction action.
@@ -1084,6 +1150,7 @@ type PdfMethodReturnMap = {
   GetPageImage: string | object;
   GetRestrictions: EditorRestrictions;
   GetSelectedText: string;
+  GetToolbarDisableReasons: string[];
   GetVersion: string;
   GoToPage: boolean;
   InstallPlugin: object;
@@ -1108,7 +1175,7 @@ type PdfMethodReturnMap = {
 type PdfMethodReturn<T extends PdfMethodName> = PdfMethodReturnMap[T];
 
 /**
- * Pdf `executeMethod` names that need a paid ONLYOFFICE edition (0 of 31).
+ * Pdf `executeMethod` names that need a paid ONLYOFFICE edition (0 of 32).
  * Each one's own `@requires` tag names the edition it needs.
  *
  * Nothing restricts these by default - use this to opt into enforcement, e.g.

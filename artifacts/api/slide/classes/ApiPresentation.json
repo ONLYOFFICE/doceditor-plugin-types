@@ -229,6 +229,22 @@
       },
       "signature": "GetClassType(): \"presentation\""
     },
+    "GetCommentById": {
+      "description": "Returns a comment from the current presentation by its ID.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiPresentation/Methods/GetCommentById/",
+      "params": [
+        {
+          "description": "The comment ID.",
+          "name": "id",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "ApiComment | null"
+      },
+      "signature": "GetCommentById(id: string): ApiComment | null",
+      "since": "10.0.5"
+    },
     "GetCore": {
       "description": "Returns the core properties interface for the current presentation.\n\nThis method is used to view or modify standard metadata such as title, author, and keywords.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiPresentation/Methods/GetCore/",

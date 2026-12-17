@@ -5,6 +5,16 @@
     "ApiDrawing"
   ],
   "methods": {
+    "Copy": {
+      "description": "Creates a copy of the current OLE object.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiOleObject/Methods/Copy/",
+      "params": [],
+      "returns": {
+        "type": "ApiOleObject"
+      },
+      "signature": "Copy(): ApiOleObject",
+      "since": "9.4.0"
+    },
     "GetApplicationId": {
       "description": "Returns the application ID from the current OLE object.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiOleObject/Methods/GetApplicationId/",
@@ -22,6 +32,18 @@
         "type": "\"oleObject\""
       },
       "signature": "GetClassType(): \"oleObject\""
+    },
+    "GetContentFit": {
+      "description": "Measures whether the content of the current drawing fits: the shape text fits its text area and the drawing is within the slide.\nThe drawing is not changed: the text is measured with the font scale saved in the shape, and autofit is not applied.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetContentFit/",
+      "params": [],
+      "requires": "ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.",
+      "returns": {
+        "description": "The measures, or null if the drawing is not added to a slide.",
+        "type": "ContentFit | null"
+      },
+      "signature": "GetContentFit(): ContentFit | null",
+      "since": "10.0.5"
     },
     "GetData": {
       "description": "Returns the string data from the current OLE object.",
@@ -43,7 +65,7 @@
       "signature": "GetHyperlink(): ApiHyperlink | null"
     },
     "GetInternalId": {
-      "description": "Returns an internal ID of the current drawing object.",
+      "description": "Returns an internal ID of the current drawing object.\nThe internal ID is valid only for the current editing session: it stays the same while the presentation is open,\nbut it is not saved to the file and can be different after the presentation is reopened.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiDrawing/Methods/GetInternalId/",
       "params": [],
       "returns": {
@@ -242,19 +264,19 @@
       "params": [
         {
           "description": "The distance from the left side of the slide to the left side of the drawing measured in English measure units.",
-          "name": "nPosX",
+          "name": "posX",
           "type": "EMU"
         },
         {
           "description": "The distance from the top side of the slide to the upper side of the drawing measured in English measure units.",
-          "name": "nPosY",
+          "name": "posY",
           "type": "EMU"
         }
       ],
       "returns": {
         "type": "void"
       },
-      "signature": "SetPosition(nPosX: EMU, nPosY: EMU): void"
+      "signature": "SetPosition(posX: EMU, posY: EMU): void"
     }
   }
 }

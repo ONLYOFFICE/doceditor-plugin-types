@@ -124,15 +124,26 @@
       },
       "signature": "GetPartialName(): string"
     },
+    "GetRole": {
+      "description": "Returns the role of the current field.\nIf the field isn't attached to any role explicitly, the default role name is returned.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetRole/",
+      "params": [],
+      "requires": "ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.",
+      "returns": {
+        "type": "string"
+      },
+      "signature": "GetRole(): string",
+      "since": "10.0.5"
+    },
     "GetTooltip": {
       "description": "Gets field tooltip",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/GetTooltip/",
       "params": [],
       "requires": "ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.",
       "returns": {
-        "type": "boolean"
+        "type": "string | null"
       },
-      "signature": "GetTooltip(): boolean",
+      "signature": "GetTooltip(): string | null",
       "since": "9.4.0"
     },
     "GetValue": {
@@ -246,7 +257,7 @@
       "signature": "SetFullName(name: string): boolean"
     },
     "SetPartialName": {
-      "description": "Sets new field partial name.",
+      "description": "Sets new field partial name.\n\n**Note:**\nThe name parameter must not contain a dot.\n",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/SetPartialName/",
       "params": [
         {
@@ -289,6 +300,23 @@
         "type": "boolean"
       },
       "signature": "SetRequired(required: boolean): boolean"
+    },
+    "SetRole": {
+      "description": "Sets the role to the current field.\nThe role must be added to the document beforehand with the {@link ApiFormRoles#Add} method.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/pdf-api/ApiBaseField/Methods/SetRole/",
+      "params": [
+        {
+          "description": "The role which will be attached to the current field.",
+          "name": "role",
+          "type": "string"
+        }
+      ],
+      "requires": "ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.",
+      "returns": {
+        "type": "boolean"
+      },
+      "signature": "SetRole(role: string): boolean",
+      "since": "10.0.5"
     },
     "SetTooltip": {
       "description": "Sets field tooltip",

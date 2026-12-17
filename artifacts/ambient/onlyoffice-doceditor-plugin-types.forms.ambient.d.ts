@@ -11,6 +11,32 @@
 // https://raw.githubusercontent.com/ONLYOFFICE/doceditor-plugin-types/master/AGENTS.md
 
 // ---- typedefs used by the shared sources, declared in another editor's ----
+/**
+ * The update of the common list of review changes and comments. The list consists of the paragraphs
+ * and tables which contain review changes or comments and keeps them in the document order.
+ */
+interface ReviewOutlineUpdate {
+  /**
+   * The update type: the whole list is cleared, the element is added to the list, removed from the list,
+   * or the items of the element are changed.
+   */
+  Type: "Clear" | "Add" | "Remove" | "Change";
+
+  /** The internal ID of the paragraph or table. Absent for the "Clear" type. */
+  ElementId?: string;
+
+  /**
+   * The index of the element in the list at the moment when the update is applied. It is equal to **-1**
+   * for the "Change" type. Absent for the "Clear" type.
+   */
+  Index?: number;
+
+  /**
+   * The review changes and comments of the element in the document order. Present only for the "Add" and
+   * "Change" types.
+   */
+  Items?: ReviewOutlineItem[];
+}
 interface TextAnnotation {
   /** ID of the paragraph containing the annotation. */
   paragraphId: string;
@@ -34,6 +60,42 @@ interface TextAnnotationRange {
   /** Annotation type (e.g., `"grammar"`). */
   name?: string;
 }
+interface ReviewOutlineItem {
+  /** The item type. */
+  Type: ReviewOutlineItemType;
+
+  /**
+   * The comment ID or the review change ID. The review change ID is valid until the next update of its
+   * element and is used in the MoveToReviewChange, AcceptReviewChange and RejectReviewChange methods.
+   */
+  Id: string;
+
+  /** An object which contains the comment data. Present only for comments. */
+  Data?: CommentData;
+
+  /** The author of the review change. Present only for review changes. */
+  UserName?: string;
+
+  /** The ID of the review change author. Present only for review changes. */
+  UserId?: string;
+
+  /** The timestamp of the review change. Present only for review changes. */
+  Date?: number;
+
+  /** The added or removed text. Present only for the "TextAdd" and "TextRem" types. */
+  Value?: string;
+
+  /**
+   * Specifies that the review change is a part of the moved content. Present only for such review
+   * changes.
+   */
+  MoveType?: "MoveTo" | "MoveFrom";
+}
+/**
+ * The type of the item in the common list of review changes and comments: a comment or a review change
+ * of the specified type.
+ */
+type ReviewOutlineItemType = "Comment" | "TextAdd" | "TextRem" | "ParaAdd" | "ParaRem" | "TextPr" | "ParaPr" | "TablePr" | "RowsAdd" | "RowsRem" | "TableRowPr" | "Unknown";
 
 // ---- src/generated/forms.ts ----
 // Auto-generated from ONLYOFFICE/sdkjs JSDoc
@@ -230,11 +292,17 @@ declare namespace Forms {
     /** Indicates whether the checkbox is checked by default. */
     checked?: boolean;
 
-    /** A custom symbol to display when the checkbox is checked (e.g., "☒"). */
-    checkedSymbol?: string;
+    /**
+     * A custom symbol to display when the checkbox is checked. It can be specified as a character code
+     * (e.g., 9746) or as a string (e.g., "☒"). If a string is specified, only its first character is used.
+     */
+    checkedSymbol?: number | string;
 
-    /** A custom symbol to display when the checkbox is unchecked (e.g., "☐"). */
-    uncheckedSymbol?: string;
+    /**
+     * A custom symbol to display when the checkbox is unchecked. It can be specified as a character code
+     * (e.g., 9744) or as a string (e.g., "☐"). If a string is specified, only its first character is used.
+     */
+    uncheckedSymbol?: number | string;
   }
 
   /** The date picker content control properties. */
@@ -514,7 +582,19 @@ declare namespace Forms {
   /** The role properties. */
   export interface RoleProperties {
     /** The role color. */
-    color: string;
+    color: ApiColor | string;
+  }
+
+  /** The information about the user who filled in the role. */
+  export interface RoleUser {
+    /** The user name. */
+    name?: string;
+
+    /** The user ID. */
+    id?: string;
+
+    /** The user email. */
+    email?: string;
   }
 
   /** The condition to scale an image in the picture form. */
@@ -565,8 +645,11 @@ declare namespace Forms {
     rotateWithShape?: boolean;
   }
 
-  /** This type specifies the preset shape geometry that will be used for a shape. */
-  export type ShapeType = "accentBorderCallout1" | "accentBorderCallout2" | "accentBorderCallout3" | "accentCallout1" | "accentCallout2" | "accentCallout3" | "actionButtonBackPrevious" | "actionButtonBeginning" | "actionButtonBlank" | "actionButtonDocument" | "actionButtonEnd" | "actionButtonForwardNext" | "actionButtonHelp" | "actionButtonHome" | "actionButtonInformation" | "actionButtonMovie" | "actionButtonReturn" | "actionButtonSound" | "arc" | "bentArrow" | "bentConnector2" | "bentConnector3" | "bentConnector4" | "bentConnector5" | "bentUpArrow" | "bevel" | "blockArc" | "borderCallout1" | "borderCallout2" | "borderCallout3" | "bracePair" | "bracketPair" | "callout1" | "callout2" | "callout3" | "can" | "chartPlus" | "chartStar" | "chartX" | "chevron" | "chord" | "circularArrow" | "cloud" | "cloudCallout" | "corner" | "cornerTabs" | "cube" | "curvedConnector2" | "curvedConnector3" | "curvedConnector4" | "curvedConnector5" | "curvedDownArrow" | "curvedLeftArrow" | "curvedRightArrow" | "curvedUpArrow" | "decagon" | "diagStripe" | "diamond" | "dodecagon" | "donut" | "doubleWave" | "downArrow" | "downArrowCallout" | "ellipse" | "ellipseRibbon" | "ellipseRibbon2" | "flowChartAlternateProcess" | "flowChartCollate" | "flowChartConnector" | "flowChartDecision" | "flowChartDelay" | "flowChartDisplay" | "flowChartDocument" | "flowChartExtract" | "flowChartInputOutput" | "flowChartInternalStorage" | "flowChartMagneticDisk" | "flowChartMagneticDrum" | "flowChartMagneticTape" | "flowChartManualInput" | "flowChartManualOperation" | "flowChartMerge" | "flowChartMultidocument" | "flowChartOfflineStorage" | "flowChartOffpageConnector" | "flowChartOnlineStorage" | "flowChartOr" | "flowChartPredefinedProcess" | "flowChartPreparation" | "flowChartProcess" | "flowChartPunchedCard" | "flowChartPunchedTape" | "flowChartSort" | "flowChartSummingJunction" | "flowChartTerminator" | "foldedCorner" | "frame" | "funnel" | "gear6" | "gear9" | "halfFrame" | "heart" | "heptagon" | "hexagon" | "homePlate" | "horizontalScroll" | "irregularSeal1" | "irregularSeal2" | "leftArrow" | "leftArrowCallout" | "leftBrace" | "leftBracket" | "leftCircularArrow" | "leftRightArrow" | "leftRightArrowCallout" | "leftRightCircularArrow" | "leftRightRibbon" | "leftRightUpArrow" | "leftUpArrow" | "lightningBolt" | "line" | "lineInv" | "mathDivide" | "mathEqual" | "mathMinus" | "mathMultiply" | "mathNotEqual" | "mathPlus" | "moon" | "nonIsoscelesTrapezoid" | "noSmoking" | "notchedRightArrow" | "octagon" | "parallelogram" | "pentagon" | "pie" | "pieWedge" | "plaque" | "plaqueTabs" | "plus" | "quadArrow" | "quadArrowCallout" | "rect" | "ribbon" | "ribbon2" | "rightArrow" | "rightArrowCallout" | "rightBrace" | "rightBracket" | "round1Rect" | "round2DiagRect" | "round2SameRect" | "roundRect" | "rtTriangle" | "smileyFace" | "snip1Rect" | "snip2DiagRect" | "snip2SameRect" | "snipRoundRect" | "squareTabs" | "star10" | "star12" | "star16" | "star24" | "star32" | "star4" | "star5" | "star6" | "star7" | "star8" | "straightConnector1" | "stripedRightArrow" | "sun" | "swooshArrow" | "teardrop" | "textRect" | "trapezoid" | "triangle" | "upArrowCallout" | "upDownArrow" | "upDownArrow" | "upDownArrowCallout" | "uturnArrow" | "verticalScroll" | "wave" | "wedgeEllipseCallout" | "wedgeRectCallout" | "wedgeRoundRectCallout";
+  /**
+   * This type specifies the preset shape geometry that will be used for a shape. Unknown values are
+   * replaced with "rect". The "textRect" value means a text box with the "rect" geometry.
+   */
+  export type ShapeType = "accentBorderCallout1" | "accentBorderCallout2" | "accentBorderCallout3" | "accentCallout1" | "accentCallout2" | "accentCallout3" | "actionButtonBackPrevious" | "actionButtonBeginning" | "actionButtonBlank" | "actionButtonDocument" | "actionButtonEnd" | "actionButtonForwardNext" | "actionButtonHelp" | "actionButtonHome" | "actionButtonInformation" | "actionButtonMovie" | "actionButtonReturn" | "actionButtonSound" | "arc" | "bentArrow" | "bentConnector2" | "bentConnector3" | "bentConnector4" | "bentConnector5" | "bentUpArrow" | "bevel" | "blockArc" | "borderCallout1" | "borderCallout2" | "borderCallout3" | "bracePair" | "bracketPair" | "callout1" | "callout2" | "callout3" | "can" | "chartPlus" | "chartStar" | "chartX" | "chevron" | "chord" | "circularArrow" | "cloud" | "cloudCallout" | "corner" | "cornerTabs" | "cube" | "curvedConnector2" | "curvedConnector3" | "curvedConnector4" | "curvedConnector5" | "curvedDownArrow" | "curvedLeftArrow" | "curvedRightArrow" | "curvedUpArrow" | "decagon" | "diagStripe" | "diamond" | "dodecagon" | "donut" | "doubleWave" | "downArrow" | "downArrowCallout" | "ellipse" | "ellipseRibbon" | "ellipseRibbon2" | "flowChartAlternateProcess" | "flowChartCollate" | "flowChartConnector" | "flowChartDecision" | "flowChartDelay" | "flowChartDisplay" | "flowChartDocument" | "flowChartExtract" | "flowChartInputOutput" | "flowChartInternalStorage" | "flowChartMagneticDisk" | "flowChartMagneticDrum" | "flowChartMagneticTape" | "flowChartManualInput" | "flowChartManualOperation" | "flowChartMerge" | "flowChartMultidocument" | "flowChartOfflineStorage" | "flowChartOffpageConnector" | "flowChartOnlineStorage" | "flowChartOr" | "flowChartPredefinedProcess" | "flowChartPreparation" | "flowChartProcess" | "flowChartPunchedCard" | "flowChartPunchedTape" | "flowChartSort" | "flowChartSummingJunction" | "flowChartTerminator" | "foldedCorner" | "frame" | "funnel" | "gear6" | "gear9" | "halfFrame" | "heart" | "heptagon" | "hexagon" | "homePlate" | "horizontalScroll" | "irregularSeal1" | "irregularSeal2" | "leftArrow" | "leftArrowCallout" | "leftBrace" | "leftBracket" | "leftCircularArrow" | "leftRightArrow" | "leftRightArrowCallout" | "leftRightCircularArrow" | "leftRightRibbon" | "leftRightUpArrow" | "leftUpArrow" | "lightningBolt" | "line" | "lineInv" | "mathDivide" | "mathEqual" | "mathMinus" | "mathMultiply" | "mathNotEqual" | "mathPlus" | "moon" | "nonIsoscelesTrapezoid" | "noSmoking" | "notchedRightArrow" | "octagon" | "parallelogram" | "pentagon" | "pie" | "pieWedge" | "plaque" | "plaqueTabs" | "plus" | "quadArrow" | "quadArrowCallout" | "rect" | "ribbon" | "ribbon2" | "rightArrow" | "rightArrowCallout" | "rightBrace" | "rightBracket" | "round1Rect" | "round2DiagRect" | "round2SameRect" | "roundRect" | "rtTriangle" | "smileyFace" | "snip1Rect" | "snip2DiagRect" | "snip2SameRect" | "snipRoundRect" | "squareTabs" | "star10" | "star12" | "star16" | "star24" | "star32" | "star4" | "star5" | "star6" | "star7" | "star8" | "straightConnector1" | "stripedRightArrow" | "sun" | "swooshArrow" | "teardrop" | "textRect" | "trapezoid" | "triangle" | "upArrow" | "upArrowCallout" | "upDownArrow" | "upDownArrowCallout" | "uturnArrow" | "verticalScroll" | "wave" | "wedgeEllipseCallout" | "wedgeRectCallout" | "wedgeRoundRectCallout";
 
   /**
    * The operation used to merge shapes.
@@ -640,20 +723,19 @@ declare namespace Forms {
    * - **"topRightCell"** - specifies that the table formatting is applied to the top right cell.
    * - **"bottomLeftCell"** - specifies that the table formatting is applied to the bottom left cell.
    * - **"bottomRightCell"** - specifies that the table formatting is applied to the bottom right cell.
-   * - **"firstRow"** - specifies that the table formatting is applied to the first row.
+   * - **"firstRow"** - specifies that the table formatting is applied to the first row. Any subsequent
+   * row which is in *table header* will also use this conditional format.
    * - **"lastRow"** - specifies that the table formatting is applied to the last row.
-   * - **"firstColumn"** - specifies that the table formatting is applied to the first column. Any
-   * subsequent row which is in *table header* ({@link ApiTableRowPr#SetTableHeader}) will also use this
-   * conditional format.
+   * - **"firstColumn"** - specifies that the table formatting is applied to the first column.
    * - **"lastColumn"** - specifies that the table formatting is applied to the last column.
    * - **"bandedColumn"** - specifies that the table formatting is applied to odd numbered groupings of
-   * rows.
+   * columns.
    * - **"bandedColumnEven"** - specifies that the table formatting is applied to even numbered groupings
-   * of rows.
+   * of columns.
    * - **"bandedRow"** - specifies that the table formatting is applied to odd numbered groupings of
-   * columns.
+   * rows.
    * - **"bandedRowEven"** - specifies that the table formatting is applied to even numbered groupings of
-   * columns.
+   * rows.
    * - **"wholeTable"** - specifies that the conditional formatting is applied to the whole table.
    */
   export type TableStyleOverrideType = "topLeftCell" | "topRightCell" | "bottomLeftCell" | "bottomRightCell" | "firstRow" | "lastRow" | "firstColumn" | "lastColumn" | "bandedColumn" | "bandedColumnEven" | "bandedRow" | "bandedRowEven" | "wholeTable";
@@ -1101,7 +1183,7 @@ declare namespace Forms {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/Api/Methods/CreateCheckBoxForm/
      */
-    CreateCheckBoxForm(formPr: CheckBoxFormPr): ApiCheckBoxForm;
+    CreateCheckBoxForm(formPr?: CheckBoxFormPr): ApiCheckBoxForm;
 
     /**
      * Creates a combo box / dropdown list with the specified combo box / dropdown list properties.
@@ -1130,7 +1212,7 @@ declare namespace Forms {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/Api/Methods/CreateComboBoxForm/
      */
-    CreateComboBoxForm(formPr: ComboBoxFormPr): ApiComboBoxForm;
+    CreateComboBoxForm(formPr?: ComboBoxFormPr): ApiComboBoxForm;
 
     /**
      * Creates a complex form with the specified complex form properties.
@@ -1157,7 +1239,7 @@ declare namespace Forms {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/Api/Methods/CreateComplexForm/
      */
-    CreateComplexForm(formPr: FormPrBase): ApiComplexForm;
+    CreateComplexForm(formPr?: FormPrBase): ApiComplexForm;
 
     /**
      * Creates a date form with the specified date form properties.
@@ -1185,7 +1267,7 @@ declare namespace Forms {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/Api/Methods/CreateDateForm/
      */
-    CreateDateForm(formPr: DateFormPr): ApiDateForm;
+    CreateDateForm(formPr?: DateFormPr): ApiDateForm;
 
     /**
      * Creates a picture form with the specified picture form properties.
@@ -1217,7 +1299,7 @@ declare namespace Forms {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/Api/Methods/CreatePictureForm/
      */
-    CreatePictureForm(formPr: PictureFormPr): ApiPictureForm;
+    CreatePictureForm(formPr?: PictureFormPr): ApiPictureForm;
 
     /**
      * Creates a signature form with the specified form properties.
@@ -1258,7 +1340,7 @@ declare namespace Forms {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/Api/Methods/CreateTextForm/
      */
-    CreateTextForm(formPr: TextFormPr): ApiTextForm;
+    CreateTextForm(formPr?: TextFormPr): ApiTextForm;
 
     /**
      * Replaces each paragraph (or text in cell) in the select with the corresponding text from an array of
@@ -1295,20 +1377,8 @@ declare namespace Forms {
   export interface ApiBlockLvlSdt {
   }
 
-  /** Class representing a bookmark in the document. */
-  export interface ApiBookmark {
-  }
-
-  /** Class representing a paragraph bullet. */
-  export interface ApiBullet {
-  }
-
   /** Class representing a chart. */
   export interface ApiChart extends ApiDrawing {
-  }
-
-  /** Class representing a chart series. */
-  export interface ApiChartSeries {
   }
 
   /**
@@ -1322,18 +1392,23 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I clear the content of a form in a document?
+     * // How do I reset a checkbox back to its unchecked state in a document?
      *
-     * // Reset a filled-in form field to blank so it is ready for new input in a document.
+     * // Remove a previously selected answer from a radio button group so the form appears blank again in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetText("John Smith");
-     * textForm.Clear();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.SetChecked(true);
+     * checkBoxForm.Clear();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document was cleared.");
+     * paragraph.AddText("The second form from this document was cleared.");
      * doc.Push(paragraph);
      * ```
      *
@@ -1346,17 +1421,19 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I copy a form field in a document?
+     * // How do I reuse a checkbox form by making an identical copy of it in a document?
      *
-     * // Reuse an existing form by placing an identical copy elsewhere on the same paragraph.
+     * // Add a second radio button with the same settings as the first without recreating it from scratch in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let copyTextForm = textForm.Copy();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * let copyCheckBoxForm = checkBoxForm.Copy();
      * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyTextForm);
+     * paragraph.AddElement(copyCheckBoxForm);
+     * paragraph.AddText(" Single");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/Copy/
@@ -1369,14 +1446,15 @@ declare namespace Forms {
      * If keepContent is true, the content is not deleted.
      *
      * @param keepContent - Specifies if the content will be deleted or not.
+     * @default keepContent = false
      * @returns returns false if form wasn't added to the document.
      * @since 9.2.0
      *
      * @example
      * ```js
-     * // How do I delete a form field in a document?
+     * // How do I permanently delete a checkbox from the document in a document?
      *
-     * // Clean up a document by removing one of several inserted checkbox forms.
+     * // Clean up a form by removing an unwanted radio button after it is no longer needed in a document.
      *
      * const doc = Api.GetDocument();
      * const checkBoxForm = Api.CreateCheckBoxForm({
@@ -1385,13 +1463,16 @@ declare namespace Forms {
      * 	'placeholder': 'Marital status',
      * 	'radio': true
      * });
+     *
      * let paragraph = doc.GetElement(0);
      * paragraph.AddElement(checkBoxForm);
      * paragraph.AddText(' Married');
+     *
      * let copyCheckBoxForm = checkBoxForm.Copy();
      * paragraph.AddLineBreak();
      * paragraph.AddElement(copyCheckBoxForm);
      * paragraph.AddText(' Single');
+     *
      * checkBoxForm.Delete();
      * ```
      *
@@ -1415,16 +1496,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the border color of a form field in a document?
+     * // How do I find out what color is applied to the border of a checkbox in a document?
      *
-     * // Verify a custom border color by reading its RGB values back after applying it.
+     * // Inspect the border color after styling a checkbox form to confirm the value was applied correctly in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.RGB(255, 111, 61));
-     * let borderColor = textForm.GetBorderColor();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * checkBoxForm.SetBorderColor(Api.RGB(255, 111, 61));
+     * let borderColor = checkBoxForm.GetBorderColor();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Border color (RGB): (" + borderColor.r + ", " + borderColor.g + ", " + borderColor.b + ")");
      * doc.Push(paragraph);
@@ -1538,15 +1620,22 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the key of a form field in a document?
+     * // How do I read the identifying key of a checkbox form in a document?
      *
-     * // Confirm the grouping key of a combo box by reading it back and displaying it.
+     * // Confirm which key a checkbox belongs to when managing grouped form fields in a document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 1");
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let key = comboBoxForm.GetFormKey();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 2");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * let key = checkBoxForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -1561,15 +1650,20 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the type of a form field in a document?
+     * // How do I find out what type a particular form field is in a document?
      *
-     * // Distinguish one form from another by printing its type identifier next to it.
+     * // Verify that a form field is the expected type before applying type-specific settings in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let formType = textForm.GetFormType();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * let formType = checkBoxForm.GetFormType();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form type: " + formType);
      * doc.Push(paragraph);
@@ -1617,21 +1711,37 @@ declare namespace Forms {
     GetGroupValue(): string;
 
     /**
-     * Returns an internal id of the current form.
+     * Returns a unique ID for the current form.
+     * This ID is saved to the file, unlike the internal ID returned by the
+     * {@link ApiFormBase#GetInternalId} method.
+     *
+     * @since 10.0.1
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetId/
+     */
+    GetId(): number;
+
+    /**
+     * Returns an internal ID of the current form.
+     * The internal ID is valid only for the current editing session: it stays the same while the document
+     * is open,
+     * but it is not saved to the file and can be different after the document is reopened.
+     * To get the ID which is saved to the file, use the {@link ApiFormBase#GetId} method.
      *
      * @since 9.2.0
      *
      * @example
      * ```js
-     * // How do I get the internal ID of a form field in a document?
+     * // How do I get the internal identifier of a checkbox form in a document?
      *
-     * // Uniquely track a form by reading its auto-assigned internal identifier.
+     * // Track a specific checkbox across operations by reading its system-assigned identifier in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let internalId = textForm.GetInternalId();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * let internalId = checkBoxForm.GetInternalId();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Internal id: " + internalId);
      * doc.Push(paragraph);
@@ -1704,6 +1814,20 @@ declare namespace Forms {
      * @returns returns null if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The parent is the paragraph that directly contains the form.
+     *
+     * // Navigate from a text form up to its parent paragraph and make it bold.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let parent = form.GetParent();
+     * parent.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetParent/
      */
     GetParent(): ParagraphLikeContainer | null;
@@ -1715,16 +1839,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the placeholder text of a form field in a document?
+     * // How do I retrieve the placeholder text of a checkbox form in a document?
      *
-     * // Confirm a hint label by retrieving the placeholder text after setting it on a form.
+     * // Verify the hint text shown inside an unfilled checkbox form before sharing a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
-     * let placeholderText = textForm.GetPlaceholderText();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * checkBoxForm.SetPlaceholderText("Marital status");
+     * let placeholderText = checkBoxForm.GetPlaceholderText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Placeholder text: " + placeholderText);
      * doc.Push(paragraph);
@@ -1739,6 +1864,23 @@ declare namespace Forms {
      *
      * @returns returns -1 if the form has no parent.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The position is the form's index within its parent paragraph.
+     *
+     * // Read a form's position within its paragraph and report it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText("Field: ");
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let position = form.GetPosInParent();
+     * let report = Api.CreateParagraph();
+     * report.AddText("The form is at position " + position + ".");
+     * doc.Push(report);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetPosInParent/
      */
@@ -1781,32 +1923,22 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the role of a form field in a document?
+     * // How do I find out the role of a checkbox form in a document?
      *
-     * // Assign a custom role to a form, then read it back to verify the assignment.
+     * // Determine the purpose or permission level of a checkbox form field before processing it in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 1");
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 2");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * let role = checkBoxForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -1823,30 +1955,24 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the tag of a form field in a document?
+     * // How do I retrieve the tag value of a checkbox form in a document?
      *
-     * // Label a form with a custom tag, then retrieve it to confirm it was stored correctly.
+     * // Use a checkbox form's tag to categorize or identify the field during automated processing in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tag" : "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 1");
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"tag" : "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 2");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * let tag = checkBoxForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -1859,15 +1985,22 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I read the current value typed into a form in a document?
+     * // How do I read the text stored inside a checkbox form in a document?
      *
-     * // Extract the raw content of a filled-in text field to use or display elsewhere in a document.
+     * // Capture a checkbox form's text value to display or compare its content in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 1");
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let text = textForm.GetText();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 2");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * let text = checkBoxForm.GetText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form text: " + text);
      * doc.Push(paragraph);
@@ -1885,21 +2018,28 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I access the font and style settings of a form field in a document?
+     * // How do I change the font style of a checkbox form's text in a document?
      *
-     * // Retrieve the current text properties of a form so they can be adjusted and reapplied in a document.
+     * // Apply bold and italic formatting to a checkbox form by reading and updating its text properties in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 1");
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 2");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
-     * let formTextPr = textForm.GetTextPr();
+     * checkBoxForm.SetTextPr(textPr);
+     * let formTextPr = checkBoxForm.GetTextPr();
      * formTextPr.SetItalic(true);
-     * textForm.SetTextPr(formTextPr);
+     * checkBoxForm.SetTextPr(formTextPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetTextPr/
@@ -1911,17 +2051,23 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I read the instructional hint shown when a user hovers over a form field in a document?
+     * // How do I retrieve the tooltip hint shown when hovering over a checkbox form in a document?
      *
-     * // Display the tooltip message of a drop-down form to verify what guidance is shown to the user in a document.
+     * // Verify the guidance message displayed to users when they point to a checkbox form in a document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let tipText = comboBoxForm.GetTipText();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.SetTipText("Specify your marital status");
+     * let tipText = checkBoxForm.GetTipText();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tip text: " + tipText);
+     * paragraph.AddText("Tip text: " + tipText);
      * doc.Push(paragraph);
      * ```
      *
@@ -1966,17 +2112,26 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the surrounding shape of a form field so I can adjust its border or position in a document?
+     * // How do I access the container shape of a fixed-size form in a document?
      *
-     * // Apply a custom outline to the wrapper shape of a form field to make it stand out visually in a document.
+     * // Apply a custom outline to the shape frame surrounding each checkbox form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let shape = textForm.GetWrapperShape();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * checkBoxForm.ToFixed(1 * 240, 1 * 240);
+     * let shape = checkBoxForm.GetWrapperShape();
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
+     * shape.SetOutLine(stroke);
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.ToFixed(1 * 240, 1 * 240);
+     * shape = checkBoxForm.GetWrapperShape();
+     * stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * shape.SetOutLine(stroke);
      * ```
      *
@@ -2020,24 +2175,24 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I tell if a form field has been filled out in a document?
+     * // How do I tell if a checkbox form is filled in a document?
      *
-     * // Verify the fill status of multiple form fields to determine which ones still need input in a document.
+     * // Compare the filled status of two checkboxes where only one has been selected in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm1 = Api.CreateTextForm({"key": "Name1", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": false, "multiLine": false, "autoFit": false});
+     * let checkBoxForm1 = Api.CreateCheckBoxForm({"key": "Option1", "tip": "Select this option", "required": false, "placeholder": "Option"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm1);
-     * let textForm2 = Api.CreateTextForm({"key": "Name2", "tip": "Enter your last name", "required": true, "placeholder": "Last name", "comb": false, "multiLine": false, "autoFit": false});
-     * paragraph.AddElement(textForm2);
-     * textForm2.SetText("Smith");
-     * let filled1 = textForm1.IsFilled();
-     * let filled2 = textForm2.IsFilled();
+     * paragraph.AddElement(checkBoxForm1);
+     * let checkBoxForm2 = Api.CreateCheckBoxForm({"key": "Option2", "tip": "Select this option", "required": false, "placeholder": "Option"});
+     * paragraph.AddElement(checkBoxForm2);
+     * checkBoxForm2.SetChecked(true);
+     * let filled1 = checkBoxForm1.IsFilled();
+     * let filled2 = checkBoxForm2.IsFilled();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first text form is filled: " + filled1);
+     * paragraph.AddText("The first checkbox form is filled: " + filled1);
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The second text form is filled: " + filled2);
+     * paragraph.AddText("The second checkbox form is filled: " + filled2);
      * doc.Push(paragraph);
      * ```
      *
@@ -2050,18 +2205,24 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I find out if a form field is locked to a specific size in a document?
+     * // How do I check if a checkbox form is fixed-size in a document?
      *
-     * // Confirm the fixed-size status of a form field before deciding whether layout adjustments are needed in a document.
+     * // Confirm that a form converted to fixed dimensions reports its fixed state correctly in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * checkBoxForm.ToFixed(2 * 240, 1 * 240);
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.ToFixed(2 * 240, 1 * 240);
+     * let fixed = checkBoxForm.IsFixed();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document is fixed: " + fixed);
+     * paragraph.AddText("The second form from this document has a fixed size: " + fixed);
      * doc.Push(paragraph);
      * ```
      *
@@ -2102,17 +2263,23 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I check if a form field must be filled out before the document is submitted in a document?
+     * // How do I check if a checkbox form is required in a document?
      *
-     * // Confirm whether a form field is required so the result can be shown to the reader in a document.
+     * // Enforce mandatory selection by verifying the required flag on a form field in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.SetRequired(true);
+     * let required = checkBoxForm.IsRequired();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document is required: " + required);
+     * paragraph.AddText("The second form from this document is required: " + required);
      * doc.Push(paragraph);
      * ```
      *
@@ -2153,15 +2320,21 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I fill a form field with a specific background color in a document?
+     * // How do I set the background color of a checkbox form in a document?
      *
-     * // Color the background of a form field to make it visually distinct from surrounding text in a document.
+     * // Style multiple radio-button checkboxes with a matching fill color in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * checkBoxForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetBackgroundColor/
@@ -2176,15 +2349,22 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I change the border color of a form field in a document?
+     * // How do I change the border color of a checkbox form in a document?
      *
-     * // Style the outline of a form field with a specific color to draw attention to it in a document.
+     * // Visually distinguish checkboxes by combining a colored border with a contrasting background fill in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * checkBoxForm.SetBorderColor(Api.HexColor('#FF6F3D'));
+     * checkBoxForm.SetBackgroundColor(Api.HexColor('#FFFF00'));
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.SetBorderColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetBorderColor/
@@ -2295,18 +2475,24 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I set the key that identifies a form field in a document?
+     * // How do I set a unique identifier on a checkbox form in a document?
      *
-     * // Label a form field with a custom key so it can be referenced or grouped with related fields in a document.
+     * // Label multiple checkbox forms with distinct keys and read back the key to verify the assignment in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 1");
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetFormKey("Personal information");
-     * let key = textForm.GetFormKey();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 2");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * let formKey = checkBoxForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form key: " + key);
+     * paragraph.AddText("Form key: " + formKey);
      * doc.Push(paragraph);
      * ```
      *
@@ -2345,6 +2531,18 @@ declare namespace Forms {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiCheckBoxForm/Methods/SetGroupValue/
      */
     SetGroupValue(value: string): boolean;
+
+    /**
+     * Specifies a unique ID for the current form.
+     * This ID is saved to the file, unlike the internal ID returned by the
+     * {@link ApiFormBase#GetInternalId} method.
+     *
+     * @param id - The numerical ID which will be specified for the current form.
+     * @since 10.0.1
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetId/
+     */
+    SetId(id: number): boolean;
 
     /**
      * Sets the label for the current check box.
@@ -2411,15 +2609,27 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I add hint text inside an empty form field in a document?
+     * // How do I add hint text that appears inside a form field in a document?
      *
-     * // Display a prompt inside a field before the user fills it in.
+     * // Give each form field a descriptive placeholder so users understand what to fill in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 1");
+     * checkBoxForm.SetPlaceholderText("Form 1");
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 2");
+     * checkBoxForm.SetPlaceholderText("Form 2");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * let formKey = checkBoxForm.GetFormKey();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Form key: " + formKey);
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetPlaceholderText/
@@ -2465,18 +2675,23 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I make a form field mandatory in a document?
+     * // How do I make a form field required so it cannot be skipped in a document?
      *
-     * // Ensure a field must be filled before the document form is submitted.
+     * // Enforce that respondents must interact with a checkbox before submitting a form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetRequired(true);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.SetRequired(true);
+     * let isRequired = checkBoxForm.IsRequired();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document is required: " + required);
+     * paragraph.AddText("The second form from this document is required: " + isRequired);
      * doc.Push(paragraph);
      * ```
      *
@@ -2492,32 +2707,26 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I associate a form field with a specific role in a document?
+     * // How do I restrict a form field to a specific group of users in a document?
      *
-     * // Restrict which signers or participants are responsible for a given field.
+     * // Control who is responsible for filling each checkbox by attaching a role to it in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Visitor");
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 1");
+     * checkBoxForm.SetRole("Visitor");
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 2");
+     * checkBoxForm.SetRole("Visitor");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * let role = checkBoxForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -2535,30 +2744,26 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I attach a label or identifier to a form field in a document?
+     * // How do I label a form field with a custom tag for later retrieval in a document?
      *
-     * // Organize or reference form fields programmatically using custom tags.
+     * // Store a searchable identifier on each checkbox so forms can be grouped or found programmatically in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 1");
+     * checkBoxForm.SetTag("Marital status");
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": false});
+     * checkBoxForm.SetFormKey("Marital status 2");
+     * checkBoxForm.SetTag("Marital status");
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * let tag = checkBoxForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -2576,18 +2781,28 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I change the font size and style of text inside a form field in a document?
+     * // How do I change the text appearance of a form field in a document?
      *
-     * // Make form field text bold and larger to improve readability.
+     * // Style a checkbox form with custom font properties so it stands out visually in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(checkBoxForm);
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
+     * checkBoxForm.SetTextPr(textPr);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.SetTipText("Specify your marital status");
+     * let tipText = checkBoxForm.GetTipText();
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("Tip text: " + tipText);
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetTextPr/
@@ -2601,16 +2816,21 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I add a tooltip that appears when hovering over a form field in a document?
+     * // How do I display a helpful hint when a user hovers over a form field in a document?
      *
-     * // Give users helpful instructions that appear when they hover over a field.
+     * // Guide respondents by attaching an instructional tooltip to each checkbox in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetTipText("Enter your first name");
-     * let tipText = textForm.GetTipText();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.SetTipText("Specify your marital status");
+     * let tipText = checkBoxForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Tip text: " + tipText);
      * doc.Push(paragraph);
@@ -2649,23 +2869,31 @@ declare namespace Forms {
      *
      * @param width - The wrapper shape width measured in twentieths of a point (1/1440 of an inch).
      * @param height - The wrapper shape height measured in twentieths of a point (1/1440 of an inch).
-     * @param keepPosition - Save position on the page (it can be a little bit slow, because it runs the document
-     *   calculation).
+     * @param keepPosition - Specifies whether to keep the form position on the page. If true, the position is kept (it can
+     *   be a little bit slow, because it runs the document calculation). If false, the form is moved to
+     *   the top left corner of the page. If not specified, the position is kept only if the document has
+     *   already been calculated, otherwise the form is moved to the top left corner of the page.
      *
      * @example
      * ```js
-     * // How do I set a specific width and height for a form field in a document?
+     * // How do I lock the dimensions of a form field so it does not resize in a document?
      *
-     * // Lock a form's dimensions so layout does not shift when content changes.
+     * // Prevent layout shifts by giving a checkbox form a precise fixed width and height in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * checkBoxForm.ToFixed(2 * 240, 1 * 240);
+     * paragraph.AddLineBreak();
+     * checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Single");
+     * checkBoxForm.ToFixed(2 * 240, 1 * 240);
+     * let isFixed = checkBoxForm.IsFixed();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
+     * paragraph.AddText("The second form from this document has a fixed size: " + isFixed);
      * doc.Push(paragraph);
      * ```
      *
@@ -2681,26 +2909,28 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I switch a form field from fixed size to inline positioning in a document?
+     * // How do I remove fixed dimensions from a form field so it flows with the text in a document?
      *
-     * // Allow a form field to flow with surrounding text instead of occupying a fixed block.
+     * // Restore natural text flow by switching a checkbox form from fixed to inline mode in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let checkBoxForm = Api.CreateCheckBoxForm({"key": "Marital status", "tip": "Specify your marital status", "required": true, "placeholder": "Marital status", "radio": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let copyForm = textForm.Copy();
+     * paragraph.AddElement(checkBoxForm);
+     * paragraph.AddText(" Married");
+     * checkBoxForm.ToFixed(2 * 240, 1 * 240);
+     * let copyForm = checkBoxForm.Copy();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddElement(copyForm);
+     * paragraph.AddText(" Single");
      * doc.Push(paragraph);
      * copyForm.ToInline();
-     * let fixed = textForm.IsFixed();
-     * let fixedCopy = copyForm.IsFixed();
+     * let isFixed = checkBoxForm.IsFixed();
+     * let isFixedCopy = copyForm.IsFixed();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
+     * paragraph.AddText("The first form from this document has a fixed size: " + isFixed);
      * paragraph.AddLineBreak();
-     * paragraph.AddText("The second form from this document has a fixed size: " + fixedCopy);
+     * paragraph.AddText("The second form from this document has a fixed size: " + isFixedCopy);
      * doc.Push(paragraph);
      * ```
      *
@@ -2724,16 +2954,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I clear the content of a form in a document?
+     * // How do I reset a combo box form field to its empty state in a document?
      *
-     * // Reset a filled-in form field to blank so it is ready for new input in a document.
+     * // Remove a previously entered answer from a combo box so the field shows its placeholder again in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetText("John Smith");
-     * textForm.Clear();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.SetText("John Smith");
+     * comboBoxForm.Clear();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document was cleared.");
      * doc.Push(paragraph);
@@ -2748,17 +2978,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I copy a form field in a document?
+     * // How do I create a copy of an existing combo box form field in a document?
      *
-     * // Reuse an existing form by placing an identical copy elsewhere on the same paragraph.
+     * // Reuse a configured combo box by cloning it so both fields share the same options in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let copyTextForm = textForm.Copy();
+     * paragraph.AddElement(comboBoxForm);
+     * let copyComboBoxForm = comboBoxForm.Copy();
      * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyTextForm);
+     * paragraph.AddElement(copyComboBoxForm);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/Copy/
@@ -2771,30 +3001,42 @@ declare namespace Forms {
      * If keepContent is true, the content is not deleted.
      *
      * @param keepContent - Specifies if the content will be deleted or not.
+     * @default keepContent = false
      * @returns returns false if form wasn't added to the document.
      * @since 9.2.0
      *
      * @example
      * ```js
-     * // How do I delete a form field in a document?
+     * // How do I permanently delete a combo box form field in a document?
      *
-     * // Clean up a document by removing one of several inserted checkbox forms.
+     * // Keep a copy of a form field and delete the original to leave only the duplicate in a document.
      *
      * const doc = Api.GetDocument();
-     * const checkBoxForm = Api.CreateCheckBoxForm({
-     * 	'key': 'Marital status',
-     * 	'tip': 'Specify your marital status',
-     * 	'placeholder': 'Marital status',
-     * 	'radio': true
-     * });
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(checkBoxForm);
-     * paragraph.AddText(' Married');
-     * let copyCheckBoxForm = checkBoxForm.Copy();
-     * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyCheckBoxForm);
-     * paragraph.AddText(' Single');
-     * checkBoxForm.Delete();
+     * paragraph.AddText('Original combo box form: ');
+     *
+     * const comboBoxForm = Api.CreateComboBoxForm({
+     * 	'key': 'Personal information',
+     * 	'tip': 'Choose your country',
+     * 	'placeholder': 'Country',
+     * 	'editable': false,
+     * 	'autoFit': false,
+     * 	'items': ['Latvia', 'USA', 'UK']
+     * });
+     * paragraph.AddElement(comboBoxForm);
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Copy of the form: ');
+     * doc.Push(paragraph);
+     *
+     * const comboBoxFormCopy = comboBoxForm.Copy();
+     * paragraph.AddElement(comboBoxFormCopy);
+     *
+     * comboBoxForm.Delete();
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('The original combo box form has been deleted, but the copy remains.');
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/Delete/
@@ -2817,16 +3059,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the border color of a form field in a document?
+     * // How do I find out what border color a combo box form has in a document?
      *
-     * // Verify a custom border color by reading its RGB values back after applying it.
+     * // Confirm that a custom border color was applied correctly by reading it back from the form.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.RGB(255, 111, 61));
-     * let borderColor = textForm.GetBorderColor();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.SetBorderColor(Api.RGB(255, 111, 61));
+     * let borderColor = comboBoxForm.GetBorderColor();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Border color (RGB): (" + borderColor.r + ", " + borderColor.g + ", " + borderColor.b + ")");
      * doc.Push(paragraph);
@@ -2866,9 +3108,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the key of a form field in a document?
+     * // How do I retrieve the key of a combo box form in a document?
      *
-     * // Confirm the grouping key of a combo box by reading it back and displaying it.
+     * // Verify that the correct key was set on a combo box by reading it back and displaying it.
      *
      * let doc = Api.GetDocument();
      * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
@@ -2889,15 +3131,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the type of a form field in a document?
+     * // How do I find out what type a combo box form is in a document?
      *
-     * // Distinguish one form from another by printing its type identifier next to it.
+     * // Distinguish a combo box from other form types by checking the type string it returns.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let formType = textForm.GetFormType();
+     * paragraph.AddElement(comboBoxForm);
+     * let formType = comboBoxForm.GetFormType();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form type: " + formType);
      * doc.Push(paragraph);
@@ -2908,21 +3150,36 @@ declare namespace Forms {
     GetFormType(): FormType;
 
     /**
-     * Returns an internal id of the current form.
+     * Returns a unique ID for the current form.
+     * This ID is saved to the file, unlike the internal ID returned by the
+     * {@link ApiFormBase#GetInternalId} method.
+     *
+     * @since 10.0.1
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetId/
+     */
+    GetId(): number;
+
+    /**
+     * Returns an internal ID of the current form.
+     * The internal ID is valid only for the current editing session: it stays the same while the document
+     * is open,
+     * but it is not saved to the file and can be different after the document is reopened.
+     * To get the ID which is saved to the file, use the {@link ApiFormBase#GetId} method.
      *
      * @since 9.2.0
      *
      * @example
      * ```js
-     * // How do I get the internal ID of a form field in a document?
+     * // How do I get the internal identifier of a combo box form in a document?
      *
-     * // Uniquely track a form by reading its auto-assigned internal identifier.
+     * // Use the identifier to reference or track a specific combo box form programmatically.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let internalId = textForm.GetInternalId();
+     * paragraph.AddElement(comboBoxForm);
+     * let internalId = comboBoxForm.GetInternalId();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Internal id: " + internalId);
      * doc.Push(paragraph);
@@ -2994,6 +3251,20 @@ declare namespace Forms {
      * @returns returns null if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The parent is the paragraph that directly contains the form.
+     *
+     * // Navigate from a text form up to its parent paragraph and make it bold.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let parent = form.GetParent();
+     * parent.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetParent/
      */
     GetParent(): ParagraphLikeContainer | null;
@@ -3005,16 +3276,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the placeholder text of a form field in a document?
+     * // How do I find out what placeholder text a combo box form displays in a document?
      *
-     * // Confirm a hint label by retrieving the placeholder text after setting it on a form.
+     * // Confirm the instructional hint text is set correctly by reading it back from the form.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
-     * let placeholderText = textForm.GetPlaceholderText();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.SetPlaceholderText("Country");
+     * let placeholderText = comboBoxForm.GetPlaceholderText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Placeholder text: " + placeholderText);
      * doc.Push(paragraph);
@@ -3030,6 +3301,23 @@ declare namespace Forms {
      * @returns returns -1 if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The position is the form's index within its parent paragraph.
+     *
+     * // Read a form's position within its paragraph and report it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText("Field: ");
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let position = form.GetPosInParent();
+     * let report = Api.CreateParagraph();
+     * report.AddText("The form is at position " + position + ".");
+     * doc.Push(report);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetPosInParent/
      */
     GetPosInParent(): number;
@@ -3041,32 +3329,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the role of a form field in a document?
+     * // How do I check the role of a combo box form in a document?
      *
-     * // Assign a custom role to a form, then read it back to verify the assignment.
+     * // Determine the purpose of a combo box within a form by inspecting its assigned role.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(comboBoxForm);
+     * let role = comboBoxForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -3083,30 +3354,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the tag of a form field in a document?
+     * // How do I retrieve the tag of a combo box form in a document?
      *
-     * // Label a form with a custom tag, then retrieve it to confirm it was stored correctly.
+     * // Verify that the expected tag value is stored on the form for lookup or filtering purposes.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let comboBoxForm = Api.CreateComboBoxForm({"tag" : "Country", "key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(comboBoxForm);
+     * let tag = comboBoxForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -3119,15 +3377,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I read the current value typed into a form in a document?
+     * // How do I get the text currently shown in a combo box form in a document?
      *
-     * // Extract the raw content of a filled-in text field to use or display elsewhere in a document.
+     * // Check what value a user has selected or entered by reading the combo box text.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let text = textForm.GetText();
+     * paragraph.AddElement(comboBoxForm);
+     * let text = comboBoxForm.GetText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form text: " + text);
      * doc.Push(paragraph);
@@ -3145,21 +3403,21 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I access the font and style settings of a form field in a document?
+     * // How do I access the text formatting settings of a combo box form in a document?
      *
-     * // Retrieve the current text properties of a form so they can be adjusted and reapplied in a document.
+     * // Modify the combo box text style by first reading its existing properties and then updating them.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(comboBoxForm);
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
-     * let formTextPr = textForm.GetTextPr();
+     * comboBoxForm.SetTextPr(textPr);
+     * let formTextPr = comboBoxForm.GetTextPr();
      * formTextPr.SetItalic(true);
-     * textForm.SetTextPr(formTextPr);
+     * comboBoxForm.SetTextPr(formTextPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetTextPr/
@@ -3171,9 +3429,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I read the instructional hint shown when a user hovers over a form field in a document?
+     * // How do I retrieve the tooltip message shown on a combo box in a document?
      *
-     * // Display the tooltip message of a drop-down form to verify what guidance is shown to the user in a document.
+     * // Confirm that the hint text set on a form field matches the expected prompt in a document.
      *
      * let doc = Api.GetDocument();
      * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
@@ -3226,16 +3484,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the surrounding shape of a form field so I can adjust its border or position in a document?
+     * // How do I get the shape that wraps a combo box form field in a document?
      *
-     * // Apply a custom outline to the wrapper shape of a form field to make it stand out visually in a document.
+     * // Apply a colored outline to the frame surrounding a combo box to make it stand out in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let shape = textForm.GetWrapperShape();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.ToFixed(7 * 240, 2 * 240);
+     * let shape = comboBoxForm.GetWrapperShape();
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * shape.SetOutLine(stroke);
      * ```
@@ -3276,24 +3534,24 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I tell if a form field has been filled out in a document?
+     * // How do I tell if a combo box form field has been filled in a document?
      *
-     * // Verify the fill status of multiple form fields to determine which ones still need input in a document.
+     * // Compare an empty combo box against a populated one to verify their fill status in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm1 = Api.CreateTextForm({"key": "Name1", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": false, "multiLine": false, "autoFit": false});
+     * let comboBoxForm1 = Api.CreateComboBoxForm({"key": "Country1", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": true, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm1);
-     * let textForm2 = Api.CreateTextForm({"key": "Name2", "tip": "Enter your last name", "required": true, "placeholder": "Last name", "comb": false, "multiLine": false, "autoFit": false});
-     * paragraph.AddElement(textForm2);
-     * textForm2.SetText("Smith");
-     * let filled1 = textForm1.IsFilled();
-     * let filled2 = textForm2.IsFilled();
+     * paragraph.AddElement(comboBoxForm1);
+     * let comboBoxForm2 = Api.CreateComboBoxForm({"key": "Country2", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": true, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * paragraph.AddElement(comboBoxForm2);
+     * comboBoxForm2.SetText("Latvia");
+     * let filled1 = comboBoxForm1.IsFilled();
+     * let filled2 = comboBoxForm2.IsFilled();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first text form is filled: " + filled1);
+     * paragraph.AddText("The first combobox form is filled: " + filled1);
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The second text form is filled: " + filled2);
+     * paragraph.AddText("The second combobox form is filled: " + filled2);
      * doc.Push(paragraph);
      * ```
      *
@@ -3306,16 +3564,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I find out if a form field is locked to a specific size in a document?
+     * // How do I check if a combo box form is locked to a fixed frame in a document?
      *
-     * // Confirm the fixed-size status of a form field before deciding whether layout adjustments are needed in a document.
+     * // Confirm that converting a combo box to fixed mode is reflected when reading its state in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.ToFixed(7 * 240, 2 * 240);
+     * let fixed = comboBoxForm.IsFixed();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is fixed: " + fixed);
      * doc.Push(paragraph);
@@ -3330,15 +3588,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I check if a form field must be filled out before the document is submitted in a document?
+     * // How do I check if a combo box form must be filled out before submitting a document?
      *
-     * // Confirm whether a form field is required so the result can be shown to the reader in a document.
+     * // Read the required flag on a form field to enforce completion rules in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(comboBoxForm);
+     * let required = comboBoxForm.IsRequired();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is required: " + required);
      * doc.Push(paragraph);
@@ -3403,15 +3661,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I fill a form field with a specific background color in a document?
+     * // How do I change the fill color of a combo box form in a document?
      *
-     * // Color the background of a form field to make it visually distinct from surrounding text in a document.
+     * // Highlight a combo box by giving it a distinct background tint to draw attention in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetBackgroundColor/
@@ -3426,15 +3684,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I change the border color of a form field in a document?
+     * // How do I change the outline color of a combo box form in a document?
      *
-     * // Style the outline of a form field with a specific color to draw attention to it in a document.
+     * // Make a combo box visually distinct by giving its border a specific color in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.SetBorderColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetBorderColor/
@@ -3448,16 +3706,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I set the key that identifies a form field in a document?
+     * // How do I label a combo box form with a key so it can be referenced later in a document?
      *
-     * // Label a form field with a custom key so it can be referenced or grouped with related fields in a document.
+     * // Tag a form field with a custom key and then read it back to confirm the assignment in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetFormKey("Personal information");
-     * let key = textForm.GetFormKey();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.SetFormKey("Personal information");
+     * let key = comboBoxForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -3466,6 +3724,18 @@ declare namespace Forms {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetFormKey/
      */
     SetFormKey(sKey: string): boolean;
+
+    /**
+     * Specifies a unique ID for the current form.
+     * This ID is saved to the file, unlike the internal ID returned by the
+     * {@link ApiFormBase#GetInternalId} method.
+     *
+     * @param id - The numerical ID which will be specified for the current form.
+     * @since 10.0.1
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetId/
+     */
+    SetId(id: number): boolean;
 
     /**
      * Sets the list values to the current combo box.
@@ -3527,15 +3797,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I add hint text inside an empty form field in a document?
+     * // How do I add placeholder text to a combo box form in a document?
      *
-     * // Display a prompt inside a field before the user fills it in.
+     * // Guide users on what to select by displaying hint text inside an empty combo box in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.SetPlaceholderText("Country");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetPlaceholderText/
@@ -3549,16 +3819,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I make a form field mandatory in a document?
+     * // How do I make a combo box form required in a document?
      *
-     * // Ensure a field must be filled before the document form is submitted.
+     * // Enforce that a user must fill in a combo box before submitting a form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetRequired(true);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.SetRequired(true);
+     * let required = comboBoxForm.IsRequired();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is required: " + required);
      * doc.Push(paragraph);
@@ -3576,32 +3846,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I associate a form field with a specific role in a document?
+     * // How do I assign a role to a combo box form in a document?
      *
-     * // Restrict which signers or participants are responsible for a given field.
+     * // Restrict a combo box to a specific participant role so only that role can fill it in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * comboBoxForm.SetRole("Customer");
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(comboBoxForm);
+     * let role = comboBoxForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -3619,30 +3875,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I attach a label or identifier to a form field in a document?
+     * // How do I attach a tag to a combo box form in a document?
      *
-     * // Organize or reference form fields programmatically using custom tags.
+     * // Label a combo box with a custom identifier so it can be found and referenced later in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * comboBoxForm.SetTag("Country");
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(comboBoxForm);
+     * let tag = comboBoxForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -3685,18 +3929,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I change the font size and style of text inside a form field in a document?
+     * // How do I apply text formatting to a combo box form in a document?
      *
-     * // Make form field text bold and larger to improve readability.
+     * // Make the combo box text bold and larger to highlight it visually in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(comboBoxForm);
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
+     * comboBoxForm.SetTextPr(textPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetTextPr/
@@ -3710,16 +3954,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I add a tooltip that appears when hovering over a form field in a document?
+     * // How do I set tooltip text on a combo box form in a document?
      *
-     * // Give users helpful instructions that appear when they hover over a field.
+     * // Provide users with extra guidance by showing a hint when they hover over a combo box in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetTipText("Enter your first name");
-     * let tipText = textForm.GetTipText();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.SetTipText("Choose your country");
+     * let tipText = comboBoxForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Tip text: " + tipText);
      * doc.Push(paragraph);
@@ -3761,23 +4005,25 @@ declare namespace Forms {
      *
      * @param width - The wrapper shape width measured in twentieths of a point (1/1440 of an inch).
      * @param height - The wrapper shape height measured in twentieths of a point (1/1440 of an inch).
-     * @param keepPosition - Save position on the page (it can be a little bit slow, because it runs the document
-     *   calculation).
+     * @param keepPosition - Specifies whether to keep the form position on the page. If true, the position is kept (it can
+     *   be a little bit slow, because it runs the document calculation). If false, the form is moved to
+     *   the top left corner of the page. If not specified, the position is kept only if the document has
+     *   already been calculated, otherwise the form is moved to the top left corner of the page.
      *
      * @example
      * ```js
-     * // How do I set a specific width and height for a form field in a document?
+     * // How do I give a combo box form a fixed size in a document?
      *
-     * // Lock a form's dimensions so layout does not shift when content changes.
+     * // Lock the dimensions of a combo box so it does not resize when content changes in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.ToFixed(7 * 240, 2 * 240);
+     * let isFixed = comboBoxForm.IsFixed();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
+     * paragraph.AddText("The first form from this document has a fixed size: " + isFixed);
      * doc.Push(paragraph);
      * ```
      *
@@ -3793,40 +4039,32 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I switch a form field from fixed size to inline positioning in a document?
+     * // How do I change a combo box form to an inline form in a document?
      *
-     * // Allow a form field to flow with surrounding text instead of occupying a fixed block.
+     * // Switch a fixed-size combo box back to inline flow so it sits naturally within a paragraph in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let copyForm = textForm.Copy();
+     * paragraph.AddElement(comboBoxForm);
+     * comboBoxForm.ToFixed(7 * 240, 2 * 240);
+     * let copyForm = comboBoxForm.Copy();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddElement(copyForm);
      * doc.Push(paragraph);
      * copyForm.ToInline();
-     * let fixed = textForm.IsFixed();
-     * let fixedCopy = copyForm.IsFixed();
+     * let isFixed = comboBoxForm.IsFixed();
+     * let isFixedCopy = copyForm.IsFixed();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
+     * paragraph.AddText("The first form from this document has a fixed size: " + isFixed);
      * paragraph.AddLineBreak();
-     * paragraph.AddText("The second form from this document has a fixed size: " + fixedCopy);
+     * paragraph.AddText("The second form from this document has a fixed size: " + isFixedCopy);
      * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/ToInline/
      */
     ToInline(): boolean;
-  }
-
-  /** Class representing a comment. */
-  export interface ApiComment {
-  }
-
-  /** Class representing a comment reply. */
-  export interface ApiCommentReply {
   }
 
   /**
@@ -3864,18 +4102,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I clear the content of a form in a document?
+     * // How do I clear all elements out of a complex form in a document?
      *
-     * // Reset a filled-in form field to blank so it is ready for new input in a document.
+     * // Reset a complex form to an empty state by stripping every field it contains.
      *
-     * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let doc = Api.GetDocument()
+     * let complexForm = Api.CreateComplexForm({"key": "Complex", "tip": "Insert here other forms", "required": true, "placeholder": "Complex form"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetText("John Smith");
-     * textForm.Clear();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document was cleared.");
+     * paragraph.AddElement(complexForm);
+     * let checkBox = Api.CreateCheckBoxForm()
+     * checkBox.SetChecked(true);
+     * complexForm.Add(checkBox);
+     * complexForm.Clear();
      * doc.Push(paragraph);
      * ```
      *
@@ -3913,17 +4151,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I copy a form field in a document?
+     * // How do I copy a complex form to reuse it in a document?
      *
-     * // Reuse an existing form by placing an identical copy elsewhere on the same paragraph.
+     * // Create an identical second form from an existing one to repeat the same input structure.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
+     * complexForm.Add('Text');
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let copyTextForm = textForm.Copy();
+     * paragraph.AddElement(complexForm);
+     * let copyComplexForm = complexForm.Copy();
      * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyTextForm);
+     * paragraph.AddElement(copyComplexForm);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/Copy/
@@ -3936,30 +4175,39 @@ declare namespace Forms {
      * If keepContent is true, the content is not deleted.
      *
      * @param keepContent - Specifies if the content will be deleted or not.
+     * @default keepContent = false
      * @returns returns false if form wasn't added to the document.
      * @since 9.2.0
      *
      * @example
      * ```js
-     * // How do I delete a form field in a document?
+     * // How do I remove a complex form from a document?
      *
-     * // Clean up a document by removing one of several inserted checkbox forms.
+     * // Eliminate an unwanted form while keeping any copies that were made beforehand.
      *
      * const doc = Api.GetDocument();
-     * const checkBoxForm = Api.CreateCheckBoxForm({
-     * 	'key': 'Marital status',
-     * 	'tip': 'Specify your marital status',
-     * 	'placeholder': 'Marital status',
-     * 	'radio': true
-     * });
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(checkBoxForm);
-     * paragraph.AddText(' Married');
-     * let copyCheckBoxForm = checkBoxForm.Copy();
-     * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyCheckBoxForm);
-     * paragraph.AddText(' Single');
-     * checkBoxForm.Delete();
+     * paragraph.AddText('Original complex form: ');
+     *
+     * const complexForm = Api.CreateComplexForm({
+     * 	'key': 'Complex form',
+     * 	'tip': 'Enter data',
+     * 	'placeholder': 'Complex form'
+     * });
+     * paragraph.AddElement(complexForm);
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Copy of the form: ');
+     * doc.Push(paragraph);
+     *
+     * const complexFormCopy = complexForm.Copy();
+     * paragraph.AddElement(complexFormCopy);
+     *
+     * complexForm.Delete();
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('The original complex form has been deleted, but the copy remains.');
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/Delete/
@@ -3982,16 +4230,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the border color of a form field in a document?
+     * // How do I retrieve the border color of a complex form in a document?
      *
-     * // Verify a custom border color by reading its RGB values back after applying it.
+     * // Inspect the RGB values of a form's border to verify or display its current styling.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex", "tip": "Insert here other forms"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.RGB(255, 111, 61));
-     * let borderColor = textForm.GetBorderColor();
+     * paragraph.AddElement(complexForm);
+     * complexForm.SetBorderColor(Api.RGB(255, 111, 61));
+     * let borderColor = complexForm.GetBorderColor();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Border color (RGB): (" + borderColor.r + ", " + borderColor.g + ", " + borderColor.b + ")");
      * doc.Push(paragraph);
@@ -4031,15 +4279,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the key of a form field in a document?
+     * // How do I get the key of a complex form in a document?
      *
-     * // Confirm the grouping key of a combo box by reading it back and displaying it.
+     * // Read a form's identifier to reference or validate it by its assigned key value.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let key = comboBoxForm.GetFormKey();
+     * paragraph.AddElement(complexForm);
+     * let key = complexForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -4054,15 +4302,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the type of a form field in a document?
+     * // How do I find out what type a form is in a document?
      *
-     * // Distinguish one form from another by printing its type identifier next to it.
+     * // Identify whether a form belongs to a specific category before processing it in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let formType = textForm.GetFormType();
+     * paragraph.AddElement(complexForm);
+     * let formType = complexForm.GetFormType();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form type: " + formType);
      * doc.Push(paragraph);
@@ -4073,21 +4321,36 @@ declare namespace Forms {
     GetFormType(): FormType;
 
     /**
-     * Returns an internal id of the current form.
+     * Returns a unique ID for the current form.
+     * This ID is saved to the file, unlike the internal ID returned by the
+     * {@link ApiFormBase#GetInternalId} method.
+     *
+     * @since 10.0.1
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetId/
+     */
+    GetId(): number;
+
+    /**
+     * Returns an internal ID of the current form.
+     * The internal ID is valid only for the current editing session: it stays the same while the document
+     * is open,
+     * but it is not saved to the file and can be different after the document is reopened.
+     * To get the ID which is saved to the file, use the {@link ApiFormBase#GetId} method.
      *
      * @since 9.2.0
      *
      * @example
      * ```js
-     * // How do I get the internal ID of a form field in a document?
+     * // How do I retrieve the internal ID assigned to a form in a document?
      *
-     * // Uniquely track a form by reading its auto-assigned internal identifier.
+     * // Track or reference a specific form programmatically using its unique internal ID in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex", "tip": "Insert here other forms"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let internalId = textForm.GetInternalId();
+     * paragraph.AddElement(complexForm);
+     * let internalId = complexForm.GetInternalId();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Internal id: " + internalId);
      * doc.Push(paragraph);
@@ -4130,6 +4393,20 @@ declare namespace Forms {
      * @returns returns null if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The parent is the paragraph that directly contains the form.
+     *
+     * // Navigate from a text form up to its parent paragraph and make it bold.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let parent = form.GetParent();
+     * parent.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetParent/
      */
     GetParent(): ParagraphLikeContainer | null;
@@ -4141,16 +4418,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the placeholder text of a form field in a document?
+     * // How do I get the placeholder text displayed inside a form in a document?
      *
-     * // Confirm a hint label by retrieving the placeholder text after setting it on a form.
+     * // Verify that the correct hint text appears in a form before distributing the document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
-     * let placeholderText = textForm.GetPlaceholderText();
+     * paragraph.AddElement(complexForm);
+     * complexForm.SetPlaceholderText("Start adding forms and text");
+     * let placeholderText = complexForm.GetPlaceholderText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Placeholder text: " + placeholderText);
      * doc.Push(paragraph);
@@ -4166,6 +4443,23 @@ declare namespace Forms {
      * @returns returns -1 if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The position is the form's index within its parent paragraph.
+     *
+     * // Read a form's position within its paragraph and report it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText("Field: ");
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let position = form.GetPosInParent();
+     * let report = Api.CreateParagraph();
+     * report.AddText("The form is at position " + position + ".");
+     * doc.Push(report);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetPosInParent/
      */
     GetPosInParent(): number;
@@ -4177,32 +4471,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the role of a form field in a document?
+     * // How do I check which role is assigned to a form in a document?
      *
-     * // Assign a custom role to a form, then read it back to verify the assignment.
+     * // Confirm that a form is linked to the correct signer or respondent role before sending the document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1", "role" : "Customer"});
+     * complexForm.Add("Name");
+     * paragraph.AddElement(complexForm);
+     * let role = complexForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -4248,30 +4528,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the tag of a form field in a document?
+     * // How do I retrieve the tag assigned to a form in a document?
      *
-     * // Label a form with a custom tag, then retrieve it to confirm it was stored correctly.
+     * // Use the tag to identify or group related forms when processing them programmatically in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1", "tag": "Custom tag"});
+     * paragraph.AddElement(complexForm);
+     * let tag = complexForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -4284,15 +4551,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I read the current value typed into a form in a document?
+     * // How do I read the text entered across all parts of a form in a document?
      *
-     * // Extract the raw content of a filled-in text field to use or display elsewhere in a document.
+     * // Capture the assembled text from a multi-part form to display or validate it in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
+     * complexForm.Add(Api.CreateTextForm({"placeholder" : "username"}));
+     * complexForm.Add("@onlyoffice.com");
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let text = textForm.GetText();
+     * paragraph.AddElement(complexForm);
+     * let text = complexForm.GetText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form text: " + text);
      * doc.Push(paragraph);
@@ -4310,21 +4579,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I access the font and style settings of a form field in a document?
+     * // How do I get the text properties of a form so I can change its style in a document?
      *
-     * // Retrieve the current text properties of a form so they can be adjusted and reapplied in a document.
+     * // Apply bold or resize text by first obtaining the form's text properties object in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let textPr = Api.CreateTextPr();
+     * paragraph.AddElement(complexForm);
+     * let textPr = complexForm.GetTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
-     * let formTextPr = textForm.GetTextPr();
-     * formTextPr.SetItalic(true);
-     * textForm.SetTextPr(formTextPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetTextPr/
@@ -4336,15 +4601,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I read the instructional hint shown when a user hovers over a form field in a document?
+     * // How do I retrieve the tooltip that guides users filling in a form in a document?
      *
-     * // Display the tooltip message of a drop-down form to verify what guidance is shown to the user in a document.
+     * // Confirm the correct instructional hint is set on a form before sharing the document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex", "tip": "Insert here other forms"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let tipText = comboBoxForm.GetTipText();
+     * paragraph.AddElement(complexForm);
+     * let tipText = complexForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form tip text: " + tipText);
      * doc.Push(paragraph);
@@ -4393,18 +4658,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the surrounding shape of a form field so I can adjust its border or position in a document?
+     * // How do I reposition or resize a fixed-size form frame in a document?
      *
-     * // Apply a custom outline to the wrapper shape of a form field to make it stand out visually in a document.
+     * // Move a form to an exact location on the page by accessing and adjusting its wrapper shape in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let shape = textForm.GetWrapperShape();
-     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
-     * shape.SetOutLine(stroke);
+     * paragraph.AddElement(complexForm);
+     * complexForm.ToFixed(7 * 240, 2 * 240);
+     * let shape = complexForm.GetWrapperShape();
+     * shape.SetHorPosition("page", 50 * 36000);
+     * shape.SetVerPosition("page", 50 * 36000);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetWrapperShape/
@@ -4418,24 +4683,25 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I tell if a form field has been filled out in a document?
+     * // How do I check if a complex form has been completely filled out in a document?
      *
-     * // Verify the fill status of multiple form fields to determine which ones still need input in a document.
+     * // Validate that a user has entered data in every required part of a form before submitting the document.
      *
      * let doc = Api.GetDocument();
-     * let textForm1 = Api.CreateTextForm({"key": "Name1", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": false, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Email", "tip": "Enter your email", "placeholder": "Email"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm1);
-     * let textForm2 = Api.CreateTextForm({"key": "Name2", "tip": "Enter your last name", "required": true, "placeholder": "Last name", "comb": false, "multiLine": false, "autoFit": false});
-     * paragraph.AddElement(textForm2);
-     * textForm2.SetText("Smith");
-     * let filled1 = textForm1.IsFilled();
-     * let filled2 = textForm2.IsFilled();
+     * paragraph.AddElement(complexForm);
+     * let textForm = Api.CreateTextForm({"placeholder" : "name"});
+     * complexForm.Add(textForm);
+     * complexForm.Add("@mail");
+     * let filledBefore = complexForm.IsFilled();
+     * textForm.SetText("john.smith");
+     * let filledAfter = complexForm.IsFilled();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first text form is filled: " + filled1);
+     * paragraph.AddText("The complex form is filled before entering text: " + filledBefore);
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The second text form is filled: " + filled2);
+     * paragraph.AddText("The complex form is filled after entering text: " + filledAfter);
      * doc.Push(paragraph);
      * ```
      *
@@ -4448,18 +4714,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I find out if a form field is locked to a specific size in a document?
+     * // How do I determine if a form is fixed in size in a document?
      *
-     * // Confirm the fixed-size status of a form field before deciding whether layout adjustments are needed in a document.
+     * // Verify the fixed-size status of a form before adjusting its layout.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(complexForm);
+     * let isFixed = complexForm.IsFixed();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document is fixed: " + fixed);
+     * paragraph.AddText("Complex form is fixed: " + isFixed);
      * doc.Push(paragraph);
      * ```
      *
@@ -4472,15 +4737,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I check if a form field must be filled out before the document is submitted in a document?
+     * // How do I find out if a form must be filled out in a document?
      *
-     * // Confirm whether a form field is required so the result can be shown to the reader in a document.
+     * // Confirm a form's required status before submitting or processing the document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1", "required": true});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(complexForm);
+     * let required = complexForm.IsRequired();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is required: " + required);
      * doc.Push(paragraph);
@@ -4523,15 +4788,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I fill a form field with a specific background color in a document?
+     * // How do I change the background color of a form in a document?
      *
-     * // Color the background of a form field to make it visually distinct from surrounding text in a document.
+     * // Apply a custom fill color to a form to match a document's visual style.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(complexForm);
+     * complexForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetBackgroundColor/
@@ -4546,15 +4811,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I change the border color of a form field in a document?
+     * // How do I change the border color of a form in a document?
      *
-     * // Style the outline of a form field with a specific color to draw attention to it in a document.
+     * // Apply a custom border color to a form to highlight it within the document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(complexForm);
+     * complexForm.SetBorderColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetBorderColor/
@@ -4568,16 +4833,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I set the key that identifies a form field in a document?
+     * // How do I set or update the key of a form in a document?
      *
-     * // Label a form field with a custom key so it can be referenced or grouped with related fields in a document.
+     * // Link a form to a specific identifier so it can be referenced or grouped with related fields.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetFormKey("Personal information");
-     * let key = textForm.GetFormKey();
+     * paragraph.AddElement(complexForm);
+     * complexForm.SetFormKey("Complex2");
+     * let key = complexForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -4586,6 +4851,18 @@ declare namespace Forms {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetFormKey/
      */
     SetFormKey(sKey: string): boolean;
+
+    /**
+     * Specifies a unique ID for the current form.
+     * This ID is saved to the file, unlike the internal ID returned by the
+     * {@link ApiFormBase#GetInternalId} method.
+     *
+     * @param id - The numerical ID which will be specified for the current form.
+     * @since 10.0.1
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetId/
+     */
+    SetId(id: number): boolean;
 
     /**
      * Sets the lock state of the current form.
@@ -4625,15 +4902,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I add hint text inside an empty form field in a document?
+     * // How do I add instructional placeholder text to a form in a document?
      *
-     * // Display a prompt inside a field before the user fills it in.
+     * // Guide users by displaying a hint inside an empty form before they begin filling it in.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm();
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
+     * paragraph.AddElement(complexForm);
+     * complexForm.SetPlaceholderText("Start adding forms and text");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetPlaceholderText/
@@ -4649,17 +4926,13 @@ declare namespace Forms {
      * ```js
      * // How do I make a form field mandatory in a document?
      *
-     * // Ensure a field must be filled before the document form is submitted.
+     * // Enforce that a form must be completed before the document can be submitted.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
+     * complexForm.SetRequired(true);
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetRequired(true);
-     * let required = textForm.IsRequired();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document is required: " + required);
-     * doc.Push(paragraph);
+     * paragraph.AddElement(complexForm);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetRequired/
@@ -4674,32 +4947,19 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I associate a form field with a specific role in a document?
+     * // How do I set the role of a form in a document?
      *
-     * // Restrict which signers or participants are responsible for a given field.
+     * // Restrict form filling to a specific group of participants by assigning a named role.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
+     * complexForm.Add("Name");
+     * paragraph.AddElement(complexForm);
+     * complexForm.SetRole("Customer");
+     * let role = complexForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -4717,30 +4977,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I attach a label or identifier to a form field in a document?
+     * // How do I label a form with a tag in a document?
      *
-     * // Organize or reference form fields programmatically using custom tags.
+     * // Organize or categorize forms by tagging them for later lookup or processing.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
+     * complexForm.SetTag("Custom tag")
+     * paragraph.AddElement(complexForm);
+     * let tag = complexForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -4758,18 +5006,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I change the font size and style of text inside a form field in a document?
+     * // How do I set the font style and size of text inside a form in a document?
      *
-     * // Make form field text bold and larger to improve readability.
+     * // Control the visual appearance of form text by specifying bold, size, and other character styles.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(complexForm);
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
+     * complexForm.SetTextPr(textPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetTextPr/
@@ -4783,16 +5031,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I add a tooltip that appears when hovering over a form field in a document?
+     * // How do I add a helpful tip that appears when a user hovers over a form in a document?
      *
-     * // Give users helpful instructions that appear when they hover over a field.
+     * // Provide context or instructions to users through a tooltip shown on a form field.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetTipText("Enter your first name");
-     * let tipText = textForm.GetTipText();
+     * paragraph.AddElement(complexForm);
+     * complexForm.SetTipText("Insert here other forms");
+     * let tipText = complexForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Tip text: " + tipText);
      * doc.Push(paragraph);
@@ -4830,24 +5078,22 @@ declare namespace Forms {
      *
      * @param width - The wrapper shape width measured in twentieths of a point (1/1440 of an inch).
      * @param height - The wrapper shape height measured in twentieths of a point (1/1440 of an inch).
-     * @param keepPosition - Save position on the page (it can be a little bit slow, because it runs the document
-     *   calculation).
+     * @param keepPosition - Specifies whether to keep the form position on the page. If true, the position is kept (it can
+     *   be a little bit slow, because it runs the document calculation). If false, the form is moved to
+     *   the top left corner of the page. If not specified, the position is kept only if the document has
+     *   already been calculated, otherwise the form is moved to the top left corner of the page.
      *
      * @example
      * ```js
-     * // How do I set a specific width and height for a form field in a document?
+     * // How do I set a fixed size for a complex form in a document?
      *
-     * // Lock a form's dimensions so layout does not shift when content changes.
+     * // Lock the dimensions of a form so it no longer resizes to fit its content in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
-     * doc.Push(paragraph);
+     * paragraph.AddElement(complexForm);
+     * complexForm.ToFixed(7 * 240, 2 * 240);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/ToFixed/
@@ -4862,71 +5108,33 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I switch a form field from fixed size to inline positioning in a document?
+     * // How do I switch a complex form from fixed size to inline in a document?
      *
-     * // Allow a form field to flow with surrounding text instead of occupying a fixed block.
+     * // Remove fixed dimensions from a copied form so it flows with the surrounding text in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let complexForm = Api.CreateComplexForm({"key": "Complex1"});
+     * complexForm.Add('Complex form');
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let copyForm = textForm.Copy();
+     * paragraph.AddElement(complexForm);
+     * complexForm.ToFixed(7 * 240, 2 * 240);
+     * let copyForm = complexForm.Copy();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddElement(copyForm);
      * doc.Push(paragraph);
      * copyForm.ToInline();
-     * let fixed = textForm.IsFixed();
-     * let fixedCopy = copyForm.IsFixed();
+     * let isFixed = complexForm.IsFixed();
+     * let isFixedCopy = copyForm.IsFixed();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
+     * paragraph.AddText("The first form from this document has a fixed size: " + isFixed);
      * paragraph.AddLineBreak();
-     * paragraph.AddText("The second form from this document has a fixed size: " + fixedCopy);
+     * paragraph.AddText("The second form from this document has a fixed size: " + isFixedCopy);
      * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/ToInline/
      */
     ToInline(): boolean;
-  }
-
-  /** Class representing a list of values of the combo box / drop-down list content control. */
-  export interface ApiContentControlList {
-  }
-
-  /** Class representing an entry of the combo box / drop-down list content control. */
-  export interface ApiContentControlListEntry {
-  }
-
-  /** Class representing document properties (similar to BuiltInDocumentProperties in VBA). */
-  export interface ApiCore {
-  }
-
-  /** Class representing custom properties of the document. */
-  export interface ApiCustomProperties {
-  }
-
-  /**
-   * Class representing a custom XML node.
-   *
-   * @since 9.0.0
-   */
-  export interface ApiCustomXmlNode {
-  }
-
-  /**
-   * Class representing a custom XML part.
-   *
-   * @since 9.0.0
-   */
-  export interface ApiCustomXmlPart {
-  }
-
-  /**
-   * Class representing a custom XML manager, which provides methods to manage custom XML parts in the
-   * document.
-   */
-  export interface ApiCustomXmlParts {
   }
 
   /**
@@ -4940,16 +5148,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I clear the content of a form in a document?
+     * // How do I reset a date form to its empty state in a document?
      *
-     * // Reset a filled-in form field to blank so it is ready for new input in a document.
+     * // Remove a previously set date value so the form field appears blank again in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
+     * dateForm.SetTime(new Date().getTime());
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetText("John Smith");
-     * textForm.Clear();
+     * paragraph.AddElement(dateForm);
+     * dateForm.Clear();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document was cleared.");
      * doc.Push(paragraph);
@@ -4964,17 +5172,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I copy a form field in a document?
+     * // How do I create an identical copy of a date form in a document?
      *
-     * // Reuse an existing form by placing an identical copy elsewhere on the same paragraph.
+     * // Reuse the same date field settings without reconfiguring them by copying the form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
+     * dateForm.SetTime(new Date().getTime());
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let copyTextForm = textForm.Copy();
+     * paragraph.AddElement(dateForm);
+     * let copyDateForm = dateForm.Copy();
      * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyTextForm);
+     * paragraph.AddElement(copyDateForm);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/Copy/
@@ -4987,30 +5196,41 @@ declare namespace Forms {
      * If keepContent is true, the content is not deleted.
      *
      * @param keepContent - Specifies if the content will be deleted or not.
+     * @default keepContent = false
      * @returns returns false if form wasn't added to the document.
      * @since 9.2.0
      *
      * @example
      * ```js
-     * // How do I delete a form field in a document?
+     * // How do I remove a date form from a document?
      *
-     * // Clean up a document by removing one of several inserted checkbox forms.
+     * // Keep only a copied version of a date field by deleting the original form in a document.
      *
      * const doc = Api.GetDocument();
-     * const checkBoxForm = Api.CreateCheckBoxForm({
-     * 	'key': 'Marital status',
-     * 	'tip': 'Specify your marital status',
-     * 	'placeholder': 'Marital status',
-     * 	'radio': true
-     * });
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(checkBoxForm);
-     * paragraph.AddText(' Married');
-     * let copyCheckBoxForm = checkBoxForm.Copy();
-     * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyCheckBoxForm);
-     * paragraph.AddText(' Single');
-     * checkBoxForm.Delete();
+     * paragraph.AddText('Original date form: ');
+     *
+     * const dateForm = Api.CreateDateForm({
+     * 	'key': 'Birth date',
+     * 	'tip': 'Enter your birth date',
+     * 	'placeholder': 'Date',
+     * 	'format': 'dd.MM.yyyy',
+     * 	'lang': 'en-US'
+     * });
+     * paragraph.AddElement(dateForm);
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Copy of the form: ');
+     * doc.Push(paragraph);
+     *
+     * const dateFormCopy = dateForm.Copy();
+     * paragraph.AddElement(dateFormCopy);
+     *
+     * dateForm.Delete();
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('The original date form has been deleted, but the copy remains');
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/Delete/
@@ -5033,16 +5253,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the border color of a form field in a document?
+     * // How do I get the border color of a date form in a document?
      *
-     * // Verify a custom border color by reading its RGB values back after applying it.
+     * // Verify that a custom border color was applied correctly by reading it back from a date form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.RGB(255, 111, 61));
-     * let borderColor = textForm.GetBorderColor();
+     * paragraph.AddElement(dateForm);
+     * dateForm.SetBorderColor(Api.RGB(255, 111, 61));
+     * let borderColor = dateForm.GetBorderColor();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Border color (RGB): (" + borderColor.r + ", " + borderColor.g + ", " + borderColor.b + ")");
      * doc.Push(paragraph);
@@ -5109,15 +5329,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the key of a form field in a document?
+     * // How do I get the key of a date form in a document?
      *
-     * // Confirm the grouping key of a combo box by reading it back and displaying it.
+     * // Look up a form by its identifier by reading the key from a date form in a document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let key = comboBoxForm.GetFormKey();
+     * paragraph.AddElement(dateForm);
+     * let key = dateForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -5132,15 +5352,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the type of a form field in a document?
+     * // How do I get the form type of a date form in a document?
      *
-     * // Distinguish one form from another by printing its type identifier next to it.
+     * // Distinguish a date form from other field types by reading its form type in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let formType = textForm.GetFormType();
+     * paragraph.AddElement(dateForm);
+     * let formType = dateForm.GetFormType();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form type: " + formType);
      * doc.Push(paragraph);
@@ -5177,21 +5397,36 @@ declare namespace Forms {
     GetFormat(): string;
 
     /**
-     * Returns an internal id of the current form.
+     * Returns a unique ID for the current form.
+     * This ID is saved to the file, unlike the internal ID returned by the
+     * {@link ApiFormBase#GetInternalId} method.
+     *
+     * @since 10.0.1
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetId/
+     */
+    GetId(): number;
+
+    /**
+     * Returns an internal ID of the current form.
+     * The internal ID is valid only for the current editing session: it stays the same while the document
+     * is open,
+     * but it is not saved to the file and can be different after the document is reopened.
+     * To get the ID which is saved to the file, use the {@link ApiFormBase#GetId} method.
      *
      * @since 9.2.0
      *
      * @example
      * ```js
-     * // How do I get the internal ID of a form field in a document?
+     * // How do I get the internal ID assigned to a date form in a document?
      *
-     * // Uniquely track a form by reading its auto-assigned internal identifier.
+     * // Use the identifier to distinguish one date form from another when multiple forms exist.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let internalId = textForm.GetInternalId();
+     * paragraph.AddElement(dateForm);
+     * let internalId = dateForm.GetInternalId();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Internal id: " + internalId);
      * doc.Push(paragraph);
@@ -5260,6 +5495,20 @@ declare namespace Forms {
      * @returns returns null if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The parent is the paragraph that directly contains the form.
+     *
+     * // Navigate from a text form up to its parent paragraph and make it bold.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let parent = form.GetParent();
+     * parent.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetParent/
      */
     GetParent(): ParagraphLikeContainer | null;
@@ -5271,16 +5520,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the placeholder text of a form field in a document?
+     * // How do I get the placeholder text shown in a date form in a document?
      *
-     * // Confirm a hint label by retrieving the placeholder text after setting it on a form.
+     * // Confirm the hint text after updating it to ensure it reflects the new value.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
-     * let placeholderText = textForm.GetPlaceholderText();
+     * paragraph.AddElement(dateForm);
+     * dateForm.SetPlaceholderText("08.13.2011");
+     * let placeholderText = dateForm.GetPlaceholderText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Placeholder text: " + placeholderText);
      * doc.Push(paragraph);
@@ -5296,6 +5545,23 @@ declare namespace Forms {
      * @returns returns -1 if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The position is the form's index within its parent paragraph.
+     *
+     * // Read a form's position within its paragraph and report it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText("Field: ");
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let position = form.GetPosInParent();
+     * let report = Api.CreateParagraph();
+     * report.AddText("The form is at position " + position + ".");
+     * doc.Push(report);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetPosInParent/
      */
     GetPosInParent(): number;
@@ -5307,32 +5573,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the role of a form field in a document?
+     * // How do I find the role assigned to a date form in a document?
      *
-     * // Assign a custom role to a form, then read it back to verify the assignment.
+     * // Display the role to understand the form's purpose within the document structure.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(dateForm);
+     * let role = dateForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -5349,30 +5598,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the tag of a form field in a document?
+     * // How do I retrieve the tag associated with a date form in a document?
      *
-     * // Label a form with a custom tag, then retrieve it to confirm it was stored correctly.
+     * // Use the tag value to identify or group related forms by a custom label.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let dateForm = Api.CreateDateForm({"tag" : "Hello", "key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(dateForm);
+     * let tag = dateForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -5385,15 +5621,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I read the current value typed into a form in a document?
+     * // How do I read the text value stored inside a date form in a document?
      *
-     * // Extract the raw content of a filled-in text field to use or display elsewhere in a document.
+     * // Output the raw string to check what date value the form currently holds.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let text = textForm.GetText();
+     * paragraph.AddElement(dateForm);
+     * let text = dateForm.GetText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form text: " + text);
      * doc.Push(paragraph);
@@ -5411,21 +5647,21 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I access the font and style settings of a form field in a document?
+     * // How do I get the text properties applied to a date form in a document?
      *
-     * // Retrieve the current text properties of a form so they can be adjusted and reapplied in a document.
+     * // Modify the retrieved properties to further adjust the form's appearance, such as adding italic style.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(dateForm);
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
-     * let formTextPr = textForm.GetTextPr();
+     * dateForm.SetTextPr(textPr);
+     * let formTextPr = dateForm.GetTextPr();
      * formTextPr.SetItalic(true);
-     * textForm.SetTextPr(formTextPr);
+     * dateForm.SetTextPr(formTextPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetTextPr/
@@ -5464,15 +5700,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I read the instructional hint shown when a user hovers over a form field in a document?
+     * // How do I get the tooltip message shown for a date form in a document?
      *
-     * // Display the tooltip message of a drop-down form to verify what guidance is shown to the user in a document.
+     * // Output the tip text to verify what guidance is displayed when a user hovers over the form.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let tipText = comboBoxForm.GetTipText();
+     * paragraph.AddElement(dateForm);
+     * let tipText = dateForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form tip text: " + tipText);
      * doc.Push(paragraph);
@@ -5518,16 +5754,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the surrounding shape of a form field so I can adjust its border or position in a document?
+     * // How do I get the shape that wraps a fixed-size date form in a document?
      *
-     * // Apply a custom outline to the wrapper shape of a form field to make it stand out visually in a document.
+     * // Apply a colored border to the wrapper shape to visually highlight the form's frame.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let shape = textForm.GetWrapperShape();
+     * paragraph.AddElement(dateForm);
+     * dateForm.ToFixed(10 * 240, 2 * 240);
+     * let shape = dateForm.GetWrapperShape();
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * shape.SetOutLine(stroke);
      * ```
@@ -5543,24 +5779,24 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I tell if a form field has been filled out in a document?
+     * // How do I tell if a date form contains a date in a document?
      *
-     * // Verify the fill status of multiple form fields to determine which ones still need input in a document.
+     * // Verify that an empty date form and a populated one return different fill statuses in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm1 = Api.CreateTextForm({"key": "Name1", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": false, "multiLine": false, "autoFit": false});
+     * let dateForm1 = Api.CreateDateForm({"key": "Date1", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm1);
-     * let textForm2 = Api.CreateTextForm({"key": "Name2", "tip": "Enter your last name", "required": true, "placeholder": "Last name", "comb": false, "multiLine": false, "autoFit": false});
-     * paragraph.AddElement(textForm2);
-     * textForm2.SetText("Smith");
-     * let filled1 = textForm1.IsFilled();
-     * let filled2 = textForm2.IsFilled();
+     * paragraph.AddElement(dateForm1);
+     * let dateForm2 = Api.CreateDateForm({"key": "Date2", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
+     * paragraph.AddElement(dateForm2);
+     * dateForm2.SetTime(new Date().getTime());
+     * let filled1 = dateForm1.IsFilled();
+     * let filled2 = dateForm2.IsFilled();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first text form is filled: " + filled1);
+     * paragraph.AddText("The first date form is filled: " + filled1);
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The second text form is filled: " + filled2);
+     * paragraph.AddText("The second date form is filled: " + filled2);
      * doc.Push(paragraph);
      * ```
      *
@@ -5573,16 +5809,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I find out if a form field is locked to a specific size in a document?
+     * // How do I find out if a date form is set to a fixed size in a document?
      *
-     * // Confirm the fixed-size status of a form field before deciding whether layout adjustments are needed in a document.
+     * // Confirm that locking a date form to specific dimensions marks it as fixed in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(dateForm);
+     * dateForm.ToFixed(10 * 240, 2 * 240);
+     * let fixed = dateForm.IsFixed();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is fixed: " + fixed);
      * doc.Push(paragraph);
@@ -5597,15 +5833,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I check if a form field must be filled out before the document is submitted in a document?
+     * // How do I determine if a date form must be filled out in a document?
      *
-     * // Confirm whether a form field is required so the result can be shown to the reader in a document.
+     * // Confirm that a required date form reports its mandatory status correctly in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(dateForm);
+     * let required = dateForm.IsRequired();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is required: " + required);
      * doc.Push(paragraph);
@@ -5648,15 +5884,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I fill a form field with a specific background color in a document?
+     * // How do I apply a custom background color to a date form in a document?
      *
-     * // Color the background of a form field to make it visually distinct from surrounding text in a document.
+     * // Give a date form a distinctive fill color to make it stand out visually in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(dateForm);
+     * dateForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetBackgroundColor/
@@ -5671,15 +5907,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I change the border color of a form field in a document?
+     * // How do I change the border color of a date form in a document?
      *
-     * // Style the outline of a form field with a specific color to draw attention to it in a document.
+     * // Highlight a date form with a colored outline to draw attention to it in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(dateForm);
+     * dateForm.SetBorderColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetBorderColor/
@@ -5720,16 +5956,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I set the key that identifies a form field in a document?
+     * // How do I set or update the key of a date form in a document?
      *
-     * // Label a form field with a custom key so it can be referenced or grouped with related fields in a document.
+     * // Rename a date form's key and confirm the new value is stored correctly in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetFormKey("Personal information");
-     * let key = textForm.GetFormKey();
+     * paragraph.AddElement(dateForm);
+     * dateForm.SetFormKey("Date form key");
+     * let key = dateForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -5765,6 +6001,18 @@ declare namespace Forms {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiDateForm/Methods/SetFormat/
      */
     SetFormat(sFormat: string): boolean;
+
+    /**
+     * Specifies a unique ID for the current form.
+     * This ID is saved to the file, unlike the internal ID returned by the
+     * {@link ApiFormBase#GetInternalId} method.
+     *
+     * @param id - The numerical ID which will be specified for the current form.
+     * @since 10.0.1
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetId/
+     */
+    SetId(id: number): boolean;
 
     /**
      * Sets the date language to the current form.
@@ -5832,15 +6080,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I add hint text inside an empty form field in a document?
+     * // How do I add hint text to an empty date form in a document?
      *
-     * // Display a prompt inside a field before the user fills it in.
+     * // Replace the default prompt inside a date form with custom guidance text in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
+     * paragraph.AddElement(dateForm);
+     * dateForm.SetPlaceholderText("Your placeholder");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetPlaceholderText/
@@ -5854,16 +6102,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I make a form field mandatory in a document?
+     * // How do I make a date form mandatory in a document?
      *
-     * // Ensure a field must be filled before the document form is submitted.
+     * // Enable the required flag on a date form and confirm the setting is active in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": false, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetRequired(true);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(dateForm);
+     * dateForm.SetRequired(true);
+     * let required = dateForm.IsRequired();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is required: " + required);
      * doc.Push(paragraph);
@@ -5881,32 +6129,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I associate a form field with a specific role in a document?
+     * // How do I assign a role to a date form in a document?
      *
-     * // Restrict which signers or participants are responsible for a given field.
+     * // Restrict form access by linking it to a named role in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(dateForm);
+     * roles.Add("Customer");
+     * dateForm.SetRole("Customer");
+     * let role = dateForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -5924,30 +6158,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I attach a label or identifier to a form field in a document?
+     * // How do I attach a tag to a date form in a document?
      *
-     * // Organize or reference form fields programmatically using custom tags.
+     * // Label a date form with a custom identifier for later retrieval in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let dateForm = Api.CreateDateForm({"tag" : "Hello", "key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(dateForm);
+     * dateForm.SetTag("DateTime");
+     * let tag = dateForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -5965,18 +6187,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I change the font size and style of text inside a form field in a document?
+     * // How do I apply bold and larger font to a date form in a document?
      *
-     * // Make form field text bold and larger to improve readability.
+     * // Customize the appearance of a date form by changing its font size and weight in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(dateForm);
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
+     * dateForm.SetTextPr(textPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetTextPr/
@@ -6017,16 +6239,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I add a tooltip that appears when hovering over a form field in a document?
+     * // How do I set a tooltip hint on a date form in a document?
      *
-     * // Give users helpful instructions that appear when they hover over a field.
+     * // Guide users by displaying a helpful hint when they hover over a date form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetTipText("Enter your first name");
-     * let tipText = textForm.GetTipText();
+     * paragraph.AddElement(dateForm);
+     * dateForm.SetTipText("Enter your date");
+     * let tipText = dateForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Tip text: " + tipText);
      * doc.Push(paragraph);
@@ -6064,21 +6286,23 @@ declare namespace Forms {
      *
      * @param width - The wrapper shape width measured in twentieths of a point (1/1440 of an inch).
      * @param height - The wrapper shape height measured in twentieths of a point (1/1440 of an inch).
-     * @param keepPosition - Save position on the page (it can be a little bit slow, because it runs the document
-     *   calculation).
+     * @param keepPosition - Specifies whether to keep the form position on the page. If true, the position is kept (it can
+     *   be a little bit slow, because it runs the document calculation). If false, the form is moved to
+     *   the top left corner of the page. If not specified, the position is kept only if the document has
+     *   already been calculated, otherwise the form is moved to the top left corner of the page.
      *
      * @example
      * ```js
-     * // How do I set a specific width and height for a form field in a document?
+     * // How do I give a date form a fixed width and height in a document?
      *
-     * // Lock a form's dimensions so layout does not shift when content changes.
+     * // Lock the dimensions of a date form so it does not resize with its content in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(dateForm);
+     * dateForm.ToFixed(10 * 240, 2 * 240);
+     * let fixed = dateForm.IsFixed();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
      * doc.Push(paragraph);
@@ -6096,21 +6320,21 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I switch a form field from fixed size to inline positioning in a document?
+     * // How do I change a fixed-size date form back to inline in a document?
      *
-     * // Allow a form field to flow with surrounding text instead of occupying a fixed block.
+     * // Switch a date form from fixed dimensions to flow naturally with surrounding text in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let dateForm = Api.CreateDateForm({"key": "Nowadays", "tip": "Enter current date", "required": true, "placeholder": "Your date here", "format": "mm.dd.yyyy", "lang": "en-US"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let copyForm = textForm.Copy();
+     * paragraph.AddElement(dateForm);
+     * dateForm.ToFixed(10 * 240, 2 * 240);
+     * let copyForm = dateForm.Copy();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddElement(copyForm);
      * doc.Push(paragraph);
      * copyForm.ToInline();
-     * let fixed = textForm.IsFixed();
+     * let fixed = dateForm.IsFixed();
      * let fixedCopy = copyForm.IsFixed();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
@@ -6276,7 +6500,7 @@ declare namespace Forms {
      * checkBox.SetChecked(true);
      * paragraph1.Push(checkBox);
      * let textForm = Api.CreateTextForm({key: "CompanyName"});
-     * textForm.SetText("OnlyOffice");
+     * textForm.SetText("ONLYOFFICE");
      * paragraph1.Push(textForm);
      *
      * let paragraph = Api.CreateParagraph();
@@ -6416,7 +6640,7 @@ declare namespace Forms {
      * checkBox.SetChecked(true);
      * paragraph1.Push(checkBox);
      * let textForm = Api.CreateTextForm({key: "CompanyName"});
-     * textForm.SetText("OnlyOffice");
+     * textForm.SetText("ONLYOFFICE");
      * paragraph1.Push(textForm);
      *
      * let text = JSON.stringify(doc.GetFormsData());
@@ -6445,7 +6669,7 @@ declare namespace Forms {
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
      * let paragraph = doc.GetElement(0);
      * paragraph.AddElement(textForm);
-     * doc.SetFormsHighlight(191, 219, 254);
+     * doc.SetFormsHighlight(Api.RGB(191, 219, 254));
      * let highlight = doc.GetFormsHighlight();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The forms highlight color is: " + highlight.GetHex());
@@ -6522,7 +6746,7 @@ declare namespace Forms {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiDocument/Methods/InsertTextForm/
      */
-    InsertTextForm(formPr: TextFormInsertPr): ApiTextForm;
+    InsertTextForm(formPr?: TextFormInsertPr): ApiTextForm;
 
     /**
      * Sets the data to the specified forms.
@@ -6545,7 +6769,7 @@ declare namespace Forms {
      *
      * doc.SetFormsData([
      *     {key: "BestCompany", value: true},
-     *     {key: "CompanyName", value: "OnlyOffice"}
+     *     {key: "CompanyName", value: "ONLYOFFICE"}
      * ]);
      * ```
      *
@@ -6583,18 +6807,6 @@ declare namespace Forms {
 
   /** Class representing a graphical object. */
   export interface ApiDrawing {
-  }
-
-  /**
-   * Class representing a drop cap. A drop cap is a large initial letter that is split off from a
-   * paragraph into a
-   * separate framed paragraph.
-   */
-  export interface ApiDropCap {
-  }
-
-  /** Class representing a base class for fill. */
-  export interface ApiFill {
   }
 
   /**
@@ -6655,6 +6867,7 @@ declare namespace Forms {
      * If keepContent is true, the content is not deleted.
      *
      * @param keepContent - Specifies if the content will be deleted or not.
+     * @default keepContent = false
      * @returns returns false if form wasn't added to the document.
      * @since 9.2.0
      *
@@ -6790,7 +7003,22 @@ declare namespace Forms {
     GetFormType(): FormType;
 
     /**
-     * Returns an internal id of the current form.
+     * Returns a unique ID for the current form.
+     * This ID is saved to the file, unlike the internal ID returned by the
+     * {@link ApiFormBase#GetInternalId} method.
+     *
+     * @since 10.0.1
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetId/
+     */
+    GetId(): number;
+
+    /**
+     * Returns an internal ID of the current form.
+     * The internal ID is valid only for the current editing session: it stays the same while the document
+     * is open,
+     * but it is not saved to the file and can be different after the document is reopened.
+     * To get the ID which is saved to the file, use the {@link ApiFormBase#GetId} method.
      *
      * @since 9.2.0
      *
@@ -6847,6 +7075,20 @@ declare namespace Forms {
      * @returns returns null if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The parent is the paragraph that directly contains the form.
+     *
+     * // Navigate from a text form up to its parent paragraph and make it bold.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let parent = form.GetParent();
+     * parent.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetParent/
      */
     GetParent(): ParagraphLikeContainer | null;
@@ -6882,6 +7124,23 @@ declare namespace Forms {
      *
      * @returns returns -1 if the form has no parent.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The position is the form's index within its parent paragraph.
+     *
+     * // Read a form's position within its paragraph and report it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText("Field: ");
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let position = form.GetPosInParent();
+     * let report = Api.CreateParagraph();
+     * report.AddText("The form is at position " + position + ".");
+     * doc.Push(report);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetPosInParent/
      */
@@ -7273,6 +7532,18 @@ declare namespace Forms {
     SetFormKey(sKey: string): boolean;
 
     /**
+     * Specifies a unique ID for the current form.
+     * This ID is saved to the file, unlike the internal ID returned by the
+     * {@link ApiFormBase#GetInternalId} method.
+     *
+     * @param id - The numerical ID which will be specified for the current form.
+     * @since 10.0.1
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetId/
+     */
+    SetId(id: number): boolean;
+
+    /**
      * Sets the lock state of the current form.
      *
      * @param isLock - Specifies whether to lock the form (true) or unlock it (false).
@@ -7515,8 +7786,10 @@ declare namespace Forms {
      *
      * @param width - The wrapper shape width measured in twentieths of a point (1/1440 of an inch).
      * @param height - The wrapper shape height measured in twentieths of a point (1/1440 of an inch).
-     * @param keepPosition - Save position on the page (it can be a little bit slow, because it runs the document
-     *   calculation).
+     * @param keepPosition - Specifies whether to keep the form position on the page. If true, the position is kept (it can
+     *   be a little bit slow, because it runs the document calculation). If false, the form is moved to
+     *   the top left corner of the page. If not specified, the position is kept only if the document has
+     *   already been calculated, otherwise the form is moved to the top left corner of the page.
      *
      * @example
      * ```js
@@ -7612,6 +7885,57 @@ declare namespace Forms {
     Add(name: string, props?: RoleProperties): boolean;
 
     /**
+     * Checks if the specified role can be filled now: the role is not filled yet and all the roles that
+     * precede it in the filling order are filled.
+     *
+     * @param name - The role name.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Check if a form role can be filled now.
+     *
+     * // A role can be filled only after all the roles that precede it in the filling order are filled.
+     *
+     * // Add a text form for each of two roles, check the Seller role before and after the Customer role is filled and write the result into the document.
+     *
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     * roles.Add("Seller");
+     * roles.GetAllRoles().forEach(roleName => {
+     *     if (roleName !== "Customer" && roleName !== "Seller") {
+     *         roles.SetRoleFilled(roleName, true);
+     *     }
+     * });
+     * let customerForm = Api.CreateTextForm({
+     * 	key: "CustomerName",
+     * 	role: "Customer",
+     * 	placeholder: "Customer name"
+     * });
+     * let sellerForm = Api.CreateTextForm({
+     * 	key: "SellerName",
+     * 	role: "Seller",
+     * 	placeholder: "Seller name"
+     * });
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddElement(customerForm);
+     * paragraph.AddText(" ");
+     * paragraph.AddElement(sellerForm);
+     * let resultParagraph = Api.CreateParagraph();
+     * resultParagraph.AddText("Seller can fill before Customer: " + roles.CanFillRole("Seller"));
+     * resultParagraph.AddLineBreak();
+     * customerForm.SetText("John Smith");
+     * roles.SetRoleFilled("Customer", true);
+     * resultParagraph.AddText("Seller can fill after Customer: " + roles.CanFillRole("Seller"));
+     * doc.Push(resultParagraph);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormRoles/Methods/CanFillRole/
+     */
+    CanFillRole(name: string): boolean;
+
+    /**
      * Lists all available roles.
      *
      * @since 9.0.0
@@ -7669,7 +7993,7 @@ declare namespace Forms {
     GetCount(): number;
 
     /**
-     * Returns the RGB color of the specified role.
+     * Returns the color of the specified role.
      *
      * @param name - The role name.
      * @since 9.0.0
@@ -7690,7 +8014,7 @@ declare namespace Forms {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormRoles/Methods/GetRoleColor/
      */
-    GetRoleColor(name: string): null | { r: number; g: number; b: number };
+    GetRoleColor(name: string): ApiColor | null;
 
     /**
      * Checks if a role with the specified name exists.
@@ -7722,6 +8046,85 @@ declare namespace Forms {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormRoles/Methods/HaveRole/
      */
     HaveRole(name: string): boolean;
+
+    /**
+     * Checks if the form is final (the form preparation is complete and the form is ready to be filled in
+     * by roles).
+     *
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Check if a form is final.
+     *
+     * // The structure of a final form cannot be changed, only its forms can be filled in.
+     *
+     * // Add and fill in a text form for a new role only if the form is not final yet.
+     *
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * if (!roles.IsFinal()) {
+     *     roles.Add("Customer");
+     *     let textForm = Api.CreateTextForm({
+     *         key: "Name",
+     *         role: "Customer",
+     *         placeholder: "Enter your name"
+     *     });
+     *     let paragraph = doc.GetElement(0);
+     *     paragraph.AddElement(textForm);
+     *     textForm.SetText("John Smith");
+     * }
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormRoles/Methods/IsFinal/
+     */
+    IsFinal(): boolean;
+
+    /**
+     * Checks if the specified role is filled.
+     *
+     * @param name - The role name.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Check if a form role is filled.
+     *
+     * // Find out which roles have already submitted their part of the form.
+     *
+     * // Add a text form for each of two roles, fill in and mark one role as filled and write the state of both roles into the document.
+     *
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     * roles.Add("Seller");
+     * let customerForm = Api.CreateTextForm({
+     * 	key: "CustomerName",
+     * 	role: "Customer",
+     * 	placeholder: "Customer name"
+     * });
+     * let sellerForm = Api.CreateTextForm({
+     * 	key: "SellerName",
+     * 	role: "Seller",
+     * 	placeholder: "Seller name"
+     * });
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddElement(customerForm);
+     * paragraph.AddText(" ");
+     * paragraph.AddElement(sellerForm);
+     * customerForm.SetText("John Smith");
+     * roles.SetRoleFilled("Customer", true);
+     * let resultParagraph = Api.CreateParagraph();
+     * ["Customer", "Seller"].forEach(roleName => {
+     *     resultParagraph.AddText(roleName + " role is filled: " + roles.IsRoleFilled(roleName));
+     *     resultParagraph.AddLineBreak();
+     * });
+     * doc.Push(resultParagraph);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormRoles/Methods/IsRoleFilled/
+     */
+    IsRoleFilled(name: string): boolean;
 
     /**
      * Moves a role down in filling order.
@@ -7821,6 +8224,41 @@ declare namespace Forms {
     Remove(name: string, delegateRole?: string): boolean;
 
     /**
+     * Marks the form as final (the form preparation is complete and the form is ready to be filled in by
+     * roles) or removes this mark.
+     * The filled state of the roles is not changed.
+     *
+     * @param isFinal - Specifies whether the form is final.
+     * @default isFinal = true
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Mark a form as final to complete its preparation.
+     *
+     * // A final form can only be filled in, so mark it as final at the end of the script.
+     *
+     * // Add a role with a filled text form and mark the form as final.
+     *
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     * let textForm = Api.CreateTextForm({
+     * 	key: "Name",
+     * 	role: "Customer",
+     * 	placeholder: "Enter your name"
+     * });
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddElement(textForm);
+     * textForm.SetText("John Smith");
+     * roles.SetFinal(true);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormRoles/Methods/SetFinal/
+     */
+    SetFinal(isFinal?: boolean): boolean;
+
+    /**
      * Sets the color for the specified role.
      *
      * @param name - The role name.
@@ -7846,15 +8284,49 @@ declare namespace Forms {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormRoles/Methods/SetRoleColor/
      */
-    SetRoleColor(name: string, color: string): boolean;
-  }
+    SetRoleColor(name: string, color: ApiColor | string): boolean;
 
-  /** Class representing the shape geometry. */
-  export interface ApiGeometry {
-  }
-
-  /** Class representing gradient stop. */
-  export interface ApiGradientStop {
+    /**
+     * Marks the specified role as filled or not filled, the same way as submitting the form for this role
+     * does.
+     * When a role is marked as not filled, the information about the user who filled it is cleared.
+     *
+     * @param name - The role name.
+     * @param isFilled - Specifies whether the role is filled.
+     * @param user - The user who filled in the role. It is used only when the role is marked as filled.
+     * @default isFilled = true
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Mark a form role as filled after its forms are filled in.
+     *
+     * // Save the name, ID and email of the user who filled in the role.
+     *
+     * // Fill in the customer form, mark the Customer role as filled and write the result into the document.
+     *
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Customer");
+     * let textForm = doc.InsertTextForm({
+     * 	key: "Name",
+     * 	role: "Customer",
+     * 	placeholder: "Enter your name"
+     * });
+     * textForm.SetText("John Smith");
+     * roles.SetRoleFilled("Customer", true, {
+     * 	name: "John Smith",
+     * 	id: "uid-1",
+     * 	email: "john.smith@example.com"
+     * });
+     * let paragraph = Api.CreateParagraph();
+     * paragraph.AddText("The Customer role is filled: " + roles.IsRoleFilled("Customer"));
+     * doc.Push(paragraph);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormRoles/Methods/SetRoleFilled/
+     */
+    SetRoleFilled(name: string, isFilled?: boolean, user?: RoleUser): boolean;
   }
 
   /** Class representing a group of drawings. */
@@ -7877,14 +8349,6 @@ declare namespace Forms {
   export interface ApiMath {
   }
 
-  /** Class representing the numbering properties. */
-  export interface ApiNumbering {
-  }
-
-  /** Class representing a reference to a specified level of the numbering. */
-  export interface ApiNumberingLevel {
-  }
-
   /** Class representing an Ole object. */
   export interface ApiOleObject extends ApiDrawing {
   }
@@ -7895,14 +8359,6 @@ declare namespace Forms {
 
   /** Class representing a paragraph. */
   export interface ApiParagraph extends ApiParaPr {
-  }
-
-  /** Class representing a path in geometry. */
-  export interface ApiPath {
-  }
-
-  /** Class representing a path command. */
-  export interface ApiPathCommand {
   }
 
   /**
@@ -7916,16 +8372,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I clear the content of a form in a document?
+     * // How do I erase the contents of a picture form field in a document?
      *
-     * // Reset a filled-in form field to blank so it is ready for new input in a document.
+     * // Reset a picture form to its empty state by clearing the uploaded image in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetText("John Smith");
-     * textForm.Clear();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * pictureForm.Clear();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document was cleared.");
      * doc.Push(paragraph);
@@ -7940,17 +8396,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I copy a form field in a document?
+     * // How do I make an exact copy of a picture form field in a document?
      *
-     * // Reuse an existing form by placing an identical copy elsewhere on the same paragraph.
+     * // Reuse an existing picture form by cloning it and inserting the duplicate into a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let copyTextForm = textForm.Copy();
+     * paragraph.AddElement(pictureForm);
+     * let copyPictureForm = pictureForm.Copy();
      * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyTextForm);
+     * paragraph.AddElement(copyPictureForm);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/Copy/
@@ -7963,30 +8420,44 @@ declare namespace Forms {
      * If keepContent is true, the content is not deleted.
      *
      * @param keepContent - Specifies if the content will be deleted or not.
+     * @default keepContent = false
      * @returns returns false if form wasn't added to the document.
      * @since 9.2.0
      *
      * @example
      * ```js
-     * // How do I delete a form field in a document?
+     * // How do I permanently delete a picture form field from a document?
      *
-     * // Clean up a document by removing one of several inserted checkbox forms.
+     * // Discard an unwanted picture form while keeping other content intact in a document.
      *
      * const doc = Api.GetDocument();
-     * const checkBoxForm = Api.CreateCheckBoxForm({
-     * 	'key': 'Marital status',
-     * 	'tip': 'Specify your marital status',
-     * 	'placeholder': 'Marital status',
-     * 	'radio': true
-     * });
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(checkBoxForm);
-     * paragraph.AddText(' Married');
-     * let copyCheckBoxForm = checkBoxForm.Copy();
-     * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyCheckBoxForm);
-     * paragraph.AddText(' Single');
-     * checkBoxForm.Delete();
+     * paragraph.AddText('Original picture form: ');
+     *
+     * const pictureForm = Api.CreatePictureForm({
+     * 	'key': 'Photo',
+     * 	'tip': 'Upload your photo',
+     * 	'placeholder': 'Photo',
+     * });
+     * pictureForm.SetImage(
+     * 	'https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png',
+     * 	Api.MillimetersToEmus(50),
+     * 	Api.MillimetersToEmus(50)
+     * );
+     * paragraph.AddElement(pictureForm);
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Copy of the form: ');
+     * doc.Push(paragraph);
+     *
+     * const pictureFormCopy = pictureForm.Copy();
+     * paragraph.AddElement(pictureFormCopy);
+     *
+     * pictureForm.Delete();
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('The original picture form has been deleted, but the copy remains.');
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/Delete/
@@ -8009,16 +8480,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the border color of a form field in a document?
+     * // How do I find out what color the border of a picture form field is in a document?
      *
-     * // Verify a custom border color by reading its RGB values back after applying it.
+     * // Verify the border color of a picture form by retrieving its RGB values in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.RGB(255, 111, 61));
-     * let borderColor = textForm.GetBorderColor();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * pictureForm.SetBorderColor(Api.RGB(255, 111, 61));
+     * let borderColor = pictureForm.GetBorderColor();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Border color (RGB): (" + borderColor.r + ", " + borderColor.g + ", " + borderColor.b + ")");
      * doc.Push(paragraph);
@@ -8059,15 +8531,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the key of a form field in a document?
+     * // How do I find the identifier that links a picture form field to other fields in a document?
      *
-     * // Confirm the grouping key of a combo box by reading it back and displaying it.
+     * // Confirm which key is associated with a picture form field by retrieving it in a document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let key = comboBoxForm.GetFormKey();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let key = pictureForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -8082,15 +8555,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the type of a form field in a document?
+     * // How do I find out what type a picture form is in a document?
      *
-     * // Distinguish one form from another by printing its type identifier next to it.
+     * // Check which category a picture form belongs to in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let formType = textForm.GetFormType();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let formType = pictureForm.GetFormType();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form type: " + formType);
      * doc.Push(paragraph);
@@ -8099,6 +8573,17 @@ declare namespace Forms {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetFormType/
      */
     GetFormType(): FormType;
+
+    /**
+     * Returns a unique ID for the current form.
+     * This ID is saved to the file, unlike the internal ID returned by the
+     * {@link ApiFormBase#GetInternalId} method.
+     *
+     * @since 10.0.1
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetId/
+     */
+    GetId(): number;
 
     /**
      * Returns an image in the base64 format from the current picture form.
@@ -8124,21 +8609,26 @@ declare namespace Forms {
     GetImage(): Base64Img;
 
     /**
-     * Returns an internal id of the current form.
+     * Returns an internal ID of the current form.
+     * The internal ID is valid only for the current editing session: it stays the same while the document
+     * is open,
+     * but it is not saved to the file and can be different after the document is reopened.
+     * To get the ID which is saved to the file, use the {@link ApiFormBase#GetId} method.
      *
      * @since 9.2.0
      *
      * @example
      * ```js
-     * // How do I get the internal ID of a form field in a document?
+     * // How do I obtain the unique identifier of a picture form in a document?
      *
-     * // Uniquely track a form by reading its auto-assigned internal identifier.
+     * // Identify a picture form by looking up its internal identifier in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let internalId = textForm.GetInternalId();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let internalId = pictureForm.GetInternalId();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Internal id: " + internalId);
      * doc.Push(paragraph);
@@ -8180,6 +8670,20 @@ declare namespace Forms {
      *
      * @returns returns null if the form has no parent.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The parent is the paragraph that directly contains the form.
+     *
+     * // Navigate from a text form up to its parent paragraph and make it bold.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let parent = form.GetParent();
+     * parent.SetBold(true);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetParent/
      */
@@ -8225,16 +8729,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the placeholder text of a form field in a document?
+     * // How do I find out what placeholder text a picture form displays in a document?
      *
-     * // Confirm a hint label by retrieving the placeholder text after setting it on a form.
+     * // Confirm the hint label set on a picture form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
-     * let placeholderText = textForm.GetPlaceholderText();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * pictureForm.SetPlaceholderText("Picture form");
+     * let placeholderText = pictureForm.GetPlaceholderText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Placeholder text: " + placeholderText);
      * doc.Push(paragraph);
@@ -8250,6 +8755,23 @@ declare namespace Forms {
      * @returns returns -1 if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The position is the form's index within its parent paragraph.
+     *
+     * // Read a form's position within its paragraph and report it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText("Field: ");
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let position = form.GetPosInParent();
+     * let report = Api.CreateParagraph();
+     * report.AddText("The form is at position " + position + ".");
+     * doc.Push(report);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetPosInParent/
      */
     GetPosInParent(): number;
@@ -8261,32 +8783,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the role of a form field in a document?
+     * // How do I find out what role a picture form has in a document?
      *
-     * // Assign a custom role to a form, then read it back to verify the assignment.
+     * // Verify which responsibility is associated with a picture form in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let role = pictureForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -8327,30 +8833,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the tag of a form field in a document?
+     * // How do I read the tag that was set on a picture form in a document?
      *
-     * // Label a form with a custom tag, then retrieve it to confirm it was stored correctly.
+     * // Look up the custom label stored with a picture form in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let pictureForm = Api.CreatePictureForm({"tag" : "Personal", "key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let tag = pictureForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -8363,16 +8857,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I read the current value typed into a form in a document?
+     * // How do I read the text stored inside a picture form in a document?
      *
-     * // Extract the raw content of a filled-in text field to use or display elsewhere in a document.
+     * // Retrieve the string value associated with a picture form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let text = textForm.GetText();
-     * paragraph = Api.CreateParagraph();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let text = pictureForm.GetText();
      * paragraph.AddText("Form text: " + text);
      * doc.Push(paragraph);
      * ```
@@ -8389,21 +8883,22 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I access the font and style settings of a form field in a document?
+     * // How do I access the text style applied to a picture form in a document?
      *
-     * // Retrieve the current text properties of a form so they can be adjusted and reapplied in a document.
+     * // Read and then adjust the typography of a picture form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
-     * let formTextPr = textForm.GetTextPr();
+     * pictureForm.SetTextPr(textPr);
+     * let formTextPr = pictureForm.GetTextPr();
      * formTextPr.SetItalic(true);
-     * textForm.SetTextPr(formTextPr);
+     * pictureForm.SetTextPr(formTextPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetTextPr/
@@ -8415,15 +8910,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I read the instructional hint shown when a user hovers over a form field in a document?
+     * // How do I find out what tooltip message a picture form shows in a document?
      *
-     * // Display the tooltip message of a drop-down form to verify what guidance is shown to the user in a document.
+     * // Confirm the hint that appears when a user hovers over a picture form in a document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let tipText = comboBoxForm.GetTipText();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let tipText = pictureForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form tip text: " + tipText);
      * doc.Push(paragraph);
@@ -8468,16 +8964,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the surrounding shape of a form field so I can adjust its border or position in a document?
+     * // How do I access the container shape of a picture form in a document?
      *
-     * // Apply a custom outline to the wrapper shape of a form field to make it stand out visually in a document.
+     * // Get the outer shape holding a picture form to adjust its layout in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let shape = textForm.GetWrapperShape();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * pictureForm.ToFixed(10 * 240, 10 * 240);
+     * let shape = pictureForm.GetWrapperShape();
      * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
      * shape.SetOutLine(stroke);
      * ```
@@ -8493,24 +8990,24 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I tell if a form field has been filled out in a document?
+     * // How do I check if a picture form has been filled with an image in a document?
      *
-     * // Verify the fill status of multiple form fields to determine which ones still need input in a document.
+     * // Verify that an image placeholder has received content before submitting a form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm1 = Api.CreateTextForm({"key": "Name1", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": false, "multiLine": false, "autoFit": false});
+     * let pictureForm1 = Api.CreatePictureForm({"key": "Photo1", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm1);
-     * let textForm2 = Api.CreateTextForm({"key": "Name2", "tip": "Enter your last name", "required": true, "placeholder": "Last name", "comb": false, "multiLine": false, "autoFit": false});
-     * paragraph.AddElement(textForm2);
-     * textForm2.SetText("Smith");
-     * let filled1 = textForm1.IsFilled();
-     * let filled2 = textForm2.IsFilled();
+     * paragraph.AddElement(pictureForm1);
+     * let pictureForm2 = Api.CreatePictureForm({"key": "Photo2", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * paragraph.AddElement(pictureForm2);
+     * pictureForm2.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let filled1 = pictureForm1.IsFilled();
+     * let filled2 = pictureForm2.IsFilled();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first text form is filled: " + filled1);
+     * paragraph.AddText("The first picture form is filled: " + filled1);
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The second text form is filled: " + filled2);
+     * paragraph.AddText("The second picture form is filled: " + filled2);
      * doc.Push(paragraph);
      * ```
      *
@@ -8523,16 +9020,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I find out if a form field is locked to a specific size in a document?
+     * // How do I find out if a picture form is locked to a fixed size in a document?
      *
-     * // Confirm the fixed-size status of a form field before deciding whether layout adjustments are needed in a document.
+     * // Confirm that a picture form cannot be freely resized before processing it in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * pictureForm.ToFixed(10 * 240, 10 * 240);
+     * let fixed = pictureForm.IsFixed();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is fixed: " + fixed);
      * doc.Push(paragraph);
@@ -8572,15 +9070,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I check if a form field must be filled out before the document is submitted in a document?
+     * // How do I check if a picture form must be completed before the document is submitted in a document?
      *
-     * // Confirm whether a form field is required so the result can be shown to the reader in a document.
+     * // Confirm that a picture form is marked as obligatory so it cannot be left empty in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let required = pictureForm.IsRequired();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is required: " + required);
      * doc.Push(paragraph);
@@ -8648,15 +9147,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I fill a form field with a specific background color in a document?
+     * // How do I change the background color of a picture form in a document?
      *
-     * // Color the background of a form field to make it visually distinct from surrounding text in a document.
+     * // Give a picture form a colored background to make it stand out in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetBackgroundColor/
@@ -8671,15 +9170,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I change the border color of a form field in a document?
+     * // How do I change the border color of a picture form in a document?
      *
-     * // Style the outline of a form field with a specific color to draw attention to it in a document.
+     * // Style the outline of a picture form with a specific color to improve its appearance in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetBorderColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetBorderColor/
@@ -8693,16 +9193,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I set the key that identifies a form field in a document?
+     * // How do I label a picture form with a unique key in a document?
      *
-     * // Label a form field with a custom key so it can be referenced or grouped with related fields in a document.
+     * // Tag a picture form with a meaningful name to make it easier to locate and manage in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetFormKey("Personal information");
-     * let key = textForm.GetFormKey();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetFormKey("Personal information");
+     * let key = pictureForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -8711,6 +9212,18 @@ declare namespace Forms {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetFormKey/
      */
     SetFormKey(sKey: string): boolean;
+
+    /**
+     * Specifies a unique ID for the current form.
+     * This ID is saved to the file, unlike the internal ID returned by the
+     * {@link ApiFormBase#GetInternalId} method.
+     *
+     * @param id - The numerical ID which will be specified for the current form.
+     * @since 10.0.1
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetId/
+     */
+    SetId(id: number): boolean;
 
     /**
      * Sets an image to the current picture form.
@@ -8839,15 +9352,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I add hint text inside an empty form field in a document?
+     * // How do I add a hint label that appears inside an empty picture field in a document?
      *
-     * // Display a prompt inside a field before the user fills it in.
+     * // Label an unfilled picture field with descriptive placeholder text in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * pictureForm.SetPlaceholderText("Picture form");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetPlaceholderText/
@@ -8861,16 +9375,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I make a form field mandatory in a document?
+     * // How do I make filling in a picture field obligatory in a document?
      *
-     * // Ensure a field must be filled before the document form is submitted.
+     * // Enforce that a picture field must be completed before the form is finished in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetRequired(true);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetRequired(true);
+     * let required = pictureForm.IsRequired();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is required: " + required);
      * doc.Push(paragraph);
@@ -8916,32 +9431,19 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I associate a form field with a specific role in a document?
+     * // How do I link a picture field to a specific signer or contributor role in a document?
      *
-     * // Restrict which signers or participants are responsible for a given field.
+     * // Tie a picture field to a particular participant so only they fill it in in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Employee");
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetRole("Employee");
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let role = pictureForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -8986,30 +9488,19 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I attach a label or identifier to a form field in a document?
+     * // How do I label a picture field with a custom tag so I can reference it later in a document?
      *
-     * // Organize or reference form fields programmatically using custom tags.
+     * // Mark a picture field with a short keyword to make it easy to find and group in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetTag("Personal");
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
+     * let tag = pictureForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -9027,18 +9518,20 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I change the font size and style of text inside a form field in a document?
+     * // How do I change the font size and weight of the label text shown in a picture field in a document?
      *
-     * // Make form field text bold and larger to improve readability.
+     * // Style the caption text of a picture field with bold and a larger size in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetTipText("Upload your photo");
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
+     * pictureForm.SetTextPr(textPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetTextPr/
@@ -9052,16 +9545,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I add a tooltip that appears when hovering over a form field in a document?
+     * // How do I provide a helpful hint that shows up when someone points at a picture field in a document?
      *
-     * // Give users helpful instructions that appear when they hover over a field.
+     * // Guide users by attaching a short instructional message to a picture field in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetTipText("Enter your first name");
-     * let tipText = textForm.GetTipText();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetTipText("Upload your photo");
+     * let tipText = pictureForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Tip text: " + tipText);
      * doc.Push(paragraph);
@@ -9099,21 +9593,24 @@ declare namespace Forms {
      *
      * @param width - The wrapper shape width measured in twentieths of a point (1/1440 of an inch).
      * @param height - The wrapper shape height measured in twentieths of a point (1/1440 of an inch).
-     * @param keepPosition - Save position on the page (it can be a little bit slow, because it runs the document
-     *   calculation).
+     * @param keepPosition - Specifies whether to keep the form position on the page. If true, the position is kept (it can
+     *   be a little bit slow, because it runs the document calculation). If false, the form is moved to
+     *   the top left corner of the page. If not specified, the position is kept only if the document has
+     *   already been calculated, otherwise the form is moved to the top left corner of the page.
      *
      * @example
      * ```js
-     * // How do I set a specific width and height for a form field in a document?
+     * // How do I stop a picture field from changing its dimensions when content is added in a document?
      *
-     * // Lock a form's dimensions so layout does not shift when content changes.
+     * // Freeze the size of a picture field so it never grows or shrinks in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "tip": "Upload your photo", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.ToFixed(10 * 240, 10 * 240);
+     * let fixed = pictureForm.IsFixed();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
      * doc.Push(paragraph);
@@ -9131,22 +9628,20 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I switch a form field from fixed size to inline positioning in a document?
+     * // How do I embed a picture field directly within a line of text rather than floating it in a document?
      *
-     * // Allow a form field to flow with surrounding text instead of occupying a fixed block.
+     * // Switch a picture field from a floating layout to one that flows with the text in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let pictureForm = Api.CreatePictureForm({"key": "Personal information", "required": true, "placeholder": "Photo", "scaleFlag": "tooBig", "lockAspectRatio": true, "respectBorders": false, "shiftX": 50, "shiftY": 50});
+     * pictureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png", Api.MillimetersToEmus(70), Api.MillimetersToEmus(80));
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let copyForm = textForm.Copy();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddElement(copyForm);
-     * doc.Push(paragraph);
-     * copyForm.ToInline();
-     * let fixed = textForm.IsFixed();
-     * let fixedCopy = copyForm.IsFixed();
+     * paragraph.AddElement(pictureForm);
+     * pictureForm.SetTipText("Upload your photo");
+     * let copyPictureForm = pictureForm.Copy();
+     * copyPictureForm.ToInline();
+     * let fixed = pictureForm.IsFixed();
+     * let fixedCopy = copyPictureForm.IsFixed();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
      * paragraph.AddLineBreak();
@@ -9167,13 +9662,6 @@ declare namespace Forms {
   export interface ApiRGBColor extends ApiUniColor {
   }
 
-  /**
-   * Class representing a continuous region in a document.
-   * Each Range object is determined by the position of the start and end characters.
-   */
-  export interface ApiRange {
-  }
-
   export interface ApiRangeTextPr extends ApiTextPr {
   }
 
@@ -9185,20 +9673,8 @@ declare namespace Forms {
   export interface ApiSchemeColor extends ApiUniColor {
   }
 
-  /** Class representing a document section. */
-  export interface ApiSection {
-  }
-
-  /** Class representing a shadow. */
-  export interface ApiShadow {
-  }
-
   /** Class representing a shape. */
   export interface ApiShape extends ApiDrawing {
-  }
-
-  /** Class representing the shading of text, a paragraph, a table or a table cell. */
-  export interface ApiShd {
   }
 
   /**
@@ -9212,18 +9688,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I clear the content of a form in a document?
+     * // How do I erase everything entered into a signature field in a document?
      *
-     * // Reset a filled-in form field to blank so it is ready for new input in a document.
+     * // Reset a signature field to its empty state in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetText("John Smith");
-     * textForm.Clear();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png");
+     * signatureForm.Clear();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document was cleared.");
+     * paragraph.AddText("The signature form has been cleared.");
      * doc.Push(paragraph);
      * ```
      *
@@ -9236,17 +9712,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I copy a form field in a document?
+     * // How do I create an identical copy of a signature field in a document?
      *
-     * // Reuse an existing form by placing an identical copy elsewhere on the same paragraph.
+     * // Reuse an existing signature field by making a duplicate of it in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
+     * signatureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png");
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let copyTextForm = textForm.Copy();
+     * paragraph.AddElement(signatureForm);
+     * let copySignatureForm = signatureForm.Copy();
      * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyTextForm);
+     * paragraph.AddElement(copySignatureForm);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/Copy/
@@ -9259,30 +9736,39 @@ declare namespace Forms {
      * If keepContent is true, the content is not deleted.
      *
      * @param keepContent - Specifies if the content will be deleted or not.
+     * @default keepContent = false
      * @returns returns false if form wasn't added to the document.
      * @since 9.2.0
      *
      * @example
      * ```js
-     * // How do I delete a form field in a document?
+     * // How do I permanently delete a signature field in a document?
      *
-     * // Clean up a document by removing one of several inserted checkbox forms.
+     * // Eliminate an unwanted signature field while keeping surrounding content intact in a document.
      *
      * const doc = Api.GetDocument();
-     * const checkBoxForm = Api.CreateCheckBoxForm({
-     * 	'key': 'Marital status',
-     * 	'tip': 'Specify your marital status',
-     * 	'placeholder': 'Marital status',
-     * 	'radio': true
-     * });
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(checkBoxForm);
-     * paragraph.AddText(' Married');
-     * let copyCheckBoxForm = checkBoxForm.Copy();
-     * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyCheckBoxForm);
-     * paragraph.AddText(' Single');
-     * checkBoxForm.Delete();
+     * paragraph.AddText('Original signature form: ');
+     *
+     * const signatureForm = Api.CreateSignatureForm({
+     * 	'key': 'Signature',
+     * 	'tip': 'Please sign here',
+     * 	'placeholder': 'Signature',
+     * });
+     * paragraph.AddElement(signatureForm);
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Copy of the form: ');
+     * doc.Push(paragraph);
+     *
+     * const signatureFormCopy = signatureForm.Copy();
+     * paragraph.AddElement(signatureFormCopy);
+     *
+     * signatureForm.Delete();
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('The original signature form has been deleted, but the copy remains.');
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/Delete/
@@ -9293,6 +9779,30 @@ declare namespace Forms {
      * Returns the background color of the current form.
      *
      * @since 9.1.0
+     *
+     * @example
+     * ```js
+     * // How do I find out what background color a signature field has in a document?
+     *
+     * // Inspect the fill color behind a signature field to use or display the value in a document.
+     *
+     * let doc = Api.GetDocument();
+     *
+     * const signatureForm = Api.CreateSignatureForm({
+     * 	'key': 'Signature',
+     * 	'tip': 'Please sign here',
+     * 	'placeholder': 'Signature',
+     * });
+     *
+     * const themeColor = Api.RGB(0, 255, 255);
+     * signatureForm.SetBackgroundColor(themeColor);
+     * const backgroundColor = signatureForm.GetBackgroundColor();
+     *
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText('Background color HEX: ' + backgroundColor.GetHex());
+     * paragraph.AddLineBreak();
+     * paragraph.AddElement(signatureForm);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetBackgroundColor/
      */
@@ -9305,16 +9815,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the border color of a form field in a document?
+     * // How do I find out what color the border of a signature field is in a document?
      *
-     * // Verify a custom border color by reading its RGB values back after applying it.
+     * // Inspect the outline color of a signature field to use or display the value in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.RGB(255, 111, 61));
-     * let borderColor = textForm.GetBorderColor();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetBorderColor(Api.RGB(255, 111, 61));
+     * let borderColor = signatureForm.GetBorderColor();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Border color (RGB): (" + borderColor.r + ", " + borderColor.g + ", " + borderColor.b + ")");
      * doc.Push(paragraph);
@@ -9354,15 +9864,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the key of a form field in a document?
+     * // How do I find out what key is set on a signature form in a document?
      *
-     * // Confirm the grouping key of a combo box by reading it back and displaying it.
+     * // Confirm which identifier label a signature form carries in a document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let key = comboBoxForm.GetFormKey();
+     * paragraph.AddElement(signatureForm);
+     * let key = signatureForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -9377,15 +9887,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the type of a form field in a document?
+     * // How do I find out what type a signature form is set to in a document?
      *
-     * // Distinguish one form from another by printing its type identifier next to it.
+     * // Confirm the category label assigned to a signature form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let formType = textForm.GetFormType();
+     * paragraph.AddElement(signatureForm);
+     * let formType = signatureForm.GetFormType();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form type: " + formType);
      * doc.Push(paragraph);
@@ -9396,21 +9906,59 @@ declare namespace Forms {
     GetFormType(): FormType;
 
     /**
-     * Returns an internal id of the current form.
+     * Returns a unique ID for the current form.
+     * This ID is saved to the file, unlike the internal ID returned by the
+     * {@link ApiFormBase#GetInternalId} method.
+     *
+     * @since 10.0.1
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetId/
+     */
+    GetId(): number;
+
+    /**
+     * Returns an image in the base64 format from the current signature form.
+     *
+     * @example
+     * ```js
+     * // How do I retrieve the picture placed in a signature form in a document?
+     *
+     * // Pull the embedded image out of a signature form to reuse it in a document.
+     *
+     * let doc = Api.GetDocument();
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png");
+     * let base64img = signatureForm.GetImage();
+     * let drawing = Api.CreateImage(base64img, 60 * 36000, 35 * 36000);
+     * paragraph.AddDrawing(drawing);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiSignatureForm/Methods/GetImage/
+     */
+    GetImage(): Base64Img;
+
+    /**
+     * Returns an internal ID of the current form.
+     * The internal ID is valid only for the current editing session: it stays the same while the document
+     * is open,
+     * but it is not saved to the file and can be different after the document is reopened.
+     * To get the ID which is saved to the file, use the {@link ApiFormBase#GetId} method.
      *
      * @since 9.2.0
      *
      * @example
      * ```js
-     * // How do I get the internal ID of a form field in a document?
+     * // How do I find the unique internal identifier of a signature form in a document?
      *
-     * // Uniquely track a form by reading its auto-assigned internal identifier.
+     * // Capture the system-assigned identifier of a signature form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let internalId = textForm.GetInternalId();
+     * paragraph.AddElement(signatureForm);
+     * let internalId = signatureForm.GetInternalId();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Internal id: " + internalId);
      * doc.Push(paragraph);
@@ -9427,18 +9975,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I find out whether a form field is locked in a document?
+     * // How do I find out if a signature form is currently locked in a document?
      *
-     * // Protect a form, then confirm the lock is active by reading the lock state.
+     * // Verify the editing restriction applied to a signature form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetLock(true);
-     * let locked = textForm.GetLock();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetLock(true);
+     * let lock = signatureForm.GetLock();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document is locked: " + locked);
+     * paragraph.AddText("The form is locked: " + lock);
      * doc.Push(paragraph);
      * ```
      *
@@ -9453,6 +10001,20 @@ declare namespace Forms {
      * @returns returns null if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The parent is the paragraph that directly contains the form.
+     *
+     * // Navigate from a text form up to its parent paragraph and make it bold.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let parent = form.GetParent();
+     * parent.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetParent/
      */
     GetParent(): ParagraphLikeContainer | null;
@@ -9464,16 +10026,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the placeholder text of a form field in a document?
+     * // How do I find out what placeholder text a signature form displays in a document?
      *
-     * // Confirm a hint label by retrieving the placeholder text after setting it on a form.
+     * // Confirm the hint label shown inside an empty signature form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
-     * let placeholderText = textForm.GetPlaceholderText();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetPlaceholderText("Signature");
+     * let placeholderText = signatureForm.GetPlaceholderText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Placeholder text: " + placeholderText);
      * doc.Push(paragraph);
@@ -9489,6 +10051,23 @@ declare namespace Forms {
      * @returns returns -1 if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The position is the form's index within its parent paragraph.
+     *
+     * // Read a form's position within its paragraph and report it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText("Field: ");
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let position = form.GetPosInParent();
+     * let report = Api.CreateParagraph();
+     * report.AddText("The form is at position " + position + ".");
+     * doc.Push(report);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetPosInParent/
      */
     GetPosInParent(): number;
@@ -9500,32 +10079,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the role of a form field in a document?
+     * // How do I find out what role is set on a signature form in a document?
      *
-     * // Assign a custom role to a form, then read it back to verify the assignment.
+     * // Confirm which signer role a signature form is associated with in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(signatureForm);
+     * let role = signatureForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -9542,30 +10104,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the tag of a form field in a document?
+     * // How do I find out what tag is assigned to a signature form in a document?
      *
-     * // Label a form with a custom tag, then retrieve it to confirm it was stored correctly.
+     * // Confirm the custom label stored on a signature form in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let signatureForm = Api.CreateSignatureForm({"tag": "SignatureField", "key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(signatureForm);
+     * let tag = signatureForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -9578,15 +10127,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I read the current value typed into a form in a document?
+     * // How do I get the plain text held inside a signature form in a document?
      *
-     * // Extract the raw content of a filled-in text field to use or display elsewhere in a document.
+     * // Extract what is written inside a signature form to display it in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let text = textForm.GetText();
+     * paragraph.AddElement(signatureForm);
+     * let text = signatureForm.GetText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form text: " + text);
      * doc.Push(paragraph);
@@ -9604,21 +10153,21 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I access the font and style settings of a form field in a document?
+     * // How do I retrieve the text styling applied to a signature form in a document?
      *
-     * // Retrieve the current text properties of a form so they can be adjusted and reapplied in a document.
+     * // Copy the text appearance from one signature form to reuse it in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(signatureForm);
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
-     * let formTextPr = textForm.GetTextPr();
+     * signatureForm.SetTextPr(textPr);
+     * let formTextPr = signatureForm.GetTextPr();
      * formTextPr.SetItalic(true);
-     * textForm.SetTextPr(formTextPr);
+     * signatureForm.SetTextPr(formTextPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetTextPr/
@@ -9630,15 +10179,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I read the instructional hint shown when a user hovers over a form field in a document?
+     * // How do I read the tooltip text that appears when hovering over a signature field in a document?
      *
-     * // Display the tooltip message of a drop-down form to verify what guidance is shown to the user in a document.
+     * // Display the guidance message shown to signers when they interact with a signature field in a document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let tipText = comboBoxForm.GetTipText();
+     * paragraph.AddElement(signatureForm);
+     * let tipText = signatureForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form tip text: " + tipText);
      * doc.Push(paragraph);
@@ -9684,18 +10233,19 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the surrounding shape of a form field so I can adjust its border or position in a document?
+     * // How do I reposition or resize the frame holding a signature field in a document?
      *
-     * // Apply a custom outline to the wrapper shape of a form field to make it stand out visually in a document.
+     * // Anchor a signature field to a specific location on the page by adjusting its surrounding shape in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let shape = textForm.GetWrapperShape();
-     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(255, 111, 61)));
-     * shape.SetOutLine(stroke);
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.ToFixed(10 * 240, 2 * 240);
+     * let shape = signatureForm.GetWrapperShape();
+     * shape.SetWrappingStyle("square");
+     * shape.SetHorAlign("page", "center");
+     * shape.SetVerAlign("margin", "top");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetWrapperShape/
@@ -9709,24 +10259,24 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I tell if a form field has been filled out in a document?
+     * // How do I tell if a signer has already completed a signature field in a document?
      *
-     * // Verify the fill status of multiple form fields to determine which ones still need input in a document.
+     * // Verify which signature fields have been filled and which remain empty in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm1 = Api.CreateTextForm({"key": "Name1", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": false, "multiLine": false, "autoFit": false});
+     * let signatureForm1 = Api.CreateSignatureForm({"key": "Signature1", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm1);
-     * let textForm2 = Api.CreateTextForm({"key": "Name2", "tip": "Enter your last name", "required": true, "placeholder": "Last name", "comb": false, "multiLine": false, "autoFit": false});
-     * paragraph.AddElement(textForm2);
-     * textForm2.SetText("Smith");
-     * let filled1 = textForm1.IsFilled();
-     * let filled2 = textForm2.IsFilled();
+     * paragraph.AddElement(signatureForm1);
+     * let signatureForm2 = Api.CreateSignatureForm({"key": "Signature2", "tip": "Please sign here", "placeholder": "Signature"});
+     * paragraph.AddElement(signatureForm2);
+     * signatureForm2.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png");
+     * let filled1 = signatureForm1.IsFilled();
+     * let filled2 = signatureForm2.IsFilled();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first text form is filled: " + filled1);
+     * paragraph.AddText("The first signature form is filled: " + filled1);
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The second text form is filled: " + filled2);
+     * paragraph.AddText("The second signature form is filled: " + filled2);
      * doc.Push(paragraph);
      * ```
      *
@@ -9739,16 +10289,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I find out if a form field is locked to a specific size in a document?
+     * // How do I find out if a signature field is set to a fixed size in a document?
      *
-     * // Confirm the fixed-size status of a form field before deciding whether layout adjustments are needed in a document.
+     * // Distinguish between resizable and size-locked signature fields in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.ToFixed(10 * 240, 2 * 240);
+     * let fixed = signatureForm.IsFixed();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is fixed: " + fixed);
      * doc.Push(paragraph);
@@ -9763,15 +10313,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I check if a form field must be filled out before the document is submitted in a document?
+     * // How do I check if a signature field is marked as mandatory in a document?
      *
-     * // Confirm whether a form field is required so the result can be shown to the reader in a document.
+     * // Identify signature fields that cannot be skipped when filling out a form in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(signatureForm);
+     * let required = signatureForm.IsRequired();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is required: " + required);
      * doc.Push(paragraph);
@@ -9790,16 +10340,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I place the cursor right after a form field to continue typing in a document?
+     * // How do I move focus past a signature field so I can continue typing in a document?
      *
-     * // Shift focus out of a completed form field so the next input lands in the surrounding text in a document.
+     * // Step the cursor out of a signature field to resume editing surrounding content in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetText("The cursor will be placed after the current form.");
-     * textForm.MoveCursorOutside(true);
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.MoveCursorOutside();
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/MoveCursorOutside/
@@ -9814,15 +10363,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I fill a form field with a specific background color in a document?
+     * // How do I change the background color of a signature field in a document?
      *
-     * // Color the background of a form field to make it visually distinct from surrounding text in a document.
+     * // Highlight a signature field by giving it a distinct background color in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetBackgroundColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetBackgroundColor/
@@ -9837,15 +10386,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I change the border color of a form field in a document?
+     * // How do I set a custom border color for a signature field in a document?
      *
-     * // Style the outline of a form field with a specific color to draw attention to it in a document.
+     * // Make a signature field stand out by styling its border with a specific color in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetBorderColor(Api.HexColor('#FF6F3D'));
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetBorderColor(Api.HexColor('#FF6F3D'));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetBorderColor/
@@ -9859,16 +10408,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I set the key that identifies a form field in a document?
+     * // How do I label a signature field with a specific key so it can be referenced in a document?
      *
-     * // Label a form field with a custom key so it can be referenced or grouped with related fields in a document.
+     * // Tag a signature field with a custom name to link or group related fields in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetFormKey("Personal information");
-     * let key = textForm.GetFormKey();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetFormKey("Signature");
+     * let key = signatureForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -9879,6 +10428,42 @@ declare namespace Forms {
     SetFormKey(sKey: string): boolean;
 
     /**
+     * Specifies a unique ID for the current form.
+     * This ID is saved to the file, unlike the internal ID returned by the
+     * {@link ApiFormBase#GetInternalId} method.
+     *
+     * @param id - The numerical ID which will be specified for the current form.
+     * @since 10.0.1
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetId/
+     */
+    SetId(id: number): boolean;
+
+    /**
+     * Sets an image to the current picture form.
+     *
+     * @param imageSrc - The image source where the image to be inserted should be taken from (currently, only internet
+     *   URL or base64 encoded images are supported).
+     * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // How do I fill a signature field with a picture of a signature in a document?
+     *
+     * // Populate a signature field with an image from a URL to complete the signing process in a document.
+     *
+     * let doc = Api.GetDocument();
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "required": true, "placeholder": "Signature"});
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetImage("https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png");
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiSignatureForm/Methods/SetImage/
+     */
+    SetImage(imageSrc: string): boolean;
+
+    /**
      * Sets the lock state of the current form.
      *
      * @param isLock - Specifies whether to lock the form (true) or unlock it (false).
@@ -9887,18 +10472,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I lock a form field so it cannot be changed in a document?
+     * // How do I prevent users from modifying a signature field in a document?
      *
-     * // Protect specific fields from modification while keeping others editable.
+     * // Protect a completed signature field from being changed or deleted in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "required": true, "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetLock(true);
-     * let locked = textForm.GetLock();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetLock(true);
+     * let lock = signatureForm.GetLock();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document is locked: " + locked);
+     * paragraph.AddText("The form is locked: " + lock);
      * doc.Push(paragraph);
      * ```
      *
@@ -9916,15 +10501,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I add hint text inside an empty form field in a document?
+     * // How do I add placeholder text to a signature field in a document?
      *
-     * // Display a prompt inside a field before the user fills it in.
+     * // Customize what a blank signature field displays before it is filled in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetPlaceholderText("First name");
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetPlaceholderText("Please sign here");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetPlaceholderText/
@@ -9938,16 +10523,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I make a form field mandatory in a document?
+     * // How do I control whether a signature field must be completed in a document?
      *
-     * // Ensure a field must be filled before the document form is submitted.
+     * // Verify that a signature field remains mandatory regardless of the required setting in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetRequired(true);
-     * let required = textForm.IsRequired();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetRequired(false);
+     * let required = signatureForm.IsRequired();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document is required: " + required);
      * doc.Push(paragraph);
@@ -9965,32 +10550,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I associate a form field with a specific role in a document?
+     * // How do I specify who is responsible for signing a particular signature field in a document?
      *
-     * // Restrict which signers or participants are responsible for a given field.
+     * // Label a signature field with a named role to indicate the intended signer in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Signatory");
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
+     * signatureForm.SetRole("Signatory");
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * paragraph.AddElement(signatureForm);
+     * let role = signatureForm.GetRole();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form role: " + role);
      * doc.Push(paragraph);
@@ -10008,30 +10579,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I attach a label or identifier to a form field in a document?
+     * // How do I label a signature field with an identifier for later reference in a document?
      *
-     * // Organize or reference form fields programmatically using custom tags.
+     * // Give a signature field a searchable tag so it can be found and read back in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
+     * signatureForm.SetTag("SignatureField");
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
-     * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * paragraph.AddElement(signatureForm);
+     * let tag = signatureForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -10049,18 +10608,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I change the font size and style of text inside a form field in a document?
+     * // How do I change the font size and style of text inside a signature field in a document?
      *
-     * // Make form field text bold and larger to improve readability.
+     * // Make the text in a signature field bold and larger to improve its visual prominence in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
+     * paragraph.AddElement(signatureForm);
      * let textPr = Api.CreateTextPr();
      * textPr.SetFontSize(30);
      * textPr.SetBold(true);
-     * textForm.SetTextPr(textPr);
+     * signatureForm.SetTextPr(textPr);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetTextPr/
@@ -10074,16 +10633,16 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I add a tooltip that appears when hovering over a form field in a document?
+     * // How do I add a helpful hint that appears when a user hovers over a signature field in a document?
      *
-     * // Give users helpful instructions that appear when they hover over a field.
+     * // Provide guidance to signers by attaching a short tooltip message to a signature field in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.SetTipText("Enter your first name");
-     * let tipText = textForm.GetTipText();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.SetTipText("Please sign here");
+     * let tipText = signatureForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Tip text: " + tipText);
      * doc.Push(paragraph);
@@ -10121,21 +10680,23 @@ declare namespace Forms {
      *
      * @param width - The wrapper shape width measured in twentieths of a point (1/1440 of an inch).
      * @param height - The wrapper shape height measured in twentieths of a point (1/1440 of an inch).
-     * @param keepPosition - Save position on the page (it can be a little bit slow, because it runs the document
-     *   calculation).
+     * @param keepPosition - Specifies whether to keep the form position on the page. If true, the position is kept (it can
+     *   be a little bit slow, because it runs the document calculation). If false, the form is moved to
+     *   the top left corner of the page. If not specified, the position is kept only if the document has
+     *   already been calculated, otherwise the form is moved to the top left corner of the page.
      *
      * @example
      * ```js
-     * // How do I set a specific width and height for a form field in a document?
+     * // How do I confirm that a signature field always keeps a fixed size in a document?
      *
-     * // Lock a form's dimensions so layout does not shift when content changes.
+     * // Verify that a signature field retains its fixed dimensions regardless of resize attempts in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let fixed = textForm.IsFixed();
+     * paragraph.AddElement(signatureForm);
+     * signatureForm.ToFixed(10 * 240, 2 * 240);
+     * let fixed = signatureForm.IsFixed();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
      * doc.Push(paragraph);
@@ -10153,26 +10714,19 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I switch a form field from fixed size to inline positioning in a document?
+     * // How do I check whether a signature field can be converted to an inline element in a document?
      *
-     * // Allow a form field to flow with surrounding text instead of occupying a fixed block.
+     * // Confirm that a signature field stays fixed even after trying to make it inline in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * let signatureForm = Api.CreateSignatureForm({"key": "Signature", "tip": "Please sign here", "placeholder": "Signature"});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(textForm);
-     * textForm.ToFixed(10 * 240, 2 * 240);
-     * let copyForm = textForm.Copy();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddElement(copyForm);
+     * paragraph.AddElement(signatureForm);
      * doc.Push(paragraph);
-     * copyForm.ToInline();
-     * let fixed = textForm.IsFixed();
-     * let fixedCopy = copyForm.IsFixed();
+     * signatureForm.ToInline();
+     * let fixed = signatureForm.IsFixed();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first form from this document has a fixed size: " + fixed);
-     * paragraph.AddLineBreak();
-     * paragraph.AddText("The second form from this document has a fixed size: " + fixedCopy);
+     * paragraph.AddText("The signature form is still fixed after calling ToInline: " + fixed);
      * doc.Push(paragraph);
      * ```
      *
@@ -10183,14 +10737,6 @@ declare namespace Forms {
 
   /** Class representing a smart art. */
   export interface ApiSmartArt extends ApiDrawing {
-  }
-
-  /** Class representing a stroke. */
-  export interface ApiStroke {
-  }
-
-  /** Class representing a style. */
-  export interface ApiStyle {
   }
 
   /** Class representing a table. */
@@ -10218,14 +10764,6 @@ declare namespace Forms {
   }
 
   /**
-   * Class representing a set of formatting properties which shall be conditionally applied to the parts
-   * of a table
-   * which match the requirement specified on the `Type`.
-   */
-  export interface ApiTableStylePr {
-  }
-
-  /**
    * Class representing a document text field.
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiTextForm/
@@ -10236,9 +10774,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I clear the content of a form in a document?
+     * // How do I wipe the content of a text field without removing the field itself in a document?
      *
-     * // Reset a filled-in form field to blank so it is ready for new input in a document.
+     * // Reset a text entry area to its empty state in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -10260,9 +10798,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I copy a form field in a document?
+     * // How do I create an identical second text field from an existing one in a document?
      *
-     * // Reuse an existing form by placing an identical copy elsewhere on the same paragraph.
+     * // Reproduce a text entry field so it can be reused elsewhere in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -10283,30 +10821,39 @@ declare namespace Forms {
      * If keepContent is true, the content is not deleted.
      *
      * @param keepContent - Specifies if the content will be deleted or not.
+     * @default keepContent = false
      * @returns returns false if form wasn't added to the document.
      * @since 9.2.0
      *
      * @example
      * ```js
-     * // How do I delete a form field in a document?
+     * // How do I permanently take out a text field while keeping its copy in a document?
      *
-     * // Clean up a document by removing one of several inserted checkbox forms.
+     * // Erase a specific text entry field without affecting other fields in a document.
      *
      * const doc = Api.GetDocument();
-     * const checkBoxForm = Api.CreateCheckBoxForm({
-     * 	'key': 'Marital status',
-     * 	'tip': 'Specify your marital status',
-     * 	'placeholder': 'Marital status',
-     * 	'radio': true
-     * });
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(checkBoxForm);
-     * paragraph.AddText(' Married');
-     * let copyCheckBoxForm = checkBoxForm.Copy();
-     * paragraph.AddLineBreak();
-     * paragraph.AddElement(copyCheckBoxForm);
-     * paragraph.AddText(' Single');
-     * checkBoxForm.Delete();
+     * paragraph.AddText('Original text form: ');
+     *
+     * const textForm = Api.CreateTextForm({
+     * 	'key': 'Personal information',
+     * 	'tip': 'Enter your first name',
+     * 	'placeholder': 'First name',
+     * });
+     * paragraph.AddElement(textForm);
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('Copy of the form: ');
+     * doc.Push(paragraph);
+     *
+     * const textFormCopy = textForm.Copy();
+     * paragraph.AddElement(textFormCopy);
+     *
+     * textForm.Delete();
+     *
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText('The original text form has been deleted, but the copy remains.');
+     * doc.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/Delete/
@@ -10340,6 +10887,38 @@ declare namespace Forms {
      *
      * @since 9.1.0
      *
+     * @example
+     * ```js
+     * // How do I retrieve the fill color of a text entry area in a document?
+     *
+     * // Inspect the color used behind a text field to verify its appearance in a document.
+     *
+     * let doc = Api.GetDocument();
+     *
+     * const textForm = Api.CreateTextForm({
+     * 	'key': 'Personal information',
+     * 	'tip': 'Enter your first name',
+     * 	'required': true,
+     * 	'placeholder': 'First name',
+     * 	'comb': true,
+     * 	'maxCharacters': 10,
+     * 	'cellWidth': 3,
+     * 	'multiLine': false,
+     * 	'autoFit': false
+     * });
+     *
+     * const themeColor = Api.ThemeColor('accent3');
+     * textForm.SetBackgroundColor(themeColor);
+     * const backgroundColor = textForm.GetBackgroundColor();
+     *
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText('Is background color a theme color? -> ' + backgroundColor.IsThemeColor());
+     * paragraph.AddLineBreak();
+     * paragraph.AddText('Background color HEX (for current theme): ' + backgroundColor.GetHex());
+     * paragraph.AddLineBreak();
+     * paragraph.AddElement(textForm);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetBackgroundColor/
      */
     GetBackgroundColor(): ApiColor | null;
@@ -10351,9 +10930,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the border color of a form field in a document?
+     * // How do I find out what color the border of a text entry area is in a document?
      *
-     * // Verify a custom border color by reading its RGB values back after applying it.
+     * // Check the outline color of a text field to confirm its styling in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -10427,15 +11006,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the key of a form field in a document?
+     * // How do I look up the identifier key of a text entry area in a document?
      *
-     * // Confirm the grouping key of a combo box by reading it back and displaying it.
+     * // Verify the label used to reference a text field by name in a document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let key = comboBoxForm.GetFormKey();
+     * paragraph.AddElement(textForm);
+     * let key = textForm.GetFormKey();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form key: " + key);
      * doc.Push(paragraph);
@@ -10450,9 +11029,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the type of a form field in a document?
+     * // How do I determine what kind of fillable field is present in a document?
      *
-     * // Distinguish one form from another by printing its type identifier next to it.
+     * // Distinguish a text field from other field varieties by checking its type in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -10491,15 +11070,30 @@ declare namespace Forms {
     GetFormat(): TextFormFormat;
 
     /**
-     * Returns an internal id of the current form.
+     * Returns a unique ID for the current form.
+     * This ID is saved to the file, unlike the internal ID returned by the
+     * {@link ApiFormBase#GetInternalId} method.
+     *
+     * @since 10.0.1
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetId/
+     */
+    GetId(): number;
+
+    /**
+     * Returns an internal ID of the current form.
+     * The internal ID is valid only for the current editing session: it stays the same while the document
+     * is open,
+     * but it is not saved to the file and can be different after the document is reopened.
+     * To get the ID which is saved to the file, use the {@link ApiFormBase#GetId} method.
      *
      * @since 9.2.0
      *
      * @example
      * ```js
-     * // How do I get the internal ID of a form field in a document?
+     * // How do I obtain the unique system identifier for a text entry area in a document?
      *
-     * // Uniquely track a form by reading its auto-assigned internal identifier.
+     * // Capture the auto-assigned identifier of a text field to track it programmatically in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -10548,6 +11142,20 @@ declare namespace Forms {
      * @returns returns null if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The parent is the paragraph that directly contains the form.
+     *
+     * // Navigate from a text form up to its parent paragraph and make it bold.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let parent = form.GetParent();
+     * parent.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetParent/
      */
     GetParent(): ParagraphLikeContainer | null;
@@ -10559,9 +11167,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the placeholder text of a form field in a document?
+     * // How do I find out what placeholder text appears in a text entry area in a document?
      *
-     * // Confirm a hint label by retrieving the placeholder text after setting it on a form.
+     * // Check the instructional text displayed before a user fills in a text field in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -10584,6 +11192,23 @@ declare namespace Forms {
      * @returns returns -1 if the form has no parent.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The position is the form's index within its parent paragraph.
+     *
+     * // Read a form's position within its paragraph and report it back.
+     *
+     * let doc = Api.GetDocument();
+     * let paragraph = doc.GetElement(0);
+     * paragraph.AddText("Field: ");
+     * let form = Api.CreateTextForm({ "key": "Name", "placeholder": "Enter text" });
+     * paragraph.Push(form);
+     * let position = form.GetPosInParent();
+     * let report = Api.CreateParagraph();
+     * report.AddText("The form is at position " + position + ".");
+     * doc.Push(report);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/GetPosInParent/
      */
     GetPosInParent(): number;
@@ -10595,34 +11220,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the role of a form field in a document?
+     * // How do I find out what role is associated with a text entry area in a document?
      *
-     * // Assign a custom role to a form, then read it back to verify the assignment.
+     * // Inspect the responsibility label attached to a text field to understand its purpose in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
      * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * let role = textForm.GetRole();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form role: " + role);
+     * paragraph.AddText("Form key: " + role);
      * doc.Push(paragraph);
      * ```
      *
@@ -10637,30 +11245,17 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the tag of a form field in a document?
+     * // How do I find out what tag is attached to a text field in a document?
      *
-     * // Label a form with a custom tag, then retrieve it to confirm it was stored correctly.
+     * // Read a label stored on a text field to identify it in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let textForm = Api.CreateTextForm({"tag" : "Info", "key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
      * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * let tag = textForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -10673,9 +11268,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I read the current value typed into a form in a document?
+     * // How do I get the text a user typed into a form field in a document?
      *
-     * // Extract the raw content of a filled-in text field to use or display elsewhere in a document.
+     * // Extract the current value stored inside a text field in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -10699,9 +11294,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I access the font and style settings of a form field in a document?
+     * // How do I access the character style of text inside a form field in a document?
      *
-     * // Retrieve the current text properties of a form so they can be adjusted and reapplied in a document.
+     * // Copy the font properties from one form field to reuse them in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -10725,15 +11320,15 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I read the instructional hint shown when a user hovers over a form field in a document?
+     * // How do I read the hint message shown to users when they hover over a field in a document?
      *
-     * // Display the tooltip message of a drop-down form to verify what guidance is shown to the user in a document.
+     * // Display the guidance message attached to a text field in a document.
      *
      * let doc = Api.GetDocument();
-     * let comboBoxForm = Api.CreateComboBoxForm({"key": "Personal information", "tip": "Choose your country", "required": true, "placeholder": "Country", "editable": false, "autoFit": false, "items": ["Latvia", "USA", "UK"]});
+     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
      * let paragraph = doc.GetElement(0);
-     * paragraph.AddElement(comboBoxForm);
-     * let tipText = comboBoxForm.GetTipText();
+     * paragraph.AddElement(textForm);
+     * let tipText = textForm.GetTipText();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Form tip text: " + tipText);
      * doc.Push(paragraph);
@@ -10779,9 +11374,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I get the surrounding shape of a form field so I can adjust its border or position in a document?
+     * // How do I get the container shape around a text field to adjust its appearance in a document?
      *
-     * // Apply a custom outline to the wrapper shape of a form field to make it stand out visually in a document.
+     * // Style the outer frame of a text field by reaching its wrapper shape in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -10852,24 +11447,25 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I tell if a form field has been filled out in a document?
+     * // How do I tell if a form field has been filled in by the user in a document?
      *
-     * // Verify the fill status of multiple form fields to determine which ones still need input in a document.
+     * // Confirm which text fields have content and which are still empty in a document.
      *
      * let doc = Api.GetDocument();
-     * let textForm1 = Api.CreateTextForm({"key": "Name1", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": false, "multiLine": false, "autoFit": false});
+     * let textForm1 = Api.CreateTextForm({"key": "First name", "tip": "Enter your first name", "required": true, "placeholder": "First name", "multiLine": false, "autoFit": false});
      * let paragraph = doc.GetElement(0);
      * paragraph.AddElement(textForm1);
-     * let textForm2 = Api.CreateTextForm({"key": "Name2", "tip": "Enter your last name", "required": true, "placeholder": "Last name", "comb": false, "multiLine": false, "autoFit": false});
+     * paragraph.AddLineBreak();
+     * let textForm2 = Api.CreateTextForm({"key": "Last name", "tip": "Enter your last name", "required": true, "placeholder": "Last name", "multiLine": false, "autoFit": false});
      * paragraph.AddElement(textForm2);
      * textForm2.SetText("Smith");
      * let filled1 = textForm1.IsFilled();
      * let filled2 = textForm2.IsFilled();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The first text form is filled: " + filled1);
+     * paragraph.AddText("The first name is filled: " + filled1);
      * doc.Push(paragraph);
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("The second text form is filled: " + filled2);
+     * paragraph.AddText("The last name is filled: " + filled2);
      * doc.Push(paragraph);
      * ```
      *
@@ -10882,9 +11478,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I find out if a form field is locked to a specific size in a document?
+     * // How do I find out if a form field is locked to a set width and height in a document?
      *
-     * // Confirm the fixed-size status of a form field before deciding whether layout adjustments are needed in a document.
+     * // Determine if a text field will resize or stay at a fixed frame size in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -10929,9 +11525,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I check if a form field must be filled out before the document is submitted in a document?
+     * // How do I find out if a form field is marked as required in a document?
      *
-     * // Confirm whether a form field is required so the result can be shown to the reader in a document.
+     * // Verify that a text field is set as mandatory for the reader to complete in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -11033,9 +11629,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I fill a form field with a specific background color in a document?
+     * // How do I change the fill color behind a text field in a document?
      *
-     * // Color the background of a form field to make it visually distinct from surrounding text in a document.
+     * // Make a text field stand out visually by giving it a distinct background color in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -11056,9 +11652,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I change the border color of a form field in a document?
+     * // How do I change the color of the border around a text field in a document?
      *
-     * // Style the outline of a form field with a specific color to draw attention to it in a document.
+     * // Highlight a text field's boundary by assigning it a specific border color in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -11160,9 +11756,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I set the key that identifies a form field in a document?
+     * // How do I give a text field a unique identifier for referencing it later in a document?
      *
-     * // Label a form field with a custom key so it can be referenced or grouped with related fields in a document.
+     * // Label a text field with a key so it can be found and grouped with related fields in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -11181,6 +11777,8 @@ declare namespace Forms {
 
     /**
      * Sets the format for the current text field.
+     * Returns false and keeps the current format if the format type is unknown, the mask is empty, or the
+     * regular expression is invalid.
      *
      * @param format - The format to set.
      *
@@ -11201,6 +11799,18 @@ declare namespace Forms {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiTextForm/Methods/SetFormat/
      */
     SetFormat(format: TextFormFormat): boolean;
+
+    /**
+     * Specifies a unique ID for the current form.
+     * This ID is saved to the file, unlike the internal ID returned by the
+     * {@link ApiFormBase#GetInternalId} method.
+     *
+     * @param id - The numerical ID which will be specified for the current form.
+     * @since 10.0.1
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/form-api/ApiFormBase/Methods/SetId/
+     */
+    SetId(id: number): boolean;
 
     /**
      * Sets the lock state of the current form.
@@ -11268,9 +11878,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I add hint text inside an empty form field in a document?
+     * // How do I display hint text inside a text field before the user starts typing in a document?
      *
-     * // Display a prompt inside a field before the user fills it in.
+     * // Guide users by placing descriptive hint text inside an empty text field in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -11290,9 +11900,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I make a form field mandatory in a document?
+     * // How do I make a text form mandatory for the user to fill out in a document?
      *
-     * // Ensure a field must be filled before the document form is submitted.
+     * // Enforce completion of a text form before the document can be submitted in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -11317,34 +11927,20 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I associate a form field with a specific role in a document?
+     * // How do I designate which role is responsible for filling out a text form in a document?
      *
-     * // Restrict which signers or participants are responsible for a given field.
+     * // Restrict a text form to a specific group of users by giving it a role in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let roles = doc.GetFormRoles();
+     * roles.Add("Employee");
+     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * textForm.SetRole("Employee");
      * let paragraph = doc.GetElement(0);
-     *
-     * const roles = doc.GetFormRoles();
-     * const rolePr = { "color": "#ffefbf" };
-     * roles.Add("MY_ROLE", rolePr);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
      * paragraph.AddElement(textForm);
-     *
-     * textForm.SetRole("MY_ROLE");
-     * const role = textForm.GetRole();
-     *
+     * let role = textForm.GetRole();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form role: " + role);
+     * paragraph.AddText("Form key: " + role);
      * doc.Push(paragraph);
      * ```
      *
@@ -11360,30 +11956,18 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I attach a label or identifier to a form field in a document?
+     * // How do I label a text form with a tag so it can be identified later in a document?
      *
-     * // Organize or reference form fields programmatically using custom tags.
+     * // Organize and reference a text form by giving it a searchable tag in a document.
      *
-     * const doc = Api.GetDocument();
+     * let doc = Api.GetDocument();
+     * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
+     * textForm.SetTag("Info");
      * let paragraph = doc.GetElement(0);
-     *
-     * const textForm = Api.CreateTextForm({
-     * 	"key": "Personal information",
-     * 	"tip": "Enter your first name",
-     * 	"required": true,
-     * 	"placeholder": "First name",
-     * 	"comb": true,
-     * 	"maxCharacters": 10,
-     * 	"cellWidth": 3,
-     * 	"multiLine": false,
-     * 	"autoFit": false
-     * });
-     * textForm.SetTag('MY_TAG');
      * paragraph.AddElement(textForm);
-     *
-     * const formTag = textForm.GetTag();
+     * let tag = textForm.GetTag();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Form tag: " + formTag);
+     * paragraph.AddText("Form tag: " + tag);
      * doc.Push(paragraph);
      * ```
      *
@@ -11393,6 +11977,8 @@ declare namespace Forms {
 
     /**
      * Sets the text to the current text field.
+     * Returns false and keeps the current text if the text does not match the field format or the allowed
+     * symbols.
      *
      * @param text - The text that will be set to the current text field.
      *
@@ -11423,9 +12009,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I change the font size and style of text inside a form field in a document?
+     * // How do I change the font style and size of text inside a form field in a document?
      *
-     * // Make form field text bold and larger to improve readability.
+     * // Style the text inside a form field to stand out visually in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -11448,9 +12034,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I add a tooltip that appears when hovering over a form field in a document?
+     * // How do I provide guidance to users about what to enter in a text form in a document?
      *
-     * // Give users helpful instructions that appear when they hover over a field.
+     * // Guide users by displaying a short hint when they hover over a text form in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -11495,14 +12081,16 @@ declare namespace Forms {
      *
      * @param width - The wrapper shape width measured in twentieths of a point (1/1440 of an inch).
      * @param height - The wrapper shape height measured in twentieths of a point (1/1440 of an inch).
-     * @param keepPosition - Save position on the page (it can be a little bit slow, because it runs the document
-     *   calculation).
+     * @param keepPosition - Specifies whether to keep the form position on the page. If true, the position is kept (it can
+     *   be a little bit slow, because it runs the document calculation). If false, the form is moved to
+     *   the top left corner of the page. If not specified, the position is kept only if the document has
+     *   already been calculated, otherwise the form is moved to the top left corner of the page.
      *
      * @example
      * ```js
-     * // How do I set a specific width and height for a form field in a document?
+     * // How do I prevent a text form from resizing when content changes in a document?
      *
-     * // Lock a form's dimensions so layout does not shift when content changes.
+     * // Keep a text form at exact dimensions regardless of how much text it contains in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -11527,9 +12115,9 @@ declare namespace Forms {
      *
      * @example
      * ```js
-     * // How do I switch a form field from fixed size to inline positioning in a document?
+     * // How do I make a text form flow with the surrounding text instead of sitting in a fixed position in a document?
      *
-     * // Allow a form field to flow with surrounding text instead of occupying a fixed block.
+     * // Embed a text form directly within a line of text so it moves with the content in a document.
      *
      * let doc = Api.GetDocument();
      * let textForm = Api.CreateTextForm({"key": "Personal information", "tip": "Enter your first name", "required": true, "placeholder": "First name", "comb": true, "maxCharacters": 10, "cellWidth": 3, "multiLine": false, "autoFit": false});
@@ -11559,20 +12147,12 @@ declare namespace Forms {
   export interface ApiTextPr {
   }
 
-  /** Class representing a text range within a presentation shape's text frame. */
-  export interface ApiTextRange {
-  }
-
   /** Class representing a base class for color types. */
   export interface ApiUniColor {
   }
 
   /** Class representing an unsupported element. */
   export interface ApiUnsupported {
-  }
-
-  /** Class representing the settings which are used to create a watermark. */
-  export interface ApiWatermarkSettings {
   }
 
   /**
@@ -11736,11 +12316,17 @@ interface ContentControlCheckBoxProperties {
   /** Defines if the content control checkbox is checked or not. */
   Checked: boolean;
 
-  /** A symbol in the HTML code format that is used when the checkbox is checked. */
-  CheckedSymbol: number;
+  /**
+   * A symbol that is used when the checkbox is checked. It can be specified as a character code (e.g.,
+   * 9746) or as a string (e.g., "☒"). If a string is specified, only its first character is used.
+   */
+  CheckedSymbol: number | string;
 
-  /** A symbol in the HTML code format that is used when the checkbox is not checked. */
-  UncheckedSymbol: number;
+  /**
+   * A symbol that is used when the checkbox is not checked. It can be specified as a character code
+   * (e.g., 9744) or as a string (e.g., "☐"). If a string is specified, only its first character is used.
+   */
+  UncheckedSymbol: number | string;
 }
 
 /** The content control datepicker properties. */
@@ -11858,7 +12444,7 @@ interface ContextMenuItem {
   id: string;
 
   /** The item text. */
-  text: string;
+  text: string | Record<string, string>;
 
   /** The item data (this data will be sent to the click event callback). */
   data?: string;
@@ -11873,7 +12459,10 @@ interface ContextMenuItem {
   icons?: string;
 
   /** An array containing the context menu items for the current item. */
-  items: ContextMenuItem[];
+  items?: ContextMenuItem[];
+
+  /** Specifies if a separator is drawn above the current item. */
+  separator?: boolean;
 }
 
 /**
@@ -12111,6 +12700,12 @@ interface OLEProperties {
 
   /** The OLE object image height in pixels. */
   heightPix?: number;
+
+  /**
+   * The internal ID of the OLE object to change. Required by EditOleObject, which does nothing without
+   * it; when the plugin was opened on the object, it is `Asc.plugin.info.objectId`.
+   */
+  objectId?: string;
 }
 
 /** The plugin object. */
@@ -12146,6 +12741,33 @@ interface PluginOptions {
 
 /** Specifies how to adjust the image object in case of replacing the selected image. */
 type ReplaceImageMode = "fill" | "fit" | "original" | "stretch";
+
+/** A drawing in the selection description. */
+interface SelectionDrawingInfo {
+  /** The drawing type: "shape", "image", "chart", "group", "table", "oleObject", "slicer" or "smartArt". */
+  type: string;
+
+  /** The internal ID of the drawing. Api.GetByInternalId in callCommand returns the drawing by it. */
+  id: string;
+
+  /** The drawing name. */
+  name: string;
+
+  /** The shape text, if the shape has text. */
+  text?: string;
+
+  /** The chart title, if the chart has a title. */
+  title?: string;
+
+  /** The number of drawings in the group. */
+  count?: number;
+
+  /** The number of table columns. */
+  cols?: number;
+
+  /** The number of table rows. */
+  rows?: number;
+}
 
 /** The current selection type ("none", "text", "drawing", or "slide"). */
 type SelectionType = "none" | "text" | "drawing" | "slide" | "image";
@@ -12202,10 +12824,10 @@ interface ToolbarMenuItem {
 }
 
 /**
- * The possible values of the base which the relative vertical position of the toolbar menu item will
- * be calculated from.
+ * The toolbar menu item type. `"button"` and `"big-button"` both add the same large toolbar button;
+ * any other value adds nothing.
  */
-type ToolbarMenuItemType = "button" | "...";
+type ToolbarMenuItemType = "button" | "big-button";
 
 /** The main toolbar menu item. */
 interface ToolbarMenuMainItem {
@@ -12323,10 +12945,13 @@ type initDataType = "text" | "html" | "ole" | "desktop" | "desktop-external" | "
 
 /** An object containing the watermark properties. */
 interface watermark_on_draw {
-  /** The watermark transparency degree. */
+  /** The watermark opacity, from **0** (invisible) to **1** (opaque). The default value is **0.3**. */
   transparent: number;
 
-  /** The type which specifies the preset shape geometry for the current watermark. */
+  /**
+   * The type which specifies the preset shape geometry for the current watermark. The default value is
+   * **rect**.
+   */
   type: ShapeType;
 
   /** The watermark width measured in millimeters. */
@@ -12338,7 +12963,10 @@ interface watermark_on_draw {
   /** The watermark rotation angle measured in degrees. */
   rotate: number;
 
-  /** The text margins measured in millimeters in the watermark shape. */
+  /**
+   * The text margins measured in millimeters in the watermark shape, in the order: left, top, right,
+   * bottom. Applies only when all four values are specified.
+   */
   margins: number[];
 
   /**
@@ -12347,20 +12975,34 @@ interface watermark_on_draw {
    */
   fill: number[] | string;
 
-  /** The watermark stroke width measured in millimeters. */
+  /**
+   * The watermark stroke width measured in millimeters. If only **stroke** is specified, the width is
+   * **0.35** mm (1 pt).
+   */
   "stroke-width": number;
 
   /**
-   * The watermark stroke color in the RGB format. The empty array [] means that the watermark stroke has
-   * no fill.
+   * The watermark stroke color in the RGB format. The empty array [] means that the watermark has no
+   * stroke. If only **stroke-width** is specified, the stroke is black.
    */
   stroke: number[];
 
-  /** The vertical text align in the watermark shape: **0** - bottom, **1** - center, **4** - top. */
+  /**
+   * The vertical text align in the watermark shape: **0** - bottom, **1** - center, **4** - top. The
+   * default value is **1**.
+   */
   align: number;
 
   /** The array with paragraphs from the current watermark with their properties. */
   paragraphs: { align: number; fill: number[]; linespacing: number; runs: object[] };
+
+  /**
+   * Where the watermark is drawn: **screen** - in the editor, **print** - when the document is printed,
+   * **download** - in the downloaded file. A single string is the same as an array of one value. The
+   * empty array [] means that the watermark is not drawn. The default value is **["screen", "print",
+   * "download"]**.
+   */
+  "draw-on": string | string[];
 }
 
 // Cross-file type stubs
@@ -12376,7 +13018,7 @@ type FormsMethodArgs = {
    * ```js
    * var _param = {
    *     "data": "{data}",
-   *     "imgSrc": "https://link-to-the-image.jpg",
+   *     "imgSrc": "https://example.com/image.png",
    *     "guid": "asc.{38E022EA-AD92-45FC-B22B-49DF39746DB4}",
    *     "width": 70,
    *     "height": 70,
@@ -12437,7 +13079,7 @@ type FormsMethodArgs = {
    * ```js
    * var _param = {
    *     "data": "{data}",
-   *     "imgSrc": "https://link-to-the-image.jpg",
+   *     "imgSrc": "https://example.com/image.png",
    *     "objectId": "5_556",
    *     "width": 70,
    *     "height": 70,
@@ -12452,9 +13094,6 @@ type FormsMethodArgs = {
   EditOleObject: [data: OLEProperties];
   /**
    * Specifies the end action for long operations.
-   *
-   * **Note:**
-   * GroupActions are available only for ONLYOFFICE Docs Enterprise and ONLYOFFICE Docs Developer.
    *
    * @param type - The action type: **"Information"** - ends a non-blocking informational action, **"Block"** -
    *   ends a blocking interaction action.
@@ -12686,6 +13325,14 @@ type FormsMethodArgs = {
    *
    * @returns The current restrictions.
    * @since 10.0.0
+   *
+   * @example
+   * ```js
+   * window.Asc.plugin.executeMethod("GetRestrictions", [], function(restrictions) {
+   * 	if (restrictions & 0x80)
+   * 		console.log("The document cannot be changed");
+   * });
+   * ```
    */
   GetRestrictions: [];
   /**
@@ -12788,6 +13435,14 @@ type FormsMethodArgs = {
    * ```
    */
   GetSelectionType: [];
+  /**
+   * Returns the reasons why the editor toolbar is disabled, the same as the
+   * onChangeToolbarDisableReasons event passes.
+   *
+   * @returns The current reasons. An empty array means that the editor toolbar is not disabled.
+   * @since 10.0.3
+   */
+  GetToolbarDisableReasons: [];
   /**
    * Returns all VBA macros from the document.
    *
@@ -12904,6 +13559,11 @@ type FormsMethodArgs = {
    *
    * @returns Returns **true** if the document is in the editing PDF form mode.
    * @since 9.3.0
+   *
+   * @example
+   * ```js
+   * Asc.plugin.executeMethod('IsEditingPdfForm', [], result => console.log('Is editing PDF form mode: ' + result));
+   * ```
    */
   IsEditingPdfForm: [];
   /**
@@ -12911,6 +13571,11 @@ type FormsMethodArgs = {
    *
    * @returns Returns **true** if the document is in the filling form mode.
    * @since 9.3.0
+   *
+   * @example
+   * ```js
+   * Asc.plugin.executeMethod('IsFillingForm', [], result => console.log('Is filling form mode: ' + result));
+   * ```
    */
   IsFillingForm: [];
   /**
@@ -12918,6 +13583,11 @@ type FormsMethodArgs = {
    *
    * @returns Returns **true** if the document is in the filling PDF form mode.
    * @since 9.3.0
+   *
+   * @example
+   * ```js
+   * Asc.plugin.executeMethod('IsFillingPdfForm', [], result => console.log('Is filling PDF form mode: ' + result));
+   * ```
    */
   IsFillingPdfForm: [];
   /**
@@ -13073,7 +13743,7 @@ type FormsMethodArgs = {
    * };
    * ```
    */
-  RemovePlugin: [guid: string, backup: string];
+  RemovePlugin: [guid: string, backup?: boolean];
   /**
    * Replaces each paragraph (or text in cell) in the select with the corresponding text from an array of
    * strings.
@@ -13187,7 +13857,7 @@ type FormsMethodArgs = {
    *             "111" : {
    *                 "text" : "Text in form with tag 111",
    *                 "checkBox" : "true",
-   *                 "picture" : "https://upload.wikimedia.org/wikipedia/commons/9/91/ONLYOFFICE_logo.png",
+   *                 "picture" : "https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png",
    *                 "comboBox" : "item1"
    *             },
    *             "222" : {
@@ -13196,7 +13866,7 @@ type FormsMethodArgs = {
    *                 "comboBox" : "item2"
    *             },
    *             "333" : {
-   *                 "text" : "OnlyOffice"
+   *                 "text" : "ONLYOFFICE"
    *             }
    *         }
    *     })
@@ -13254,9 +13924,6 @@ type FormsMethodArgs = {
   /**
    * Specifies the start action for long operations.
    *
-   * **Note:**
-   * GroupActions are available only for ONLYOFFICE Docs Enterprise and ONLYOFFICE Docs Developer.
-   *
    * @param type - The action type: **"Information"** - a non-blocking informational action, **"Block"** - a
    *   blocking interaction action.
    * @param description - A string description displayed during the action.
@@ -13280,7 +13947,7 @@ type FormsMethodArgs = {
    * @param pr - Optional parameters.
    * @since 10.0.0
    */
-  StartGroupActions: [pr?: { lockScroll?: boolean; keepSelection?: boolean }];
+  StartGroupActions: [pr?: { lockScroll?: boolean; keepSelection?: boolean; changesHighlightColor?: string | object }];
   /**
    * Unshows the input helper.
    *
@@ -13335,6 +14002,7 @@ type FormsMethodReturnMap = {
   GetSelectedOleObjects: OLEProperties[];
   GetSelectedText: string;
   GetSelectionType: SelectionType;
+  GetToolbarDisableReasons: string[];
   GetVBAMacros: string | null;
   GetVersion: string;
   InputText: unknown;
@@ -13368,7 +14036,7 @@ type FormsMethodReturnMap = {
 type FormsMethodReturn<T extends FormsMethodName> = FormsMethodReturnMap[T];
 
 /**
- * Forms `executeMethod` names that need a paid ONLYOFFICE edition (2 of 50).
+ * Forms `executeMethod` names that need a paid ONLYOFFICE edition (2 of 51).
  * Each one's own `@requires` tag names the edition it needs.
  *
  * Nothing restricts these by default - use this to opt into enforcement, e.g.
@@ -13979,6 +14647,15 @@ interface PluginConfig {
     help?: string;
     /** On desktop editors, serves the plugin through the `onlyoffice://` custom scheme instead of `file://`, so it gets a real origin with working CORS and a secure context. */
     onlyofficeScheme?: boolean;
+    /**
+     * Media the plugin's frames may use: `"camera"`, `"microphone"`, `"display-capture"` (screen
+     * sharing). The editor delegates only these to the plugin's iframe and the windows it opens, so
+     * without them `getUserMedia`, `getDisplayMedia` and speech recognition fail with
+     * `NotAllowedError`, and a frame the plugin nests gets none of them either. List only what the
+     * plugin uses: the browser's prompt names the editor's site, not the plugin, and an earlier grant
+     * to that site reaches the plugin without a prompt. An editor that does not read the field ignores it.
+     */
+    mediaAccess?: ('camera' | 'microphone' | 'display-capture')[];
     minVersion?: string;
     name: string;
     nameLocale?: Record<string, string>;
@@ -14000,6 +14677,42 @@ interface InstalledPluginInfo {
     removed?: boolean;
 }
 
+type PluginPlatform = 'web' | 'desktop';
+
+/**
+ * One word or short phrase people type into the marketplace search.
+ * @minLength 1
+ * @maxLength 30
+ */
+type PluginKeyword = string;
+
+/**
+ * Search words for one language - kept short so the list names what the plugin does rather than
+ * every popular term.
+ * @maxItems 7
+ * @uniqueItems true
+ */
+type PluginKeywords = PluginKeyword[];
+
+/**
+ * A reason for disabling the editor toolbar, as `VariationConfig.disableReasons` and the
+ * `onChangeToolbarDisableReasons` event name it. More may be added in future versions.
+ * @since 10.0.3
+ */
+type ToolbarDisableReason =
+    | 'not-loaded'
+    | 'background-open'
+    | 'refresh-file'
+    | 'show-about'
+    | 'reconnect'
+    | 'disconnect'
+    | 'unknown'
+    | 'mailmerge'
+    | 'signature'
+    | 'send-for-signing'
+    | 'setlink'
+    | (string & {});
+
 interface StoreConfig {
     background?: {
         dark: string;
@@ -14010,10 +14723,37 @@ interface StoreConfig {
         dark: string;
         light: string;
     };
+    /**
+     * Where the plugin works: `web` - the editors in a browser, `desktop` - the desktop editors, in
+     * either of their modes (local files or a connected cloud). Omit it when the plugin works
+     * everywhere.
+     */
+    platforms?: PluginPlatform[];
+    /**
+     * Words the marketplace search finds the plugin by, besides its name. A plain array is searched
+     * whatever the interface language. An object maps a language to its own words, keyed like
+     * `nameLocale` (`ru`, `pt-BR`); a search typed in Latin letters also looks at the `en` words.
+     */
+    keywords?: PluginKeywords | Record<string, PluginKeywords>;
     screenshots?: string[];
 }
 
 interface VariationConfig {
+    /**
+     * Start a background plugin by itself. A background plugin bundled with the product starts
+     * anyway (from 9.0.4); one the user installed - from the plugin manager, say - otherwise runs
+     * only after the user turns it on under Background plugins. With `autostart: true` it starts
+     * unless it has been stopped.
+     *
+     * Stopping overrides it: turning the plugin off under Background plugins - or any close of the
+     * running background plugin, including its own `executeCommand("close", "")` - puts it on a
+     * stopped list, and it stays off until turned on again. That list lives in the browser's
+     * `localStorage`, so another browser, another device or cleared site data starts it again.
+     *
+     * Background variations only - `type` of `"background"`. Read as `autostart === true`.
+     * @since 10.0.0
+     */
+    autostart?: boolean;
     /** Defaults to no buttons (an empty toolbar) when omitted - routinely omitted in practice. */
     buttons?: ButtonConfig[];
     cryptoDisabledForExternalCloud?: string;
@@ -14025,6 +14765,13 @@ interface VariationConfig {
     EditorsSupport: EditorType[];
     events?: string[];
     fixedSize?: boolean;
+    /**
+     * Header buttons the editor leaves out of the plugin's window or panel: `"close"` the window's
+     * close button, `"docked"` the button that docks a window into a panel or undocks a panel (shown
+     * only with `isCanDocked`), `"collapse"` the panel's collapse button. An unknown value is ignored.
+     * @since 9.5.0
+     */
+    hiddenHeaderButtons?: ('close' | 'docked' | 'collapse')[];
     /** Some plugins use the same rich per-scale shape here as `icons2` instead of a plain path/map. */
     icons?: Record<string, string> | string[] | string | IconConfig[];
     icons2?: IconConfig[];
@@ -14065,6 +14812,13 @@ interface VariationConfig {
     isViewer?: boolean;
     /** Omitted in practice about as often as it's set explicitly. */
     isVisual?: boolean;
+    /**
+     * The reasons for disabling the editor toolbar that also disable the plugin button. If it is not
+     * specified, any reason disables the button. While the document is loading or being refreshed,
+     * or the About panel is open, the button is always disabled. Read from the first variation only.
+     * @since 10.0.3
+     */
+    disableReasons?: ToolbarDisableReason[];
     menu?: MenuType;
     /** executeMethod names this variation calls - purely descriptive/documentation, not enforced. */
     methods?: string[];
@@ -14089,9 +14843,27 @@ type VariationType = 'window' | 'panel' | 'panelRight' | 'background' | 'system'
 // the same shapes `executeMethod`'s Word surface already models (with real-example-verified
 // optionality) - rather than duplicating them by hand and letting the copies drift.
 
+/** What `onContextMenuShow` reports - sdkjs's `CPluginCtxMenuInfo`. */
 interface ContextMenuShowEvent {
-    /** The context type used by the editor, for example `All`. */
-    type: string;
+    /**
+     * What the menu was opened on (sdkjs `Asc.c_oPluginContextMenuTypes`): `"Target"` - the cursor
+     * with nothing selected, `"Selection"` - selected text, `"Image"`, `"Shape"`, `"OleObject"`, or
+     * `"None"`.
+     */
+    type: 'None' | 'Target' | 'Selection' | 'Image' | 'Shape' | 'OleObject' | (string & {});
+    /**
+     * With `type: "OleObject"`: the guid of the plugin the OLE object belongs to, so a plugin can
+     * offer its own entries only on its own objects (`options.guid === Asc.plugin.info.guid`).
+     */
+    guid?: string;
+    /** Word only. Set when the cursor is in a header that is being edited. */
+    header?: true;
+    /** Word only. Set when the cursor is in a footer that is being edited. */
+    footer?: true;
+    /** Word only. Set when the menu was opened over the header area of the page. */
+    headerArea?: true;
+    /** Word only. Set when the menu was opened over the footer area of the page. */
+    footerArea?: true;
 }
 
 /** Event arguments are tuples so events with no payload can be represented as `[]`. */
@@ -14102,7 +14874,6 @@ type PluginEventMap = {
     /** Payload is not documented consistently across editor versions. */
     onInputHelperInput: [event: unknown];
     onInputHelperClear: [];
-    onExternalMouseUp: [];
     onClickBack: [];
     onDocumentContentReady: [];
     onTargetPositionChanged: [];
@@ -14110,12 +14881,17 @@ type PluginEventMap = {
     onClick: [isSelectionUse: boolean];
     /** Payload shape is not documented consistently across editor versions. */
     onKeyDown: [event: unknown];
-    /** `isEnabled` - whether the mouse or touchpad is enabled (true) or not (false). */
-    onEnableMouseEvent: [isEnabled: boolean];
     /** `value` - the restrictions value. */
     onChangeRestrictions: [value: number];
     /** `id` - the ID of the floating action button that was clicked. Since editor 10.0.0. */
     onFloatActionButtonClick: [id: string];
+    /**
+     * Fired when the list of reasons for disabling the editor toolbar changes, for example
+     * `["reconnect"]` while the connection is lost. An empty array means that the toolbar is not
+     * disabled. Pair it with `ignoreDisabledToolbar` to decide the state of a toolbar button.
+     * @since 10.0.3
+     */
+    onChangeToolbarDisableReasons: [reasons: ToolbarDisableReason[]];
 
     // Word only (per sdkjs/word/plugin-events.js's own `@typeofeditors ["CDE"]`) - firing an
     // attachEvent for one of these outside Word is not documented and won't happen in practice.
@@ -14141,6 +14917,16 @@ type PluginEventMap = {
     onShowContentControlTrack: [ids: string[]];
     /** Word only. Fired when one or more OLE objects are inserted into the document. */
     onInsertOleObjects: [data: object[]];
+    /**
+     * Word only. Fired when the common list of review changes and comments is updated - the
+     * paragraphs and tables that contain them, in document order. Apply the updates in the order
+     * given. Each subscription is answered at once with the whole current list: a `"Clear"` update
+     * followed by `"Add"` updates. A review change item's `Id` is what `AcceptReviewChange`,
+     * `RejectReviewChange` and `MoveToReviewChange` take; it stays valid until the next update of
+     * its element.
+     * @since 10.0.5
+     */
+    onReviewOutlineUpdate: [updates: ReviewOutlineUpdate[]];
     // The four annotation events below are declared in sdkjs (word/plugin-events.js), but nothing
     // there ever fires them: the only code that dispatches them is the annotation engine, which a
     // Community Edition build does not have. Attaching a handler succeeds and it is simply never
@@ -14242,6 +15028,16 @@ interface ButtonBase {
     data: string;
     separator: boolean;
     lockInViewMode: boolean;
+    /**
+     * Keep the toolbar button enabled while the editor toolbar is disabled, so the plugin decides
+     * its state itself - from the `onChangeToolbarDisableReasons` event, through `disabled`. Default
+     * `false`: the editor disables the button together with the toolbar.
+     *
+     * Toolbar buttons only. While the document is loading or being refreshed, or the About panel is
+     * open, the editor disables the button anyway.
+     * @since 10.0.3
+     */
+    ignoreDisabledToolbar: boolean;
     enableToggle: boolean;
     disabled: boolean;
     removed: boolean;
@@ -14261,7 +15057,7 @@ interface ButtonBase {
  *
  * Not the same shape as the generated `ContextMenuItem`, which is what `executeMethod`'s
  * `AddContextMenuItem` accepts: this one carries the helper's own `hint`, `separator`,
- * `lockInViewMode`, `enableToggle` and `pressed`, and has no `icons`.
+ * `lockInViewMode`, `ignoreDisabledToolbar`, `enableToggle` and `pressed`, and has no `icons`.
  */
 interface ContextMenuShowItem {
     id: string;
@@ -14270,6 +15066,7 @@ interface ContextMenuShowItem {
     separator?: boolean;
     data?: unknown;
     lockInViewMode?: boolean;
+    ignoreDisabledToolbar?: boolean;
     enableToggle?: boolean;
     disabled?: boolean;
     pressed?: boolean;
@@ -14336,8 +15133,8 @@ interface WindowHeaderFrameOptions {
 // both channels, and plugins in this repository's own ecosystem call them - but they carry
 // `@undocumented`, so ONLYOFFICE excludes them from api.onlyoffice.com and the generator excludes
 // them too (`generate-plugin-methods.js`: `if (item.undocumented) continue;`). That exclusion is
-// the right default - the published surface is what the package mirrors - and these four are the
-// deliberate exceptions, declared by hand because real plugins depend on them.
+// the right default - the published surface is what the package mirrors - and the methods below
+// are the deliberate exceptions, declared by hand because real plugins depend on them.
 //
 // Nothing here is covered by ONLYOFFICE's compatibility promise. A method can change shape or
 // disappear in any release without that counting as a breaking change, and there is no
@@ -14350,13 +15147,69 @@ interface WindowHeaderFrameOptions {
 // the two could drift, and they had: all three of the methods that existed here before were typed
 // on `executeMethod` and missing from `Editor`, which is the form the docs tell new code to prefer.
 
+/**
+ * What `AddContextMenuItem`/`UpdateContextMenuItem` take: the plugin's own guid and its entries.
+ *
+ * sdkjs's JSDoc says `@param {ContextMenuItem[]} items`, but the implementation reads
+ * `items["guid"]` and `items["items"]` off the one argument, and the plugins.js button helper sends
+ * exactly this object - `executeMethod("AddContextMenuItem", [{ guid, items }])`.
+ */
+interface ContextMenuItems {
+    /** The calling plugin's guid - `window.Asc.plugin.guid`. */
+    guid: string;
+    /** The entries to show; an empty array shows none, which still answers the request. */
+    items: ContextMenuItem[];
+}
+
 /** Argument tuples, by method name. */
 interface UndocumentedMethodArgs {
-    /** Closes a plugin modal window. */
-    CloseWindow: [windowId: number];
+    /**
+     * Adds the plugin's entries to the context menu that is opening. The answer to
+     * `onContextMenuShow`: a plugin that listens for that event must call this every time, with an
+     * empty `items` array when it has nothing to add, or the editor keeps waiting for it before it
+     * shows the menu. Clicks arrive through `attachContextMenuClickEvent(id, ...)`.
+     * @since 7.4.0
+     */
+    AddContextMenuItem: [items: ContextMenuItems];
+
+    /**
+     * Replaces the plugin's entries in a context menu that is already open, e.g. once an
+     * asynchronous check decides what to offer.
+     * @since 7.4.0
+     */
+    UpdateContextMenuItem: [items: ContextMenuItems];
+
+    /**
+     * Adds toolbar tabs and buttons for the plugin. Clicks arrive through
+     * `attachToolbarMenuClickEvent(id, ...)`.
+     *
+     * One object, not an array: sdkjs's JSDoc says `ToolbarMenuMainItem[]` and the office-js-api
+     * example passes `[[item]]`, but the implementation reads `items["guid"]` and `items["tabs"]`
+     * directly, and the plugins.js button helper sends `[{ guid, tabs }]`.
+     * @since 8.1.0
+     */
+    AddToolbarMenuItem: [items: ToolbarMenuMainItem];
+
+    /**
+     * Replaces the plugin's toolbar items added by `AddToolbarMenuItem`, matched by id.
+     * @since 8.1.0
+     */
+    UpdateToolbarMenuItem: [items: ToolbarMenuMainItem];
+
+    /**
+     * Closes a plugin modal window. `windowId` is the window's `PluginWindow.id` (a GUID string)
+     * or the `windowID` the window's `button` call reports - sdkjs's own `PluginWindow.close` sends
+     * `executeMethod("CloseWindow", [this.id])`.
+     */
+    CloseWindow: [windowId: string];
 
     /** Shows or hides one of the plugin's own buttons. */
     ShowButton: [buttonId: string, visible: boolean, align?: string];
+
+    /**
+     * Brings a plugin window or panel forward - what `PluginWindow.activate` sends.
+     */
+    ActivateWindow: [frameId: string, isFocus?: boolean];
 
     /**
      * Resizes the plugin modal window.
@@ -14390,12 +15243,17 @@ interface UndocumentedMethodArgs {
 /**
  * What the callback receives, by method name.
  *
- * Only `ResizeWindow` carries a value: it is the one of the four that calls
+ * Only `ResizeWindow` carries a value: it is the one of these that calls
  * `setPluginMethodReturnAsync()` and later answers `onPluginMethodReturn("resize_result")`. The
  * others return synchronously, so their callback fires with nothing - which is still worth
- * declaring, because the Promise form (`await Editor.CloseWindow(1)`) resolves at that moment.
+ * declaring, because the Promise form (`await Editor.CloseWindow(win.id)`) resolves at that moment.
  */
 interface UndocumentedMethodReturnMap {
+    AddContextMenuItem: void;
+    UpdateContextMenuItem: void;
+    AddToolbarMenuItem: void;
+    UpdateToolbarMenuItem: void;
+    ActivateWindow: void;
     CloseWindow: void;
     ShowButton: void;
     ResizeWindow: "resize_result";
@@ -14582,17 +15440,33 @@ interface AscPlugin {
     event_onWindowHeaderMenuClick?: (id?: string) => void;
     /**
      * Per-editor overloads (typed from each editor's own plugin-events.js) come first so a known
-     * event name gets its real payload type; the final overload is a loose fallback for events
-     * not modeled yet (e.g. the low-level common/UI ones - onContextMenuShow, onClick, onKeyDown, ...).
+     * event name gets its real payload type; the events shared by all editors
+     * (common/base-plugin-events.js - onChangeToolbarDisableReasons, onFloatActionButtonClick, ...) are
+     * typed from `PluginEventMap`, the same map `attachEvent` uses, since both receive the same
+     * editor `onEvent` message; the final overload is a loose fallback for events not modeled yet.
      */
     attachEditorEvent: (<T extends Forms.EditorEventName>(eventName: T, callback: (...args: Forms.EditorEventArgs[T]) => void) => void) &
+        (<T extends keyof PluginEventMap>(eventName: T, callback: (...args: PluginEventMap[T]) => void) => void) &
         ((eventName: PluginEditorEventName, callback: PluginEditorEventCallback) => void);
     attachContextMenuClickEvent: (id: string, callback: CustomMenuClickCallback) => void;
     attachEvent: (<T extends keyof PluginEventMap>(eventName: T, callback: (...args: PluginEventMap[T]) => void) => void) &
         ((eventName: string, callback: (...args: unknown[]) => void) => void);
     attachToolbarMenuClickEvent: (id: string, callback: CustomMenuClickCallback) => void;
     attachWindowHeaderMenuClickEvent: (id: string, callback: CustomMenuClickCallback) => void;
-    button: (id: number, text: string) => void;
+    /**
+     * Called for the plugin's buttons and for closes. `id` is the position of a button from the
+     * variation's `buttons` (`0`, `1`, ...) or `-1` for a close, with `windowId` set for a close:
+     *
+     * - closing the plugin's panel calls `button(-1, windowId)`, and the panel stays open until the
+     *   plugin closes itself with `executeCommand("close", "")`;
+     * - closing a window the plugin opened with `Asc.PluginWindow` calls `button(-1, windowId)` with
+     *   that window's id - close that window, not the plugin;
+     * - closing the plugin's own modal window does not call it from 9.5.0: the runtime closes the
+     *   plugin. Earlier versions call `button(-1)`.
+     *
+     * Without a `button` handler, any button or close closes the plugin.
+     */
+    button: (id: number, windowId?: string) => void;
     /**
      * Runs `command` inside the editor's process, where the global `Api` is the entry point.
      *
@@ -14663,13 +15537,11 @@ interface AscPlugin {
     event_onWindowResize?: PluginEventHandler<"onWindowResize">;
     event_onInputHelperInput?: PluginEventHandler<"onInputHelperInput">;
     event_onInputHelperClear?: PluginEventHandler<"onInputHelperClear">;
-    event_onExternalMouseUp?: PluginEventHandler<"onExternalMouseUp">;
     event_onClickBack?: PluginEventHandler<"onClickBack">;
     event_onDocumentContentReady?: PluginEventHandler<"onDocumentContentReady">;
     event_onTargetPositionChanged?: PluginEventHandler<"onTargetPositionChanged">;
     event_onClick?: PluginEventHandler<"onClick">;
     event_onKeyDown?: PluginEventHandler<"onKeyDown">;
-    event_onEnableMouseEvent?: PluginEventHandler<"onEnableMouseEvent">;
     event_onChangeRestrictions?: PluginEventHandler<"onChangeRestrictions">;
     onDestroy?: () => void;
     onEvent: (eventName: string, payload?: unknown) => void;
@@ -14696,7 +15568,40 @@ interface AscPlugin {
      * An implementation that ignores it may take no parameters at all.
      */
     init: (data: string) => void;
-    onExternalMouseUp: () => void;
+    /**
+     * Called when the mouse button is released anywhere in the editor outside the plugin iframe -
+     * including the plugin window's own header and border, which belong to the editor page. It
+     * carries no position or target.
+     *
+     * Assign it directly: the host sends it as a message of its own, not through `onEvent`, so
+     * `attachEvent("onExternalMouseUp", ...)` and an `event_onExternalMouseUp` slot never run.
+     */
+    onExternalMouseUp?: () => void;
+    /**
+     * Called with `true` when the editor starts forwarding mouse events to the plugin and with
+     * `false` when it stops. The editor does this while the user drags or resizes the plugin
+     * window or resizes the plugin panel, so the `true`/`false` pair brackets that gesture - the
+     * `onExternalMouseUp` that ends it arrives in between or right after.
+     *
+     * Assign it directly: the host sends it as a message of its own, not through `onEvent`, so
+     * `attachEvent("onEnableMouseEvent", ...)` and an `event_onEnableMouseEvent` slot never run.
+     *
+     * The runtime installs a handler of its own right before calling {@link AscPlugin.init} - it
+     * turns pointer events off on the plugin page's first `<iframe>` for the duration of the
+     * gesture - and that replaces any handler assigned earlier. Assign yours inside `init` and
+     * call the one you replace:
+     *
+     * ```js
+     * window.Asc.plugin.init = function () {
+     *     const base = window.Asc.plugin.onEnableMouseEvent;
+     *     window.Asc.plugin.onEnableMouseEvent = function (isEnabled) {
+     *         if (base) base.call(this, isEnabled);
+     *         // ...
+     *     };
+     * };
+     * ```
+     */
+    onEnableMouseEvent?: (isEnabled: boolean) => void;
     onThemeChanged: (theme: AscTheme) => void;
     onThemeChangedBase: (theme: AscTheme) => void;
     onTranslate(): void;
@@ -14717,7 +15622,16 @@ interface PluginWindow {
     id: string;
     show: (variation: VariationConfig) => void;
     close: () => void;
-    attachEvent: (eventName: string, callback: PluginEventCallback) => void;
+    /**
+     * Brings the window forward, and focuses it when `isFocus` is set.
+     */
+    activate: (isFocus?: boolean) => void;
+    /**
+     * Subscribes to what the window's own page sends with `Asc.plugin.sendToPlugin(eventName,
+     * data)`. The payload is whatever that page sent, so the plugin names its type: `T` is the
+     * caller's statement of the protocol between its two pages, not something the runtime checks.
+     */
+    attachEvent: <T = unknown>(eventName: string, callback: (data: T) => void) => void;
     detachEvent: (eventName: string) => void;
     command: (methodName: string, payload?: unknown) => void;
 }
@@ -14746,6 +15660,21 @@ interface PluginInfo {
      * decide whether to recalculate after it. Not something a plugin assigns.
      */
     recalculate?: boolean;
+    /**
+     * Set when the plugin is opened on an OLE object it owns (`initDataType: "ole"`), e.g. by a
+     * double click: the object's internal id, to pass back when editing that object
+     * (`EditOleObject`). `data` then holds the object's own data string. Written by sdkjs's
+     * `COleObject.convertDataObjectToPluginData`, as are the four sizes below.
+     */
+    objectId?: string;
+    /** With `objectId`: the object's width in millimetres. */
+    width?: number;
+    /** With `objectId`: the object's height in millimetres. */
+    height?: number;
+    /** With `objectId`: the object's width in pixels, as last drawn by the plugin. */
+    widthPix?: number;
+    /** With `objectId`: the object's height in pixels, as last drawn by the plugin. */
+    heightPix?: number;
     documentCallbackUrl: string;
     documentId: string;
     documentTitle: string;

@@ -127,21 +127,37 @@ interface AscPlugin {
     event_onWindowHeaderMenuClick?: (id?: string) => void;
     /**
      * Per-editor overloads (typed from each editor's own plugin-events.js) come first so a known
-     * event name gets its real payload type; the final overload is a loose fallback for events
-     * not modeled yet (e.g. the low-level common/UI ones - onContextMenuShow, onClick, onKeyDown, ...).
+     * event name gets its real payload type; the events shared by all editors
+     * (common/base-plugin-events.js - onChangeToolbarDisableReasons, onFloatActionButtonClick, ...) are
+     * typed from `PluginEventMap`, the same map `attachEvent` uses, since both receive the same
+     * editor `onEvent` message; the final overload is a loose fallback for events not modeled yet.
      */
     attachEditorEvent: (<T extends Word.EditorEventName>(eventName: T, callback: (...args: Word.EditorEventArgs[T]) => void) => void) &
         (<T extends Cell.EditorEventName>(eventName: T, callback: (...args: Cell.EditorEventArgs[T]) => void) => void) &
         (<T extends Slide.EditorEventName>(eventName: T, callback: (...args: Slide.EditorEventArgs[T]) => void) => void) &
         (<T extends Forms.EditorEventName>(eventName: T, callback: (...args: Forms.EditorEventArgs[T]) => void) => void) &
         (<T extends Pdf.EditorEventName>(eventName: T, callback: (...args: Pdf.EditorEventArgs[T]) => void) => void) &
+        (<T extends keyof PluginEventMap>(eventName: T, callback: (...args: PluginEventMap[T]) => void) => void) &
         ((eventName: PluginEditorEventName, callback: PluginEditorEventCallback) => void);
     attachContextMenuClickEvent: (id: string, callback: CustomMenuClickCallback) => void;
     attachEvent: (<T extends keyof PluginEventMap>(eventName: T, callback: (...args: PluginEventMap[T]) => void) => void) &
         ((eventName: string, callback: (...args: unknown[]) => void) => void);
     attachToolbarMenuClickEvent: (id: string, callback: CustomMenuClickCallback) => void;
     attachWindowHeaderMenuClickEvent: (id: string, callback: CustomMenuClickCallback) => void;
-    button: (id: number, text: string) => void;
+    /**
+     * Called for the plugin's buttons and for closes. `id` is the position of a button from the
+     * variation's `buttons` (`0`, `1`, ...) or `-1` for a close, with `windowId` set for a close:
+     *
+     * - closing the plugin's panel calls `button(-1, windowId)`, and the panel stays open until the
+     *   plugin closes itself with `executeCommand("close", "")`;
+     * - closing a window the plugin opened with `Asc.PluginWindow` calls `button(-1, windowId)` with
+     *   that window's id - close that window, not the plugin;
+     * - closing the plugin's own modal window does not call it from 9.5.0: the runtime closes the
+     *   plugin. Earlier versions call `button(-1)`.
+     *
+     * Without a `button` handler, any button or close closes the plugin.
+     */
+    button: (id: number, windowId?: string) => void;
     /**
      * Runs `command` inside the editor's process, where the global `Api` is the entry point.
      *
@@ -220,13 +236,11 @@ interface AscPlugin {
     event_onWindowResize?: PluginEventHandler<"onWindowResize">;
     event_onInputHelperInput?: PluginEventHandler<"onInputHelperInput">;
     event_onInputHelperClear?: PluginEventHandler<"onInputHelperClear">;
-    event_onExternalMouseUp?: PluginEventHandler<"onExternalMouseUp">;
     event_onClickBack?: PluginEventHandler<"onClickBack">;
     event_onDocumentContentReady?: PluginEventHandler<"onDocumentContentReady">;
     event_onTargetPositionChanged?: PluginEventHandler<"onTargetPositionChanged">;
     event_onClick?: PluginEventHandler<"onClick">;
     event_onKeyDown?: PluginEventHandler<"onKeyDown">;
-    event_onEnableMouseEvent?: PluginEventHandler<"onEnableMouseEvent">;
     event_onChangeRestrictions?: PluginEventHandler<"onChangeRestrictions">;
     onDestroy?: () => void;
     onEvent: (eventName: string, payload?: unknown) => void;
@@ -257,7 +271,40 @@ interface AscPlugin {
      * An implementation that ignores it may take no parameters at all.
      */
     init: (data: string) => void;
-    onExternalMouseUp: () => void;
+    /**
+     * Called when the mouse button is released anywhere in the editor outside the plugin iframe -
+     * including the plugin window's own header and border, which belong to the editor page. It
+     * carries no position or target.
+     *
+     * Assign it directly: the host sends it as a message of its own, not through `onEvent`, so
+     * `attachEvent("onExternalMouseUp", ...)` and an `event_onExternalMouseUp` slot never run.
+     */
+    onExternalMouseUp?: () => void;
+    /**
+     * Called with `true` when the editor starts forwarding mouse events to the plugin and with
+     * `false` when it stops. The editor does this while the user drags or resizes the plugin
+     * window or resizes the plugin panel, so the `true`/`false` pair brackets that gesture - the
+     * `onExternalMouseUp` that ends it arrives in between or right after.
+     *
+     * Assign it directly: the host sends it as a message of its own, not through `onEvent`, so
+     * `attachEvent("onEnableMouseEvent", ...)` and an `event_onEnableMouseEvent` slot never run.
+     *
+     * The runtime installs a handler of its own right before calling {@link AscPlugin.init} - it
+     * turns pointer events off on the plugin page's first `<iframe>` for the duration of the
+     * gesture - and that replaces any handler assigned earlier. Assign yours inside `init` and
+     * call the one you replace:
+     *
+     * ```js
+     * window.Asc.plugin.init = function () {
+     *     const base = window.Asc.plugin.onEnableMouseEvent;
+     *     window.Asc.plugin.onEnableMouseEvent = function (isEnabled) {
+     *         if (base) base.call(this, isEnabled);
+     *         // ...
+     *     };
+     * };
+     * ```
+     */
+    onEnableMouseEvent?: (isEnabled: boolean) => void;
     onThemeChanged: (theme: AscTheme) => void;
     onThemeChangedBase: (theme: AscTheme) => void;
     onTranslate(): void;
@@ -278,7 +325,16 @@ interface PluginWindow {
     id: string;
     show: (variation: VariationConfig) => void;
     close: () => void;
-    attachEvent: (eventName: string, callback: PluginEventCallback) => void;
+    /**
+     * Brings the window forward, and focuses it when `isFocus` is set.
+     */
+    activate: (isFocus?: boolean) => void;
+    /**
+     * Subscribes to what the window's own page sends with `Asc.plugin.sendToPlugin(eventName,
+     * data)`. The payload is whatever that page sent, so the plugin names its type: `T` is the
+     * caller's statement of the protocol between its two pages, not something the runtime checks.
+     */
+    attachEvent: <T = unknown>(eventName: string, callback: (data: T) => void) => void;
     detachEvent: (eventName: string) => void;
     command: (methodName: string, payload?: unknown) => void;
 }
@@ -307,6 +363,21 @@ interface PluginInfo {
      * decide whether to recalculate after it. Not something a plugin assigns.
      */
     recalculate?: boolean;
+    /**
+     * Set when the plugin is opened on an OLE object it owns (`initDataType: "ole"`), e.g. by a
+     * double click: the object's internal id, to pass back when editing that object
+     * (`EditOleObject`). `data` then holds the object's own data string. Written by sdkjs's
+     * `COleObject.convertDataObjectToPluginData`, as are the four sizes below.
+     */
+    objectId?: string;
+    /** With `objectId`: the object's width in millimetres. */
+    width?: number;
+    /** With `objectId`: the object's height in millimetres. */
+    height?: number;
+    /** With `objectId`: the object's width in pixels, as last drawn by the plugin. */
+    widthPix?: number;
+    /** With `objectId`: the object's height in pixels, as last drawn by the plugin. */
+    heightPix?: number;
     documentCallbackUrl: string;
     documentId: string;
     documentTitle: string;

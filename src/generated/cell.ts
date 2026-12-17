@@ -93,6 +93,36 @@ export namespace Cell {
    */
   export type CaptionSep = "hyphen" | "period" | "colon" | "longDash" | "dash";
 
+  /** The formulas of a chart series. */
+  export interface ChartSeriesFormulas {
+    /**
+     * The series index which is passed to the SetSeriaValues, SetSeriaXValues, SetSeriaName and
+     * RemoveSeria methods.
+     */
+    index: number;
+
+    /**
+     * The series name: a reference to a cell, for example "=Sheet1!$A$2", or a text in quotes after the
+     * equal sign. An empty string if the series has no name.
+     */
+    name: string;
+
+    /**
+     * The series values: a range, for example "=Sheet1!$B$2:$D$2", or a list of numbers in braces. For
+     * scatter and bubble charts, the y values.
+     */
+    values: string;
+
+    /**
+     * The range with the category names, for example "=Sheet1!$B$1:$D$1". An empty string for scatter and
+     * bubble charts and for series without categories.
+     */
+    categories: string;
+
+    /** The range with the x values of a scatter or bubble chart. An empty string for other charts. */
+    xValues: string;
+  }
+
   /** This type specifies the available chart types which can be used to create a new chart. */
   export type ChartType = "ColumnClustered" | "ColumnStacked" | "ColumnStacked100" | "3DColumnClustered" | "3DColumnStacked" | "3DColumnStacked100" | "3DColumn" | "BarClustered" | "BarStacked" | "BarStacked100" | "3DBarClustered" | "3DBarStacked" | "3DBarStacked100" | "Line" | "LineStacked" | "LineStacked100" | "LineMarkers" | "LineMarkersStacked" | "LineMarkersStacked100" | "3DLine" | "Pie" | "3DPie" | "Doughnut" | "XYScatter" | "XYScatterLines" | "XYScatterLinesNoMarkers" | "XYScatterSmooth" | "XYScatterSmoothNoMarkers" | "StockHLC" | "StockOHLC" | "StockVHLC" | "StockVOHLC" | "Area" | "AreaStacked" | "AreaStacked100" | "Combo" | "ComboColumnClusteredLine" | "ComboColumnClusteredLineSecondaryAxis" | "Radar" | "RadarMarkers" | "RadarFilled" | "unknown";
 
@@ -180,11 +210,17 @@ export namespace Cell {
     /** Indicates whether the checkbox is checked by default. */
     checked?: boolean;
 
-    /** A custom symbol to display when the checkbox is checked (e.g., "☒"). */
-    checkedSymbol?: string;
+    /**
+     * A custom symbol to display when the checkbox is checked. It can be specified as a character code
+     * (e.g., 9746) or as a string (e.g., "☒"). If a string is specified, only its first character is used.
+     */
+    checkedSymbol?: number | string;
 
-    /** A custom symbol to display when the checkbox is unchecked (e.g., "☐"). */
-    uncheckedSymbol?: string;
+    /**
+     * A custom symbol to display when the checkbox is unchecked. It can be specified as a character code
+     * (e.g., 9744) or as a string (e.g., "☐"). If a string is specified, only its first character is used.
+     */
+    uncheckedSymbol?: number | string;
   }
 
   /** The date picker content control properties. */
@@ -675,8 +711,11 @@ export namespace Cell {
     rotateWithShape?: boolean;
   }
 
-  /** This type specifies the preset shape geometry that will be used for a shape. */
-  export type ShapeType = "accentBorderCallout1" | "accentBorderCallout2" | "accentBorderCallout3" | "accentCallout1" | "accentCallout2" | "accentCallout3" | "actionButtonBackPrevious" | "actionButtonBeginning" | "actionButtonBlank" | "actionButtonDocument" | "actionButtonEnd" | "actionButtonForwardNext" | "actionButtonHelp" | "actionButtonHome" | "actionButtonInformation" | "actionButtonMovie" | "actionButtonReturn" | "actionButtonSound" | "arc" | "bentArrow" | "bentConnector2" | "bentConnector3" | "bentConnector4" | "bentConnector5" | "bentUpArrow" | "bevel" | "blockArc" | "borderCallout1" | "borderCallout2" | "borderCallout3" | "bracePair" | "bracketPair" | "callout1" | "callout2" | "callout3" | "can" | "chartPlus" | "chartStar" | "chartX" | "chevron" | "chord" | "circularArrow" | "cloud" | "cloudCallout" | "corner" | "cornerTabs" | "cube" | "curvedConnector2" | "curvedConnector3" | "curvedConnector4" | "curvedConnector5" | "curvedDownArrow" | "curvedLeftArrow" | "curvedRightArrow" | "curvedUpArrow" | "decagon" | "diagStripe" | "diamond" | "dodecagon" | "donut" | "doubleWave" | "downArrow" | "downArrowCallout" | "ellipse" | "ellipseRibbon" | "ellipseRibbon2" | "flowChartAlternateProcess" | "flowChartCollate" | "flowChartConnector" | "flowChartDecision" | "flowChartDelay" | "flowChartDisplay" | "flowChartDocument" | "flowChartExtract" | "flowChartInputOutput" | "flowChartInternalStorage" | "flowChartMagneticDisk" | "flowChartMagneticDrum" | "flowChartMagneticTape" | "flowChartManualInput" | "flowChartManualOperation" | "flowChartMerge" | "flowChartMultidocument" | "flowChartOfflineStorage" | "flowChartOffpageConnector" | "flowChartOnlineStorage" | "flowChartOr" | "flowChartPredefinedProcess" | "flowChartPreparation" | "flowChartProcess" | "flowChartPunchedCard" | "flowChartPunchedTape" | "flowChartSort" | "flowChartSummingJunction" | "flowChartTerminator" | "foldedCorner" | "frame" | "funnel" | "gear6" | "gear9" | "halfFrame" | "heart" | "heptagon" | "hexagon" | "homePlate" | "horizontalScroll" | "irregularSeal1" | "irregularSeal2" | "leftArrow" | "leftArrowCallout" | "leftBrace" | "leftBracket" | "leftCircularArrow" | "leftRightArrow" | "leftRightArrowCallout" | "leftRightCircularArrow" | "leftRightRibbon" | "leftRightUpArrow" | "leftUpArrow" | "lightningBolt" | "line" | "lineInv" | "mathDivide" | "mathEqual" | "mathMinus" | "mathMultiply" | "mathNotEqual" | "mathPlus" | "moon" | "nonIsoscelesTrapezoid" | "noSmoking" | "notchedRightArrow" | "octagon" | "parallelogram" | "pentagon" | "pie" | "pieWedge" | "plaque" | "plaqueTabs" | "plus" | "quadArrow" | "quadArrowCallout" | "rect" | "ribbon" | "ribbon2" | "rightArrow" | "rightArrowCallout" | "rightBrace" | "rightBracket" | "round1Rect" | "round2DiagRect" | "round2SameRect" | "roundRect" | "rtTriangle" | "smileyFace" | "snip1Rect" | "snip2DiagRect" | "snip2SameRect" | "snipRoundRect" | "squareTabs" | "star10" | "star12" | "star16" | "star24" | "star32" | "star4" | "star5" | "star6" | "star7" | "star8" | "straightConnector1" | "stripedRightArrow" | "sun" | "swooshArrow" | "teardrop" | "textRect" | "trapezoid" | "triangle" | "upArrowCallout" | "upDownArrow" | "upDownArrow" | "upDownArrowCallout" | "uturnArrow" | "verticalScroll" | "wave" | "wedgeEllipseCallout" | "wedgeRectCallout" | "wedgeRoundRectCallout";
+  /**
+   * This type specifies the preset shape geometry that will be used for a shape. Unknown values are
+   * replaced with "rect". The "textRect" value means a text box with the "rect" geometry.
+   */
+  export type ShapeType = "accentBorderCallout1" | "accentBorderCallout2" | "accentBorderCallout3" | "accentCallout1" | "accentCallout2" | "accentCallout3" | "actionButtonBackPrevious" | "actionButtonBeginning" | "actionButtonBlank" | "actionButtonDocument" | "actionButtonEnd" | "actionButtonForwardNext" | "actionButtonHelp" | "actionButtonHome" | "actionButtonInformation" | "actionButtonMovie" | "actionButtonReturn" | "actionButtonSound" | "arc" | "bentArrow" | "bentConnector2" | "bentConnector3" | "bentConnector4" | "bentConnector5" | "bentUpArrow" | "bevel" | "blockArc" | "borderCallout1" | "borderCallout2" | "borderCallout3" | "bracePair" | "bracketPair" | "callout1" | "callout2" | "callout3" | "can" | "chartPlus" | "chartStar" | "chartX" | "chevron" | "chord" | "circularArrow" | "cloud" | "cloudCallout" | "corner" | "cornerTabs" | "cube" | "curvedConnector2" | "curvedConnector3" | "curvedConnector4" | "curvedConnector5" | "curvedDownArrow" | "curvedLeftArrow" | "curvedRightArrow" | "curvedUpArrow" | "decagon" | "diagStripe" | "diamond" | "dodecagon" | "donut" | "doubleWave" | "downArrow" | "downArrowCallout" | "ellipse" | "ellipseRibbon" | "ellipseRibbon2" | "flowChartAlternateProcess" | "flowChartCollate" | "flowChartConnector" | "flowChartDecision" | "flowChartDelay" | "flowChartDisplay" | "flowChartDocument" | "flowChartExtract" | "flowChartInputOutput" | "flowChartInternalStorage" | "flowChartMagneticDisk" | "flowChartMagneticDrum" | "flowChartMagneticTape" | "flowChartManualInput" | "flowChartManualOperation" | "flowChartMerge" | "flowChartMultidocument" | "flowChartOfflineStorage" | "flowChartOffpageConnector" | "flowChartOnlineStorage" | "flowChartOr" | "flowChartPredefinedProcess" | "flowChartPreparation" | "flowChartProcess" | "flowChartPunchedCard" | "flowChartPunchedTape" | "flowChartSort" | "flowChartSummingJunction" | "flowChartTerminator" | "foldedCorner" | "frame" | "funnel" | "gear6" | "gear9" | "halfFrame" | "heart" | "heptagon" | "hexagon" | "homePlate" | "horizontalScroll" | "irregularSeal1" | "irregularSeal2" | "leftArrow" | "leftArrowCallout" | "leftBrace" | "leftBracket" | "leftCircularArrow" | "leftRightArrow" | "leftRightArrowCallout" | "leftRightCircularArrow" | "leftRightRibbon" | "leftRightUpArrow" | "leftUpArrow" | "lightningBolt" | "line" | "lineInv" | "mathDivide" | "mathEqual" | "mathMinus" | "mathMultiply" | "mathNotEqual" | "mathPlus" | "moon" | "nonIsoscelesTrapezoid" | "noSmoking" | "notchedRightArrow" | "octagon" | "parallelogram" | "pentagon" | "pie" | "pieWedge" | "plaque" | "plaqueTabs" | "plus" | "quadArrow" | "quadArrowCallout" | "rect" | "ribbon" | "ribbon2" | "rightArrow" | "rightArrowCallout" | "rightBrace" | "rightBracket" | "round1Rect" | "round2DiagRect" | "round2SameRect" | "roundRect" | "rtTriangle" | "smileyFace" | "snip1Rect" | "snip2DiagRect" | "snip2SameRect" | "snipRoundRect" | "squareTabs" | "star10" | "star12" | "star16" | "star24" | "star32" | "star4" | "star5" | "star6" | "star7" | "star8" | "straightConnector1" | "stripedRightArrow" | "sun" | "swooshArrow" | "teardrop" | "textRect" | "trapezoid" | "triangle" | "upArrow" | "upArrowCallout" | "upDownArrow" | "upDownArrowCallout" | "uturnArrow" | "verticalScroll" | "wave" | "wedgeEllipseCallout" | "wedgeRectCallout" | "wedgeRoundRectCallout";
 
   /**
    * The operation used to merge shapes.
@@ -775,20 +814,19 @@ export namespace Cell {
    * - **"topRightCell"** - specifies that the table formatting is applied to the top right cell.
    * - **"bottomLeftCell"** - specifies that the table formatting is applied to the bottom left cell.
    * - **"bottomRightCell"** - specifies that the table formatting is applied to the bottom right cell.
-   * - **"firstRow"** - specifies that the table formatting is applied to the first row.
+   * - **"firstRow"** - specifies that the table formatting is applied to the first row. Any subsequent
+   * row which is in *table header* will also use this conditional format.
    * - **"lastRow"** - specifies that the table formatting is applied to the last row.
-   * - **"firstColumn"** - specifies that the table formatting is applied to the first column. Any
-   * subsequent row which is in *table header* ({@link ApiTableRowPr#SetTableHeader}) will also use this
-   * conditional format.
+   * - **"firstColumn"** - specifies that the table formatting is applied to the first column.
    * - **"lastColumn"** - specifies that the table formatting is applied to the last column.
    * - **"bandedColumn"** - specifies that the table formatting is applied to odd numbered groupings of
-   * rows.
+   * columns.
    * - **"bandedColumnEven"** - specifies that the table formatting is applied to even numbered groupings
-   * of rows.
+   * of columns.
    * - **"bandedRow"** - specifies that the table formatting is applied to odd numbered groupings of
-   * columns.
+   * rows.
    * - **"bandedRowEven"** - specifies that the table formatting is applied to even numbered groupings of
-   * columns.
+   * rows.
    * - **"wholeTable"** - specifies that the conditional formatting is applied to the whole table.
    */
   export type TableStyleOverrideType = "topLeftCell" | "topRightCell" | "bottomLeftCell" | "bottomRightCell" | "firstRow" | "lastRow" | "firstColumn" | "lastColumn" | "bandedColumn" | "bandedColumnEven" | "bandedRow" | "bandedRowEven" | "wholeTable";
@@ -1398,6 +1436,7 @@ export namespace Cell {
      * @param sRef - The reference to the specified range. It must contain the sheet name, followed by sign ! and a
      *   range of cells. Example: "Sheet1!$A$1:$B$2".
      * @param isHidden - Defines if the range name is hidden or not.
+     * @default isHidden = false
      * @returns returns false if sName or sRef are invalid.
      *
      * @example
@@ -1443,6 +1482,21 @@ export namespace Cell {
      * until a macro finishes, so up-to-date formula results can be read within the same macro.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I read an up-to-date formula result inside a macro?
+     *
+     * // Force the recalculation and show the result in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange("A1").SetValue(10);
+     * worksheet.GetRange("B1").SetValue("=A1*2");
+     * Api.Calculate();
+     * let value = worksheet.GetRange("B1").GetValue();
+     * worksheet.GetRange("A3").SetValue("Recalculated value of B1: ");
+     * worksheet.GetRange("B3").SetValue(value);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/Api/Methods/Calculate/
      */
@@ -1858,6 +1912,22 @@ export namespace Cell {
      * @default format = "unicode"
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Insert a formula into a shape as if it were a run of text in a spreadsheet.
+     *
+     * // Produce a reusable equation object and place it into a shape's paragraph content in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     *
+     * let paragraph = shape.GetContent().GetElement(0);
+     * let math = Api.CreateMath("x^2 + y^2 = z^2", "unicode");
+     * paragraph.AddElement(math);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/Api/Methods/CreateMath/
      */
     CreateMath(text: string, format?: "unicode" | "latex" | "mathml"): ApiMath;
@@ -1935,7 +2005,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/Api/Methods/CreateNumbering/
      */
-    CreateNumbering(numType: BulletType, startAt: number): ApiBullet | null;
+    CreateNumbering(numType: BulletType, startAt?: number): ApiBullet | null;
 
     /**
      * Creates a new paragraph.
@@ -2057,8 +2127,8 @@ export namespace Cell {
      * // Mix precise color values to produce any shade for shapes and fills in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
-     * let gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
-     * let gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
+     * let gs1 = Api.CreateGradientStop(Api.CreateRGBColor(255, 213, 191), 0);
+     * let gs2 = Api.CreateGradientStop(Api.CreateRGBColor(255, 111, 61), 100000);
      * let fill = Api.CreateLinearGradientFill([gs1, gs2], 5400000);
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * worksheet.AddShape("flowChartOnlineStorage", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 1, 3 * 36000);
@@ -2148,20 +2218,23 @@ export namespace Cell {
      * @param settings - The shadow properties.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Build an outer shadow with a color, transparency and offset, then attach it to a drawing.
+     *
+     * // Create a shape, create the shadow via Api.CreateShadow, and apply it with SetShadow.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = worksheet.AddShape("rect", 120 * 36000, 60 * 36000, fill, stroke, 2, 0, 2, 0);
+     * const shadow = Api.CreateShadow({ color: Api.RGB(0, 0, 0), transparency: 0.4, offsetX: 3, offsetY: 3 });
+     * shape.SetShadow(shadow);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/Api/Methods/CreateShadow/
      */
     CreateShadow(settings: ShadowSettings): ApiShadow;
-
-    /**
-     * Creates the shading which can be applied to text, a paragraph, a table or a table cell.
-     *
-     * @param type - The shading type: **"nil"** - no shading, **"clear"** - solid fill.
-     * @param color - The shading color. Required for the **"clear"** type.
-     * @since 10.0.0
-     *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/Api/Methods/CreateShd/
-     */
-    CreateShd(type: ShdType, color?: ApiColor): ApiShd;
 
     /**
      * Creates a solid fill to apply to the object using a selected solid color as the object background.
@@ -2405,9 +2478,29 @@ export namespace Cell {
 
     /**
      * Returns an object by its internal ID.
+     * Internal IDs are valid only for the current editing session: they stay the same while the
+     * spreadsheet is open,
+     * but they are not saved to the file and can be different after the spreadsheet is reopened.
      *
      * @param id - The internal ID of the object.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for returning to a drawing whose internal ID was saved earlier.
+     *
+     * // Add a shape, find it again by its internal ID, recolor it and write its name and sheet to a cell.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     * const fill = Api.CreateSolidFill(Api.HexColor('#5B9BD5'));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = worksheet.AddShape('rect', Api.MillimetersToEmus(60), Api.MillimetersToEmus(30), fill, stroke, 1, 0, 2, 0);
+     * const internalId = shape.GetInternalId();
+     *
+     * const drawing = Api.GetByInternalId(internalId);
+     * drawing.SetFill(Api.CreateSolidFill(Api.HexColor('#ED7D31')));
+     * worksheet.GetRange('A1').SetValue('Found ' + drawing.GetName() + ' on the sheet ' + drawing.GetParentSheet().GetName());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/Api/Methods/GetByInternalId/
      */
@@ -2615,7 +2708,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How to get all def names from the workbook across all scopes.
+     * // How do I get all defined names from a workbook across all scopes?
      *
      * // Get all workbook-level and sheet-level def names as an array.
      *
@@ -2805,7 +2898,7 @@ export namespace Cell {
      *
      * let worksheet = Api.GetActiveSheet();
      * let range = Api.GetRange("A1:C1");
-     * range.SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * range.SetFillColor(Api.RGB(255, 213, 191));
      * worksheet.GetRange("A3").SetValue("The color was set to the background of cells A1:C1.");
      * ```
      *
@@ -2977,9 +3070,8 @@ export namespace Cell {
      * Inserts the specified pivot table into an existing worksheet.
      *
      * @param dataRef - The source data range.
-     * @param pivotRef - A range in which the pivot table will be located.
-     * @param confirmation - Specifies whether to replace the data in the specified pivot table range (if it exists) or
-     *   create a dialog box for this (if it exists).
+     * @param pivotRef - A range in which the pivot table will be located. Existing data in the cells the pivot table
+     *   needs is replaced.
      * @since 8.2.0
      *
      * @example
@@ -3004,7 +3096,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/Api/Methods/InsertPivotExistingWorksheet/
      */
-    InsertPivotExistingWorksheet(dataRef: ApiRange, pivotRef: ApiRange, confirmation?: boolean): ApiPivotTable;
+    InsertPivotExistingWorksheet(dataRef: ApiRange, pivotRef: ApiRange): ApiPivotTable;
 
     /**
      * Inserts the specified pivot table into a new worksheet.
@@ -3034,7 +3126,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/Api/Methods/InsertPivotNewWorksheet/
      */
-    InsertPivotNewWorksheet(dataRef: ApiRange, newSheetName?: ApiRange): ApiPivotTable;
+    InsertPivotNewWorksheet(dataRef: ApiRange, newSheetName?: string): ApiPivotTable;
 
     /**
      * Returns the ApiRange object that represents the rectangular intersection of two or more ranges.
@@ -3055,7 +3147,7 @@ export namespace Cell {
      * let range1 = worksheet.GetRange("A1:C5");
      * let range2 = worksheet.GetRange("B2:B4");
      * let range = Api.Intersect(range1, range2);
-     * range.SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * range.SetFillColor(Api.RGB(255, 213, 191));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/Api/Methods/Intersect/
@@ -3099,6 +3191,21 @@ export namespace Cell {
      * @returns The resulting drawings, or null if the drawings cannot be merged or when called in the
      *   spreadsheet document builder.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Build a custom shape from simple shapes with the union operation.
+     *
+     * // Unite a rectangle and an ellipse on the active sheet into one shape filled with the color of the rectangle.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill1 = Api.CreateSolidFill(Api.Color(255, 111, 61));
+     * let fill2 = Api.CreateSolidFill(Api.Color(51, 51, 51));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let rectangle = worksheet.AddShape("rect", 60 * 36000, 40 * 36000, fill1, stroke, 1, 0, 2, 0);
+     * let ellipse = worksheet.AddShape("ellipse", 80 * 36000, 80 * 36000, fill2, stroke, 2, 2 * 36000, 2, 0);
+     * Api.MergeShapes([rectangle, ellipse], "union");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/Api/Methods/MergeShapes/
      */
@@ -3203,6 +3310,20 @@ export namespace Cell {
      * Converts pixels to EMUs (English Metric Units).
      *
      * @param px - The number of pixels to convert to EMUs.
+     *
+     * @example
+     * ```js
+     * // How do I turn a number of pixels into english metric units in a spreadsheet?
+     *
+     * // Store the equivalent english metric unit value for a pixel measurement in a spreadsheet.
+     *
+     * const pixels = 1080;
+     * const emus = Api.PixelsToEmus(pixels);
+     * const text = pixels + ' pixels are equal to ' + emus + ' english metric units.';
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('B2').SetValue(text);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/Api/Methods/PixelsToEmus/
      */
@@ -3468,6 +3589,7 @@ export namespace Cell {
      * Recalculates all formulas in the active workbook.
      *
      * @param fLogger - A function which specifies the logger object for checking recalculation of formulas.
+     * @returns Returns true if the formulas were recalculated, false if there is no workbook.
      *
      * @example
      * ```js
@@ -3497,6 +3619,21 @@ export namespace Cell {
      * {@link Api#Calculate} first if formula results must be up to date.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I show intermediate results while a macro is still running?
+     *
+     * // Write the data, force the recalculation and repaint the canvas.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange("A1").SetValue(10);
+     * worksheet.GetRange("B1").SetValue("=A1*2");
+     * Api.Calculate();
+     * Api.Redraw();
+     * worksheet.GetRange("A3").SetValue("The value of B1 is already on the screen: ");
+     * worksheet.GetRange("B3").SetValue(worksheet.GetRange("B1").GetValue());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/Api/Methods/Redraw/
      */
@@ -3813,7 +3950,7 @@ export namespace Cell {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiAboveAverage/
    */
-  export interface ApiAboveAverage extends ApiFormatCondition {
+  export interface ApiAboveAverage extends Omit<ApiFormatCondition, "GetAppliesTo" | "GetFont"> {
     /**
      * Deletes the current format condition.
      *
@@ -3821,33 +3958,27 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I delete an existing conditional formatting rule applied to cells in a spreadsheet?
+     * // How do I delete a conditional formatting rule that highlights above-average cells in a spreadsheet?
      *
-     * // Clear an unwanted formatting condition so cells revert to their default appearance in a spreadsheet.
+     * // Clear an above-average rule from a range so cells return to their default appearance in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Test Scores");
+     * worksheet.GetRange("A2").SetValue(85);
+     * worksheet.GetRange("A3").SetValue(92);
+     * worksheet.GetRange("A4").SetValue(78);
+     * worksheet.GetRange("A5").SetValue(95);
+     * worksheet.GetRange("A6").SetValue(88);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
+     * let aboveAverageCondition = formatConditions.AddAboveAverage();
+     * aboveAverageCondition.GetFont().SetColor(Api.RGB(255, 0, 0));
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     *
-     * worksheet.GetRange("C1").SetValue("Rules before deletion:");
-     * worksheet.GetRange("C2").SetValue(formatConditions.GetCount());
-     *
-     * condition1.Delete();
-     *
-     * worksheet.GetRange("D1").SetValue("Rules after deletion:");
-     * worksheet.GetRange("D2").SetValue(formatConditions.GetCount());
+     * worksheet.GetRange("C1").SetValue("Before: " + formatConditions.GetCount() + " rules");
+     * aboveAverageCondition.Delete();
+     * worksheet.GetRange("C2").SetValue("After: " + formatConditions.GetCount() + " rules");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/Delete/
@@ -3879,7 +4010,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition = formatConditions.AddAboveAverage();
-     * condition.SetFillColor(Api.CreateColorFromRGB(255, 255, 0));
+     * condition.SetFillColor(Api.RGB(255, 255, 0));
      *
      * let aboveBelow = condition.GetAboveBelow();
      *
@@ -3894,40 +4025,37 @@ export namespace Cell {
     /**
      * Returns the range of cells to which the current conditional formatting rule applies.
      *
-     * @returns The range of cells affected by the current condition, or null if no range is set.
+     * @returns The range of cells affected by the current condition.
      * @since 9.1.0
      *
      * @example
      * ```js
-     * // How do I find out which cells a conditional formatting rule is applied to in a spreadsheet?
+     * // How do I find out which cells an above-average highlight rule is applied to in a spreadsheet?
      *
-     * // Identify the target area of a formatting condition to verify it targets the correct cells in a spreadsheet.
+     * // Confirm the target range of an average-based rule by reading its applied area in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Student Grades");
+     * worksheet.GetRange("A2").SetValue(75);
+     * worksheet.GetRange("A3").SetValue(88);
+     * worksheet.GetRange("A4").SetValue(92);
+     * worksheet.GetRange("A5").SetValue(67);
+     * worksheet.GetRange("A6").SetValue(85);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
+     * let aboveAverageCondition = formatConditions.AddAboveAverage();
+     * aboveAverageCondition.GetFont().SetColor(Api.RGB(0, 128, 0));
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     *
-     * let appliedRange = condition1.GetAppliesTo();
-     *
+     * let appliedRange = aboveAverageCondition.GetAppliesTo();
      * worksheet.GetRange("C1").SetValue("Rule applies to:");
      * worksheet.GetRange("C2").SetValue(appliedRange.GetAddress());
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetAppliesTo/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiAboveAverage/Methods/GetAppliesTo/
      */
-    GetAppliesTo(): ApiRange | null;
+    GetAppliesTo(): ApiRange;
 
     /**
      * Returns the date operator for time period conditions.
@@ -3956,7 +4084,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTimePeriod", "xlThisMonth");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let dateOperator = condition1.GetDateOperator();
      *
@@ -3978,9 +4106,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out what background color a conditional formatting rule applies to matching cells in a spreadsheet?
+     * // How do I find out what fill color an above-average conditional formatting rule uses in a spreadsheet?
      *
-     * // Confirm the highlight color of an existing rule before updating it in a spreadsheet.
+     * // Inspect the highlight shade assigned to cells that exceed the average value in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -3992,66 +4120,56 @@ export namespace Cell {
      * worksheet.GetRange("A6").SetValue(75);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * let fillColor = Api.CreateColorFromRGB(255, 255, 0);
-     * condition1.SetFillColor(fillColor);
+     * let aboveAvgCondition = formatConditions.AddAboveAverage();
+     * aboveAvgCondition.SetFillColor(Api.RGB(255, 255, 0));
      *
-     * let currentColor = condition1.GetFillColor();
+     * let fillColor = aboveAvgCondition.GetFillColor();
      *
-     * worksheet.GetRange("C1").SetValue("Background color:");
-     * worksheet.GetRange("C2").SetValue(currentColor === "No Fill" ? "No Fill" : "Color applied");
+     * worksheet.GetRange("B1").SetValue("Fill Color Retrieved");
+     * worksheet.GetRange("B2").SetValue(fillColor !== "No Fill" ? "Yellow color applied" : "No color");
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetFillColor/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiAboveAverage/Methods/GetFillColor/
      */
     GetFillColor(): ApiColor | 'No Fill';
 
     /**
      * Returns the font applied by the current format condition.
      *
-     * @returns An ApiFont object representing the font applied by the format condition, or null if no font is
-     *   defined.
+     * @returns An ApiFont object representing the font applied by the format condition.
      * @since 9.1.0
      *
      * @example
      * ```js
-     * // How do I retrieve the text style that a conditional formatting rule uses for highlighted cells in a spreadsheet?
+     * // How do I read and modify the font used when a cell value is above average in a spreadsheet?
      *
-     * // Inspect and adjust the font of a formatting condition to ensure consistent text styling in a spreadsheet.
+     * // Retrieve the typography settings from an average-based rule to apply bold or colored text in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Performance Data");
+     * worksheet.GetRange("A2").SetValue(65);
+     * worksheet.GetRange("A3").SetValue(85);
+     * worksheet.GetRange("A4").SetValue(95);
+     * worksheet.GetRange("A5").SetValue(75);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
+     * let dataRange = worksheet.GetRange("A2:A5");
      * let formatConditions = dataRange.GetFormatConditions();
+     * let aboveAverageCondition = formatConditions.AddAboveAverage();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let font = aboveAverageCondition.GetFont();
+     * font.SetBold(true);
+     * font.SetColor(Api.RGB(0, 0, 255));
      *
-     * let font = condition1.GetFont();
-     * if (font) {
-     *     font.SetBold(true);
-     *     font.SetSize(14);
-     * }
-     *
-     * worksheet.GetRange("C1").SetValue("Font applied:");
-     * worksheet.GetRange("C2").SetValue("Bold: " + (font ? font.Bold : "false"));
-     * worksheet.GetRange("C3").SetValue("Size: " + (font ? font.Size : "default"));
+     * worksheet.GetRange("C1").SetValue("Font formatting applied");
+     * worksheet.GetRange("C2").SetValue("Bold blue text for above average");
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetFont/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiAboveAverage/Methods/GetFont/
      */
-    GetFont(): ApiFont | null;
+    GetFont(): ApiFont;
 
     /**
      * Returns the first formula used by the current conditional formatting rule.
@@ -4079,7 +4197,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let formula1 = condition1.GetFormula1();
      *
@@ -4117,7 +4235,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlBetween", "100", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let formula1 = condition1.GetFormula1();
      * let formula2 = condition1.GetFormula2();
@@ -4157,7 +4275,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition = formatConditions.AddAboveAverage();
-     * condition.SetFillColor(Api.CreateColorFromRGB(255, 255, 0));
+     * condition.SetFillColor(Api.RGB(255, 255, 0));
      *
      * let numStdDev = condition.GetNumStdDev();
      *
@@ -4177,34 +4295,30 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out what number format a conditional formatting rule uses for highlighted cells in a spreadsheet?
+     * // How do I retrieve the number format string assigned to an above-average highlight rule in a spreadsheet?
      *
-     * // Inspect the numeric display style of a formatting condition to confirm it presents values correctly in a spreadsheet.
+     * // Inspect the display format a rule applies to cells that exceed the average value in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(1234.56);
-     * worksheet.GetRange("A3").SetValue(2500.75);
-     * worksheet.GetRange("A4").SetValue(150.25);
-     * worksheet.GetRange("A5").SetValue(3000.00);
-     * worksheet.GetRange("A6").SetValue(750.50);
+     * worksheet.GetRange("A1").SetValue("Currency Values");
+     * worksheet.GetRange("A2").SetValue(1500);
+     * worksheet.GetRange("A3").SetValue(2200);
+     * worksheet.GetRange("A4").SetValue(900);
+     * worksheet.GetRange("A5").SetValue(1800);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
+     * let dataRange = worksheet.GetRange("A2:A5");
      * let formatConditions = dataRange.GetFormatConditions();
+     * let aboveAverageCondition = formatConditions.AddAboveAverage();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "2000");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     * condition1.SetNumberFormat("$#,##0.00");
+     * aboveAverageCondition.SetNumberFormat("$#,##0.00");
+     * let numberFormat = aboveAverageCondition.GetNumberFormat();
      *
-     * let numberFormat = condition1.GetNumberFormat();
-     *
-     * worksheet.GetRange("C1").SetValue("Number format:");
+     * worksheet.GetRange("C1").SetValue("Number format applied:");
      * worksheet.GetRange("C2").SetValue(numberFormat);
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetNumberFormat/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiAboveAverage/Methods/GetNumberFormat/
      */
     GetNumberFormat(): string;
 
@@ -4234,7 +4348,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let operator = condition1.GetOperator();
      *
@@ -4247,42 +4361,14 @@ export namespace Cell {
     GetOperator(): XlFormatConditionOperator;
 
     /**
-     * Returns the pivot table condition object.
+     * Returns whether the conditional formatting rule is applied to a pivot table.
      *
-     * @returns The pivot table condition object.
+     * @returns Returns true if the rule is applied to a pivot table, otherwise null.
      * @since 9.1.0
      *
-     * @example
-     * ```js
-     * // How do I find out if a conditional formatting rule applies within a pivot table context in a spreadsheet?
-     *
-     * // Determine the pivot table association of a formatting condition to understand its scope in a spreadsheet.
-     *
-     * let worksheet = Api.GetActiveSheet();
-     *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
-     *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
-     * let formatConditions = dataRange.GetFormatConditions();
-     *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     *
-     * let ptCondition = condition1.GetPTCondition();
-     *
-     * worksheet.GetRange("C1").SetValue("PT Condition:");
-     * worksheet.GetRange("C2").SetValue(ptCondition ? "Found" : "None");
-     * ```
-     *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetPTCondition/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiAboveAverage/Methods/GetPTCondition/
      */
-    GetPTCondition(): PTCondition | null;
+    GetPTCondition(): boolean | null;
 
     /**
      * Returns the parent range object of the current format condition.
@@ -4292,28 +4378,28 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I access the parent formatting collection that a specific rule belongs to in a spreadsheet?
+     * // How do I access the parent container of an above-average conditional formatting rule in a spreadsheet?
      *
-     * // Trace back from a formatting rule to its owning collection to manage all related conditions in a spreadsheet.
+     * // Navigate from an individual rule back up to the collection it belongs to in a spreadsheet.
      *
-     * const worksheet = Api.GetActiveSheet();
+     * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange('A1').SetValue('Sales Data');
-     * worksheet.GetRange('A2').SetValue(100);
-     * worksheet.GetRange('A3').SetValue(250);
-     * worksheet.GetRange('A4').SetValue(150);
+     * worksheet.GetRange("A1").SetValue("Data Set");
+     * worksheet.GetRange("A2").SetValue(45);
+     * worksheet.GetRange("A3").SetValue(67);
+     * worksheet.GetRange("A4").SetValue(89);
+     * worksheet.GetRange("A5").SetValue(23);
      *
-     * const dataRange = worksheet.GetRange('A2:A4');
-     * const formatConditions = dataRange.GetFormatConditions();
-     * const condition = formatConditions.Add('xlCellValue', 'xlGreater', '200');
-     * condition.SetFillColor(Api.CreateColorFromRGB(200, 100, 100));
+     * let dataRange = worksheet.GetRange("A2:A5");
+     * let formatConditions = dataRange.GetFormatConditions();
+     * let aboveAverageCondition = formatConditions.AddAboveAverage();
      *
-     * const parentRange = condition.GetParent();
-     * worksheet.GetRange('C1').SetValue('Parent range:');
-     * worksheet.GetRange('C2').SetValue(parentRange.GetAddress());
+     * let parentRange = aboveAverageCondition.GetParent();
+     * worksheet.GetRange("C1").SetValue("Parent range:");
+     * worksheet.GetRange("C2").SetValue(parentRange.GetAddress());
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetParent/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiAboveAverage/Methods/GetParent/
      */
     GetParent(): ApiRange;
 
@@ -4323,35 +4409,7 @@ export namespace Cell {
      * @returns The priority value of the conditional formatting rule.
      * @since 9.1.0
      *
-     * @example
-     * ```js
-     * // How do I find out what priority order a formatting rule has in a spreadsheet?
-     *
-     * // Check which position a formatting rule holds among all active rules in a spreadsheet.
-     *
-     * let worksheet = Api.GetActiveSheet();
-     *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
-     *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
-     * let formatConditions = dataRange.GetFormatConditions();
-     *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     *
-     * let priority = condition1.GetPriority();
-     *
-     * worksheet.GetRange("C1").SetValue("Rule priority:");
-     * worksheet.GetRange("C2").SetValue(priority);
-     * ```
-     *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetPriority/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiAboveAverage/Methods/GetPriority/
      */
     GetPriority(): number;
 
@@ -4362,11 +4420,21 @@ export namespace Cell {
      *   "xlFieldsScope" for pivot tables.
      * @since 9.1.0
      *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiAboveAverage/Methods/GetScopeType/
+     */
+    GetScopeType(): XlPivotConditionScope;
+
+    /**
+     * Returns whether the editor will stop evaluating additional formatting rules if this rule evaluates
+     * to true.
+     *
+     * @since 10.0.0
+     *
      * @example
      * ```js
-     * // How do I find out whether a formatting rule targets cells, a table, or a pivot table in a spreadsheet?
+     * // How do I find out if an above average rule stops the evaluation of the other rules in a spreadsheet?
      *
-     * // Determine the coverage area defined for a conditional formatting rule in a spreadsheet.
+     * // Read the "stop if true" flag of an above average rule in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -4378,29 +4446,17 @@ export namespace Cell {
      * worksheet.GetRange("A6").SetValue(75);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let aboveAverage = formatConditions.AddAboveAverage();
+     * aboveAverage.SetFillColor(Api.RGB(255, 255, 0));
+     * aboveAverage.SetStopIfTrue(true);
      *
-     * let scopeType = condition1.GetScopeType();
-     *
-     * worksheet.GetRange("C1").SetValue("Scope type:");
-     * worksheet.GetRange("C2").SetValue(scopeType);
+     * worksheet.GetRange("C1").SetValue("Stop if true:");
+     * worksheet.GetRange("C2").SetValue(aboveAverage.GetStopIfTrue() ? "Yes" : "No");
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetScopeType/
-     */
-    GetScopeType(): XlPivotConditionScope;
-
-    /**
-     * Returns whether the editor will stop evaluating additional formatting rules if this rule evaluates
-     * to true.
-     *
-     * @since 10.0.0
-     *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetStopIfTrue/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiAboveAverage/Methods/GetStopIfTrue/
      */
     GetStopIfTrue(): boolean;
 
@@ -4430,7 +4486,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let textValue = condition1.GetText();
      *
@@ -4469,7 +4525,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let textOperator = condition1.GetTextOperator();
      *
@@ -4506,7 +4562,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition = formatConditions.AddAboveAverage();
-     * condition.SetFillColor(Api.CreateColorFromRGB(255, 255, 0));
+     * condition.SetFillColor(Api.RGB(255, 255, 0));
      *
      * let conditionType = condition.GetType();
      *
@@ -4548,7 +4604,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlLess", "50");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original formula:");
      * worksheet.GetRange("C2").SetValue(condition1.Formula1);
@@ -4571,36 +4627,31 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I reassign a formatting rule to a different group of cells in a spreadsheet?
+     * // How do I expand or change which cells an above-average formatting rule targets in a spreadsheet?
      *
-     * // Expand or narrow the area where an existing formatting rule takes effect in a spreadsheet.
+     * // Reassign a highlight rule to a different set of cells without recreating it in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
-     * worksheet.GetRange("A7").SetValue(180);
-     * worksheet.GetRange("A8").SetValue(220);
+     * worksheet.GetRange("A1").SetValue("Original Data");
+     * worksheet.GetRange("A2").SetValue(80);
+     * worksheet.GetRange("A3").SetValue(90);
+     * worksheet.GetRange("A4").SetValue(70);
      *
-     * let dataRange = worksheet.GetRange("A2:A8");
+     * worksheet.GetRange("B1").SetValue("Extended Data");
+     * worksheet.GetRange("B2").SetValue(85);
+     * worksheet.GetRange("B3").SetValue(95);
+     * worksheet.GetRange("B4").SetValue(75);
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * let originalRange = worksheet.GetRange("A2:A4");
+     * let formatConditions = originalRange.GetFormatConditions();
+     * let aboveAverageCondition = formatConditions.AddAboveAverage();
+     * aboveAverageCondition.GetFont().SetColor(Api.RGB(0, 255, 0));
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     *
-     * worksheet.GetRange("C1").SetValue("Original range:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetAppliesTo().GetAddress());
-     *
-     * let newRange = worksheet.GetRange("A2:A5");
-     * condition1.ModifyAppliesToRange(newRange);
-     *
-     * worksheet.GetRange("D1").SetValue("Modified range:");
-     * worksheet.GetRange("D2").SetValue(condition1.GetAppliesTo().GetAddress());
+     * worksheet.GetRange("D1").SetValue("Before: A2:A4");
+     * let newRange = worksheet.GetRange("A2:B4");
+     * aboveAverageCondition.ModifyAppliesToRange(newRange);
+     * worksheet.GetRange("D2").SetValue("After: A2:B4");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/ModifyAppliesToRange/
@@ -4632,7 +4683,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition = formatConditions.AddAboveAverage();
-     * condition.SetFillColor(Api.CreateColorFromRGB(255, 255, 0));
+     * condition.SetFillColor(Api.RGB(255, 255, 0));
      *
      * worksheet.GetRange("C1").SetValue("Before:");
      * worksheet.GetRange("C2").SetValue(condition.GetAboveBelow() ? "Above" : "Below");
@@ -4675,9 +4726,9 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 255, 0));
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
-     * let borderColor = Api.CreateColorFromRGB(255, 0, 0);
+     * let borderColor = Api.RGB(255, 0, 0);
      * condition1.SetBorders("Top", "Thick", borderColor);
      * condition1.SetBorders("Bottom", "Thick", borderColor);
      *
@@ -4715,7 +4766,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTimePeriod", "xlThisMonth");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original operator:");
      * worksheet.GetRange("C2").SetValue(condition1.GetDateOperator() || "None");
@@ -4740,33 +4791,28 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I fill matching cells with a specific color when a formatting condition is met in a spreadsheet?
+     * // How do I highlight above-average cells with a specific background color in a spreadsheet?
      *
-     * // Color-code qualifying cells automatically through a conditional formatting rule in a spreadsheet.
+     * // Make standout values easy to spot by filling their cells with a chosen color in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Test Values");
+     * worksheet.GetRange("A2").SetValue(80);
+     * worksheet.GetRange("A3").SetValue(95);
+     * worksheet.GetRange("A4").SetValue(70);
+     * worksheet.GetRange("A5").SetValue(85);
+     * worksheet.GetRange("A6").SetValue(60);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
+     * let aboveAvgCondition = formatConditions.AddAboveAverage();
      *
-     * worksheet.GetRange("C1").SetValue("Original color:");
-     * worksheet.GetRange("C2").SetValue("No Fill");
+     * let greenColor = Api.RGB(0, 255, 0);
+     * aboveAvgCondition.SetFillColor(greenColor);
      *
-     * let fillColor = Api.CreateColorFromRGB(255, 255, 0);
-     * condition1.SetFillColor(fillColor);
-     *
-     * worksheet.GetRange("C4").SetValue("New color:");
-     * worksheet.GetRange("C5").SetValue("Yellow background");
+     * worksheet.GetRange("B1").SetValue("Above average cells are highlighted in green");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetFillColor/
@@ -4781,38 +4827,27 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I make a formatting rule take precedence over all other formatting rules in a spreadsheet?
+     * // How do I make an above-average rule the highest-priority formatting condition in a spreadsheet?
      *
-     * // Promote a formatting rule so it is evaluated before any other rules in a spreadsheet.
+     * // Ensure a particular highlight rule wins when multiple rules compete for the same cells in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A1").SetValue("Priority Test");
      * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A3").SetValue(200);
+     * worksheet.GetRange("A4").SetValue(50);
+     * worksheet.GetRange("A5").SetValue(150);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
+     * let dataRange = worksheet.GetRange("A2:A5");
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let cellValueCondition = formatConditions.Add("xlCellValue", "xlGreater", "120");
+     * let aboveAverageCondition = formatConditions.AddAboveAverage();
      *
-     * let condition2 = formatConditions.Add("xlCellValue", "xlLess", "150");
-     * condition2.SetFillColor(Api.CreateColorFromRGB(0, 255, 0));
-     *
-     * worksheet.GetRange("C1").SetValue("Priority before:");
-     * worksheet.GetRange("C2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("C3").SetValue("Rule 2: " + condition2.Priority);
-     *
-     * condition2.SetFirstPriority();
-     *
-     * worksheet.GetRange("D1").SetValue("Priority after:");
-     * worksheet.GetRange("D2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("D3").SetValue("Rule 2: " + condition2.Priority);
+     * worksheet.GetRange("C1").SetValue("Before priority: " + aboveAverageCondition.GetPriority());
+     * aboveAverageCondition.SetFirstPriority();
+     * worksheet.GetRange("C2").SetValue("After priority: " + aboveAverageCondition.GetPriority());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetFirstPriority/
@@ -4827,38 +4862,27 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I make a conditional formatting rule apply after all other rules in a spreadsheet?
+     * // How do I give an above-average formatting rule the lowest priority among all conditions in a spreadsheet?
      *
-     * // Push an existing highlight rule to the bottom of the priority stack in a spreadsheet.
+     * // Push a highlight rule to the back of the evaluation order so other rules override it in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Priority Test");
+     * worksheet.GetRange("A2").SetValue(60);
+     * worksheet.GetRange("A3").SetValue(80);
+     * worksheet.GetRange("A4").SetValue(90);
+     * worksheet.GetRange("A5").SetValue(70);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
+     * let dataRange = worksheet.GetRange("A2:A5");
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let aboveAverageCondition = formatConditions.AddAboveAverage();
+     * let cellValueCondition = formatConditions.Add("xlCellValue", "xlLess", "75");
      *
-     * let condition2 = formatConditions.Add("xlCellValue", "xlLess", "150");
-     * condition2.SetFillColor(Api.CreateColorFromRGB(0, 255, 0));
-     *
-     * worksheet.GetRange("C1").SetValue("Priority before:");
-     * worksheet.GetRange("C2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("C3").SetValue("Rule 2: " + condition2.Priority);
-     *
-     * condition1.SetLastPriority();
-     *
-     * worksheet.GetRange("D1").SetValue("Priority after:");
-     * worksheet.GetRange("D2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("D3").SetValue("Rule 2: " + condition2.Priority);
+     * worksheet.GetRange("C1").SetValue("Before priority: " + aboveAverageCondition.GetPriority());
+     * aboveAverageCondition.SetLastPriority();
+     * worksheet.GetRange("C2").SetValue("After priority: " + aboveAverageCondition.GetPriority());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetLastPriority/
@@ -4890,7 +4914,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition = formatConditions.AddAboveAverage();
-     * condition.SetFillColor(Api.CreateColorFromRGB(255, 255, 0));
+     * condition.SetFillColor(Api.RGB(255, 255, 0));
      *
      * worksheet.GetRange("C1").SetValue("Before:");
      * worksheet.GetRange("C2").SetValue(condition.GetNumStdDev().toString());
@@ -4913,33 +4937,25 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I apply a custom number display pattern to a conditional formatting rule in a spreadsheet?
+     * // How do I control how numbers appear in cells highlighted by an above-average rule in a spreadsheet?
      *
-     * // Ensure highlighted cells show values with a specific currency or decimal style in a spreadsheet.
+     * // Change the visual presentation of flagged values without altering the underlying data in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(1234.56);
-     * worksheet.GetRange("A3").SetValue(2500.75);
-     * worksheet.GetRange("A4").SetValue(150.25);
-     * worksheet.GetRange("A5").SetValue(3000.00);
-     * worksheet.GetRange("A6").SetValue(750.50);
+     * worksheet.GetRange("A1").SetValue("Percentage Scores");
+     * worksheet.GetRange("A2").SetValue(0.75);
+     * worksheet.GetRange("A3").SetValue(0.88);
+     * worksheet.GetRange("A4").SetValue(0.65);
+     * worksheet.GetRange("A5").SetValue(0.92);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
+     * let dataRange = worksheet.GetRange("A2:A5");
      * let formatConditions = dataRange.GetFormatConditions();
+     * let aboveAverageCondition = formatConditions.AddAboveAverage();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "2000");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     *
-     * worksheet.GetRange("C1").SetValue("Original format:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetNumberFormat());
-     *
-     * condition1.SetNumberFormat("$#,##0.00");
-     *
-     * worksheet.GetRange("C4").SetValue("New format:");
-     * worksheet.GetRange("C5").SetValue(condition1.GetNumberFormat());
+     * worksheet.GetRange("C1").SetValue("Before: General format");
+     * aboveAverageCondition.SetNumberFormat("0.00%");
+     * worksheet.GetRange("C2").SetValue("After: Percentage format");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetNumberFormat/
@@ -4952,37 +4968,6 @@ export namespace Cell {
      * @param Priority - The priority value (1-based).
      * @since 9.1.0
      *
-     * @example
-     * ```js
-     * // How do I control which conditional formatting rule takes precedence over others in a spreadsheet?
-     *
-     * // Reorder highlight rules so a chosen one is checked at a particular position in a spreadsheet.
-     *
-     * let worksheet = Api.GetActiveSheet();
-     *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
-     *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
-     * let formatConditions = dataRange.GetFormatConditions();
-     *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     *
-     * worksheet.GetRange("C1").SetValue("Original priority:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetPriority());
-     *
-     * condition1.SetPriority(5);
-     *
-     * worksheet.GetRange("C4").SetValue("New priority:");
-     * worksheet.GetRange("C5").SetValue(condition1.GetPriority());
-     * ```
-     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetPriority/
      */
     SetPriority(Priority: number): void;
@@ -4992,37 +4977,6 @@ export namespace Cell {
      *
      * @param ScopeType - The scope type: "xlSelectionScope", "xlDataFieldScope", or "xlFieldsScope".
      * @since 9.1.0
-     *
-     * @example
-     * ```js
-     * // How do I limit a conditional formatting rule to only certain columns or data fields in a spreadsheet?
-     *
-     * // Narrow or expand the reach of a highlight rule across table sections in a spreadsheet.
-     *
-     * let worksheet = Api.GetActiveSheet();
-     *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
-     *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
-     * let formatConditions = dataRange.GetFormatConditions();
-     *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     *
-     * worksheet.GetRange("C1").SetValue("Original scope:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetScopeType());
-     *
-     * condition1.SetScopeType("xlDataFieldScope");
-     *
-     * worksheet.GetRange("C4").SetValue("New scope:");
-     * worksheet.GetRange("C5").SetValue(condition1.GetScopeType());
-     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetScopeType/
      */
@@ -5034,6 +4988,35 @@ export namespace Cell {
      *
      * @param StopIfTrue - True to stop evaluating additional rules.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I prevent the other formatting rules from being applied to the above average cells in a spreadsheet?
+     *
+     * // Keep the above average cells formatted by the first rule only in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A2").SetValue(100);
+     * worksheet.GetRange("A3").SetValue(250);
+     * worksheet.GetRange("A4").SetValue(150);
+     * worksheet.GetRange("A5").SetValue(300);
+     * worksheet.GetRange("A6").SetValue(75);
+     *
+     * let dataRange = worksheet.GetRange("A2:A6");
+     * let formatConditions = dataRange.GetFormatConditions();
+     *
+     * let aboveAverage = formatConditions.AddAboveAverage();
+     * let condition = formatConditions.Add("xlCellValue", "xlGreater", "20");
+     *
+     * aboveAverage.SetFillColor(Api.RGB(255, 255, 0));
+     * aboveAverage.SetStopIfTrue(true);
+     *
+     * condition.SetNumberFormat("0.00");
+     *
+     * worksheet.GetRange("C1").SetValue("The above average cells keep the general number format");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetStopIfTrue/
      */
@@ -5065,7 +5048,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original text:");
      * worksheet.GetRange("C2").SetValue(condition1.GetText());
@@ -5106,7 +5089,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original operator:");
      * worksheet.GetRange("C2").SetValue(condition1.GetTextOperator() || "None");
@@ -5120,14 +5103,6 @@ export namespace Cell {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetTextOperator/
      */
     SetTextOperator(TextOperator: XlContainsOperator): void;
-  }
-
-  /** Class representing an animation effect. */
-  export interface ApiAnimationEffect {
-  }
-
-  /** Class representing an animation sequence (main sequence or interactive sequence). */
-  export interface ApiAnimationSequence {
   }
 
   /**
@@ -5433,7 +5408,7 @@ export namespace Cell {
      * if (filterRange !== null) {
      *     worksheet.GetRange("D2").SetValue(filterRange.GetAddress());
      *     // Highlight the AutoFilter range
-     *     filterRange.SetFillColor(Api.CreateColorFromRGB(255, 255, 204));
+     *     filterRange.SetFillColor(Api.RGB(255, 255, 204));
      * } else {
      *     worksheet.GetRange("D2").SetValue("No AutoFilter defined.");
      * }
@@ -5488,14 +5463,6 @@ export namespace Cell {
     ShowAllData(): void;
   }
 
-  /** Class representing a container for the document content. */
-  export interface ApiBlockLvlSdt {
-  }
-
-  /** Class representing a bookmark in the document. */
-  export interface ApiBookmark {
-  }
-
   /**
    * Class representing a paragraph bullet.
    *
@@ -5537,6 +5504,25 @@ export namespace Cell {
 
     /**
      * Converts the ApiBullet object into the JSON object.
+     *
+     * @example
+     * ```js
+     * // ToJSON returns the JSON form of an ApiBullet, useful for saving or copying list formatting.
+     *
+     * // Create a numbering bullet, apply it to a paragraph in a shape, and write its JSON into a cell.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * let bullet = Api.CreateNumbering("ArabicParenR", 1);
+     * paragraph.SetBullet(bullet);
+     * paragraph.AddText(" Bulleted paragraph.");
+     * let json = bullet.ToJSON();
+     * worksheet.GetRange("A1").SetValue("Bullet JSON: " + json);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiBullet/Methods/ToJSON/
      */
@@ -5657,7 +5643,7 @@ export namespace Cell {
      * range.SetValue("This is just a sample text.");
      * let characters = range.GetCharacters(23, 4);
      * let parent = characters.GetParent();
-     * parent.SetBorders("Bottom", "Thick", Api.CreateColorFromRGB(255, 111, 61));
+     * parent.SetBorders("Bottom", "Thick", Api.RGB(255, 111, 61));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiCharacters/Methods/GetParent/
@@ -5763,7 +5749,7 @@ export namespace Cell {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiChart/
    */
-  export interface ApiChart extends Omit<ApiDrawing, "GetClassType" | "SetTitle"> {
+  export interface ApiChart extends Omit<ApiDrawing, "GetClassType" | "SetTitle" | "Copy"> {
     /**
      * Adds a new series to the current chart.
      *
@@ -5798,8 +5784,8 @@ export namespace Cell {
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
      * worksheet.GetRange("D4").SetValue(160);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.AddSeria("Cost price", "'Sheet1'!$B$4:$D$4");
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
@@ -5834,8 +5820,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.ApplyChartStyle(2);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
@@ -5849,7 +5835,37 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiChart/Methods/ApplyChartStyle/
      */
-    ApplyChartStyle(nStyleId: unknown): boolean;
+    ApplyChartStyle(nStyleId: number): boolean;
+
+    /**
+     * Creates a copy of the current chart.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // How do I make a copy of a chart in a spreadsheet?
+     *
+     * // Clone a chart and add the copy to the sheet at a different cell anchor in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange("B1").SetValue(2014);
+     * worksheet.GetRange("C1").SetValue(2015);
+     * worksheet.GetRange("D1").SetValue(2016);
+     * worksheet.GetRange("A2").SetValue("Projected Revenue");
+     * worksheet.GetRange("B2").SetValue(200);
+     * worksheet.GetRange("C2").SetValue(240);
+     * worksheet.GetRange("D2").SetValue(280);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$2", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     *
+     * let copyChart = chart.Copy();
+     * worksheet.AddDrawing(copyChart, 6, 2 * 36000, 7, 3 * 36000);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiChart/Methods/Copy/
+     */
+    Copy(): ApiChart;
 
     /**
      * Returns all series from the chart space.
@@ -5872,8 +5888,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "comboBarLine", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "ComboColumnClusteredLine", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -5892,7 +5908,8 @@ export namespace Cell {
     GetAllSeries(): ApiChartSeries[];
 
     /**
-     * Returns a type of the chart object.
+     * Returns a type of the chart object using the legacy chart type names. To get a chart type name that
+     * can be used to create a chart, use the GetType method.
      *
      * @example
      * ```js
@@ -5913,9 +5930,9 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * const chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * const chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
      *
-     * chart.SetTitle('This is the ' + chart.GetChartType() + ' chart', 15);
+     * chart.SetTitle('This is the ' + chart.GetChartType() + ' chart', 30);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiChart/Methods/GetChartType/
@@ -5943,8 +5960,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -5988,6 +6005,22 @@ export namespace Cell {
      * @returns returns null for an absolutely positioned drawing.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I check where a shape was placed after SetPosition in a spreadsheet?
+     *
+     * // Get the anchor column, row and offsets of a shape and display them in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = worksheet.AddShape("flowChartOnlineStorage", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * drawing.SetPosition(2, 5 * 36000, 3, 2 * 36000);
+     * let position = drawing.GetPosition();
+     * worksheet.GetRange("A1").SetValue("Column: " + position.fromCol + ", offset: " + position.colOffset);
+     * worksheet.GetRange("A2").SetValue("Row: " + position.fromRow + ", offset: " + position.rowOffset);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/GetPosition/
      */
     GetPosition(): DrawingCellAnchor | null;
@@ -6015,8 +6048,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "comboBarLine", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "ComboColumnClusteredLine", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -6029,6 +6062,43 @@ export namespace Cell {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiChart/Methods/GetSeries/
      */
     GetSeries(nIdx: number): ApiChartSeries | null;
+
+    /**
+     * Returns the formulas of the name, values, categories and x values of each series of the current
+     * chart.
+     *
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Get the formulas of the chart series in a spreadsheet.
+     *
+     * // How do I find out which cells the series of a chart take their data from in a spreadsheet?
+     *
+     * // Create a chart and write the index, name and values of each series into the cells next to the data.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange("B1").SetValue(2014);
+     * worksheet.GetRange("C1").SetValue(2015);
+     * worksheet.GetRange("D1").SetValue(2016);
+     * worksheet.GetRange("A2").SetValue("Projected Revenue");
+     * worksheet.GetRange("A3").SetValue("Estimated Costs");
+     * worksheet.GetRange("B2").SetValue(200);
+     * worksheet.GetRange("B3").SetValue(250);
+     * worksheet.GetRange("C2").SetValue(240);
+     * worksheet.GetRange("C3").SetValue(260);
+     * worksheet.GetRange("D2").SetValue(280);
+     * worksheet.GetRange("D3").SetValue(280);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "ColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * let formulas = chart.GetSeriesFormulas();
+     * for (let i = 0; i < formulas.length; i++) {
+     * 	worksheet.GetRange("F" + (i + 2)).SetValue("Series " + formulas[i].index + ": name " + formulas[i].name + ", values " + formulas[i].values);
+     * }
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiChart/Methods/GetSeriesFormulas/
+     */
+    GetSeriesFormulas(): ChartSeriesFormulas[];
 
     /**
      * Returns the chart title text.
@@ -6053,7 +6123,7 @@ export namespace Cell {
      * 	true, 'bar3D', 2,
      * 	100 * 36000, 70 * 36000, 0, 0, 4, 0
      * );
-     * chart.SetTitle('Financial Overview', 13);
+     * chart.SetTitle('Financial Overview', 26);
      *
      * const chartTitle = chart.GetTitle();
      * worksheet.GetRange('E1').SetValue('Chart Title: ' + chartTitle);
@@ -6064,8 +6134,32 @@ export namespace Cell {
     GetTitle(): string | null;
 
     /**
-     * Returns a type of the chart object using the chart type names from the {@link ChartType}
+     * Returns a type of the chart object using the chart type names from the {@link global#ChartType}
      * enumeration.
+     *
+     * @example
+     * ```js
+     * // Useful for confirming a chart's type before applying type-specific formatting in a spreadsheet.
+     *
+     * // Confirm the chart type programmatically to use its name as a label in a spreadsheet.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange("B1").SetValue(2014);
+     * worksheet.GetRange("C1").SetValue(2015);
+     * worksheet.GetRange("D1").SetValue(2016);
+     * worksheet.GetRange("A2").SetValue("Projected Revenue");
+     * worksheet.GetRange("A3").SetValue("Estimated Costs");
+     * worksheet.GetRange("B2").SetValue(200);
+     * worksheet.GetRange("B3").SetValue(250);
+     * worksheet.GetRange("C2").SetValue(240);
+     * worksheet.GetRange("C3").SetValue(260);
+     * worksheet.GetRange("D2").SetValue(280);
+     * worksheet.GetRange("D3").SetValue(280);
+     * const chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     *
+     * chart.SetTitle('This is the ' + chart.GetType() + ' chart', 30);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiChart/Methods/GetType/
      */
@@ -6094,8 +6188,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.RemoveSeria(1);
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * chart.SetSeriesFill(fill, 0, false);
@@ -6111,6 +6205,33 @@ export namespace Cell {
      *
      * @param sFormat - Numeric format (can be custom format).
      * @param sAxisPos - Axis position in the chart.
+     *
+     * @example
+     * ```js
+     * // How do I control how numbers are displayed on a chart axis in a spreadsheet?
+     *
+     * // Format axis values with a specific pattern to improve chart readability in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange("B1").SetValue(2014);
+     * worksheet.GetRange("C1").SetValue(2015);
+     * worksheet.GetRange("D1").SetValue(2016);
+     * worksheet.GetRange("A2").SetValue("Projected Revenue");
+     * worksheet.GetRange("A3").SetValue("Estimated Costs");
+     * worksheet.GetRange("B2").SetValue(200);
+     * worksheet.GetRange("B3").SetValue(250);
+     * worksheet.GetRange("C2").SetValue(240);
+     * worksheet.GetRange("C3").SetValue(260);
+     * worksheet.GetRange("D2").SetValue(280);
+     * worksheet.GetRange("D3").SetValue(280);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
+     * chart.SetAxisNumFormat("0.00", "left");
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * chart.SetSeriesFill(fill, 0, false);
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * chart.SetSeriesFill(fill, 1, false);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiChart/Methods/SetAxisNumFormat/
      */
@@ -6143,8 +6264,8 @@ export namespace Cell {
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
      * worksheet.GetRange("D4").SetValue(2022);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetCatFormula("'Sheet1'!$B$4:$D$4");
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
@@ -6162,6 +6283,41 @@ export namespace Cell {
      * @param textPr - The text properties to apply to the data labels.
      * @returns Returns true if the text properties were applied successfully, false otherwise.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * const worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange('B1').SetValue(2014);
+     * worksheet.GetRange('C1').SetValue(2015);
+     * worksheet.GetRange('D1').SetValue(2016);
+     * worksheet.GetRange('A2').SetValue('Projected Revenue');
+     * worksheet.GetRange('A3').SetValue('Estimated Costs');
+     * worksheet.GetRange('B2').SetValue(200);
+     * worksheet.GetRange('B3').SetValue(250);
+     * worksheet.GetRange('C2').SetValue(240);
+     * worksheet.GetRange('C3').SetValue(260);
+     * worksheet.GetRange('D2').SetValue(280);
+     * worksheet.GetRange('D3').SetValue(280);
+     *
+     * const chart = worksheet.AddChart(
+     * 	"'Sheet1'!$A$1:$D$3", true, 'bar3D', 2,
+     * 	Api.MillimetersToEmus(100), Api.MillimetersToEmus(70),
+     * 	0, Api.MillimetersToEmus(2),
+     * 	5, Api.MillimetersToEmus(3)
+     * );
+     * chart.SetTitle('Financial Overview', 26);
+     * chart.SetShowDataLabels(false, false, true, false);
+     * chart.SetSeriesFill(Api.CreateSolidFill(Api.RGB(55, 71, 79)), 0, false);
+     * chart.SetSeriesFill(Api.CreateSolidFill(Api.RGB(21, 101, 131)), 1, false);
+     *
+     * const textPr = Api.CreateTextPr();
+     * textPr.SetFontSize(18);
+     * textPr.SetBold(true);
+     * textPr.SetFontFamily('Arial');
+     * textPr.SetColor(Api.HexColor('#54b8f7'));
+     * chart.SetDataLabelsTextPr(textPr);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiChart/Methods/SetDataLabelsTextPr/
      */
@@ -6194,8 +6350,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -6234,8 +6390,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -6271,9 +6427,9 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
-     * chart.SetHorAxisLabelsFontSize(10);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
+     * chart.SetHorAxisLabelsFontSize(20);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -6307,8 +6463,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "scatter", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "XYScatter", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetHorAxisMajorTickMark("cross");
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetMarkerFill(fill, 0, 0, true);
@@ -6347,8 +6503,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "scatter", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "XYScatter", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetHorAxisMinorTickMark("out");
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetMarkerFill(fill, 0, 0, true);
@@ -6388,8 +6544,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetHorAxisOrientation(false);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
@@ -6424,8 +6580,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetHorAxisTickLabelPosition("high");
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
@@ -6462,9 +6618,9 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
-     * chart.SetHorAxisTitle("Year", 11);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
+     * chart.SetHorAxisTitle("Year", 22);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -6473,7 +6629,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiChart/Methods/SetHorAxisTitle/
      */
-    SetHorAxisTitle(sTitle: string, fontSize: hps, bIsBold?: boolean): boolean;
+    SetHorAxisTitle(sTitle: string, fontSize?: hps, bIsBold?: boolean): boolean;
 
     /**
      * Sets the fill to the chart legend.
@@ -6498,8 +6654,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -6535,9 +6691,9 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
-     * chart.SetLegendFontSize(13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
+     * chart.SetLegendFontSize(26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -6571,8 +6727,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -6608,8 +6764,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetLegendPos("right");
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
@@ -6644,8 +6800,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -6681,8 +6837,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -6722,8 +6878,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "scatter", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "XYScatter", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetMarkerFill(fill, 0, 0, true);
      * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
@@ -6765,8 +6921,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "scatter", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "XYScatter", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetMarkerFill(fill, 0, 0, true);
      * let stroke = Api.CreateStroke(0.5 * 36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
@@ -6803,8 +6959,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -6840,8 +6996,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -6877,8 +7033,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -6914,8 +7070,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -6936,6 +7092,42 @@ export namespace Cell {
      * @param textPr - The text properties to apply to the data label.
      * @returns Returns true if the text properties were applied successfully, false otherwise.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * const worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange('B1').SetValue(2014);
+     * worksheet.GetRange('C1').SetValue(2015);
+     * worksheet.GetRange('D1').SetValue(2016);
+     * worksheet.GetRange('A2').SetValue('Projected Revenue');
+     * worksheet.GetRange('A3').SetValue('Estimated Costs');
+     * worksheet.GetRange('B2').SetValue(200);
+     * worksheet.GetRange('B3').SetValue(250);
+     * worksheet.GetRange('C2').SetValue(240);
+     * worksheet.GetRange('C3').SetValue(260);
+     * worksheet.GetRange('D2').SetValue(280);
+     * worksheet.GetRange('D3').SetValue(280);
+     *
+     * const chart = worksheet.AddChart(
+     * 	"'Sheet1'!$A$1:$D$3", true, 'bar3D', 2,
+     * 	Api.MillimetersToEmus(100), Api.MillimetersToEmus(70),
+     * 	0, Api.MillimetersToEmus(2),
+     * 	5, Api.MillimetersToEmus(3)
+     * );
+     * chart.SetTitle('Financial Overview', 26);
+     * chart.SetShowDataLabels(false, false, true, false);
+     * chart.SetSeriesFill(Api.CreateSolidFill(Api.RGB(69, 90, 100)), 0, false);
+     * chart.SetSeriesFill(Api.CreateSolidFill(Api.RGB(38, 80, 109)), 1, false);
+     *
+     * const textPr = Api.CreateTextPr();
+     * textPr.SetFontSize(24);
+     * textPr.SetBold(true);
+     * textPr.SetItalic(true);
+     * textPr.SetFontFamily('Arial');
+     * textPr.SetColor(Api.RGB(210, 105, 30));
+     * chart.SetPointDataLabelTextPr(1, 0, textPr);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiChart/Methods/SetPointDataLabelTextPr/
      */
@@ -6967,8 +7159,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSeriaName("Projected Sales", 0);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
@@ -7008,8 +7200,8 @@ export namespace Cell {
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
      * worksheet.GetRange("D4").SetValue(300);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSeriaValues("'Sheet1'!$B$4:$D$4", 1);
      * chart.SetShowPointDataLabel(1, 0, false, false, true, false);
      * chart.SetShowPointDataLabel(1, 1, false, false, true, false);
@@ -7055,8 +7247,8 @@ export namespace Cell {
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
      * worksheet.GetRange("D4").SetValue(2019);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "scatter", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "XYScatter", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetSeriaXValues("'Sheet1'!$B$4:$D$4", 0);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetMarkerFill(fill, 0, 0, true);
@@ -7102,8 +7294,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -7140,8 +7332,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -7162,7 +7354,8 @@ export namespace Cell {
      * @param bShowCatName - Whether to show or hide the source table row names used for the data which the chart will be
      *   build from.
      * @param bShowVal - Whether to show or hide the chart data values.
-     * @param bShowPercent - Whether to show or hide the percent for the data values (works with stacked chart types).
+     * @param bShowPercent - Whether to show or hide the percent for the data values (works with pie and doughnut charts
+     *   only).
      *
      * @example
      * ```js
@@ -7182,8 +7375,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetShowDataLabels(false, false, true, false);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
@@ -7203,6 +7396,33 @@ export namespace Cell {
      * @default bShowKeys = false
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Show the chart's source values as a grid under the plot area, with the legend keys.
+     *
+     * // Enable the data table with legend keys for a 3D bar chart in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange("B1").SetValue(2014);
+     * worksheet.GetRange("C1").SetValue(2015);
+     * worksheet.GetRange("D1").SetValue(2016);
+     * worksheet.GetRange("A2").SetValue("Projected Revenue");
+     * worksheet.GetRange("A3").SetValue("Estimated Costs");
+     * worksheet.GetRange("B2").SetValue(200);
+     * worksheet.GetRange("B3").SetValue(250);
+     * worksheet.GetRange("C2").SetValue(240);
+     * worksheet.GetRange("C3").SetValue(260);
+     * worksheet.GetRange("D2").SetValue(280);
+     * worksheet.GetRange("D3").SetValue(280);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
+     * chart.SetShowDataTable(true, true);
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * chart.SetSeriesFill(fill, 0, false);
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * chart.SetSeriesFill(fill, 1, false);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiChart/Methods/SetShowDataTable/
      */
     SetShowDataTable(bShow: boolean, bShowKeys?: boolean): boolean;
@@ -7217,7 +7437,8 @@ export namespace Cell {
      * @param bShowCatName - Whether to show or hide the source table row names used for the data which the chart will be
      *   build from.
      * @param bShowVal - Whether to show or hide the chart data values.
-     * @param bShowPercent - Whether to show or hide the percent for the data values (works with stacked chart types).
+     * @param bShowPercent - Whether to show or hide the percent for the data values (works with pie and doughnut charts
+     *   only).
      *
      * @example
      * ```js
@@ -7237,8 +7458,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetShowPointDataLabel(1, 0, false, false, true, false);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
@@ -7275,8 +7496,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -7285,7 +7506,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiChart/Methods/SetTitle/
      */
-    SetTitle(sTitle: string, fontSize: hps, bIsBold?: boolean): boolean;
+    SetTitle(sTitle: string, fontSize?: hps, bIsBold?: boolean): boolean;
 
     /**
      * Sets the fill to the chart title.
@@ -7310,8 +7531,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -7347,8 +7568,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -7385,8 +7606,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetVerAxisOrientation(false);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
@@ -7423,9 +7644,9 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
-     * chart.SetVerAxisTitle("USD In Hundred Thousands", 10);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
+     * chart.SetVerAxisTitle("USD In Hundred Thousands", 20);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -7434,7 +7655,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiChart/Methods/SetVerAxisTitle/
      */
-    SetVerAxisTitle(sTitle: string, fontSize: hps, bIsBold?: boolean): boolean;
+    SetVerAxisTitle(sTitle: string, fontSize?: hps, bIsBold?: boolean): boolean;
 
     /**
      * Specifies font size for labels of the vertical axis.
@@ -7459,9 +7680,9 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
-     * chart.SetVertAxisLabelsFontSize(10);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
+     * chart.SetVertAxisLabelsFontSize(20);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -7495,8 +7716,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "scatter", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "XYScatter", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetVertAxisMajorTickMark("cross");
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetMarkerFill(fill, 0, 0, true);
@@ -7535,8 +7756,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "scatter", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "XYScatter", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetVertAxisMinorTickMark("out");
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetMarkerFill(fill, 0, 0, true);
@@ -7575,8 +7796,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * chart.SetVertAxisTickLabelPosition("high");
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
@@ -7622,8 +7843,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "comboBarLine", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "ComboColumnClusteredLine", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -7631,7 +7852,7 @@ export namespace Cell {
      * let series = chart.GetSeries(0);
      * let seriesType = series.GetChartType();
      * worksheet.GetRange("F1").SetValue("Old Series Type = " + seriesType);
-     * series.ChangeChartType("area");
+     * series.ChangeChartType("Area");
      * seriesType = series.GetChartType();
      * worksheet.GetRange("F2").SetValue("New Series Type = " + seriesType);
      * ```
@@ -7641,7 +7862,8 @@ export namespace Cell {
     ChangeChartType(sType: ChartType): boolean;
 
     /**
-     * Returns a chart type of the current series.
+     * Returns a chart type of the current series using the legacy chart type names. To get a chart type
+     * name that can be passed to the ChangeChartType method, use the GetType method.
      *
      * @example
      * ```js
@@ -7661,8 +7883,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "comboBarLine", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "ComboColumnClusteredLine", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -7697,8 +7919,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "comboBarLine", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "ComboColumnClusteredLine", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -7713,8 +7935,37 @@ export namespace Cell {
     GetClassType(): "chartSeries";
 
     /**
-     * Returns a chart type of the current series using the chart type names from the {@link ChartType}
-     * enumeration.
+     * Returns a chart type of the current series using the chart type names from the
+     * {@link global#ChartType} enumeration.
+     *
+     * @example
+     * ```js
+     * // Useful for confirming which chart type a specific data series uses in a spreadsheet.
+     *
+     * // Retrieve a series chart type and write the result to a cell in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange("B1").SetValue(2014);
+     * worksheet.GetRange("C1").SetValue(2015);
+     * worksheet.GetRange("D1").SetValue(2016);
+     * worksheet.GetRange("A2").SetValue("Projected Revenue");
+     * worksheet.GetRange("A3").SetValue("Estimated Costs");
+     * worksheet.GetRange("B2").SetValue(200);
+     * worksheet.GetRange("B3").SetValue(250);
+     * worksheet.GetRange("C2").SetValue(240);
+     * worksheet.GetRange("C3").SetValue(260);
+     * worksheet.GetRange("D2").SetValue(280);
+     * worksheet.GetRange("D3").SetValue(280);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "ComboColumnClusteredLine", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 5, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * chart.SetSeriesFill(fill, 0, false);
+     * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * chart.SetSeriesFill(fill, 1, false);
+     * let series = chart.GetSeries(0);
+     * let seriesType = series.GetType();
+     * worksheet.GetRange("F1").SetValue("Series Type = " + seriesType);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiChartSeries/Methods/GetType/
      */
@@ -7771,16 +8022,16 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out what class type a color object belongs to in a spreadsheet?
+     * // How do I confirm the type name of a color object before passing it on in a spreadsheet?
      *
-     * // Identify whether a color belongs to a specific class by reading its type label in a spreadsheet.
+     * // Apply a color to a cell and write the class type reported by that color into another cell.
      *
-     * let worksheet = Api.GetActiveSheet();
-     * let color = Api.CreateColorFromRGB(255, 111, 61);
+     * const worksheet = Api.GetActiveSheet();
+     * const color = Api.RGB(255, 111, 61);
+     *
      * worksheet.GetRange("A2").SetValue("Text with color");
      * worksheet.GetRange("A2").SetFontColor(color);
-     * let colorClassType = color.GetClassType();
-     * worksheet.GetRange("A4").SetValue("Class type = " + colorClassType);
+     * worksheet.GetRange("A4").SetValue("Class type = " + color.GetClassType());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiColor/Methods/GetClassType/
@@ -7820,16 +8071,20 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I read the individual RGB channel values of a color object in a spreadsheet?
+     * // How do I read each channel of a color as its own value in a spreadsheet?
      *
-     * // Break down a color into its numeric channel values and write the result to a cell in a spreadsheet.
+     * // Apply a color to a cell, then write its individual channel values into the cells below.
      *
-     * let worksheet = Api.GetActiveSheet();
-     * let color = Api.CreateColorFromRGB(255, 111, 61);
+     * const worksheet = Api.GetActiveSheet();
+     * const color = Api.RGB(255, 111, 61);
+     *
      * worksheet.GetRange("A2").SetValue("Text with color");
      * worksheet.GetRange("A2").SetFontColor(color);
-     * let rgbColor = color.GetRGB();
-     * worksheet.GetRange("A4").SetValue("Cell color in RGB format: " + rgbColor);
+     *
+     * const rgb = color.GetRGB();
+     * worksheet.GetRange("A4").SetValue("Red: " + rgb.r);
+     * worksheet.GetRange("A5").SetValue("Green: " + rgb.g);
+     * worksheet.GetRange("A6").SetValue("Blue: " + rgb.b);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiColor/Methods/GetRGB/
@@ -7894,6 +8149,21 @@ export namespace Cell {
      * @returns The shift from -1 (the darkest shade) to 1 (the lightest tint), 0 when the color is not shifted.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The same theme color can be stored lightened or darkened, and cells keep that shift.
+     *
+     * // Fill a cell with a lightened accent and write the shift read back from it.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange("A1").SetFillColor(Api.ThemeColor("accent1", 0.4));
+     *
+     * let fill = worksheet.GetRange("A1").GetFillColor();
+     * worksheet.GetRange("A3").SetValue("Theme: " + fill.GetThemeName());
+     * worksheet.GetRange("A4").SetValue("Tint: " + fill.GetTintAndShade());
+     * worksheet.GetRange("A5").SetValue("Color: " + fill.GetHex());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiColor/Methods/GetTintAndShade/
      */
     GetTintAndShade(): number;
@@ -7957,7 +8227,7 @@ export namespace Cell {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiColorScale/
    */
-  export interface ApiColorScale extends ApiFormatCondition {
+  export interface ApiColorScale extends Omit<ApiFormatCondition, "GetAppliesTo"> {
     /**
      * Deletes the current format condition.
      *
@@ -7965,9 +8235,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I delete an existing conditional formatting rule applied to cells in a spreadsheet?
+     * // How do I delete an existing color scale rule that was applied to a data range in a spreadsheet?
      *
-     * // Clear an unwanted formatting condition so cells revert to their default appearance in a spreadsheet.
+     * // Clear gradient-based cell shading from a column and confirm the rule count drops in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -7982,13 +8252,12 @@ export namespace Cell {
      *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let colorScale = formatConditions.AddColorScale();
      *
      * worksheet.GetRange("C1").SetValue("Rules before deletion:");
      * worksheet.GetRange("C2").SetValue(formatConditions.GetCount());
      *
-     * condition1.Delete();
+     * colorScale.Delete();
      *
      * worksheet.GetRange("D1").SetValue("Rules after deletion:");
      * worksheet.GetRange("D2").SetValue(formatConditions.GetCount());
@@ -8001,14 +8270,14 @@ export namespace Cell {
     /**
      * Returns the range of cells to which the current conditional formatting rule applies.
      *
-     * @returns The range of cells affected by the current condition, or null if no range is set.
+     * @returns The range of cells affected by the current condition.
      * @since 9.1.0
      *
      * @example
      * ```js
-     * // How do I find out which cells a conditional formatting rule is applied to in a spreadsheet?
+     * // How do I find out which cells a color scale rule is applied to in a spreadsheet?
      *
-     * // Identify the target area of a formatting condition to verify it targets the correct cells in a spreadsheet.
+     * // Read back the target range of an active color scale rule and display its address in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -8023,18 +8292,17 @@ export namespace Cell {
      *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let colorScale = formatConditions.AddColorScale();
      *
-     * let appliedRange = condition1.GetAppliesTo();
+     * let appliedRange = colorScale.GetAppliesTo();
      *
-     * worksheet.GetRange("C1").SetValue("Rule applies to:");
+     * worksheet.GetRange("C1").SetValue("Color scale applies to:");
      * worksheet.GetRange("C2").SetValue(appliedRange.GetAddress());
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetAppliesTo/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiColorScale/Methods/GetAppliesTo/
      */
-    GetAppliesTo(): ApiRange | null;
+    GetAppliesTo(): ApiRange;
 
     /**
      * Returns the collection of criteria that define this color scale rule.
@@ -8100,7 +8368,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTimePeriod", "xlThisMonth");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let dateOperator = condition1.GetDateOperator();
      *
@@ -8140,7 +8408,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * let fillColor = Api.CreateColorFromRGB(255, 255, 0);
+     * let fillColor = Api.RGB(255, 255, 0);
      * condition1.SetFillColor(fillColor);
      *
      * let currentColor = condition1.GetFillColor();
@@ -8180,7 +8448,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let font = condition1.GetFont();
      * if (font) {
@@ -8223,7 +8491,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let formula1 = condition1.GetFormula1();
      *
@@ -8261,7 +8529,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlBetween", "100", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let formula1 = condition1.GetFormula1();
      * let formula2 = condition1.GetFormula2();
@@ -8302,7 +8570,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "2000");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      * condition1.SetNumberFormat("$#,##0.00");
      *
      * let numberFormat = condition1.GetNumberFormat();
@@ -8341,7 +8609,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let operator = condition1.GetOperator();
      *
@@ -8354,16 +8622,16 @@ export namespace Cell {
     GetOperator(): XlFormatConditionOperator;
 
     /**
-     * Returns the pivot table condition object.
+     * Returns whether the conditional formatting rule is applied to a pivot table.
      *
-     * @returns The pivot table condition object.
+     * @returns Returns true if the rule is applied to a pivot table, otherwise null.
      * @since 9.1.0
      *
      * @example
      * ```js
-     * // How do I find out if a conditional formatting rule applies within a pivot table context in a spreadsheet?
+     * // How do I check whether a color scale rule targets a specific part of a pivot table in a spreadsheet?
      *
-     * // Determine the pivot table association of a formatting condition to understand its scope in a spreadsheet.
+     * // Inspect the pivot table condition of a color scale rule and display whether one is set in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -8378,18 +8646,17 @@ export namespace Cell {
      *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let colorScale = formatConditions.AddColorScale();
      *
-     * let ptCondition = condition1.GetPTCondition();
+     * let ptCondition = colorScale.GetPTCondition();
      *
-     * worksheet.GetRange("C1").SetValue("PT Condition:");
-     * worksheet.GetRange("C2").SetValue(ptCondition ? "Found" : "None");
+     * worksheet.GetRange("C1").SetValue("PT condition:");
+     * worksheet.GetRange("C2").SetValue(ptCondition ? "Has condition" : "No condition");
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetPTCondition/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiColorScale/Methods/GetPTCondition/
      */
-    GetPTCondition(): PTCondition | null;
+    GetPTCondition(): boolean | null;
 
     /**
      * Returns the parent range object of the current format condition.
@@ -8399,28 +8666,32 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I access the parent formatting collection that a specific rule belongs to in a spreadsheet?
+     * // How do I find out which cells are covered by a color scale rule in a spreadsheet?
      *
-     * // Trace back from a formatting rule to its owning collection to manage all related conditions in a spreadsheet.
+     * // Identify the source range behind an existing color gradient rule in a spreadsheet.
      *
-     * const worksheet = Api.GetActiveSheet();
+     * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange('A1').SetValue('Sales Data');
-     * worksheet.GetRange('A2').SetValue(100);
-     * worksheet.GetRange('A3').SetValue(250);
-     * worksheet.GetRange('A4').SetValue(150);
+     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A2").SetValue(100);
+     * worksheet.GetRange("A3").SetValue(250);
+     * worksheet.GetRange("A4").SetValue(150);
+     * worksheet.GetRange("A5").SetValue(300);
+     * worksheet.GetRange("A6").SetValue(75);
      *
-     * const dataRange = worksheet.GetRange('A2:A4');
-     * const formatConditions = dataRange.GetFormatConditions();
-     * const condition = formatConditions.Add('xlCellValue', 'xlGreater', '200');
-     * condition.SetFillColor(Api.CreateColorFromRGB(200, 100, 100));
+     * let dataRange = worksheet.GetRange("A2:A6");
      *
-     * const parentRange = condition.GetParent();
-     * worksheet.GetRange('C1').SetValue('Parent range:');
-     * worksheet.GetRange('C2').SetValue(parentRange.GetAddress());
+     * let formatConditions = dataRange.GetFormatConditions();
+     *
+     * let colorScale = formatConditions.AddColorScale();
+     *
+     * let parentRange = colorScale.GetParent();
+     *
+     * worksheet.GetRange("C1").SetValue("Parent range:");
+     * worksheet.GetRange("C2").SetValue(parentRange.GetAddress());
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetParent/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiColorScale/Methods/GetParent/
      */
     GetParent(): ApiRange;
 
@@ -8432,9 +8703,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out what priority order a formatting rule has in a spreadsheet?
+     * // How do I check which position a color scale rule holds in the priority list in a spreadsheet?
      *
-     * // Check which position a formatting rule holds among all active rules in a spreadsheet.
+     * // Inspect the rank assigned to a color gradient condition to understand its order of evaluation in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -8449,16 +8720,15 @@ export namespace Cell {
      *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let colorScale = formatConditions.AddColorScale();
      *
-     * let priority = condition1.GetPriority();
+     * let priority = colorScale.GetPriority();
      *
-     * worksheet.GetRange("C1").SetValue("Rule priority:");
+     * worksheet.GetRange("C1").SetValue("Color scale priority:");
      * worksheet.GetRange("C2").SetValue(priority);
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetPriority/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiColorScale/Methods/GetPriority/
      */
     GetPriority(): number;
 
@@ -8471,9 +8741,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out whether a formatting rule targets cells, a table, or a pivot table in a spreadsheet?
+     * // How do I find out whether a color scale rule applies to the whole range or only selected parts in a spreadsheet?
      *
-     * // Determine the coverage area defined for a conditional formatting rule in a spreadsheet.
+     * // Determine the coverage mode of a color gradient condition to understand its boundaries in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -8488,26 +8758,51 @@ export namespace Cell {
      *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let colorScale = formatConditions.AddColorScale();
      *
-     * let scopeType = condition1.GetScopeType();
+     * let scopeType = colorScale.GetScopeType();
      *
      * worksheet.GetRange("C1").SetValue("Scope type:");
      * worksheet.GetRange("C2").SetValue(scopeType);
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetScopeType/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiColorScale/Methods/GetScopeType/
      */
     GetScopeType(): XlPivotConditionScope;
 
     /**
      * Returns whether the editor will stop evaluating additional formatting rules if this rule evaluates
      * to true.
+     * This rule type cannot stop the evaluation, so the value can be changed only by opening a file where
+     * it is set.
      *
      * @since 10.0.0
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetStopIfTrue/
+     * @example
+     * ```js
+     * // How do I find out if a color scale rule stops the evaluation of the other rules in a spreadsheet?
+     *
+     * // Read the "stop if true" flag of a color gradient rule in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A2").SetValue(100);
+     * worksheet.GetRange("A3").SetValue(250);
+     * worksheet.GetRange("A4").SetValue(150);
+     * worksheet.GetRange("A5").SetValue(300);
+     * worksheet.GetRange("A6").SetValue(75);
+     *
+     * let dataRange = worksheet.GetRange("A2:A6");
+     * let formatConditions = dataRange.GetFormatConditions();
+     *
+     * let colorScale = formatConditions.AddColorScale();
+     *
+     * worksheet.GetRange("C1").SetValue("Stop if true:");
+     * worksheet.GetRange("C2").SetValue(colorScale.GetStopIfTrue() ? "Yes" : "No");
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiColorScale/Methods/GetStopIfTrue/
      */
     GetStopIfTrue(): boolean;
 
@@ -8537,7 +8832,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let textValue = condition1.GetText();
      *
@@ -8576,7 +8871,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let textOperator = condition1.GetTextOperator();
      *
@@ -8654,7 +8949,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlLess", "50");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original formula:");
      * worksheet.GetRange("C2").SetValue(condition1.Formula1);
@@ -8677,9 +8972,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I reassign a formatting rule to a different group of cells in a spreadsheet?
+     * // How do I reassign a color scale rule so it targets a new group of cells in a spreadsheet?
      *
-     * // Expand or narrow the area where an existing formatting rule takes effect in a spreadsheet.
+     * // Expand or shift the area affected by a color gradient condition without removing the rule in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -8689,24 +8984,21 @@ export namespace Cell {
      * worksheet.GetRange("A4").SetValue(150);
      * worksheet.GetRange("A5").SetValue(300);
      * worksheet.GetRange("A6").SetValue(75);
-     * worksheet.GetRange("A7").SetValue(180);
-     * worksheet.GetRange("A8").SetValue(220);
      *
-     * let dataRange = worksheet.GetRange("A2:A8");
+     * let originalRange = worksheet.GetRange("A2:A4");
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * let formatConditions = originalRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let colorScale = formatConditions.AddColorScale();
      *
      * worksheet.GetRange("C1").SetValue("Original range:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetAppliesTo().GetAddress());
+     * worksheet.GetRange("C2").SetValue(colorScale.GetAppliesTo().GetAddress());
      *
-     * let newRange = worksheet.GetRange("A2:A5");
-     * condition1.ModifyAppliesToRange(newRange);
+     * let newRange = worksheet.GetRange("A2:A6");
+     * colorScale.ModifyAppliesToRange(newRange);
      *
      * worksheet.GetRange("D1").SetValue("Modified range:");
-     * worksheet.GetRange("D2").SetValue(condition1.GetAppliesTo().GetAddress());
+     * worksheet.GetRange("D2").SetValue(colorScale.GetAppliesTo().GetAddress());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/ModifyAppliesToRange/
@@ -8741,9 +9033,9 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 255, 0));
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
-     * let borderColor = Api.CreateColorFromRGB(255, 0, 0);
+     * let borderColor = Api.RGB(255, 0, 0);
      * condition1.SetBorders("Top", "Thick", borderColor);
      * condition1.SetBorders("Bottom", "Thick", borderColor);
      *
@@ -8781,7 +9073,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTimePeriod", "xlThisMonth");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original operator:");
      * worksheet.GetRange("C2").SetValue(condition1.GetDateOperator() || "None");
@@ -8828,7 +9120,7 @@ export namespace Cell {
      * worksheet.GetRange("C1").SetValue("Original color:");
      * worksheet.GetRange("C2").SetValue("No Fill");
      *
-     * let fillColor = Api.CreateColorFromRGB(255, 255, 0);
+     * let fillColor = Api.RGB(255, 255, 0);
      * condition1.SetFillColor(fillColor);
      *
      * worksheet.GetRange("C4").SetValue("New color:");
@@ -8847,9 +9139,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I make a formatting rule take precedence over all other formatting rules in a spreadsheet?
+     * // How do I make a color scale rule take precedence over all other formatting rules in a spreadsheet?
      *
-     * // Promote a formatting rule so it is evaluated before any other rules in a spreadsheet.
+     * // Promote a color gradient condition so it is always evaluated before any competing rules in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -8864,21 +9156,16 @@ export namespace Cell {
      *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     *
-     * let condition2 = formatConditions.Add("xlCellValue", "xlLess", "150");
-     * condition2.SetFillColor(Api.CreateColorFromRGB(0, 255, 0));
+     * let topRule = formatConditions.Add("xlTop10");
+     * let colorScale = formatConditions.AddColorScale();
      *
      * worksheet.GetRange("C1").SetValue("Priority before:");
-     * worksheet.GetRange("C2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("C3").SetValue("Rule 2: " + condition2.Priority);
+     * worksheet.GetRange("C2").SetValue(colorScale.GetPriority());
      *
-     * condition2.SetFirstPriority();
+     * colorScale.SetFirstPriority();
      *
      * worksheet.GetRange("D1").SetValue("Priority after:");
-     * worksheet.GetRange("D2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("D3").SetValue("Rule 2: " + condition2.Priority);
+     * worksheet.GetRange("D2").SetValue(colorScale.GetPriority());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetFirstPriority/
@@ -8893,9 +9180,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I make a conditional formatting rule apply after all other rules in a spreadsheet?
+     * // How do I make a color scale rule yield to all other formatting rules in a spreadsheet?
      *
-     * // Push an existing highlight rule to the bottom of the priority stack in a spreadsheet.
+     * // Demote a color gradient condition so it is always evaluated after every other competing rule in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -8910,21 +9197,16 @@ export namespace Cell {
      *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     *
-     * let condition2 = formatConditions.Add("xlCellValue", "xlLess", "150");
-     * condition2.SetFillColor(Api.CreateColorFromRGB(0, 255, 0));
+     * let colorScale = formatConditions.AddColorScale();
+     * let topRule = formatConditions.Add("xlTop10");
      *
      * worksheet.GetRange("C1").SetValue("Priority before:");
-     * worksheet.GetRange("C2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("C3").SetValue("Rule 2: " + condition2.Priority);
+     * worksheet.GetRange("C2").SetValue(colorScale.GetPriority());
      *
-     * condition1.SetLastPriority();
+     * colorScale.SetLastPriority();
      *
      * worksheet.GetRange("D1").SetValue("Priority after:");
-     * worksheet.GetRange("D2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("D3").SetValue("Rule 2: " + condition2.Priority);
+     * worksheet.GetRange("D2").SetValue(colorScale.GetPriority());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetLastPriority/
@@ -8957,7 +9239,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "2000");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original format:");
      * worksheet.GetRange("C2").SetValue(condition1.GetNumberFormat());
@@ -8980,9 +9262,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I control which conditional formatting rule takes precedence over others in a spreadsheet?
+     * // How do I place a color scale rule at an exact rank among all formatting rules in a spreadsheet?
      *
-     * // Reorder highlight rules so a chosen one is checked at a particular position in a spreadsheet.
+     * // Reorder a color gradient condition by giving it a precise priority number in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -8997,16 +9279,16 @@ export namespace Cell {
      *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let colorScale1 = formatConditions.AddColorScale();
+     * let colorScale2 = formatConditions.AddColorScale();
      *
-     * worksheet.GetRange("C1").SetValue("Original priority:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetPriority());
+     * worksheet.GetRange("C1").SetValue("Priority before:");
+     * worksheet.GetRange("C2").SetValue(colorScale1.GetPriority());
      *
-     * condition1.SetPriority(5);
+     * colorScale1.SetPriority(3);
      *
-     * worksheet.GetRange("C4").SetValue("New priority:");
-     * worksheet.GetRange("C5").SetValue(condition1.GetPriority());
+     * worksheet.GetRange("D1").SetValue("Priority after:");
+     * worksheet.GetRange("D2").SetValue(colorScale1.GetPriority());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetPriority/
@@ -9021,9 +9303,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I limit a conditional formatting rule to only certain columns or data fields in a spreadsheet?
+     * // How do I control whether a color scale rule covers each cell independently or the entire range together in a spreadsheet?
      *
-     * // Narrow or expand the reach of a highlight rule across table sections in a spreadsheet.
+     * // Adjust the coverage mode of a color gradient condition to change which cells it treats as a group in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -9038,16 +9320,15 @@ export namespace Cell {
      *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let colorScale = formatConditions.AddColorScale();
      *
-     * worksheet.GetRange("C1").SetValue("Original scope:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetScopeType());
+     * worksheet.GetRange("C1").SetValue("Scope before:");
+     * worksheet.GetRange("C2").SetValue(colorScale.GetScopeType());
      *
-     * condition1.SetScopeType("xlDataFieldScope");
+     * colorScale.SetScopeType("xlDataFieldScope");
      *
-     * worksheet.GetRange("C4").SetValue("New scope:");
-     * worksheet.GetRange("C5").SetValue(condition1.GetScopeType());
+     * worksheet.GetRange("D1").SetValue("Scope after:");
+     * worksheet.GetRange("D2").SetValue(colorScale.GetScopeType());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetScopeType/
@@ -9060,6 +9341,36 @@ export namespace Cell {
      *
      * @param StopIfTrue - True to stop evaluating additional rules.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I prevent the other conditional formatting rules from being applied to the cells which are already highlighted in a spreadsheet?
+     *
+     * // Keep the number format of the cells greater than 200 untouched by the second rule in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A2").SetValue(100);
+     * worksheet.GetRange("A3").SetValue(250);
+     * worksheet.GetRange("A4").SetValue(150);
+     * worksheet.GetRange("A5").SetValue(300);
+     * worksheet.GetRange("A6").SetValue(75);
+     *
+     * let dataRange = worksheet.GetRange("A2:A6");
+     * let formatConditions = dataRange.GetFormatConditions();
+     *
+     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
+     * let condition2 = formatConditions.Add("xlCellValue", "xlGreater", "20");
+     *
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
+     * condition1.SetStopIfTrue(true);
+     *
+     * condition2.SetFillColor(Api.RGB(0, 255, 0));
+     * condition2.SetNumberFormat("0.00");
+     *
+     * worksheet.GetRange("C1").SetValue("The cells greater than 200 keep the general number format");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetStopIfTrue/
      */
@@ -9091,7 +9402,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original text:");
      * worksheet.GetRange("C2").SetValue(condition1.GetText());
@@ -9132,7 +9443,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original operator:");
      * worksheet.GetRange("C2").SetValue(condition1.GetTextOperator() || "None");
@@ -9345,7 +9656,7 @@ export namespace Cell {
      *     worksheet.GetRange("C1").SetValue("Before Color:");
      *     worksheet.GetRange("C2").SetValue(criteria[0].GetColor() ? "Set" : "None");
      *
-     *     let newColor = Api.CreateColorFromRGB(255, 0, 0);
+     *     let newColor = Api.RGB(255, 0, 0);
      *     criteria[0].SetColor(newColor);
      *
      *     worksheet.GetRange("C3").SetValue("After Color:");
@@ -9602,6 +9913,36 @@ export namespace Cell {
     GetQuoteText(): string | null;
 
     /**
+     * Returns the cell to which the current comment is attached.
+     *
+     * @returns The cell, or null if the comment is attached to the workbook or has been deleted.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Find the cell to which a comment is attached in a spreadsheet.
+     *
+     * // How do I get the cell of a comment in a spreadsheet?
+     *
+     * // Highlight the commented cells and list their comments in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange("B2").SetValue("Revenue");
+     * worksheet.GetRange("B2").AddComment("Check the figures.");
+     * worksheet.GetRange("C4").AddComment("Updated monthly.");
+     * let comments = worksheet.GetComments();
+     * for (let i = 0; i < comments.length; i++) {
+     * 	let cell = comments[i].GetRange();
+     * 	cell.SetFillColor(Api.CreateColorFromRGB(255, 255, 0));
+     * 	worksheet.GetRange("E" + (i + 1)).SetValue(cell.GetAddress(false, false) + ": " + comments[i].GetText());
+     * }
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiComment/Methods/GetRange/
+     */
+    GetRange(): ApiRange | null;
+
+    /**
      * Returns a number of the comment replies.
      *
      * @since 7.5.0
@@ -9801,6 +10142,7 @@ export namespace Cell {
      * Sets the comment author's name.
      *
      * @param sAuthorName - The comment author's name.
+     * @returns returns false if the name is empty (the comment keeps its author).
      * @since 7.5.0
      *
      * @example
@@ -9820,7 +10162,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiComment/Methods/SetAuthorName/
      */
-    SetAuthorName(sAuthorName: string): void;
+    SetAuthorName(sAuthorName: string): boolean;
 
     /**
      * Marks a comment as solved.
@@ -9851,6 +10193,7 @@ export namespace Cell {
      * Sets the comment text.
      *
      * @param text - New text for comment.
+     * @returns returns false if the text is empty (the comment keeps its text).
      * @since 7.5.0
      *
      * @example
@@ -9868,7 +10211,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiComment/Methods/SetText/
      */
-    SetText(text: string): void;
+    SetText(text: string): boolean;
 
     /**
      * Sets the timestamp of the comment creation in the current time zone format.
@@ -10106,6 +10449,7 @@ export namespace Cell {
      * Sets the comment reply author's name.
      *
      * @param sAuthorName - The comment reply author's name.
+     * @returns returns false if the name is empty (the reply keeps its author).
      * @since 7.5.0
      *
      * @example
@@ -10127,7 +10471,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiCommentReply/Methods/SetAuthorName/
      */
-    SetAuthorName(sAuthorName: string): void;
+    SetAuthorName(sAuthorName: string): boolean;
 
     /**
      * Sets the comment reply text.
@@ -10244,14 +10588,6 @@ export namespace Cell {
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiComplexForm/
    */
   export interface ApiComplexForm extends ApiFormBase {
-  }
-
-  /** Class representing a list of values of the combo box / drop-down list content control. */
-  export interface ApiContentControlList {
-  }
-
-  /** Class representing an entry of the combo box / drop-down list content control. */
-  export interface ApiContentControlListEntry {
   }
 
   /**
@@ -11409,6 +11745,70 @@ export namespace Cell {
     Add(name: string, value: string | number | boolean | Date): boolean;
 
     /**
+     * Deletes a custom property by its name.
+     *
+     * @param name - The custom property name.
+     * @returns Returns false if the custom property does not exist.
+     * @since 10.0.3
+     *
+     * @example
+     * ```js
+     * // Delete a custom property by its name from a spreadsheet.
+     *
+     * // The other custom properties stay unchanged, and false is returned when no property has the given name.
+     *
+     * // Add two custom properties, delete one of them and write the results into the sheet cells.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     * const customProps = Api.GetCustomProperties();
+     * customProps.Add("Client", "ONLYOFFICE");
+     * customProps.Add("Status", "Draft");
+     *
+     * const isStatusDeleted = customProps.Delete("Status");
+     * const isReviewerDeleted = customProps.Delete("Reviewer");
+     *
+     * worksheet.GetRange("A1").SetValue("Status deleted: " + isStatusDeleted);
+     * worksheet.GetRange("A2").SetValue("Reviewer deleted: " + isReviewerDeleted);
+     * worksheet.GetRange("A3").SetValue("Status: " + customProps.Get("Status"));
+     * worksheet.GetRange("A4").SetValue("Client: " + customProps.Get("Client"));
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiCustomProperties/Methods/Delete/
+     */
+    Delete(name: string): boolean;
+
+    /**
+     * Deletes all custom properties from the document.
+     *
+     * @since 10.0.3
+     *
+     * @example
+     * ```js
+     * // Delete all custom properties from a spreadsheet.
+     *
+     * // The core workbook properties, such as the title, are not affected.
+     *
+     * // Add three custom properties and a title, delete all custom properties and write the values before and after into the sheet cells.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     * const core = Api.GetCore();
+     * const customProps = Api.GetCustomProperties();
+     * core.SetTitle("Quarterly report");
+     * customProps.Add("Client", "ONLYOFFICE");
+     * customProps.Add("Pages", 12);
+     * customProps.Add("Approved", true);
+     *
+     * worksheet.GetRange("A1").SetValue("Before: " + customProps.Get("Client") + ", " + customProps.Get("Pages") + ", " + customProps.Get("Approved"));
+     * customProps.DeleteAll();
+     * worksheet.GetRange("A2").SetValue("After: " + customProps.Get("Client") + ", " + customProps.Get("Pages") + ", " + customProps.Get("Approved"));
+     * worksheet.GetRange("A3").SetValue("Title: " + core.GetTitle());
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiCustomProperties/Methods/DeleteAll/
+     */
+    DeleteAll(): boolean;
+
+    /**
      * Returns the value of a custom property by its name.
      *
      * @param name - The custom property name.
@@ -11492,13 +11892,13 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I append a nested element to a custom XML node in a spreadsheet?
+     * // Append a nested element to a custom XML node in a spreadsheet.
      *
      * // Expand an embedded XML structure by adding a sub-node to an existing parent in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let xmlManager = worksheet.GetCustomXmlParts();
-     * let xml = xmlManager.Add("<content xmlns='http://example'><text>Hello World!</text></content>");
+     * let xml = xmlManager.Add("<content xmlns='http://example.com'><text>Hello World!</text></content>");
      * let rootNode = xml.GetNodes("/content")[0];
      * let textNode = rootNode.Add("text");
      * let classType = textNode.GetClassType();
@@ -11517,7 +11917,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I delete an unwanted element from custom XML data in a spreadsheet?
+     * // Delete an unwanted element from custom XML data in a spreadsheet.
      *
      * // Trim embedded XML content by eliminating a node and verifying what remains in a spreadsheet.
      *
@@ -11546,7 +11946,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I strip a specific attribute from a custom XML element in a spreadsheet?
+     * // Strip a specific attribute from a custom XML element in a spreadsheet.
      *
      * // Clean up XML metadata by dropping an attribute and confirming the change in a spreadsheet.
      *
@@ -11583,7 +11983,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I extract the value of a specific attribute from a custom XML element in a spreadsheet?
+     * // Extract the value of a specific attribute from a custom XML element in a spreadsheet.
      *
      * // Pull individual attribute values out of stored XML data and display them in a spreadsheet.
      *
@@ -11611,7 +12011,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I list all attributes of a custom XML element in a spreadsheet?
+     * // List all attributes of a custom XML element in a spreadsheet.
      *
      * // Loop through the complete set of attributes on an embedded XML node and display them in a spreadsheet.
      *
@@ -11645,7 +12045,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I confirm the category of an XML node object before processing it in a spreadsheet?
+     * // Confirm the category of an XML node object before processing it in a spreadsheet.
      *
      * // Verify the identity of an XML node to ensure it is the expected kind before using it in a spreadsheet.
      *
@@ -11679,7 +12079,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out the element name of a custom XML node in a spreadsheet?
+     * // Find out the element name of a custom XML node in a spreadsheet.
      *
      * // Identify which XML tag a node represents by reading its name in a spreadsheet.
      *
@@ -11704,7 +12104,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I retrieve what value is saved inside an XML node in a spreadsheet?
+     * // Retrieve the value saved inside an XML node in a spreadsheet.
      *
      * // Extract a node's raw value to inspect embedded data in a spreadsheet.
      *
@@ -11737,7 +12137,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I search for specific nodes inside an XML tree in a spreadsheet?
+     * // Search for specific nodes inside an XML tree in a spreadsheet.
      *
      * // Gather a set of related XML nodes by their shared path in a spreadsheet.
      *
@@ -11764,7 +12164,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find the parent node of an XML element in a spreadsheet?
+     * // Find the parent node of an XML element in a spreadsheet.
      *
      * // Traverse the XML hierarchy to identify where a node belongs in a spreadsheet.
      *
@@ -11800,7 +12200,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I extract readable text from an XML node in a spreadsheet?
+     * // Extract readable text from an XML node in a spreadsheet.
      *
      * // Pull out the human-readable content of an XML entry in a spreadsheet.
      *
@@ -11824,7 +12224,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out where an XML node sits in the overall structure in a spreadsheet?
+     * // Find out where an XML node sits in the overall structure in a spreadsheet.
      *
      * // Identify the exact location of a node by reading its path expression in a spreadsheet.
      *
@@ -11848,7 +12248,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I get the full XML markup for a specific node in a spreadsheet?
+     * // Get the full XML markup for a specific node in a spreadsheet.
      *
      * // Capture a node's complete structure as text to inspect or reuse it in a spreadsheet.
      *
@@ -11877,7 +12277,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I add an attribute to an XML node in a spreadsheet?
+     * // Add an attribute to an XML node in a spreadsheet.
      *
      * // Annotate an XML element with descriptive metadata fields in a spreadsheet.
      *
@@ -11906,7 +12306,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I change the value held by an XML node in a spreadsheet?
+     * // Change the value held by an XML node in a spreadsheet.
      *
      * // Replace an existing node's content with fresh data in a spreadsheet.
      *
@@ -11940,7 +12340,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I change the text inside an XML node in a spreadsheet?
+     * // Change the text inside an XML node in a spreadsheet.
      *
      * // Store a new text value inside an existing XML entry in a spreadsheet.
      *
@@ -11966,7 +12366,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I replace the contents of an XML node with different XML in a spreadsheet?
+     * // Replace the contents of an XML node with different XML in a spreadsheet.
      *
      * // Swap out a node's structure by supplying a fresh XML fragment in a spreadsheet.
      *
@@ -12004,7 +12404,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I modify the value of an attribute already set on an XML node in a spreadsheet?
+     * // Modify the value of an attribute already set on an XML node in a spreadsheet.
      *
      * // Revise a previously assigned attribute to reflect updated information in a spreadsheet.
      *
@@ -12046,14 +12446,14 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I permanently remove a custom XML block I no longer need in a spreadsheet?
+     * // Permanently remove a custom XML block that is no longer needed in a spreadsheet.
      *
      * // Clean up unused XML storage to keep the workbook tidy in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let xmlManager = worksheet.GetCustomXmlParts();
-     * let xml1 = xmlManager.Add("<user xmlns='http://example'>John</user>");
-     * let xml2 = xmlManager.Add("<customer xmlns='http://example'>Alex</customer>");
+     * let xml1 = xmlManager.Add("<user xmlns='http://example.com'>John</user>");
+     * let xml2 = xmlManager.Add("<customer xmlns='http://example.com'>Alex</customer>");
      * xml1.Delete();
      * let count = xmlManager.GetCount();
      * let xmlParts = xmlManager.GetAll();
@@ -12077,13 +12477,13 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I remove a named property from an XML element in a spreadsheet?
+     * // Remove a named property from an XML element in a spreadsheet.
      *
      * // Trim unwanted metadata from an XML node and confirm the result in a spreadsheet.
      *
      * const worksheet = Api.GetActiveSheet();
      * const xmlManager = worksheet.GetCustomXmlParts();
-     * const xmlString = "<config version='1.0' namespace='http://example' />";
+     * const xmlString = "<config version='1.0' namespace='http://example.com' />";
      * const xml = xmlManager.Add(xmlString);
      *
      * xml.DeleteAttribute('/config', 'namespace');
@@ -12103,7 +12503,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I cut out an unwanted XML node from custom data saved in a spreadsheet?
+     * // Cut out an unwanted XML node from custom data saved in a spreadsheet.
      *
      * // Prune a specific branch of an XML structure to keep only the relevant content in a spreadsheet.
      *
@@ -12134,13 +12534,13 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I look up what a specific attribute on an XML node is set to in a spreadsheet?
+     * // Look up what a specific attribute on an XML node is set to in a spreadsheet.
      *
      * // Extract configuration data stored as an XML attribute for use in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let xmlManager = worksheet.GetCustomXmlParts();
-     * let xml = xmlManager.Add("<config version='1.0' xmlns='http://example'><setting>value</setting></config>");
+     * let xml = xmlManager.Add("<config version='1.0' xmlns='http://example.com'><setting>value</setting></config>");
      * let rootNodes = xml.GetNodes('/config');
      * if (rootNodes.length > 0) {
      *     let version = rootNodes[0].GetAttribute('version');
@@ -12159,7 +12559,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out the object type of a custom XML block stored in a spreadsheet?
+     * // Find out the object type of a custom XML block stored in a spreadsheet.
      *
      * // Confirm the category of a stored XML object before working with it in a spreadsheet.
      *
@@ -12179,7 +12579,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find the ID that distinguishes one XML block from another in a spreadsheet?
+     * // Find the ID that distinguishes one XML block from another in a spreadsheet.
      *
      * // Look up a stored XML block by its identifier to reference it later in a spreadsheet.
      *
@@ -12203,7 +12603,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I pull out specific nodes from a custom XML block saved in a spreadsheet?
+     * // Pull out specific nodes from a custom XML block saved in a spreadsheet.
      *
      * // Navigate an XML structure to collect all elements at a given location in a spreadsheet.
      *
@@ -12229,7 +12629,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I retrieve the complete XML string from a stored block of data in a spreadsheet?
+     * // Retrieve the complete XML string from a stored block of data in a spreadsheet.
      *
      * // Export the current XML content of a stored block so it can be inspected or reused in a spreadsheet.
      *
@@ -12256,7 +12656,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I attach extra metadata to an existing XML node in a spreadsheet?
+     * // Attach extra metadata to an existing XML node in a spreadsheet.
      *
      * // Enrich an XML element with an additional attribute to carry more structured data in a spreadsheet.
      *
@@ -12286,7 +12686,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I nest a new node inside an XML block already saved in a spreadsheet?
+     * // Nest a new node inside an XML block already saved in a spreadsheet.
      *
      * // Expand stored XML data by appending a new element at a chosen location in a spreadsheet.
      *
@@ -12315,13 +12715,13 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I overwrite the current value of a named property on an XML node in a spreadsheet?
+     * // Overwrite the current value of a named property on an XML node in a spreadsheet.
      *
      * // Revise stored XML metadata by updating a specific attribute to a new value in a spreadsheet.
      *
      * const worksheet = Api.GetActiveSheet();
      * const xmlManager = worksheet.GetCustomXmlParts();
-     * const xmlString = "<config version='1.0' namespace='http://api.onlyoffice.com' />";
+     * const xmlString = "<config version='1.0' namespace='http://example.com' />";
      * const xml = xmlManager.Add(xmlString);
      *
      * xml.UpdateAttribute('/config', 'version', '9.4');
@@ -12342,7 +12742,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I change the value inside a saved XML structure in a spreadsheet?
+     * // Change the value inside a saved XML structure in a spreadsheet.
      *
      * // Overwrite an existing XML node to keep embedded data current in a spreadsheet.
      *
@@ -12376,13 +12776,13 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I store custom XML content inside a workbook in a spreadsheet?
+     * // Store custom XML content inside a workbook in a spreadsheet.
      *
      * // Embed structured XML so it travels with the file when saved in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let xmlManager = worksheet.GetCustomXmlParts();
-     * let newXml = xmlManager.Add("<content xmlns='http://example' version='1.0'></content>");
+     * let newXml = xmlManager.Add("<content xmlns='http://example.com' version='1.0'></content>");
      * worksheet.GetRange("A1").SetValue("New XML part added: " + newXml.GetXml());
      * ```
      *
@@ -12398,7 +12798,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I retrieve all embedded XML data at once from a workbook in a spreadsheet?
+     * // Retrieve all embedded XML data at once from a workbook in a spreadsheet.
      *
      * // Loop through each saved XML entry to inspect or process it in a spreadsheet.
      *
@@ -12427,7 +12827,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find a particular XML entry by its ID in a spreadsheet?
+     * // Find a particular XML entry by its ID in a spreadsheet.
      *
      * // Locate a single XML block precisely when its identifier is already known in a spreadsheet.
      *
@@ -12456,7 +12856,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find all XML entries that belong to a specific namespace in a spreadsheet?
+     * // Find all XML entries that belong to a specific namespace in a spreadsheet.
      *
      * // Narrow down embedded XML data to only those matching a given namespace in a spreadsheet.
      *
@@ -12481,7 +12881,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out what type of object manages XML data in a spreadsheet?
+     * // Find out what type of object manages XML data in a spreadsheet.
      *
      * // Confirm the category of the XML manager to handle it correctly in a spreadsheet.
      *
@@ -12503,7 +12903,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out how many embedded XML entries exist in a spreadsheet?
+     * // Find out how many embedded XML entries exist in a spreadsheet.
      *
      * // Check the total number of saved XML blocks before iterating over them in a spreadsheet.
      *
@@ -12525,7 +12925,7 @@ export namespace Cell {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDatabar/
    */
-  export interface ApiDatabar extends ApiFormatCondition {
+  export interface ApiDatabar extends Omit<ApiFormatCondition, "GetAppliesTo"> {
     /**
      * Deletes the current format condition.
      *
@@ -12533,9 +12933,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I delete an existing conditional formatting rule applied to cells in a spreadsheet?
+     * // How do I delete a data bar formatting rule applied to a cell range in a spreadsheet?
      *
-     * // Clear an unwanted formatting condition so cells revert to their default appearance in a spreadsheet.
+     * // Clear bar-based conditional formatting so a range returns to its plain appearance in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -12543,23 +12943,17 @@ export namespace Cell {
      * worksheet.GetRange("A2").SetValue(100);
      * worksheet.GetRange("A3").SetValue(250);
      * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
+     * let dataRange = worksheet.GetRange("A2:A4");
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let dataBar = formatConditions.AddDatabar();
      *
-     * worksheet.GetRange("C1").SetValue("Rules before deletion:");
-     * worksheet.GetRange("C2").SetValue(formatConditions.GetCount());
+     * worksheet.GetRange("C1").SetValue("Before Delete: Has formatting");
      *
-     * condition1.Delete();
+     * dataBar.Delete();
      *
-     * worksheet.GetRange("D1").SetValue("Rules after deletion:");
-     * worksheet.GetRange("D2").SetValue(formatConditions.GetCount());
+     * worksheet.GetRange("C2").SetValue("After Delete: Formatting removed");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/Delete/
@@ -12569,14 +12963,14 @@ export namespace Cell {
     /**
      * Returns the range of cells to which the current conditional formatting rule applies.
      *
-     * @returns The range of cells affected by the current condition, or null if no range is set.
+     * @returns The range of cells affected by the current condition.
      * @since 9.1.0
      *
      * @example
      * ```js
-     * // How do I find out which cells a conditional formatting rule is applied to in a spreadsheet?
+     * // How do I check what range is covered by a data bar formatting rule in a spreadsheet?
      *
-     * // Identify the target area of a formatting condition to verify it targets the correct cells in a spreadsheet.
+     * // Identify the exact cell range targeted by a bar visual rule in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -12584,25 +12978,21 @@ export namespace Cell {
      * worksheet.GetRange("A2").SetValue(100);
      * worksheet.GetRange("A3").SetValue(250);
      * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
+     * let dataRange = worksheet.GetRange("A2:A4");
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let dataBar = formatConditions.AddDatabar();
      *
-     * let appliedRange = condition1.GetAppliesTo();
+     * let appliesTo = dataBar.GetAppliesTo();
      *
-     * worksheet.GetRange("C1").SetValue("Rule applies to:");
-     * worksheet.GetRange("C2").SetValue(appliedRange.GetAddress());
+     * worksheet.GetRange("C1").SetValue("Data bar applies to:");
+     * worksheet.GetRange("C2").SetValue(appliesTo.GetAddress());
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetAppliesTo/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDatabar/Methods/GetAppliesTo/
      */
-    GetAppliesTo(): ApiRange | null;
+    GetAppliesTo(): ApiRange;
 
     /**
      * Returns the axis color of the data bar conditional formatting rule.
@@ -12812,7 +13202,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTimePeriod", "xlThisMonth");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let dateOperator = condition1.GetDateOperator();
      *
@@ -12888,7 +13278,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * let fillColor = Api.CreateColorFromRGB(255, 255, 0);
+     * let fillColor = Api.RGB(255, 255, 0);
      * condition1.SetFillColor(fillColor);
      *
      * let currentColor = condition1.GetFillColor();
@@ -12928,7 +13318,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let font = condition1.GetFont();
      * if (font) {
@@ -13007,7 +13397,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let formula1 = condition1.GetFormula1();
      *
@@ -13045,7 +13435,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlBetween", "100", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let formula1 = condition1.GetFormula1();
      * let formula2 = condition1.GetFormula2();
@@ -13303,7 +13693,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "2000");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      * condition1.SetNumberFormat("$#,##0.00");
      *
      * let numberFormat = condition1.GetNumberFormat();
@@ -13342,7 +13732,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let operator = condition1.GetOperator();
      *
@@ -13355,42 +13745,37 @@ export namespace Cell {
     GetOperator(): XlFormatConditionOperator;
 
     /**
-     * Returns the pivot table condition object.
+     * Returns whether the conditional formatting rule is applied to a pivot table.
      *
-     * @returns The pivot table condition object.
+     * @returns Returns true if the rule is applied to a pivot table, otherwise null.
      * @since 9.1.0
      *
      * @example
      * ```js
-     * // How do I find out if a conditional formatting rule applies within a pivot table context in a spreadsheet?
+     * // How do I find out if a data bar formatting rule is connected to a pivot table in a spreadsheet?
      *
-     * // Determine the pivot table association of a formatting condition to understand its scope in a spreadsheet.
+     * // Determine whether a conditional data bar targets a pivot table range in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
      * worksheet.GetRange("A1").SetValue("Sales Data");
      * worksheet.GetRange("A2").SetValue(100);
      * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
+     * let dataRange = worksheet.GetRange("A2:A3");
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let dataBar = formatConditions.AddDatabar();
      *
-     * let ptCondition = condition1.GetPTCondition();
+     * let ptCondition = dataBar.GetPTCondition();
      *
      * worksheet.GetRange("C1").SetValue("PT Condition:");
-     * worksheet.GetRange("C2").SetValue(ptCondition ? "Found" : "None");
+     * worksheet.GetRange("C2").SetValue(ptCondition !== null ? "Available" : "Not available");
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetPTCondition/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDatabar/Methods/GetPTCondition/
      */
-    GetPTCondition(): PTCondition | null;
+    GetPTCondition(): boolean | null;
 
     /**
      * Returns the parent range object of the current format condition.
@@ -13400,28 +13785,29 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I access the parent formatting collection that a specific rule belongs to in a spreadsheet?
+     * // How do I find out which range a data bar formatting rule belongs to in a spreadsheet?
      *
-     * // Trace back from a formatting rule to its owning collection to manage all related conditions in a spreadsheet.
+     * // Trace back a data bar rule to the range it was applied to in a spreadsheet.
      *
-     * const worksheet = Api.GetActiveSheet();
+     * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange('A1').SetValue('Sales Data');
-     * worksheet.GetRange('A2').SetValue(100);
-     * worksheet.GetRange('A3').SetValue(250);
-     * worksheet.GetRange('A4').SetValue(150);
+     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A2").SetValue(100);
+     * worksheet.GetRange("A3").SetValue(250);
+     * worksheet.GetRange("A4").SetValue(150);
      *
-     * const dataRange = worksheet.GetRange('A2:A4');
-     * const formatConditions = dataRange.GetFormatConditions();
-     * const condition = formatConditions.Add('xlCellValue', 'xlGreater', '200');
-     * condition.SetFillColor(Api.CreateColorFromRGB(200, 100, 100));
+     * let dataRange = worksheet.GetRange("A2:A4");
+     * let formatConditions = dataRange.GetFormatConditions();
      *
-     * const parentRange = condition.GetParent();
-     * worksheet.GetRange('C1').SetValue('Parent range:');
-     * worksheet.GetRange('C2').SetValue(parentRange.GetAddress());
+     * let dataBar = formatConditions.AddDatabar();
+     *
+     * let parent = dataBar.GetParent();
+     *
+     * worksheet.GetRange("C1").SetValue("Parent range:");
+     * worksheet.GetRange("C2").SetValue(parent.GetAddress());
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetParent/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDatabar/Methods/GetParent/
      */
     GetParent(): ApiRange;
 
@@ -13505,33 +13891,28 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out what priority order a formatting rule has in a spreadsheet?
+     * // How do I check which priority a data bar rule has when multiple formatting rules overlap in a spreadsheet?
      *
-     * // Check which position a formatting rule holds among all active rules in a spreadsheet.
+     * // Confirm the position at which a data bar rule is evaluated relative to other rules in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
      * worksheet.GetRange("A1").SetValue("Sales Data");
      * worksheet.GetRange("A2").SetValue(100);
      * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
+     * let dataRange = worksheet.GetRange("A2:A3");
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let dataBar = formatConditions.AddDatabar();
      *
-     * let priority = condition1.GetPriority();
+     * let priority = dataBar.GetPriority();
      *
-     * worksheet.GetRange("C1").SetValue("Rule priority:");
+     * worksheet.GetRange("C1").SetValue("Data bar priority:");
      * worksheet.GetRange("C2").SetValue(priority);
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetPriority/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDatabar/Methods/GetPriority/
      */
     GetPriority(): number;
 
@@ -13544,33 +13925,28 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out whether a formatting rule targets cells, a table, or a pivot table in a spreadsheet?
+     * // How do I find out whether a data bar rule covers the entire range or only parts of it in a spreadsheet?
      *
-     * // Determine the coverage area defined for a conditional formatting rule in a spreadsheet.
+     * // Determine the reach of a data bar rule over the cells it targets in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
      * worksheet.GetRange("A1").SetValue("Sales Data");
      * worksheet.GetRange("A2").SetValue(100);
      * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
+     * let dataRange = worksheet.GetRange("A2:A3");
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let dataBar = formatConditions.AddDatabar();
      *
-     * let scopeType = condition1.GetScopeType();
+     * let scopeType = dataBar.GetScopeType();
      *
      * worksheet.GetRange("C1").SetValue("Scope type:");
      * worksheet.GetRange("C2").SetValue(scopeType);
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetScopeType/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDatabar/Methods/GetScopeType/
      */
     GetScopeType(): XlPivotConditionScope;
 
@@ -13613,10 +13989,36 @@ export namespace Cell {
     /**
      * Returns whether the editor will stop evaluating additional formatting rules if this rule evaluates
      * to true.
+     * This rule type cannot stop the evaluation, so the value can be changed only by opening a file where
+     * it is set.
      *
      * @since 10.0.0
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetStopIfTrue/
+     * @example
+     * ```js
+     * // How do I find out if a data bar rule stops the evaluation of the other rules in a spreadsheet?
+     *
+     * // Read the "stop if true" flag of a data bar rule in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A2").SetValue(100);
+     * worksheet.GetRange("A3").SetValue(250);
+     * worksheet.GetRange("A4").SetValue(150);
+     * worksheet.GetRange("A5").SetValue(300);
+     * worksheet.GetRange("A6").SetValue(75);
+     *
+     * let dataRange = worksheet.GetRange("A2:A6");
+     * let formatConditions = dataRange.GetFormatConditions();
+     *
+     * let dataBar = formatConditions.AddDatabar();
+     *
+     * worksheet.GetRange("C1").SetValue("Stop if true:");
+     * worksheet.GetRange("C2").SetValue(dataBar.GetStopIfTrue() ? "Yes" : "No");
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDatabar/Methods/GetStopIfTrue/
      */
     GetStopIfTrue(): boolean;
 
@@ -13646,7 +14048,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let textValue = condition1.GetText();
      *
@@ -13685,7 +14087,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let textOperator = condition1.GetTextOperator();
      *
@@ -13763,7 +14165,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlLess", "50");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original formula:");
      * worksheet.GetRange("C2").SetValue(condition1.Formula1);
@@ -13786,36 +14188,29 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I reassign a formatting rule to a different group of cells in a spreadsheet?
+     * // How do I move a data bar rule to a different or larger group of cells in a spreadsheet?
      *
-     * // Expand or narrow the area where an existing formatting rule takes effect in a spreadsheet.
+     * // Reassign an existing data bar rule so it targets a new range of cells in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A1").SetValue("Original Data");
      * worksheet.GetRange("A2").SetValue(100);
      * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
-     * worksheet.GetRange("A7").SetValue(180);
-     * worksheet.GetRange("A8").SetValue(220);
      *
-     * let dataRange = worksheet.GetRange("A2:A8");
+     * worksheet.GetRange("B1").SetValue("Extended Data");
+     * worksheet.GetRange("B2").SetValue(300);
+     * worksheet.GetRange("B3").SetValue(400);
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * let originalRange = worksheet.GetRange("A2:A3");
+     * let formatConditions = originalRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let dataBar = formatConditions.AddDatabar();
      *
-     * worksheet.GetRange("C1").SetValue("Original range:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetAppliesTo().GetAddress());
+     * let newRange = worksheet.GetRange("A2:B3");
+     * dataBar.ModifyAppliesToRange(newRange);
      *
-     * let newRange = worksheet.GetRange("A2:A5");
-     * condition1.ModifyAppliesToRange(newRange);
-     *
-     * worksheet.GetRange("D1").SetValue("Modified range:");
-     * worksheet.GetRange("D2").SetValue(condition1.GetAppliesTo().GetAddress());
+     * worksheet.GetRange("D1").SetValue("Data bar now applies to A2:B3");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/ModifyAppliesToRange/
@@ -13851,7 +14246,7 @@ export namespace Cell {
      * worksheet.GetRange("C1").SetValue("Before Color:");
      * worksheet.GetRange("C2").SetValue(dataBar.GetAxisColor() ? "Set" : "None");
      *
-     * let axisColor = Api.CreateColorFromRGB(255, 0, 0);
+     * let axisColor = Api.RGB(255, 0, 0);
      * dataBar.SetAxisColor(axisColor);
      *
      * worksheet.GetRange("C3").SetValue("After Color:");
@@ -13866,6 +14261,7 @@ export namespace Cell {
      * Sets the axis position for the data bar conditional formatting rule.
      *
      * @param position - The axis position setting for the data bar.
+     * @returns Returns true if the setting was applied successfully.
      * @since 9.1.0
      *
      * @example
@@ -13899,7 +14295,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDatabar/Methods/SetAxisPosition/
      */
-    SetAxisPosition(position: XlDataBarAxisPosition): void;
+    SetAxisPosition(position: XlDataBarAxisPosition): boolean;
 
     /**
      * Sets the bar border color for the data bar.
@@ -13930,7 +14326,7 @@ export namespace Cell {
      * worksheet.GetRange("C1").SetValue("Before Color:");
      * worksheet.GetRange("C2").SetValue(dataBar.GetBarBorderColor() ? "Set" : "None");
      *
-     * let borderColor = Api.CreateColorFromRGB(128, 128, 128);
+     * let borderColor = Api.RGB(128, 128, 128);
      * dataBar.SetBarBorderColor(borderColor);
      *
      * worksheet.GetRange("C3").SetValue("After Color:");
@@ -13970,7 +14366,7 @@ export namespace Cell {
      * worksheet.GetRange("C1").SetValue("Before Color:");
      * worksheet.GetRange("C2").SetValue(dataBar.GetBarColor() ? "Set" : "None");
      *
-     * let barColor = Api.CreateColorFromRGB(0, 128, 255);
+     * let barColor = Api.RGB(0, 128, 255);
      * dataBar.SetBarColor(barColor);
      *
      * worksheet.GetRange("C3").SetValue("After Color:");
@@ -13985,6 +14381,7 @@ export namespace Cell {
      * Sets the bar fill type for the data bar.
      *
      * @param fillType - The fill type setting for the data bar (solid or gradient).
+     * @returns Returns true if the setting was applied successfully.
      * @since 9.1.0
      *
      * @example
@@ -14018,7 +14415,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDatabar/Methods/SetBarFillType/
      */
-    SetBarFillType(fillType: XlDataBarFillType): void;
+    SetBarFillType(fillType: XlDataBarFillType): boolean;
 
     /**
      * Sets the border style for the conditional formatting rule.
@@ -14048,9 +14445,9 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 255, 0));
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
-     * let borderColor = Api.CreateColorFromRGB(255, 0, 0);
+     * let borderColor = Api.RGB(255, 0, 0);
      * condition1.SetBorders("Top", "Thick", borderColor);
      * condition1.SetBorders("Bottom", "Thick", borderColor);
      *
@@ -14088,7 +14485,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTimePeriod", "xlThisMonth");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original operator:");
      * worksheet.GetRange("C2").SetValue(condition1.GetDateOperator() || "None");
@@ -14107,6 +14504,7 @@ export namespace Cell {
      * Sets the direction for the data bar.
      *
      * @param direction - The direction setting for the data bar (context, left-to-right, or right-to-left).
+     * @returns Returns true if the setting was applied successfully.
      * @since 9.1.0
      *
      * @example
@@ -14140,7 +14538,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDatabar/Methods/SetDirection/
      */
-    SetDirection(direction: XlReadingOrder): void;
+    SetDirection(direction: XlReadingOrder): boolean;
 
     /**
      * Sets the background color to the format condition with the previously created color object.
@@ -14174,7 +14572,7 @@ export namespace Cell {
      * worksheet.GetRange("C1").SetValue("Original color:");
      * worksheet.GetRange("C2").SetValue("No Fill");
      *
-     * let fillColor = Api.CreateColorFromRGB(255, 255, 0);
+     * let fillColor = Api.RGB(255, 255, 0);
      * condition1.SetFillColor(fillColor);
      *
      * worksheet.GetRange("C4").SetValue("New color:");
@@ -14193,38 +14591,28 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I make a formatting rule take precedence over all other formatting rules in a spreadsheet?
+     * // How do I make a data bar rule take precedence over all other formatting rules in a spreadsheet?
      *
-     * // Promote a formatting rule so it is evaluated before any other rules in a spreadsheet.
+     * // Ensure a data bar rule is applied before any conflicting rules are considered in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A1").SetValue("Priority Test");
      * worksheet.GetRange("A2").SetValue(100);
      * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
+     * let dataRange = worksheet.GetRange("A2:A3");
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let dataBar1 = formatConditions.AddDatabar();
+     * let dataBar2 = formatConditions.AddDatabar();
      *
-     * let condition2 = formatConditions.Add("xlCellValue", "xlLess", "150");
-     * condition2.SetFillColor(Api.CreateColorFromRGB(0, 255, 0));
+     * dataBar2.SetFirstPriority();
      *
-     * worksheet.GetRange("C1").SetValue("Priority before:");
-     * worksheet.GetRange("C2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("C3").SetValue("Rule 2: " + condition2.Priority);
+     * let priority = dataBar2.GetPriority();
      *
-     * condition2.SetFirstPriority();
-     *
-     * worksheet.GetRange("D1").SetValue("Priority after:");
-     * worksheet.GetRange("D2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("D3").SetValue("Rule 2: " + condition2.Priority);
+     * worksheet.GetRange("C1").SetValue("Data bar priority:");
+     * worksheet.GetRange("C2").SetValue(priority);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetFirstPriority/
@@ -14239,38 +14627,28 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I make a conditional formatting rule apply after all other rules in a spreadsheet?
+     * // How do I make a data bar rule evaluate after all other formatting rules in a spreadsheet?
      *
-     * // Push an existing highlight rule to the bottom of the priority stack in a spreadsheet.
+     * // Defer a data bar rule so it only applies when no higher-priority rule already matches in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A1").SetValue("Priority Test");
      * worksheet.GetRange("A2").SetValue(100);
      * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
+     * let dataRange = worksheet.GetRange("A2:A3");
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let dataBar1 = formatConditions.AddDatabar();
+     * let dataBar2 = formatConditions.AddDatabar();
      *
-     * let condition2 = formatConditions.Add("xlCellValue", "xlLess", "150");
-     * condition2.SetFillColor(Api.CreateColorFromRGB(0, 255, 0));
+     * dataBar1.SetLastPriority();
      *
-     * worksheet.GetRange("C1").SetValue("Priority before:");
-     * worksheet.GetRange("C2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("C3").SetValue("Rule 2: " + condition2.Priority);
+     * let priority = dataBar1.GetPriority();
      *
-     * condition1.SetLastPriority();
-     *
-     * worksheet.GetRange("D1").SetValue("Priority after:");
-     * worksheet.GetRange("D2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("D3").SetValue("Rule 2: " + condition2.Priority);
+     * worksheet.GetRange("C1").SetValue("Data bar priority:");
+     * worksheet.GetRange("C2").SetValue(priority);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetLastPriority/
@@ -14462,7 +14840,7 @@ export namespace Cell {
      * worksheet.GetRange("C1").SetValue("Before:");
      * worksheet.GetRange("C2").SetValue(dataBar.GetNegativeBarColor() ? "Set" : "None");
      *
-     * let negativeColor = Api.CreateColorFromRGB(255, 0, 0);
+     * let negativeColor = Api.RGB(255, 0, 0);
      * dataBar.SetNegativeBarColor(negativeColor);
      *
      * worksheet.GetRange("C3").SetValue("After:");
@@ -14502,7 +14880,7 @@ export namespace Cell {
      * worksheet.GetRange("C1").SetValue("Before:");
      * worksheet.GetRange("C2").SetValue(dataBar.GetNegativeBorderColor() ? "Set" : "None");
      *
-     * let negativeBorderColor = Api.CreateColorFromRGB(200, 0, 0);
+     * let negativeBorderColor = Api.RGB(200, 0, 0);
      * dataBar.SetNegativeBorderColor(negativeBorderColor);
      *
      * worksheet.GetRange("C3").SetValue("After:");
@@ -14539,7 +14917,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "2000");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original format:");
      * worksheet.GetRange("C2").SetValue(condition1.GetNumberFormat());
@@ -14558,6 +14936,7 @@ export namespace Cell {
      * Sets the percent maximum value for the data bar.
      *
      * @param percent - The maximum length of the data bar in percent.
+     * @returns Returns true if the setting was applied successfully.
      * @since 9.1.0
      *
      * @example
@@ -14591,12 +14970,13 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDatabar/Methods/SetPercentMax/
      */
-    SetPercentMax(percent: number): void;
+    SetPercentMax(percent: number): boolean;
 
     /**
      * Sets the percent minimum value for the data bar.
      *
      * @param percent - The minimum length of the data bar in percent.
+     * @returns Returns true if the setting was applied successfully.
      * @since 9.1.0
      *
      * @example
@@ -14630,7 +15010,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDatabar/Methods/SetPercentMin/
      */
-    SetPercentMin(percent: number): void;
+    SetPercentMin(percent: number): boolean;
 
     /**
      * Sets the priority value of the conditional formatting rule.
@@ -14640,33 +15020,28 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I control which conditional formatting rule takes precedence over others in a spreadsheet?
+     * // How do I decide which conditional formatting rule takes precedence when multiple rules overlap in a spreadsheet?
      *
-     * // Reorder highlight rules so a chosen one is checked at a particular position in a spreadsheet.
+     * // Resolve conflicts between overlapping formatting rules by assigning a specific priority number in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
      * worksheet.GetRange("A1").SetValue("Sales Data");
      * worksheet.GetRange("A2").SetValue(100);
      * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
+     * let dataRange = worksheet.GetRange("A2:A3");
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let dataBar1 = formatConditions.AddDatabar();
+     * let dataBar2 = formatConditions.AddDatabar();
      *
-     * worksheet.GetRange("C1").SetValue("Original priority:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetPriority());
+     * dataBar2.SetPriority(3);
      *
-     * condition1.SetPriority(5);
+     * let priority = dataBar2.GetPriority();
      *
-     * worksheet.GetRange("C4").SetValue("New priority:");
-     * worksheet.GetRange("C5").SetValue(condition1.GetPriority());
+     * worksheet.GetRange("C1").SetValue("New priority:");
+     * worksheet.GetRange("C2").SetValue(priority);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetPriority/
@@ -14681,33 +15056,27 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I limit a conditional formatting rule to only certain columns or data fields in a spreadsheet?
+     * // How do I control whether a data bar rule covers the entire table or only the selected cells in a spreadsheet?
      *
-     * // Narrow or expand the reach of a highlight rule across table sections in a spreadsheet.
+     * // Narrow or broaden the reach of a data bar rule by choosing its application scope in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
      * worksheet.GetRange("A1").SetValue("Sales Data");
      * worksheet.GetRange("A2").SetValue(100);
      * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
+     * let dataRange = worksheet.GetRange("A2:A3");
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let dataBar = formatConditions.AddDatabar();
      *
-     * worksheet.GetRange("C1").SetValue("Original scope:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetScopeType());
+     * dataBar.SetScopeType("xlSelectionScope");
      *
-     * condition1.SetScopeType("xlDataFieldScope");
+     * let scopeType = dataBar.GetScopeType();
      *
-     * worksheet.GetRange("C4").SetValue("New scope:");
-     * worksheet.GetRange("C5").SetValue(condition1.GetScopeType());
+     * worksheet.GetRange("C1").SetValue("New scope type:");
+     * worksheet.GetRange("C2").SetValue(scopeType);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetScopeType/
@@ -14718,6 +15087,7 @@ export namespace Cell {
      * Specifies whether the data bar displays the cell value.
      *
      * @param showValue - True to show the value, false to hide it.
+     * @returns Returns true if the setting was applied successfully.
      * @since 9.1.0
      *
      * @example
@@ -14751,7 +15121,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDatabar/Methods/SetShowValue/
      */
-    SetShowValue(showValue: boolean): void;
+    SetShowValue(showValue: boolean): boolean;
 
     /**
      * Sets whether the editor will stop evaluating additional formatting rules if this rule evaluates to
@@ -14759,6 +15129,36 @@ export namespace Cell {
      *
      * @param StopIfTrue - True to stop evaluating additional rules.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I prevent the other conditional formatting rules from being applied to the cells which are already highlighted in a spreadsheet?
+     *
+     * // Keep the number format of the cells greater than 200 untouched by the second rule in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A2").SetValue(100);
+     * worksheet.GetRange("A3").SetValue(250);
+     * worksheet.GetRange("A4").SetValue(150);
+     * worksheet.GetRange("A5").SetValue(300);
+     * worksheet.GetRange("A6").SetValue(75);
+     *
+     * let dataRange = worksheet.GetRange("A2:A6");
+     * let formatConditions = dataRange.GetFormatConditions();
+     *
+     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
+     * let condition2 = formatConditions.Add("xlCellValue", "xlGreater", "20");
+     *
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
+     * condition1.SetStopIfTrue(true);
+     *
+     * condition2.SetFillColor(Api.RGB(0, 255, 0));
+     * condition2.SetNumberFormat("0.00");
+     *
+     * worksheet.GetRange("C1").SetValue("The cells greater than 200 keep the general number format");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetStopIfTrue/
      */
@@ -14790,7 +15190,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original text:");
      * worksheet.GetRange("C2").SetValue(condition1.GetText());
@@ -14831,7 +15231,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original operator:");
      * worksheet.GetRange("C2").SetValue(condition1.GetTextOperator() || "None");
@@ -14932,6 +15332,9 @@ export namespace Cell {
 
     /**
      * Returns an internal ID of the current document content.
+     * The internal ID is valid only for the current editing session: it stays the same while the document
+     * is open,
+     * but it is not saved to the file and can be different after the document is reopened.
      *
      * @since 9.0.4
      *
@@ -15279,6 +15682,9 @@ export namespace Cell {
 
     /**
      * Returns an internal ID of the current document content.
+     * The internal ID is valid only for the current editing session: it stays the same while the document
+     * is open,
+     * but it is not saved to the file and can be different after the document is reopened.
      *
      * @since 9.0.4
      *
@@ -15374,6 +15780,25 @@ export namespace Cell {
      * @default start = 0
      * @returns returns null if the specified range is empty.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The text of a shape is addressed by character positions, so a range can cover any part of it.
+     *
+     * // Get the range of the shape text body and apply bold to the first word.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 150 * 36000, 65 * 36000, fill, stroke, 0, 2 * 36000, 2, 3 * 36000);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = docContent.GetTextRange(0, 5);
+     * range.SetBold(true);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDocumentContent/Methods/GetTextRange/
      */
@@ -15579,6 +16004,33 @@ export namespace Cell {
     Delete(): boolean;
 
     /**
+     * Sets the fill formatting properties to the current graphic object.
+     *
+     * @param fill - The fill type used to fill the graphic object.
+     * @returns returns false if param is invalid.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I change the background of a shape to a radial gradient in a spreadsheet?
+     *
+     * // Replace a solid fill with a smooth color blend across a shape in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = worksheet.AddShape("cube", 90 * 36000, 27 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * let gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
+     * let gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
+     * fill = Api.CreateRadialGradientFill([gs1, gs2]);
+     * drawing.Fill(fill);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/Fill/
+     */
+    Fill(fill: ApiFill): boolean;
+
+    /**
      * Returns a type of the ApiDrawing class.
      *
      * @example
@@ -15609,6 +16061,22 @@ export namespace Cell {
      * @returns The description of the current drawing, or null if not set.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Needed when reading the alternative text of a drawing.
+     *
+     * // Create a drawing, set its description, and read it back.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = worksheet.AddShape("cube", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * drawing.SetDescription("My Drawing Description");
+     * let description = drawing.GetDescription();
+     * worksheet.SetColumnWidth(0, 30);
+     * worksheet.GetRange("A1").SetValue("Drawing description: " + description);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/GetDescription/
      */
     GetDescription(): string | null;
@@ -15617,6 +16085,43 @@ export namespace Cell {
      * Gets the fill formatting properties from the current graphic object.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // GetFill returns the ApiFill of a drawing object, or null when the object has no fill.
+     *
+     * // Read the fill type from a filled shape and an image and write the values into cells.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     * const gs1 = Api.CreateGradientStop(Api.RGB(200, 230, 180), 0);
+     * const gs2 = Api.CreateGradientStop(Api.RGB(110, 170, 150), 100000);
+     * const fill = Api.CreateLinearGradientFill([gs1, gs2], 5400000);
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = worksheet.AddShape(
+     * 	'rect',
+     * 	Api.MillimetersToEmus(60), Api.MillimetersToEmus(40),
+     * 	fill, stroke,
+     * 	0, Api.MillimetersToEmus(1), 1, Api.MillimetersToEmus(1)
+     * );
+     *
+     * const image = worksheet.AddImage(
+     * 	'https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png',
+     * 	Api.MillimetersToEmus(40), Api.MillimetersToEmus(40),
+     * 	7, Api.MillimetersToEmus(1), 1, Api.MillimetersToEmus(1)
+     * );
+     * const imageFill = Api.CreateSolidFill(Api.HexColor('#c7edfc'));
+     * image.SetFill(imageFill);
+     *
+     * const shapeFill = shape.GetFill();
+     * if (shapeFill) {
+     *     worksheet.GetRange('A1').SetValue('Shape fill type: ' + shapeFill.GetType());
+     * }
+     *
+     * const retrievedImageFill = image.GetFill();
+     * if (retrievedImageFill) {
+     *     worksheet.GetRange('H1').SetValue('Image fill type: ' + retrievedImageFill.GetType());
+     * }
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/GetFill/
      */
@@ -15700,8 +16205,24 @@ export namespace Cell {
 
     /**
      * Returns an internal ID of the current drawing object.
+     * The internal ID is valid only for the current editing session: it stays the same while the
+     * spreadsheet is open,
+     * but it is not saved to the file and can be different after the spreadsheet is reopened.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for keeping a reference to a drawing and finding it later with Api.GetByInternalId.
+     *
+     * // Add a shape and write its internal ID to a cell of the spreadsheet.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     * const fill = Api.CreateSolidFill(Api.HexColor('#5B9BD5'));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = worksheet.AddShape('rect', Api.MillimetersToEmus(60), Api.MillimetersToEmus(30), fill, stroke, 1, 0, 2, 0);
+     * worksheet.GetRange('A1').SetValue('Shape internal ID: ' + shape.GetInternalId());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/GetInternalId/
      */
@@ -15712,6 +16233,22 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // GetLine returns the ApiStroke of a drawing object, or null when no outline is set.
+     *
+     * // Read the outline width from a shape and write it into a cell.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
+     * const drawing = worksheet.AddShape("rect", 90 * 36000, 27 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * const currentLine = drawing.GetLine();
+     * if (currentLine) {
+     * 	worksheet.GetRange("A1").SetValue("Outline width (EMU): " + currentLine.GetWidth());
+     * }
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/GetLine/
      */
     GetLine(): ApiStroke | null;
@@ -15720,6 +16257,23 @@ export namespace Cell {
      * Returns whether the aspect ratio of the drawing is locked.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for checking the lock aspect ratio state of a shape in a spreadsheet.
+     *
+     * // Create a shape, lock its aspect ratio and display the result.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = worksheet.AddShape("triangle", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * drawing.SetSize(120 * 36000, 70 * 36000);
+     * drawing.SetPosition(0, 2 * 36000, 1, 3 * 36000);
+     * drawing.SetLockAspect(true);
+     * let lockAspect = drawing.GetLockAspect();
+     * worksheet.GetRange("A1").SetValue("Aspect ratio locked: " + lockAspect);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/GetLockAspect/
      */
@@ -15812,6 +16366,21 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find the left edge coordinate of a drawing in a spreadsheet?
+     *
+     * // Read and display the X position of a shape in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = worksheet.AddShape("flowChartOnlineStorage", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * drawing.SetPosition(2, 5 * 36000, 3, 2 * 36000);
+     * let posX = drawing.GetPosX();
+     * worksheet.GetRange("A1").SetValue("Drawing X position: " + posX + " EMU");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/GetPosX/
      */
     GetPosX(): EMU;
@@ -15820,6 +16389,21 @@ export namespace Cell {
      * Returns the y position of the current drawing on the worksheet.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I find the top edge coordinate of a drawing in a spreadsheet?
+     *
+     * // Read and display the Y position of a shape in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = worksheet.AddShape("flowChartOnlineStorage", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * drawing.SetPosition(2, 5 * 36000, 3, 2 * 36000);
+     * let posY = drawing.GetPosY();
+     * worksheet.GetRange("A1").SetValue("Drawing Y position: " + posY + " EMU");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/GetPosY/
      */
@@ -15830,6 +16414,22 @@ export namespace Cell {
      *
      * @returns returns null for an absolutely positioned drawing.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I check where a shape was placed after SetPosition in a spreadsheet?
+     *
+     * // Get the anchor column, row and offsets of a shape and display them in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = worksheet.AddShape("flowChartOnlineStorage", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * drawing.SetPosition(2, 5 * 36000, 3, 2 * 36000);
+     * let position = drawing.GetPosition();
+     * worksheet.GetRange("A1").SetValue("Column: " + position.fromCol + ", offset: " + position.colOffset);
+     * worksheet.GetRange("A2").SetValue("Row: " + position.fromRow + ", offset: " + position.rowOffset);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/GetPosition/
      */
@@ -15866,6 +16466,22 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Retrieve the shadow applied to one shape and apply the same shadow to another.
+     *
+     * // Set a shadow on the first shape, read it with GetShadow, and apply it to a second shape.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = worksheet.AddShape("rect", 100 * 36000, 50 * 36000, fill, stroke, 2, 0, 2, 0);
+     * shape.SetShadow(Api.CreateShadow({ color: Api.RGB(0, 0, 0), transparency: 0.4, offsetX: 3, offsetY: 3 }));
+     * const shadow = shape.GetShadow();
+     * const shape2 = worksheet.AddShape("ellipse", 100 * 36000, 50 * 36000, fill, stroke, 2, 0, 6, 0);
+     * shape2.SetShadow(shadow);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/GetShadow/
      */
     GetShadow(): ApiShadow | null;
@@ -15876,6 +16492,25 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The range covers the entire text body of the drawing, so no positions have to be given.
+     *
+     * // Read the text covered by the range and put it into a cell.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 150 * 36000, 65 * 36000, fill, stroke, 0, 2 * 36000, 2, 3 * 36000);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     * worksheet.GetRange("A1").SetValue(range.GetText());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/GetTextRange/
      */
     GetTextRange(): ApiTextRange | null;
@@ -15885,6 +16520,22 @@ export namespace Cell {
      *
      * @returns The title of the current drawing, or null if not set.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Needed when reading the alternative text title of a drawing.
+     *
+     * // Create a drawing, set its title, and read it back.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = worksheet.AddShape("cube", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * drawing.SetTitle("My Drawing Title");
+     * let title = drawing.GetTitle();
+     * worksheet.SetColumnWidth(0, 25);
+     * worksheet.GetRange("A1").SetValue("Drawing title: " + title);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/GetTitle/
      */
@@ -15918,6 +16569,24 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Images and tables have no text body, so the check tells a text drawing from the others.
+     *
+     * // Write the answer into cells before and after the text body is created.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 150 * 36000, 65 * 36000, fill, stroke, 0, 2 * 36000, 2, 3 * 36000);
+     *
+     * worksheet.GetRange("A1").SetValue("before: " + shape.HasTextContent());
+     *
+     * shape.GetTextRange().SetText("Sample");
+     *
+     * worksheet.GetRange("A2").SetValue("after: " + shape.HasTextContent());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/HasTextContent/
      */
     HasTextContent(): boolean;
@@ -15932,7 +16601,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I programmatically choose which drawings are selected in a spreadsheet?
+     * // Choose which drawings are selected in a spreadsheet.
      *
      * // Build a multi-shape selection by adding shapes one at a time or replacing the current selection in a spreadsheet.
      *
@@ -15962,6 +16631,22 @@ export namespace Cell {
      * @returns Returns true if the operation is successful, false otherwise.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Useful for assigning the alternative text of a drawing.
+     *
+     * // Create a drawing and set its description.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = worksheet.AddShape("cube", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * drawing.SetDescription("My Drawing Description");
+     * let description = drawing.GetDescription();
+     * worksheet.SetColumnWidth(0, 30);
+     * worksheet.GetRange("A1").SetValue("Drawing description: " + description);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/SetDescription/
      */
     SetDescription(description: string): boolean;
@@ -15972,6 +16657,35 @@ export namespace Cell {
      * @param fill - The fill type used to fill the graphic object.
      * @returns returns false if param is invalid or not supported for the current graphic object.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // SetFill applies an ApiFill to any drawing object added to a worksheet, not only shapes.
+     *
+     * // Fill a shape with a solid color and an image with a semi-transparent overlay.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     * const noFill = Api.CreateNoFill();
+     * const stroke = Api.CreateStroke(0, noFill);
+     * const shape = worksheet.AddShape(
+     * 	'rect',
+     * 	Api.MillimetersToEmus(60), Api.MillimetersToEmus(40),
+     * 	noFill, stroke,
+     * 	1, 0, 1, 0
+     * );
+     * const shapeFill = Api.CreateSolidFill(Api.RGB(96, 125, 139));
+     * shape.SetFill(shapeFill);
+     * worksheet.GetRange('A1').SetValue('Shape fill changed to blue-grey.');
+     *
+     * const image = worksheet.AddImage(
+     * 	'https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png',
+     * 	Api.MillimetersToEmus(40), Api.MillimetersToEmus(40),
+     * 	8, 0, 1, 0
+     * );
+     * const imageFill = Api.CreateSolidFill(Api.RGBA(38, 50, 56, 180));
+     * image.SetFill(imageFill);
+     * worksheet.GetRange('H1').SetValue('Image with semi-transparent fill overlay.');
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/SetFill/
      */
@@ -16032,11 +16746,53 @@ export namespace Cell {
     SetFlipV(bFlip: boolean): boolean;
 
     /**
+     * Sets the outline properties to the current graphic object.
+     *
+     * @param stroke - The stroke used to create the graphic object outline.
+     * @returns returns false if param is invalid or not supported for the current graphic object.
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // SetLine is the base method for the outline and works for any drawing object added to a worksheet, not only shapes.
+     *
+     * // Add a shape to a worksheet and give it a dark solid outline.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const noStroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const drawing = worksheet.AddShape("rect", 90 * 36000, 27 * 36000, fill, noStroke, 0, 2 * 36000, 0, 3 * 36000);
+     * const outline = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
+     * drawing.SetLine(outline);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/SetLine/
+     */
+    SetLine(stroke: ApiStroke): boolean;
+
+    /**
      * Sets whether the aspect ratio of the drawing is locked.
      *
      * @param bAspect - Specifies whether the aspect ratio of this drawing is locked.
      * @returns Returns `true` if the lock aspect was successfully set, otherwise returns `false`.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for locking the aspect ratio of a shape in a spreadsheet.
+     *
+     * // Create a shape, lock its aspect ratio and display the result.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = worksheet.AddShape("triangle", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * drawing.SetSize(120 * 36000, 70 * 36000);
+     * drawing.SetPosition(0, 2 * 36000, 1, 3 * 36000);
+     * drawing.SetLockAspect(true);
+     * let lockAspect = drawing.GetLockAspect();
+     * worksheet.GetRange("A1").SetValue("Aspect ratio locked: " + lockAspect);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/SetLockAspect/
      */
@@ -16124,10 +16880,10 @@ export namespace Cell {
      * // Style a drawing by giving it a solid border with a chosen color and thickness in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let drawing1 = worksheet.AddShape("cube", 90 * 36000, 27 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
-     * stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.CreateRGBColor(51, 51, 51)));
+     * stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(51, 51, 51)));
      * drawing1.SetOutLine(stroke);
      * ```
      *
@@ -16143,11 +16899,11 @@ export namespace Cell {
      * the specified column and row cells only. If this value exceeds the cell width or height, another
      * vertical/horizontal position will be set.
      *
-     * @param nFromCol - The number of the column where the beginning of the drawing object will be placed.
-     * @param nColOffset - The offset from the nFromCol column to the left part of the drawing object measured in English
+     * @param fromCol - The number of the column where the beginning of the drawing object will be placed.
+     * @param colOffset - The offset from the fromCol column to the left part of the drawing object measured in English
      *   measure units.
-     * @param nFromRow - The number of the row where the beginning of the drawing object will be placed.
-     * @param nRowOffset - The offset from the nFromRow row to the upper part of the drawing object measured in English
+     * @param fromRow - The number of the row where the beginning of the drawing object will be placed.
+     * @param rowOffset - The offset from the fromRow row to the upper part of the drawing object measured in English
      *   measure units.
      *
      * @example
@@ -16166,7 +16922,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/SetPosition/
      */
-    SetPosition(nFromCol: number, nColOffset: EMU, nFromRow: number, nRowOffset: EMU): void;
+    SetPosition(fromCol: number, colOffset: EMU, fromRow: number, rowOffset: EMU): void;
 
     /**
      * Sets the rotation angle to the current drawing object.
@@ -16202,6 +16958,19 @@ export namespace Cell {
      * @returns returns false if the graphic object does not support shadow.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Give a shape a soft offset shadow so it appears lifted off the sheet.
+     *
+     * // Create a shape, build a shadow, and set it on the drawing with SetShadow.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = worksheet.AddShape("rect", 120 * 36000, 60 * 36000, fill, stroke, 2, 0, 2, 0);
+     * shape.SetShadow(Api.CreateShadow({ color: Api.RGB(64, 64, 64), transparency: 0.3, offsetX: 4, offsetY: 4 }));
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/SetShadow/
      */
     SetShadow(shadow: ApiShadow | null): boolean;
@@ -16209,8 +16978,8 @@ export namespace Cell {
     /**
      * Sets a size of the object (image, shape, chart) bounding box.
      *
-     * @param nWidth - The object width measured in English measure units.
-     * @param nHeight - The object height measured in English measure units.
+     * @param width - The object width measured in English measure units.
+     * @param height - The object height measured in English measure units.
      *
      * @example
      * ```js
@@ -16228,7 +16997,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/SetSize/
      */
-    SetSize(nWidth: EMU, nHeight: EMU): void;
+    SetSize(width: EMU, height: EMU): void;
 
     /**
      * Sets the title of the current drawing.
@@ -16236,6 +17005,22 @@ export namespace Cell {
      * @param title - The title to set for the current drawing.
      * @returns Returns true if the operation is successful, false otherwise.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Useful for assigning the alternative text title of a drawing.
+     *
+     * // Create a drawing and set its title.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = worksheet.AddShape("cube", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * drawing.SetTitle("My Drawing Title");
+     * let title = drawing.GetTitle();
+     * worksheet.SetColumnWidth(0, 25);
+     * worksheet.GetRange("A1").SetValue("Drawing title: " + title);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/SetTitle/
      */
@@ -16249,7 +17034,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I remove a single drawing from the current selection in a spreadsheet?
+     * // Remove a single drawing from the current selection in a spreadsheet.
      *
      * // Drop one shape from a multi-object selection without affecting the rest in a spreadsheet.
      *
@@ -16272,14 +17057,6 @@ export namespace Cell {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/Unselect/
      */
     Unselect(): boolean;
-  }
-
-  /**
-   * Class representing a drop cap. A drop cap is a large initial letter that is split off from a
-   * paragraph into a
-   * separate framed paragraph.
-   */
-  export interface ApiDropCap {
   }
 
   /**
@@ -16318,6 +17095,22 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out which color a shape is filled with in a spreadsheet?
+     *
+     * // Inspect the color of a solid fill on a worksheet in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * let content = shape.GetContent();
+     * let paragraph = content.GetElement(0);
+     * let color = shape.GetFill().GetColor();
+     * paragraph.AddText("Solid fill color: " + color.GetHex());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFill/Methods/GetColor/
      */
     GetColor(): ApiColor | null;
@@ -16327,6 +17120,24 @@ export namespace Cell {
      *
      * @returns The transparency value, from 0 (fully opaque) to 1 (fully transparent).
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Find out how transparent a shape's fill is in a spreadsheet.
+     *
+     * // Check the transparency that was applied to a shape's fill on a worksheet in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * fill.SetTransparent(0.4);
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     *
+     * let content = shape.GetContent();
+     * let paragraph = content.GetElement(0);
+     * let appliedFill = shape.GetFill();
+     * paragraph.AddText("Fill transparency: " + appliedFill.GetTransparent());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFill/Methods/GetTransparent/
      */
@@ -16346,15 +17157,15 @@ export namespace Cell {
      * let worksheet = Api.GetActiveSheet();
      *
      * // Solid fill
-     * let solidFill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
+     * let solidFill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let shape1 = worksheet.AddShape("rect", 50 * 36000, 30 * 36000, solidFill, stroke, 3, 0, 0, 0);
      * let fill1 = shape1.GetFill();
      * worksheet.GetRange("A1").SetValue("Solid fill type: " + fill1.GetType());
      *
      * // Gradient fill
-     * let gs1 = Api.CreateGradientStop(Api.CreateRGBColor(255, 213, 191), 0);
-     * let gs2 = Api.CreateGradientStop(Api.CreateRGBColor(255, 111, 61), 100000);
+     * let gs1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
+     * let gs2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
      * let gradientFill = Api.CreateLinearGradientFill([gs1, gs2], 5400000);
      * let shape2 = worksheet.AddShape("rect", 50 * 36000, 30 * 36000, gradientFill, stroke, 3, 0, 1, 1);
      * let fill2 = shape2.GetFill();
@@ -16376,6 +17187,19 @@ export namespace Cell {
      *
      * @param transparent - The transparency value, from 0 (fully opaque) to 1 (fully transparent).
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Adjust how see-through a shape's fill is in a spreadsheet.
+     *
+     * // Fade a shape's solid fill on a worksheet so the cells behind it show through in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * fill.SetTransparent(0.4);
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFill/Methods/SetTransparent/
      */
@@ -16661,7 +17485,7 @@ export namespace Cell {
      * range.SetValue("This is just a sample text.");
      * let characters = range.GetCharacters(9, 4);
      * let font = characters.GetFont();
-     * let color = Api.CreateColorFromRGB(255, 111, 61);
+     * let color = Api.RGB(255, 111, 61);
      * font.SetColor(color);
      * color = font.GetColor();
      * characters = range.GetCharacters(16, 6);
@@ -16920,7 +17744,7 @@ export namespace Cell {
      * range.SetValue("This is just a sample text.");
      * let characters = range.GetCharacters(9, 4);
      * let font = characters.GetFont();
-     * let color = Api.CreateColorFromRGB(255, 111, 61);
+     * let color = Api.RGB(255, 111, 61);
      * font.SetColor(color);
      * ```
      *
@@ -17155,7 +17979,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Rules before deletion:");
      * worksheet.GetRange("C2").SetValue(formatConditions.GetCount());
@@ -17196,7 +18020,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let appliedRange = condition1.GetAppliesTo();
      *
@@ -17235,7 +18059,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTimePeriod", "xlThisMonth");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let dateOperator = condition1.GetDateOperator();
      *
@@ -17275,7 +18099,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * let fillColor = Api.CreateColorFromRGB(255, 255, 0);
+     * let fillColor = Api.RGB(255, 255, 0);
      * condition1.SetFillColor(fillColor);
      *
      * let currentColor = condition1.GetFillColor();
@@ -17315,7 +18139,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let font = condition1.GetFont();
      * if (font) {
@@ -17358,7 +18182,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let formula1 = condition1.GetFormula1();
      *
@@ -17396,7 +18220,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlBetween", "100", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let formula1 = condition1.GetFormula1();
      * let formula2 = condition1.GetFormula2();
@@ -17437,7 +18261,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "2000");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      * condition1.SetNumberFormat("$#,##0.00");
      *
      * let numberFormat = condition1.GetNumberFormat();
@@ -17476,7 +18300,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let operator = condition1.GetOperator();
      *
@@ -17489,9 +18313,9 @@ export namespace Cell {
     GetOperator(): XlFormatConditionOperator;
 
     /**
-     * Returns the pivot table condition object.
+     * Returns whether the conditional formatting rule is applied to a pivot table.
      *
-     * @returns The pivot table condition object.
+     * @returns Returns true if the rule is applied to a pivot table, otherwise null.
      * @since 9.1.0
      *
      * @example
@@ -17514,7 +18338,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let ptCondition = condition1.GetPTCondition();
      *
@@ -17524,7 +18348,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetPTCondition/
      */
-    GetPTCondition(): PTCondition | null;
+    GetPTCondition(): boolean | null;
 
     /**
      * Returns the parent range object of the current format condition.
@@ -17548,7 +18372,7 @@ export namespace Cell {
      * const dataRange = worksheet.GetRange('A2:A4');
      * const formatConditions = dataRange.GetFormatConditions();
      * const condition = formatConditions.Add('xlCellValue', 'xlGreater', '200');
-     * condition.SetFillColor(Api.CreateColorFromRGB(200, 100, 100));
+     * condition.SetFillColor(Api.RGB(200, 100, 100));
      *
      * const parentRange = condition.GetParent();
      * worksheet.GetRange('C1').SetValue('Parent range:');
@@ -17585,7 +18409,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let priority = condition1.GetPriority();
      *
@@ -17624,7 +18448,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let scopeType = condition1.GetScopeType();
      *
@@ -17641,6 +18465,32 @@ export namespace Cell {
      * to true.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I find out if a formatting rule stops the evaluation of the other rules in a spreadsheet?
+     *
+     * // Read the "stop if true" flag of a highlight rule in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A2").SetValue(100);
+     * worksheet.GetRange("A3").SetValue(250);
+     * worksheet.GetRange("A4").SetValue(150);
+     * worksheet.GetRange("A5").SetValue(300);
+     * worksheet.GetRange("A6").SetValue(75);
+     *
+     * let dataRange = worksheet.GetRange("A2:A6");
+     * let formatConditions = dataRange.GetFormatConditions();
+     *
+     * let condition = formatConditions.Add("xlCellValue", "xlGreater", "200");
+     * condition.SetFillColor(Api.RGB(255, 0, 0));
+     * condition.SetStopIfTrue(true);
+     *
+     * worksheet.GetRange("C1").SetValue("Stop if true:");
+     * worksheet.GetRange("C2").SetValue(condition.GetStopIfTrue() ? "Yes" : "No");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetStopIfTrue/
      */
@@ -17672,7 +18522,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let textValue = condition1.GetText();
      *
@@ -17711,7 +18561,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let textOperator = condition1.GetTextOperator();
      *
@@ -17749,7 +18599,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let ruleType = condition1.GetType();
      *
@@ -17791,7 +18641,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlLess", "50");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original formula:");
      * worksheet.GetRange("C2").SetValue(condition1.Formula1);
@@ -17834,7 +18684,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original range:");
      * worksheet.GetRange("C2").SetValue(condition1.GetAppliesTo().GetAddress());
@@ -17878,9 +18728,9 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 255, 0));
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
-     * let borderColor = Api.CreateColorFromRGB(255, 0, 0);
+     * let borderColor = Api.RGB(255, 0, 0);
      * condition1.SetBorders("Top", "Thick", borderColor);
      * condition1.SetBorders("Bottom", "Thick", borderColor);
      *
@@ -17918,7 +18768,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTimePeriod", "xlThisMonth");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original operator:");
      * worksheet.GetRange("C2").SetValue(condition1.GetDateOperator() || "None");
@@ -17965,7 +18815,7 @@ export namespace Cell {
      * worksheet.GetRange("C1").SetValue("Original color:");
      * worksheet.GetRange("C2").SetValue("No Fill");
      *
-     * let fillColor = Api.CreateColorFromRGB(255, 255, 0);
+     * let fillColor = Api.RGB(255, 255, 0);
      * condition1.SetFillColor(fillColor);
      *
      * worksheet.GetRange("C4").SetValue("New color:");
@@ -18002,10 +18852,10 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let condition2 = formatConditions.Add("xlCellValue", "xlLess", "150");
-     * condition2.SetFillColor(Api.CreateColorFromRGB(0, 255, 0));
+     * condition2.SetFillColor(Api.RGB(0, 255, 0));
      *
      * worksheet.GetRange("C1").SetValue("Priority before:");
      * worksheet.GetRange("C2").SetValue("Rule 1: " + condition1.Priority);
@@ -18048,10 +18898,10 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let condition2 = formatConditions.Add("xlCellValue", "xlLess", "150");
-     * condition2.SetFillColor(Api.CreateColorFromRGB(0, 255, 0));
+     * condition2.SetFillColor(Api.RGB(0, 255, 0));
      *
      * worksheet.GetRange("C1").SetValue("Priority before:");
      * worksheet.GetRange("C2").SetValue("Rule 1: " + condition1.Priority);
@@ -18094,7 +18944,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "2000");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original format:");
      * worksheet.GetRange("C2").SetValue(condition1.GetNumberFormat());
@@ -18135,7 +18985,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original priority:");
      * worksheet.GetRange("C2").SetValue(condition1.GetPriority());
@@ -18176,7 +19026,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original scope:");
      * worksheet.GetRange("C2").SetValue(condition1.GetScopeType());
@@ -18197,6 +19047,36 @@ export namespace Cell {
      *
      * @param StopIfTrue - True to stop evaluating additional rules.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I prevent the other conditional formatting rules from being applied to the cells which are already highlighted in a spreadsheet?
+     *
+     * // Keep the number format of the cells greater than 200 untouched by the second rule in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A2").SetValue(100);
+     * worksheet.GetRange("A3").SetValue(250);
+     * worksheet.GetRange("A4").SetValue(150);
+     * worksheet.GetRange("A5").SetValue(300);
+     * worksheet.GetRange("A6").SetValue(75);
+     *
+     * let dataRange = worksheet.GetRange("A2:A6");
+     * let formatConditions = dataRange.GetFormatConditions();
+     *
+     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
+     * let condition2 = formatConditions.Add("xlCellValue", "xlGreater", "20");
+     *
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
+     * condition1.SetStopIfTrue(true);
+     *
+     * condition2.SetFillColor(Api.RGB(0, 255, 0));
+     * condition2.SetNumberFormat("0.00");
+     *
+     * worksheet.GetRange("C1").SetValue("The cells greater than 200 keep the general number format");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetStopIfTrue/
      */
@@ -18228,7 +19108,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original text:");
      * worksheet.GetRange("C2").SetValue(condition1.GetText());
@@ -18269,7 +19149,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original operator:");
      * worksheet.GetRange("C2").SetValue(condition1.GetTextOperator() || "None");
@@ -18295,7 +19175,7 @@ export namespace Cell {
      * Adds a new format condition to the collection.
      *
      * @param Type - The format condition type.
-     * @param Operator - The format condition operator.
+     * @param Operator - The format condition operator; for the "xlTimePeriod" type, the time period.
      * @param Formula1 - The first formula.
      * @param Formula2 - The second formula.
      * @returns The created format condition, or null if the operation failed.
@@ -18322,13 +19202,13 @@ export namespace Cell {
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
      * if (condition1) {
-     *     condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     *     condition1.SetFillColor(Api.RGB(255, 0, 0));
      * }
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatConditions/Methods/Add/
      */
-    Add(Type: XlFormatConditionType, Operator?: XlFormatConditionOperator, Formula1?: string | number | ApiRange, Formula2?: string | number | ApiRange): ApiFormatCondition | null;
+    Add(Type: XlFormatConditionType, Operator?: XlFormatConditionOperator | XlTimePeriods, Formula1?: string | number | ApiRange, Formula2?: string | number | ApiRange): ApiFormatCondition | null;
 
     /**
      * Adds a new above average conditional formatting rule to the collection.
@@ -18359,7 +19239,7 @@ export namespace Cell {
      *
      * let aboveAverageCondition = formatConditions.AddAboveAverage();
      * if (aboveAverageCondition) {
-     *     aboveAverageCondition.SetFillColor(Api.CreateColorFromRGB(144, 238, 144));
+     *     aboveAverageCondition.SetFillColor(Api.RGB(144, 238, 144));
      * }
      * ```
      *
@@ -18505,7 +19385,7 @@ export namespace Cell {
      *
      * let top10Condition = formatConditions.AddTop10();
      * if (top10Condition) {
-     *     top10Condition.SetFillColor(Api.CreateColorFromRGB(255, 215, 0));
+     *     top10Condition.SetFillColor(Api.RGB(255, 215, 0));
      * }
      * ```
      *
@@ -18541,7 +19421,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      * let uniqueValuesCondition = formatConditions.AddUniqueValues();
      *
-     * uniqueValuesCondition.GetFont().SetColor(Api.CreateColorFromRGB(255, 0, 0));
+     * uniqueValuesCondition.GetFont().SetColor(Api.RGB(255, 0, 0));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatConditions/Methods/AddUniqueValues/
@@ -19278,7 +20158,17 @@ export namespace Cell {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiGroup/
    */
-  export interface ApiGroup extends Omit<ApiDrawing, "GetClassType"> {
+  export interface ApiGroup extends Omit<ApiDrawing, "GetClassType" | "Copy"> {
+    /**
+     * Creates a copy of the current group.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @since 9.4.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiGroup/Methods/Copy/
+     */
+    Copy(): ApiGroup;
+
     /**
      * Returns a type of the ApiGroup class.
      *
@@ -19317,6 +20207,22 @@ export namespace Cell {
      * @returns returns null for an absolutely positioned drawing.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I check where a shape was placed after SetPosition in a spreadsheet?
+     *
+     * // Get the anchor column, row and offsets of a shape and display them in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = worksheet.AddShape("flowChartOnlineStorage", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * drawing.SetPosition(2, 5 * 36000, 3, 2 * 36000);
+     * let position = drawing.GetPosition();
+     * worksheet.GetRange("A1").SetValue("Column: " + position.fromCol + ", offset: " + position.colOffset);
+     * worksheet.GetRange("A2").SetValue("Row: " + position.fromRow + ", offset: " + position.rowOffset);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/GetPosition/
      */
     GetPosition(): DrawingCellAnchor | null;
@@ -19330,6 +20236,29 @@ export namespace Cell {
      * @returns The array of the ungrouped objects, or null if the group is not in the document, cannot be
      *   ungrouped, or when called in the document builder.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Keep the original group intact and split its copy into shapes to compare grouped and ungrouped side by side.
+     *
+     * // Ungroup the copy so its shapes become individually editable next to the untouched original group.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     *
+     * const fill1 = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const fill2 = Api.CreateSolidFill(Api.RGB(61, 155, 255));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     *
+     * const shape1 = worksheet.AddShape("rect", 60 * 36000, 40 * 36000, fill1, stroke, 0, 0, 0, 0);
+     * const shape2 = worksheet.AddShape("ellipse", 60 * 36000, 40 * 36000, fill2, stroke, 0, 0, 3, 0);
+     *
+     * const group = worksheet.GroupDrawings([shape1, shape2]);
+     * if (group) {
+     * 	const copy = group.Copy();
+     * 	worksheet.AddDrawing(copy, 4, 0, 0, 0);
+     * 	copy.Ungroup();
+     * }
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiGroup/Methods/Ungroup/
      */
@@ -19348,6 +20277,21 @@ export namespace Cell {
      * @returns The section text (may contain formatting codes such as &P, &D).
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out what text is in the even-pages center header in a spreadsheet?
+     *
+     * // Check the current text (including formatting codes) of a header/footer section in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetOddAndEvenPagesHeaderFooter(true);
+     * let centerHeader = pageSetup.GetEvenPage().GetCenterHeader();
+     * centerHeader.SetText("Even page &P");
+     * let text = centerHeader.GetText();
+     * worksheet.GetRange("A1").SetValue("Even center header: " + text);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiHeaderFooter/Methods/GetText/
      */
     GetText(): string;
@@ -19358,6 +20302,19 @@ export namespace Cell {
      * @param sText - The section text (may contain formatting codes such as &P, &D).
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I put the page number in the even-pages center header in a spreadsheet?
+     *
+     * // Give a header/footer section its own text (with formatting codes) when printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetOddAndEvenPagesHeaderFooter(true);
+     * let centerHeader = pageSetup.GetEvenPage().GetCenterHeader();
+     * centerHeader.SetText("Even page &P");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiHeaderFooter/Methods/SetText/
      */
@@ -19373,12 +20330,41 @@ export namespace Cell {
     /**
      * Deletes the hyperlink.
      *
+     * @example
+     * ```js
+     * // Useful for removing a hyperlink while keeping the cell text.
+     *
+     * // Delete a hyperlink.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.SetHyperlink("A1", "https://onlyoffice.com", null, "ONLYOFFICE", "Visit ONLYOFFICE");
+     *
+     * let hyperlink = worksheet.GetHyperlinks()[0];
+     * hyperlink.Delete();
+     *
+     * worksheet.GetRange("A3").SetValue("Hyperlinks count after delete: " + worksheet.GetHyperlinks().length);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiHyperlink/Methods/Delete/
      */
     Delete(): void;
 
     /**
      * Returns the address of the target document.
+     *
+     * @example
+     * ```js
+     * // Needed when reading the URL of a hyperlink in a cell.
+     *
+     * // Get the address of a hyperlink.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.SetHyperlink("A1", "https://onlyoffice.com", null, "ONLYOFFICE", "Visit ONLYOFFICE");
+     *
+     * let hyperlink = worksheet.GetHyperlinks()[0];
+     *
+     * worksheet.GetRange("A3").SetValue("Address: " + hyperlink.GetAddress());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiHyperlink/Methods/GetAddress/
      */
@@ -19389,6 +20375,8 @@ export namespace Cell {
      *
      * @example
      * ```js
+     * // Read the class type of a hyperlink object in a spreadsheet.
+     *
      * // How do I find out what type a hyperlink object is in a spreadsheet?
      *
      * // Confirm the category of a hyperlink by checking its type label in a spreadsheet.
@@ -19410,7 +20398,7 @@ export namespace Cell {
      * run.AddText('Visit ONLYOFFICE for developers');
      * paragraph.AddElement(run, 0);
      *
-     * const hyperlink = run.AddHyperlink('https://api.onlyoffice.com', 'ONLYOFFICE for developers');
+     * const hyperlink = shape.GetTextRange().AddHyperlink('https://api.onlyoffice.com', 'ONLYOFFICE for developers');
      * worksheet.GetRange('A1').SetValue('Class type: ' + hyperlink.GetClassType());
      * ```
      *
@@ -19527,6 +20515,20 @@ export namespace Cell {
     /**
      * Returns the name of the hyperlink.
      *
+     * @example
+     * ```js
+     * // Needed when reading the name of a hyperlink in a cell.
+     *
+     * // Get the name of a hyperlink.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.SetHyperlink("A1", "https://onlyoffice.com", null, "ONLYOFFICE", "Visit ONLYOFFICE");
+     *
+     * let hyperlink = worksheet.GetHyperlinks()[0];
+     *
+     * worksheet.GetRange("A3").SetValue("Hyperlink name: " + hyperlink.GetName());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiHyperlink/Methods/GetName/
      */
     GetName(): string;
@@ -19534,12 +20536,41 @@ export namespace Cell {
     /**
      * Returns the range the hyperlink is attached to.
      *
+     * @example
+     * ```js
+     * // Useful for getting the cell range of a hyperlink.
+     *
+     * // Get the range of a hyperlink.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.SetHyperlink("B2", "https://onlyoffice.com", null, "ONLYOFFICE", "Visit ONLYOFFICE");
+     *
+     * let hyperlink = worksheet.GetHyperlinks()[0];
+     * let range = hyperlink.GetRange();
+     *
+     * worksheet.GetRange("A4").SetValue("Hyperlink range address: " + range.GetAddress());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiHyperlink/Methods/GetRange/
      */
     GetRange(): ApiRange;
 
     /**
      * Returns the screen tip text for the hyperlink.
+     *
+     * @example
+     * ```js
+     * // Needed when reading the tooltip of a hyperlink in a cell.
+     *
+     * // Get the screen tip text of a hyperlink.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.SetHyperlink("A1", "https://onlyoffice.com", null, "ONLYOFFICE website", "Visit ONLYOFFICE");
+     *
+     * let hyperlink = worksheet.GetHyperlinks()[0];
+     *
+     * worksheet.GetRange("A3").SetValue("Screen tip: " + hyperlink.GetScreenTip());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiHyperlink/Methods/GetScreenTip/
      */
@@ -19582,6 +20613,20 @@ export namespace Cell {
     /**
      * Returns the subaddress of the target document.
      *
+     * @example
+     * ```js
+     * // Needed when reading the internal location of a hyperlink in a cell.
+     *
+     * // Get the subaddress of a hyperlink.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.SetHyperlink("A1", "", "Sheet1!B5", "Go to B5", "Internal link");
+     *
+     * let hyperlink = worksheet.GetHyperlinks()[0];
+     *
+     * worksheet.GetRange("A3").SetValue("SubAddress: " + hyperlink.GetSubAddress());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiHyperlink/Methods/GetSubAddress/
      */
     GetSubAddress(): string;
@@ -19596,6 +20641,26 @@ export namespace Cell {
      * @returns returns null if the hyperlink is not attached to the document or the specified range is empty.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // A hyperlink keeps its own runs, and the range covers exactly the text of the link.
+     *
+     * // Take the range of the whole hyperlink text and apply italic to it.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 150 * 36000, 65 * 36000, fill, stroke, 0, 2 * 36000, 2, 3 * 36000);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Open ");
+     * let hyperlink = paragraph.AddHyperlink("https://www.onlyoffice.com", "ONLYOFFICE");
+     *
+     * let range = hyperlink.GetTextRange();
+     * range.SetItalic(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiHyperlink/Methods/GetTextRange/
      */
     GetTextRange(start?: number, end?: number): ApiTextRange | null;
@@ -19603,12 +20668,40 @@ export namespace Cell {
     /**
      * Returns the text displayed for the hyperlink.
      *
+     * @example
+     * ```js
+     * // Needed when reading the text shown in a cell for a hyperlink.
+     *
+     * // Get the display text of a hyperlink.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.SetHyperlink("A1", "https://onlyoffice.com", null, "ONLYOFFICE", "Visit ONLYOFFICE");
+     *
+     * let hyperlink = worksheet.GetHyperlinks()[0];
+     *
+     * worksheet.GetRange("A3").SetValue("Text to display: " + hyperlink.GetTextToDisplay());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiHyperlink/Methods/GetTextToDisplay/
      */
     GetTextToDisplay(): string;
 
     /**
      * Returns the type of the hyperlink.
+     *
+     * @example
+     * ```js
+     * // Useful for checking the type of a hyperlink attached to a cell range.
+     *
+     * // Get the type of a hyperlink.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.SetHyperlink("A1", "https://onlyoffice.com", null, "ONLYOFFICE", "Visit ONLYOFFICE");
+     *
+     * let hyperlink = worksheet.GetHyperlinks()[0];
+     *
+     * worksheet.GetRange("A3").SetValue("Hyperlink type: " + hyperlink.GetType());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiHyperlink/Methods/GetType/
      */
@@ -19618,6 +20711,21 @@ export namespace Cell {
      * Sets the address of the target document.
      *
      * @param sAddress - The hyperlink address.
+     *
+     * @example
+     * ```js
+     * // Useful for changing the URL of an existing hyperlink in a cell.
+     *
+     * // Set a new address for a hyperlink.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.SetHyperlink("A1", "https://onlyoffice.com", null, "ONLYOFFICE", "Visit ONLYOFFICE");
+     *
+     * let hyperlink = worksheet.GetHyperlinks()[0];
+     * hyperlink.SetAddress("https://helpcenter.onlyoffice.com");
+     *
+     * worksheet.GetRange("A3").SetValue("New address: " + hyperlink.GetAddress());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiHyperlink/Methods/SetAddress/
      */
@@ -19666,6 +20774,21 @@ export namespace Cell {
      *
      * @param sScreenTip - The screen tip text.
      *
+     * @example
+     * ```js
+     * // Useful for changing the tooltip of an existing hyperlink in a cell.
+     *
+     * // Set a new screen tip for a hyperlink.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.SetHyperlink("A1", "https://onlyoffice.com", null, "ONLYOFFICE website", "Visit ONLYOFFICE");
+     *
+     * let hyperlink = worksheet.GetHyperlinks()[0];
+     * hyperlink.SetScreenTip("Go to ONLYOFFICE Help Center");
+     *
+     * worksheet.GetRange("A3").SetValue("New screen tip: " + hyperlink.GetScreenTip());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiHyperlink/Methods/SetScreenTip/
      */
     SetScreenTip(sScreenTip: string): void;
@@ -19713,6 +20836,21 @@ export namespace Cell {
      *
      * @param sSubAddress - The subaddress in "Sheet1!A1" format.
      *
+     * @example
+     * ```js
+     * // Useful for changing the internal location of an existing hyperlink in a cell.
+     *
+     * // Set a new subaddress for a hyperlink.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.SetHyperlink("A1", "", "Sheet1!B5", "Go to B5", "Internal link");
+     *
+     * let hyperlink = worksheet.GetHyperlinks()[0];
+     * hyperlink.SetSubAddress("Sheet1!D10");
+     *
+     * worksheet.GetRange("A3").SetValue("New subaddress: " + hyperlink.GetSubAddress());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiHyperlink/Methods/SetSubAddress/
      */
     SetSubAddress(sSubAddress: string): void;
@@ -19721,6 +20859,21 @@ export namespace Cell {
      * Sets the text to be displayed for the hyperlink.
      *
      * @param sText - The text to display.
+     *
+     * @example
+     * ```js
+     * // Useful for changing the text shown in a cell for a hyperlink.
+     *
+     * // Set a new display text for a hyperlink.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.SetHyperlink("A1", "https://onlyoffice.com", null, "ONLYOFFICE", "Visit ONLYOFFICE");
+     *
+     * let hyperlink = worksheet.GetHyperlinks()[0];
+     * hyperlink.SetTextToDisplay("Go to ONLYOFFICE");
+     *
+     * worksheet.GetRange("A3").SetValue("New display text: " + hyperlink.GetTextToDisplay());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiHyperlink/Methods/SetTextToDisplay/
      */
@@ -20043,7 +21196,7 @@ export namespace Cell {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiIconSetCondition/
    */
-  export interface ApiIconSetCondition extends ApiFormatCondition {
+  export interface ApiIconSetCondition extends Omit<ApiFormatCondition, "GetAppliesTo"> {
     /**
      * Deletes the current format condition.
      *
@@ -20051,33 +21204,28 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I delete an existing conditional formatting rule applied to cells in a spreadsheet?
+     * // How do I delete an icon set rule so cells no longer show icons based on their values in a spreadsheet?
      *
-     * // Clear an unwanted formatting condition so cells revert to their default appearance in a spreadsheet.
+     * // Clear an icon set condition to stop cells from displaying colored icons automatically in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Performance");
+     * worksheet.GetRange("A2").SetValue(95);
+     * worksheet.GetRange("A3").SetValue(75);
+     * worksheet.GetRange("A4").SetValue(55);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A4");
+     * let formatConditions = range.GetFormatConditions();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * let iconCondition = formatConditions.AddIconSetCondition();
+     * iconCondition.SetIconSet("xl3TrafficLights1");
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * worksheet.GetRange("B1").SetValue("Before delete: " + formatConditions.GetCount());
      *
-     * worksheet.GetRange("C1").SetValue("Rules before deletion:");
-     * worksheet.GetRange("C2").SetValue(formatConditions.GetCount());
+     * iconCondition.Delete();
      *
-     * condition1.Delete();
-     *
-     * worksheet.GetRange("D1").SetValue("Rules after deletion:");
-     * worksheet.GetRange("D2").SetValue(formatConditions.GetCount());
+     * worksheet.GetRange("B2").SetValue("After delete: " + formatConditions.GetCount());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/Delete/
@@ -20087,40 +21235,35 @@ export namespace Cell {
     /**
      * Returns the range of cells to which the current conditional formatting rule applies.
      *
-     * @returns The range of cells affected by the current condition, or null if no range is set.
+     * @returns The range of cells affected by the current condition.
      * @since 9.1.0
      *
      * @example
      * ```js
-     * // How do I find out which cells a conditional formatting rule is applied to in a spreadsheet?
+     * // How do I check which range of cells an icon set rule is applied to in a spreadsheet?
      *
-     * // Identify the target area of a formatting condition to verify it targets the correct cells in a spreadsheet.
+     * // Confirm the exact cell range that an icon set formatting condition targets in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Data");
+     * worksheet.GetRange("A2").SetValue(80);
+     * worksheet.GetRange("A3").SetValue(60);
+     * worksheet.GetRange("A4").SetValue(40);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A4");
+     * let formatConditions = range.GetFormatConditions();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * let iconCondition = formatConditions.AddIconSetCondition();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let appliesTo = iconCondition.GetAppliesTo();
      *
-     * let appliedRange = condition1.GetAppliesTo();
-     *
-     * worksheet.GetRange("C1").SetValue("Rule applies to:");
-     * worksheet.GetRange("C2").SetValue(appliedRange.GetAddress());
+     * worksheet.GetRange("B1").SetValue("Applies to: " + appliesTo.GetAddress());
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetAppliesTo/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiIconSetCondition/Methods/GetAppliesTo/
      */
-    GetAppliesTo(): ApiRange | null;
+    GetAppliesTo(): ApiRange;
 
     /**
      * Returns the date operator for time period conditions.
@@ -20149,7 +21292,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTimePeriod", "xlThisMonth");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let dateOperator = condition1.GetDateOperator();
      *
@@ -20189,7 +21332,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * let fillColor = Api.CreateColorFromRGB(255, 255, 0);
+     * let fillColor = Api.RGB(255, 255, 0);
      * condition1.SetFillColor(fillColor);
      *
      * let currentColor = condition1.GetFillColor();
@@ -20229,7 +21372,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let font = condition1.GetFont();
      * if (font) {
@@ -20313,7 +21456,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let formula1 = condition1.GetFormula1();
      *
@@ -20351,7 +21494,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlBetween", "100", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let formula1 = condition1.GetFormula1();
      * let formula2 = condition1.GetFormula2();
@@ -20457,7 +21600,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "2000");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      * condition1.SetNumberFormat("$#,##0.00");
      *
      * let numberFormat = condition1.GetNumberFormat();
@@ -20496,7 +21639,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let operator = condition1.GetOperator();
      *
@@ -20509,42 +21652,37 @@ export namespace Cell {
     GetOperator(): XlFormatConditionOperator;
 
     /**
-     * Returns the pivot table condition object.
+     * Returns whether the conditional formatting rule is applied to a pivot table.
      *
-     * @returns The pivot table condition object.
+     * @returns Returns true if the rule is applied to a pivot table, otherwise null.
      * @since 9.1.0
      *
      * @example
      * ```js
-     * // How do I find out if a conditional formatting rule applies within a pivot table context in a spreadsheet?
+     * // How do I find out if an icon set formatting rule is tied to a pivot table in a spreadsheet?
      *
-     * // Determine the pivot table association of a formatting condition to understand its scope in a spreadsheet.
+     * // Confirm whether a pivot table condition is associated with an icon set formatting rule in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Performance");
+     * worksheet.GetRange("A2").SetValue(92);
+     * worksheet.GetRange("A3").SetValue(72);
+     * worksheet.GetRange("A4").SetValue(52);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A4");
+     * let formatConditions = range.GetFormatConditions();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * let iconCondition = formatConditions.AddIconSetCondition();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let ptCondition = iconCondition.GetPTCondition();
      *
-     * let ptCondition = condition1.GetPTCondition();
-     *
-     * worksheet.GetRange("C1").SetValue("PT Condition:");
-     * worksheet.GetRange("C2").SetValue(ptCondition ? "Found" : "None");
+     * worksheet.GetRange("B1").SetValue("PT Condition: " + (ptCondition !== null ? "Yes" : "No"));
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetPTCondition/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiIconSetCondition/Methods/GetPTCondition/
      */
-    GetPTCondition(): PTCondition | null;
+    GetPTCondition(): boolean | null;
 
     /**
      * Returns the parent range object of the current format condition.
@@ -20554,28 +21692,28 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I access the parent formatting collection that a specific rule belongs to in a spreadsheet?
+     * // How do I access the parent collection that contains an icon set formatting rule in a spreadsheet?
      *
-     * // Trace back from a formatting rule to its owning collection to manage all related conditions in a spreadsheet.
+     * // Trace an icon set rule back to the formatting collection it belongs to in a spreadsheet.
      *
-     * const worksheet = Api.GetActiveSheet();
+     * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange('A1').SetValue('Sales Data');
-     * worksheet.GetRange('A2').SetValue(100);
-     * worksheet.GetRange('A3').SetValue(250);
-     * worksheet.GetRange('A4').SetValue(150);
+     * worksheet.GetRange("A1").SetValue("Values");
+     * worksheet.GetRange("A2").SetValue(75);
+     * worksheet.GetRange("A3").SetValue(55);
+     * worksheet.GetRange("A4").SetValue(35);
      *
-     * const dataRange = worksheet.GetRange('A2:A4');
-     * const formatConditions = dataRange.GetFormatConditions();
-     * const condition = formatConditions.Add('xlCellValue', 'xlGreater', '200');
-     * condition.SetFillColor(Api.CreateColorFromRGB(200, 100, 100));
+     * let range = worksheet.GetRange("A2:A4");
+     * let formatConditions = range.GetFormatConditions();
      *
-     * const parentRange = condition.GetParent();
-     * worksheet.GetRange('C1').SetValue('Parent range:');
-     * worksheet.GetRange('C2').SetValue(parentRange.GetAddress());
+     * let iconCondition = formatConditions.AddIconSetCondition();
+     *
+     * let parent = iconCondition.GetParent();
+     *
+     * worksheet.GetRange("B1").SetValue("Parent range: " + parent.GetAddress());
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetParent/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiIconSetCondition/Methods/GetParent/
      */
     GetParent(): ApiRange;
 
@@ -20622,33 +21760,28 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out what priority order a formatting rule has in a spreadsheet?
+     * // How do I find out the priority number of an icon set rule in a spreadsheet?
      *
-     * // Check which position a formatting rule holds among all active rules in a spreadsheet.
+     * // Inspect the order in which an icon set rule is evaluated against other formatting rules in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Numbers");
+     * worksheet.GetRange("A2").SetValue(95);
+     * worksheet.GetRange("A3").SetValue(75);
+     * worksheet.GetRange("A4").SetValue(55);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A4");
+     * let formatConditions = range.GetFormatConditions();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * let iconCondition = formatConditions.AddIconSetCondition();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let priority = iconCondition.GetPriority();
      *
-     * let priority = condition1.GetPriority();
-     *
-     * worksheet.GetRange("C1").SetValue("Rule priority:");
-     * worksheet.GetRange("C2").SetValue(priority);
+     * worksheet.GetRange("B1").SetValue("Priority: " + priority);
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetPriority/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiIconSetCondition/Methods/GetPriority/
      */
     GetPriority(): number;
 
@@ -20694,33 +21827,28 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out whether a formatting rule targets cells, a table, or a pivot table in a spreadsheet?
+     * // How do I find out the scope type of an icon set formatting rule in a spreadsheet?
      *
-     * // Determine the coverage area defined for a conditional formatting rule in a spreadsheet.
+     * // Determine the range of cells an icon set rule is scoped to cover in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Results");
+     * worksheet.GetRange("A2").SetValue(87);
+     * worksheet.GetRange("A3").SetValue(67);
+     * worksheet.GetRange("A4").SetValue(47);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A4");
+     * let formatConditions = range.GetFormatConditions();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * let iconCondition = formatConditions.AddIconSetCondition();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let scopeType = iconCondition.GetScopeType();
      *
-     * let scopeType = condition1.GetScopeType();
-     *
-     * worksheet.GetRange("C1").SetValue("Scope type:");
-     * worksheet.GetRange("C2").SetValue(scopeType);
+     * worksheet.GetRange("B1").SetValue("Scope type: " + scopeType);
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetScopeType/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiIconSetCondition/Methods/GetScopeType/
      */
     GetScopeType(): XlPivotConditionScope;
 
@@ -20760,10 +21888,36 @@ export namespace Cell {
     /**
      * Returns whether the editor will stop evaluating additional formatting rules if this rule evaluates
      * to true.
+     * This rule type cannot stop the evaluation, so the value can be changed only by opening a file where
+     * it is set.
      *
      * @since 10.0.0
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetStopIfTrue/
+     * @example
+     * ```js
+     * // How do I find out if an icon set rule stops the evaluation of the other rules in a spreadsheet?
+     *
+     * // Read the "stop if true" flag of an icon set rule in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A2").SetValue(100);
+     * worksheet.GetRange("A3").SetValue(250);
+     * worksheet.GetRange("A4").SetValue(150);
+     * worksheet.GetRange("A5").SetValue(300);
+     * worksheet.GetRange("A6").SetValue(75);
+     *
+     * let dataRange = worksheet.GetRange("A2:A6");
+     * let formatConditions = dataRange.GetFormatConditions();
+     *
+     * let iconSet = formatConditions.AddIconSetCondition();
+     *
+     * worksheet.GetRange("C1").SetValue("Stop if true:");
+     * worksheet.GetRange("C2").SetValue(iconSet.GetStopIfTrue() ? "Yes" : "No");
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiIconSetCondition/Methods/GetStopIfTrue/
      */
     GetStopIfTrue(): boolean;
 
@@ -20793,7 +21947,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let textValue = condition1.GetText();
      *
@@ -20832,7 +21986,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let textOperator = condition1.GetTextOperator();
      *
@@ -20905,7 +22059,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlLess", "50");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original formula:");
      * worksheet.GetRange("C2").SetValue(condition1.Formula1);
@@ -20928,36 +22082,28 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I reassign a formatting rule to a different group of cells in a spreadsheet?
+     * // How do I reassign an icon set formatting rule to a different range of cells in a spreadsheet?
      *
-     * // Expand or narrow the area where an existing formatting rule takes effect in a spreadsheet.
+     * // Expand or shift the cells an icon set rule applies to in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A1").SetValue("Sales");
      * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
-     * worksheet.GetRange("A7").SetValue(180);
-     * worksheet.GetRange("A8").SetValue(220);
+     * worksheet.GetRange("A3").SetValue(200);
+     * worksheet.GetRange("B2").SetValue(150);
+     * worksheet.GetRange("B3").SetValue(250);
      *
-     * let dataRange = worksheet.GetRange("A2:A8");
+     * let range = worksheet.GetRange("A2:A3");
+     * let formatConditions = range.GetFormatConditions();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * let iconCondition = formatConditions.AddIconSetCondition();
+     * iconCondition.SetIconSet("xl3Arrows");
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let newRange = worksheet.GetRange("A2:B3");
+     * iconCondition.ModifyAppliesToRange(newRange);
      *
-     * worksheet.GetRange("C1").SetValue("Original range:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetAppliesTo().GetAddress());
-     *
-     * let newRange = worksheet.GetRange("A2:A5");
-     * condition1.ModifyAppliesToRange(newRange);
-     *
-     * worksheet.GetRange("D1").SetValue("Modified range:");
-     * worksheet.GetRange("D2").SetValue(condition1.GetAppliesTo().GetAddress());
+     * worksheet.GetRange("C1").SetValue("Icon set applied to A2:B3");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/ModifyAppliesToRange/
@@ -20992,9 +22138,9 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 255, 0));
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
-     * let borderColor = Api.CreateColorFromRGB(255, 0, 0);
+     * let borderColor = Api.RGB(255, 0, 0);
      * condition1.SetBorders("Top", "Thick", borderColor);
      * condition1.SetBorders("Bottom", "Thick", borderColor);
      *
@@ -21032,7 +22178,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTimePeriod", "xlThisMonth");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original operator:");
      * worksheet.GetRange("C2").SetValue(condition1.GetDateOperator() || "None");
@@ -21079,7 +22225,7 @@ export namespace Cell {
      * worksheet.GetRange("C1").SetValue("Original color:");
      * worksheet.GetRange("C2").SetValue("No Fill");
      *
-     * let fillColor = Api.CreateColorFromRGB(255, 255, 0);
+     * let fillColor = Api.RGB(255, 255, 0);
      * condition1.SetFillColor(fillColor);
      *
      * worksheet.GetRange("C4").SetValue("New color:");
@@ -21098,38 +22244,28 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I make a formatting rule take precedence over all other formatting rules in a spreadsheet?
+     * // How do I make an icon set rule take precedence over all other formatting rules in a spreadsheet?
      *
-     * // Promote a formatting rule so it is evaluated before any other rules in a spreadsheet.
+     * // Ensure an icon set rule is processed before any other conditional formatting rule in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Values");
+     * worksheet.GetRange("A2").SetValue(85);
+     * worksheet.GetRange("A3").SetValue(65);
+     * worksheet.GetRange("A4").SetValue(45);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A4");
+     * let formatConditions = range.GetFormatConditions();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * let iconCondition = formatConditions.AddIconSetCondition();
+     * let dataBarCondition = formatConditions.AddDatabar();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * worksheet.GetRange("B1").SetValue("Priority before: " + iconCondition.GetPriority());
      *
-     * let condition2 = formatConditions.Add("xlCellValue", "xlLess", "150");
-     * condition2.SetFillColor(Api.CreateColorFromRGB(0, 255, 0));
+     * iconCondition.SetFirstPriority();
      *
-     * worksheet.GetRange("C1").SetValue("Priority before:");
-     * worksheet.GetRange("C2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("C3").SetValue("Rule 2: " + condition2.Priority);
-     *
-     * condition2.SetFirstPriority();
-     *
-     * worksheet.GetRange("D1").SetValue("Priority after:");
-     * worksheet.GetRange("D2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("D3").SetValue("Rule 2: " + condition2.Priority);
+     * worksheet.GetRange("B2").SetValue("Priority after: " + iconCondition.GetPriority());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetFirstPriority/
@@ -21178,38 +22314,28 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I make a conditional formatting rule apply after all other rules in a spreadsheet?
+     * // How do I make an icon set rule evaluate last among all formatting rules in a spreadsheet?
      *
-     * // Push an existing highlight rule to the bottom of the priority stack in a spreadsheet.
+     * // Push an icon set rule to the bottom of the priority order so other rules take precedence.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Scores");
+     * worksheet.GetRange("A2").SetValue(90);
+     * worksheet.GetRange("A3").SetValue(70);
+     * worksheet.GetRange("A4").SetValue(50);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A4");
+     * let formatConditions = range.GetFormatConditions();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * let iconCondition = formatConditions.AddIconSetCondition();
+     * let colorScaleCondition = formatConditions.AddColorScale();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * worksheet.GetRange("B1").SetValue("Priority before: " + iconCondition.GetPriority());
      *
-     * let condition2 = formatConditions.Add("xlCellValue", "xlLess", "150");
-     * condition2.SetFillColor(Api.CreateColorFromRGB(0, 255, 0));
+     * iconCondition.SetLastPriority();
      *
-     * worksheet.GetRange("C1").SetValue("Priority before:");
-     * worksheet.GetRange("C2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("C3").SetValue("Rule 2: " + condition2.Priority);
-     *
-     * condition1.SetLastPriority();
-     *
-     * worksheet.GetRange("D1").SetValue("Priority after:");
-     * worksheet.GetRange("D2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("D3").SetValue("Rule 2: " + condition2.Priority);
+     * worksheet.GetRange("B2").SetValue("Priority after: " + iconCondition.GetPriority());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetLastPriority/
@@ -21242,7 +22368,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "2000");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original format:");
      * worksheet.GetRange("C2").SetValue(condition1.GetNumberFormat());
@@ -21301,33 +22427,28 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I control which conditional formatting rule takes precedence over others in a spreadsheet?
+     * // How do I control when an icon set rule is evaluated relative to other rules in a spreadsheet?
      *
-     * // Reorder highlight rules so a chosen one is checked at a particular position in a spreadsheet.
+     * // Reorder formatting rules so the icon set runs at the desired position in the evaluation sequence.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Ratings");
+     * worksheet.GetRange("A2").SetValue(88);
+     * worksheet.GetRange("A3").SetValue(68);
+     * worksheet.GetRange("A4").SetValue(48);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A4");
+     * let formatConditions = range.GetFormatConditions();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * let iconCondition = formatConditions.AddIconSetCondition();
+     * let dataBarCondition = formatConditions.AddDatabar();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * worksheet.GetRange("B1").SetValue("Priority before: " + iconCondition.GetPriority());
      *
-     * worksheet.GetRange("C1").SetValue("Original priority:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetPriority());
+     * iconCondition.SetPriority(3);
      *
-     * condition1.SetPriority(5);
-     *
-     * worksheet.GetRange("C4").SetValue("New priority:");
-     * worksheet.GetRange("C5").SetValue(condition1.GetPriority());
+     * worksheet.GetRange("B2").SetValue("Priority after: " + iconCondition.GetPriority());
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetPriority/
@@ -21375,33 +22496,27 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I limit a conditional formatting rule to only certain columns or data fields in a spreadsheet?
+     * // How do I control the scope of an icon set rule so it targets the right cells in a spreadsheet?
      *
-     * // Narrow or expand the reach of a highlight rule across table sections in a spreadsheet.
+     * // Limit or expand the range of cells affected by an icon set rule based on selection or the entire sheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Metrics");
+     * worksheet.GetRange("A2").SetValue(84);
+     * worksheet.GetRange("A3").SetValue(64);
+     * worksheet.GetRange("A4").SetValue(44);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A4");
+     * let formatConditions = range.GetFormatConditions();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * let iconCondition = formatConditions.AddIconSetCondition();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * iconCondition.SetScopeType("xlSelectionScope");
      *
-     * worksheet.GetRange("C1").SetValue("Original scope:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetScopeType());
+     * let scopeType = iconCondition.GetScopeType();
      *
-     * condition1.SetScopeType("xlDataFieldScope");
-     *
-     * worksheet.GetRange("C4").SetValue("New scope:");
-     * worksheet.GetRange("C5").SetValue(condition1.GetScopeType());
+     * worksheet.GetRange("B1").SetValue("New scope type: " + scopeType);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetScopeType/
@@ -21448,6 +22563,36 @@ export namespace Cell {
      * @param StopIfTrue - True to stop evaluating additional rules.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I prevent the other conditional formatting rules from being applied to the cells which are already highlighted in a spreadsheet?
+     *
+     * // Keep the number format of the cells greater than 200 untouched by the second rule in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A2").SetValue(100);
+     * worksheet.GetRange("A3").SetValue(250);
+     * worksheet.GetRange("A4").SetValue(150);
+     * worksheet.GetRange("A5").SetValue(300);
+     * worksheet.GetRange("A6").SetValue(75);
+     *
+     * let dataRange = worksheet.GetRange("A2:A6");
+     * let formatConditions = dataRange.GetFormatConditions();
+     *
+     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
+     * let condition2 = formatConditions.Add("xlCellValue", "xlGreater", "20");
+     *
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
+     * condition1.SetStopIfTrue(true);
+     *
+     * condition2.SetFillColor(Api.RGB(0, 255, 0));
+     * condition2.SetNumberFormat("0.00");
+     *
+     * worksheet.GetRange("C1").SetValue("The cells greater than 200 keep the general number format");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetStopIfTrue/
      */
     SetStopIfTrue(StopIfTrue: boolean): void;
@@ -21478,7 +22623,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original text:");
      * worksheet.GetRange("C2").SetValue(condition1.GetText());
@@ -21519,7 +22664,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original operator:");
      * worksheet.GetRange("C2").SetValue(condition1.GetTextOperator() || "None");
@@ -21540,7 +22685,30 @@ export namespace Cell {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiImage/
    */
-  export interface ApiImage extends Omit<ApiDrawing, "GetClassType"> {
+  export interface ApiImage extends Omit<ApiDrawing, "GetClassType" | "Copy"> {
+    /**
+     * Creates a copy of the current image.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // How do I make a copy of an image in a spreadsheet?
+     *
+     * // Clone an image and add the copy to the sheet at a different cell anchor in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let image = worksheet.AddImage('https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png', 60 * 36000, 35 * 36000, 0, 2 * 36000, 2, 3 * 36000);
+     *
+     * let copyImage = image.Copy();
+     * worksheet.AddDrawing(copyImage, 4, 2 * 36000, 2, 3 * 36000);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiImage/Methods/Copy/
+     */
+    Copy(): ApiImage;
+
     /**
      * Returns a type of the ApiImage class.
      *
@@ -21598,6 +22766,22 @@ export namespace Cell {
      * @returns returns null for an absolutely positioned drawing.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I check where a shape was placed after SetPosition in a spreadsheet?
+     *
+     * // Get the anchor column, row and offsets of a shape and display them in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = worksheet.AddShape("flowChartOnlineStorage", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * drawing.SetPosition(2, 5 * 36000, 3, 2 * 36000);
+     * let position = drawing.GetPosition();
+     * worksheet.GetRange("A1").SetValue("Column: " + position.fromCol + ", offset: " + position.colOffset);
+     * worksheet.GetRange("A2").SetValue("Row: " + position.fromRow + ", offset: " + position.rowOffset);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/GetPosition/
      */
     GetPosition(): DrawingCellAnchor | null;
@@ -21605,10 +22789,6 @@ export namespace Cell {
 
   /** Class representing a container for the paragraph elements. */
   export interface ApiInlineLvlSdt {
-  }
-
-  /** Class representing a slide layout. */
-  export interface ApiLayout {
   }
 
   /**
@@ -22868,8 +24048,8 @@ export namespace Cell {
      * Sets the display name of the table.
      *
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
-     * @param sDisplayName - The new display name for the table.
-     * @returns Returns false if the name is invalid or already used by another table.
+     * @param displayName - The new display name for the table.
+     * @returns Returns false if the name is invalid or already used by another table or defined name.
      *
      * @example
      * ```js
@@ -22893,7 +24073,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiListObject/Methods/SetDisplayName/
      */
-    SetDisplayName(sDisplayName: string): boolean;
+    SetDisplayName(displayName: string): boolean;
 
     /**
      * Sets the name of the table.
@@ -22902,7 +24082,7 @@ export namespace Cell {
      *
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @param name - The new name for the table.
-     * @returns Returns false if the name is invalid or already used by another table.
+     * @returns Returns false if the name is invalid or already used by another table or defined name.
      *
      * @example
      * ```js
@@ -23400,10 +24580,6 @@ export namespace Cell {
     GetRange(): ApiRange | null;
   }
 
-  /** Class representing a slide master. */
-  export interface ApiMaster {
-  }
-
   /**
    * Class representing a mathematical equation.
    *
@@ -23412,6 +24588,28 @@ export namespace Cell {
   export interface ApiMath {
     /**
      * Returns a type of the ApiMath class.
+     *
+     * @example
+     * ```js
+     * // Find out what kind of object a formula is in a spreadsheet.
+     *
+     * // Confirm the category a math equation belongs to in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * let math = Api.CreateMath("x^2 + y^2 = z^2", "unicode");
+     * paragraph.AddElement(math);
+     * let classType = math.GetClassType();
+     *
+     * let paragraph2 = Api.CreateParagraph();
+     * paragraph2.AddText("Class Type = " + classType);
+     * docContent.Push(paragraph2);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiMath/Methods/GetClassType/
      */
@@ -23422,6 +24620,29 @@ export namespace Cell {
      *
      * @param format - The format the text should be returned in.
      * @default format = "unicode"
+     *
+     * @example
+     * ```js
+     * // Get the formula of an equation back as plain text or as LaTeX in a spreadsheet.
+     *
+     * // Build a fraction equation, then read it back both as unicode text and as LaTeX.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * let math = Api.CreateMath("dx/dy", "unicode");
+     * paragraph.AddElement(math);
+     * let unicodeText = math.GetText("unicode");
+     * let latexText = math.GetText("latex");
+     *
+     * let paragraph2 = Api.CreateParagraph();
+     * paragraph2.AddText("Unicode: " + unicodeText + ", LaTeX: " + latexText);
+     * docContent.Push(paragraph2);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiMath/Methods/GetText/
      */
@@ -23580,24 +24801,41 @@ export namespace Cell {
     SetRefersTo(sRef: string): boolean;
   }
 
-  /** Class representing a notes page. */
-  export interface ApiNotesPage {
-  }
-
-  /** Class representing the numbering properties. */
-  export interface ApiNumbering {
-  }
-
-  /** Class representing a reference to a specified level of the numbering. */
-  export interface ApiNumberingLevel {
-  }
-
   /**
    * Class representing an OLE object.
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiOleObject/
    */
-  export interface ApiOleObject extends Omit<ApiDrawing, "GetClassType"> {
+  export interface ApiOleObject extends Omit<ApiDrawing, "GetClassType" | "Copy"> {
+    /**
+     * Creates a copy of the current OLE object.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // How do I make a copy of an OLE object in a spreadsheet?
+     *
+     * // Clone an OLE object and add the copy to the sheet at a different cell anchor in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let oleObject = worksheet.AddOleObject(
+     * 	'https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png',
+     * 	130 * 36000, 90 * 36000,
+     * 	'https://youtu.be/SKGz4pmnpgY',
+     * 	'asc.{38E022EA-AD92-45FC-B22B-49DF39746DB4}',
+     * 	0, 2 * 36000, 2, 3 * 36000
+     * );
+     *
+     * let copyOle = oleObject.Copy();
+     * worksheet.AddDrawing(copyOle, 4, 2 * 36000, 2, 3 * 36000);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiOleObject/Methods/Copy/
+     */
+    Copy(): ApiOleObject;
+
     /**
      * Returns the application ID from the current OLE object.
      *
@@ -23704,6 +24942,22 @@ export namespace Cell {
      * @returns returns null for an absolutely positioned drawing.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I check where a shape was placed after SetPosition in a spreadsheet?
+     *
+     * // Get the anchor column, row and offsets of a shape and display them in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = worksheet.AddShape("flowChartOnlineStorage", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * drawing.SetPosition(2, 5 * 36000, 3, 2 * 36000);
+     * let position = drawing.GetPosition();
+     * worksheet.GetRange("A1").SetValue("Column: " + position.fromCol + ", offset: " + position.colOffset);
+     * worksheet.GetRange("A2").SetValue("Row: " + position.fromRow + ", offset: " + position.rowOffset);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/GetPosition/
      */
     GetPosition(): DrawingCellAnchor | null;
@@ -23772,6 +25026,19 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I set the center footer for even pages in a spreadsheet?
+     *
+     * // Access the even pages' center footer to give it its own text when printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetOddAndEvenPagesHeaderFooter(true);
+     * let section = pageSetup.GetEvenPage().GetCenterFooter();
+     * section.SetText("Page &P of &N");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPage/Methods/GetCenterFooter/
      */
     GetCenterFooter(): ApiHeaderFooter;
@@ -23780,6 +25047,20 @@ export namespace Cell {
      * Returns the center header section of this page type.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I set the centered header for even pages in a spreadsheet?
+     *
+     * // Access the even pages' center header to give it its own text when printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetOddAndEvenPagesHeaderFooter(true);
+     * let evenPage = pageSetup.GetEvenPage();
+     * let centerHeader = evenPage.GetCenterHeader();
+     * centerHeader.SetText("Even page &P");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPage/Methods/GetCenterHeader/
      */
@@ -23790,6 +25071,19 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I set the left footer for even pages in a spreadsheet?
+     *
+     * // Access the even pages' left footer to give it its own text when printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetOddAndEvenPagesHeaderFooter(true);
+     * let section = pageSetup.GetEvenPage().GetLeftFooter();
+     * section.SetText("&A");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPage/Methods/GetLeftFooter/
      */
     GetLeftFooter(): ApiHeaderFooter;
@@ -23798,6 +25092,19 @@ export namespace Cell {
      * Returns the left header section of this page type.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I set the left header for even pages in a spreadsheet?
+     *
+     * // Access the even pages' left header to give it its own text when printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetOddAndEvenPagesHeaderFooter(true);
+     * let section = pageSetup.GetEvenPage().GetLeftHeader();
+     * section.SetText("Confidential");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPage/Methods/GetLeftHeader/
      */
@@ -23808,6 +25115,19 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I set the right footer for even pages in a spreadsheet?
+     *
+     * // Access the even pages' right footer to give it its own text when printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetOddAndEvenPagesHeaderFooter(true);
+     * let section = pageSetup.GetEvenPage().GetRightFooter();
+     * section.SetText("&T");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPage/Methods/GetRightFooter/
      */
     GetRightFooter(): ApiHeaderFooter;
@@ -23816,6 +25136,19 @@ export namespace Cell {
      * Returns the right header section of this page type.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I set the right header for even pages in a spreadsheet?
+     *
+     * // Access the even pages' right header to give it its own text when printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetOddAndEvenPagesHeaderFooter(true);
+     * let section = pageSetup.GetEvenPage().GetRightHeader();
+     * section.SetText("&D");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPage/Methods/GetRightHeader/
      */
@@ -23833,6 +25166,19 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out if the header and footer line up with the page margins in a spreadsheet?
+     *
+     * // Read the current header and footer margin alignment setting before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetAlignMarginsHeaderFooter(true);
+     * let isAligned = pageSetup.GetAlignMarginsHeaderFooter();
+     * worksheet.GetRange("A1").SetValue("Align header/footer with margins: " + isAligned);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetAlignMarginsHeaderFooter/
      */
     GetAlignMarginsHeaderFooter(): boolean;
@@ -23842,6 +25188,19 @@ export namespace Cell {
      *
      * @returns The bottom margin size measured in millimeters.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I find out the current bottom margin of a worksheet in a spreadsheet?
+     *
+     * // Check the spacing below the printed content before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetBottomMargin(25.4);
+     * let bottomMargin = pageSetup.GetBottomMargin();
+     * worksheet.GetRange("A1").SetValue("Bottom margin: " + bottomMargin + " mm");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetBottomMargin/
      */
@@ -23853,6 +25212,19 @@ export namespace Cell {
      * @returns The center footer text (may contain formatting codes such as &P, &D).
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out what is printed in the center of the footer in a spreadsheet?
+     *
+     * // Check the current center footer (including its formatting codes) before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetCenterFooter("Page &P of &N");
+     * let centerFooter = pageSetup.GetCenterFooter();
+     * worksheet.GetRange("A1").SetValue("Center footer: " + centerFooter);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetCenterFooter/
      */
     GetCenterFooter(): string;
@@ -23863,6 +25235,19 @@ export namespace Cell {
      * @returns The center header text (may contain formatting codes such as &P, &D).
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out what is printed on the center of the header in a spreadsheet?
+     *
+     * // Check the current center header (including its formatting codes) before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetCenterHeader("&A");
+     * let value = pageSetup.GetCenterHeader();
+     * worksheet.GetRange("A1").SetValue("CenterHeader: " + value);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetCenterHeader/
      */
     GetCenterHeader(): string;
@@ -23871,6 +25256,19 @@ export namespace Cell {
      * Returns whether the worksheet is centered horizontally on the page when printed.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I find out if the worksheet is horizontally centered when printing in a spreadsheet?
+     *
+     * // Read the horizontal centering setting before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetCenterHorizontally(true);
+     * let isCentered = pageSetup.GetCenterHorizontally();
+     * worksheet.GetRange("A1").SetValue("Centered horizontally: " + isCentered);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetCenterHorizontally/
      */
@@ -23881,6 +25279,19 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out if the worksheet is vertically centered when printing in a spreadsheet?
+     *
+     * // Read the vertical centering setting before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetCenterVertically(true);
+     * let isCentered = pageSetup.GetCenterVertically();
+     * worksheet.GetRange("A1").SetValue("Centered vertically: " + isCentered);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetCenterVertically/
      */
     GetCenterVertically(): boolean;
@@ -23889,6 +25300,19 @@ export namespace Cell {
      * Returns whether a different header and footer is used on the first printed page.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I find out if the first page has its own header/footer in a spreadsheet?
+     *
+     * // Read the different-first-page header/footer setting before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetDifferentFirstPageHeaderFooter(true);
+     * let isDifferent = pageSetup.GetDifferentFirstPageHeaderFooter();
+     * worksheet.GetRange("A1").SetValue("Different first page header/footer: " + isDifferent);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetDifferentFirstPageHeaderFooter/
      */
@@ -23901,6 +25325,19 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I set a separate header or footer for even pages in a spreadsheet?
+     *
+     * // Access the even pages' header and footer to give them their own content in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetOddAndEvenPagesHeaderFooter(true);
+     * let evenPage = pageSetup.GetEvenPage();
+     * evenPage.GetCenterHeader().SetText("Even page &P");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetEvenPage/
      */
     GetEvenPage(): ApiPage;
@@ -23912,6 +25349,19 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I set a separate header or footer for the first page in a spreadsheet?
+     *
+     * // Access the first page's header and footer to give them their own content in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetDifferentFirstPageHeaderFooter(true);
+     * let firstPage = pageSetup.GetFirstPage();
+     * firstPage.GetCenterHeader().SetText("Report title");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetFirstPage/
      */
     GetFirstPage(): ApiPage;
@@ -23922,6 +25372,19 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out what number the printed pages start from in a spreadsheet?
+     *
+     * // Check the starting page number before printing a spreadsheet (null means automatic).
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetFirstPageNumber(5);
+     * let firstPageNumber = pageSetup.GetFirstPageNumber();
+     * worksheet.GetRange("A1").SetValue("First page number: " + firstPageNumber);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetFirstPageNumber/
      */
     GetFirstPageNumber(): number | null;
@@ -23931,6 +25394,19 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out the fit-to-pages-tall setting before printing in a spreadsheet?
+     *
+     * // Check the vertical fit-to-page scaling (0 means automatic) in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetFitToPagesTall(2);
+     * let tall = pageSetup.GetFitToPagesTall();
+     * worksheet.GetRange("A1").SetValue("Fit to pages tall: " + tall);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetFitToPagesTall/
      */
     GetFitToPagesTall(): number;
@@ -23939,6 +25415,19 @@ export namespace Cell {
      * Returns the number of pages wide the worksheet is scaled to when printed (0 means automatic).
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I find out the fit-to-pages-wide setting before printing in a spreadsheet?
+     *
+     * // Check the horizontal fit-to-page scaling (0 means automatic) in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetFitToPagesWide(1);
+     * let wide = pageSetup.GetFitToPagesWide();
+     * worksheet.GetRange("A1").SetValue("Fit to pages wide: " + wide);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetFitToPagesWide/
      */
@@ -23950,6 +25439,19 @@ export namespace Cell {
      * @returns The footer margin size measured in millimeters.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out the current footer margin (distance to the footer) in a spreadsheet?
+     *
+     * // Check the spacing reserved for the page footer before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetFooterMargin(12.7);
+     * let footerMargin = pageSetup.GetFooterMargin();
+     * worksheet.GetRange("A1").SetValue("Footer margin: " + footerMargin + " mm");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetFooterMargin/
      */
     GetFooterMargin(): number;
@@ -23959,6 +25461,19 @@ export namespace Cell {
      *
      * @returns The header margin size measured in millimeters.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I find out the current header margin (distance to the header) in a spreadsheet?
+     *
+     * // Check the spacing reserved for the page header before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetHeaderMargin(12.7);
+     * let headerMargin = pageSetup.GetHeaderMargin();
+     * worksheet.GetRange("A1").SetValue("Header margin: " + headerMargin + " mm");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetHeaderMargin/
      */
@@ -23970,6 +25485,19 @@ export namespace Cell {
      * @returns The left footer text (may contain formatting codes such as &P, &D).
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out what is printed on the left of the footer in a spreadsheet?
+     *
+     * // Check the current left footer (including its formatting codes) before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetLeftFooter("&D");
+     * let value = pageSetup.GetLeftFooter();
+     * worksheet.GetRange("A1").SetValue("LeftFooter: " + value);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetLeftFooter/
      */
     GetLeftFooter(): string;
@@ -23979,6 +25507,19 @@ export namespace Cell {
      *
      * @returns The left header text (may contain formatting codes such as &P, &D).
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I find out what is printed on the left of the header in a spreadsheet?
+     *
+     * // Check the current left header (including its formatting codes) before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetLeftHeader("Confidential");
+     * let value = pageSetup.GetLeftHeader();
+     * worksheet.GetRange("A1").SetValue("LeftHeader: " + value);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetLeftHeader/
      */
@@ -23990,6 +25531,19 @@ export namespace Cell {
      * @returns The left margin size measured in millimeters.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out the current left margin of a worksheet in a spreadsheet?
+     *
+     * // Check the left page margin before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetLeftMargin(20);
+     * let margin = pageSetup.GetLeftMargin();
+     * worksheet.GetRange("A1").SetValue("Left margin: " + margin + " mm");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetLeftMargin/
      */
     GetLeftMargin(): number;
@@ -23998,6 +25552,19 @@ export namespace Cell {
      * Returns whether different headers and footers are used on odd and even printed pages.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I find out if odd and even pages have separate headers/footers in a spreadsheet?
+     *
+     * // Read the odd/even page header/footer setting before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetOddAndEvenPagesHeaderFooter(true);
+     * let isDifferent = pageSetup.GetOddAndEvenPagesHeaderFooter();
+     * worksheet.GetRange("A1").SetValue("Different odd/even headers and footers: " + isDifferent);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetOddAndEvenPagesHeaderFooter/
      */
@@ -24008,6 +25575,19 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out if a worksheet prints in portrait or landscape in a spreadsheet?
+     *
+     * // Check the current page orientation before printing a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetOrientation("xlLandscape");
+     * let orientation = pageSetup.GetOrientation();
+     * worksheet.GetRange("A1").SetValue("Orientation: " + orientation);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetOrientation/
      */
     GetOrientation(): PageOrientation;
@@ -24017,6 +25597,19 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out the print paper size of a worksheet in a spreadsheet?
+     *
+     * // Check the current paper format before printing a worksheet in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetPaperSize("xlPaperA4");
+     * let paperSize = pageSetup.GetPaperSize();
+     * worksheet.GetRange("A1").SetValue("Paper size: " + paperSize);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetPaperSize/
      */
     GetPaperSize(): PaperSize;
@@ -24025,6 +25618,18 @@ export namespace Cell {
      * Returns the worksheet that owns this page setup.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I get back to the worksheet from its page setup object in a spreadsheet?
+     *
+     * // Access the parent worksheet of a page setup to read or change other sheet settings in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * let parent = pageSetup.GetParent();
+     * parent.GetRange("A1").SetValue("Parent sheet: " + parent.GetName());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetParent/
      */
@@ -24036,6 +25641,19 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out which range is set as the print area in a spreadsheet?
+     *
+     * // Check the current print area (empty means the whole sheet) before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetPrintArea("A1:D20");
+     * let printArea = pageSetup.GetPrintArea();
+     * worksheet.GetRange("F1").SetValue("Print area: " + printArea);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetPrintArea/
      */
     GetPrintArea(): string;
@@ -24044,6 +25662,19 @@ export namespace Cell {
      * Returns whether cell gridlines are printed with the worksheet.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I find out if gridlines will appear on the printout in a spreadsheet?
+     *
+     * // Read the print-gridlines setting before printing a worksheet in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetPrintGridlines(true);
+     * let value = pageSetup.GetPrintGridlines();
+     * worksheet.GetRange("A1").SetValue("Print gridlines: " + value);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetPrintGridlines/
      */
@@ -24054,6 +25685,19 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out if row numbers and column letters will appear on the printout in a spreadsheet?
+     *
+     * // Read the print-headings setting before printing a worksheet in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetPrintHeadings(true);
+     * let value = pageSetup.GetPrintHeadings();
+     * worksheet.GetRange("A1").SetValue("Print headings: " + value);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetPrintHeadings/
      */
     GetPrintHeadings(): boolean;
@@ -24063,6 +25707,19 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out which columns repeat on every printed page in a spreadsheet?
+     *
+     * // Check the print title columns before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetPrintTitleColumns("$A:$A");
+     * let cols = pageSetup.GetPrintTitleColumns();
+     * worksheet.GetRange("D1").SetValue("Print title columns: " + cols);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetPrintTitleColumns/
      */
     GetPrintTitleColumns(): string;
@@ -24071,6 +25728,19 @@ export namespace Cell {
      * Returns the rows that are repeated at the top of each printed page, or an empty string if none.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I find out which rows repeat on every printed page in a spreadsheet?
+     *
+     * // Check the print title rows before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetPrintTitleRows("$1:$1");
+     * let rows = pageSetup.GetPrintTitleRows();
+     * worksheet.GetRange("D1").SetValue("Print title rows: " + rows);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetPrintTitleRows/
      */
@@ -24082,6 +25752,19 @@ export namespace Cell {
      * @returns The right footer text (may contain formatting codes such as &P, &D).
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out what is printed on the right of the footer in a spreadsheet?
+     *
+     * // Check the current right footer (including its formatting codes) before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetRightFooter("Page &P");
+     * let value = pageSetup.GetRightFooter();
+     * worksheet.GetRange("A1").SetValue("RightFooter: " + value);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetRightFooter/
      */
     GetRightFooter(): string;
@@ -24091,6 +25774,19 @@ export namespace Cell {
      *
      * @returns The right header text (may contain formatting codes such as &P, &D).
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I find out what is printed on the right of the header in a spreadsheet?
+     *
+     * // Check the current right header (including its formatting codes) before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetRightHeader("&D &T");
+     * let value = pageSetup.GetRightHeader();
+     * worksheet.GetRange("A1").SetValue("RightHeader: " + value);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetRightHeader/
      */
@@ -24102,6 +25798,19 @@ export namespace Cell {
      * @returns The right margin size measured in millimeters.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out the current right margin of a worksheet in a spreadsheet?
+     *
+     * // Check the right page margin before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetRightMargin(20);
+     * let margin = pageSetup.GetRightMargin();
+     * worksheet.GetRange("A1").SetValue("Right margin: " + margin + " mm");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetRightMargin/
      */
     GetRightMargin(): number;
@@ -24110,6 +25819,19 @@ export namespace Cell {
      * Returns whether the header and footer are scaled with the document when it is scaled for printing.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I find out if the header/footer scales with the print scaling in a spreadsheet?
+     *
+     * // Read the scale-with-document header/footer setting before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetScaleWithDocHeaderFooter(true);
+     * let value = pageSetup.GetScaleWithDocHeaderFooter();
+     * worksheet.GetRange("A1").SetValue("Scale header/footer with document: " + value);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetScaleWithDocHeaderFooter/
      */
@@ -24121,6 +25843,19 @@ export namespace Cell {
      * @returns The top margin size measured in millimeters.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out the current top margin of a worksheet in a spreadsheet?
+     *
+     * // Check the top page margin before printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetTopMargin(20);
+     * let margin = pageSetup.GetTopMargin();
+     * worksheet.GetRange("A1").SetValue("Top margin: " + margin + " mm");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetTopMargin/
      */
     GetTopMargin(): number;
@@ -24130,6 +25865,19 @@ export namespace Cell {
      *
      * @returns The scaling factor measured in percent (10-400).
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I find out the print scaling percentage before printing in a spreadsheet?
+     *
+     * // Check the current print zoom level of a worksheet in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetZoom(80);
+     * let zoom = pageSetup.GetZoom();
+     * worksheet.GetRange("A1").SetValue("Print zoom: " + zoom + "%");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/GetZoom/
      */
@@ -24142,6 +25890,17 @@ export namespace Cell {
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I make the header and footer line up with the left and right page margins in a spreadsheet?
+     *
+     * // Keep the header and footer aligned to the page margins instead of the printable area in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetAlignMarginsHeaderFooter(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetAlignMarginsHeaderFooter/
      */
     SetAlignMarginsHeaderFooter(bAlign: boolean): boolean;
@@ -24152,6 +25911,17 @@ export namespace Cell {
      * @param nMargin - The bottom margin size measured in millimeters.
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I set the bottom margin of a worksheet for printing in a spreadsheet?
+     *
+     * // Adjust the spacing below the printed content on each page in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetBottomMargin(25.4);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetBottomMargin/
      */
@@ -24164,6 +25934,17 @@ export namespace Cell {
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I put the page number in the center of the footer in a spreadsheet?
+     *
+     * // Show a centered footer with the current page and total page count when printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetCenterFooter("Page &P of &N");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetCenterFooter/
      */
     SetCenterFooter(sText: string): boolean;
@@ -24174,6 +25955,17 @@ export namespace Cell {
      * @param sText - The center header text (may contain formatting codes such as &P, &D).
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I put text on the center side of the header in a spreadsheet?
+     *
+     * // Show a center header when printing a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetCenterHeader("&A");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetCenterHeader/
      */
@@ -24186,6 +25978,17 @@ export namespace Cell {
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I center the worksheet between the left and right margins when printing in a spreadsheet?
+     *
+     * // Make the printout horizontally centered on the page in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetCenterHorizontally(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetCenterHorizontally/
      */
     SetCenterHorizontally(bCenter: boolean): boolean;
@@ -24196,6 +25999,17 @@ export namespace Cell {
      * @param bCenter - Specifies whether the worksheet is centered vertically on the page.
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I center the worksheet between the top and bottom margins when printing in a spreadsheet?
+     *
+     * // Make the printout vertically centered on the page in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetCenterVertically(true);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetCenterVertically/
      */
@@ -24208,6 +26022,17 @@ export namespace Cell {
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I set a separate header/footer for the first page when printing in a spreadsheet?
+     *
+     * // Enable a distinct first-page header and footer for printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetDifferentFirstPageHeaderFooter(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetDifferentFirstPageHeaderFooter/
      */
     SetDifferentFirstPageHeaderFooter(bDifferent: boolean): boolean;
@@ -24218,6 +26043,17 @@ export namespace Cell {
      * @param nNumber - The first page number.
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I make page numbering start from a specific number when printing a spreadsheet?
+     *
+     * // Begin the printed page numbers at a custom value in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetFirstPageNumber(5);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetFirstPageNumber/
      */
@@ -24231,6 +26067,17 @@ export namespace Cell {
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I fit all rows onto a fixed number of pages when printing in a spreadsheet?
+     *
+     * // Shrink the worksheet so it prints within a fixed number of pages vertically in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetFitToPagesTall(2);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetFitToPagesTall/
      */
     SetFitToPagesTall(nPages: number): boolean;
@@ -24243,6 +26090,17 @@ export namespace Cell {
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I fit all columns onto one page wide when printing in a spreadsheet?
+     *
+     * // Shrink the worksheet so it prints within a fixed number of pages horizontally in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetFitToPagesWide(1);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetFitToPagesWide/
      */
     SetFitToPagesWide(nPages: number): boolean;
@@ -24253,6 +26111,17 @@ export namespace Cell {
      * @param nMargin - The footer margin size measured in millimeters.
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I change the footer margin (distance from the page edge to the footer) in a spreadsheet?
+     *
+     * // Move the footer closer to or further from the bottom edge of the printed page in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetFooterMargin(12.7);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetFooterMargin/
      */
@@ -24265,6 +26134,17 @@ export namespace Cell {
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I change the header margin (distance from the page edge to the header) in a spreadsheet?
+     *
+     * // Move the header closer to or further from the top edge of the printed page in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetHeaderMargin(12.7);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetHeaderMargin/
      */
     SetHeaderMargin(nMargin: number): boolean;
@@ -24275,6 +26155,17 @@ export namespace Cell {
      * @param sText - The left footer text (may contain formatting codes such as &P, &D).
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I put text on the left side of the footer in a spreadsheet?
+     *
+     * // Show a left footer when printing a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetLeftFooter("&D");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetLeftFooter/
      */
@@ -24287,6 +26178,17 @@ export namespace Cell {
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I put text on the left side of the header in a spreadsheet?
+     *
+     * // Show a left header when printing a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetLeftHeader("Confidential");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetLeftHeader/
      */
     SetLeftHeader(sText: string): boolean;
@@ -24297,6 +26199,17 @@ export namespace Cell {
      * @param nMargin - The left margin size measured in millimeters.
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I set the left margin of a worksheet for printing in a spreadsheet?
+     *
+     * // Adjust the spacing on the left side of the printed page in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetLeftMargin(20);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetLeftMargin/
      */
@@ -24309,6 +26222,18 @@ export namespace Cell {
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I set separate headers/footers for odd and even pages when printing in a spreadsheet?
+     *
+     * // Enable distinct odd and even page headers and footers for printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetOddAndEvenPagesHeaderFooter(true);
+     * pageSetup.GetEvenPage().GetCenterHeader().SetText("Even page &P");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetOddAndEvenPagesHeaderFooter/
      */
     SetOddAndEvenPagesHeaderFooter(bDifferent: boolean): boolean;
@@ -24320,6 +26245,17 @@ export namespace Cell {
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I switch a worksheet to landscape orientation when printing in a spreadsheet?
+     *
+     * // Print the sheet sideways (landscape) instead of upright (portrait) in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetOrientation("xlLandscape");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetOrientation/
      */
     SetOrientation(sOrientation: PageOrientation): boolean;
@@ -24330,6 +26266,17 @@ export namespace Cell {
      * @param sPaperSize - The paper size (an xlPaperSize constant name, e.g. "xlPaperA4").
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I switch the print paper size to A4 (or Letter, A3, ...) in a spreadsheet?
+     *
+     * // Choose the paper format for printing a worksheet in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetPaperSize("xlPaperA4");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetPaperSize/
      */
@@ -24344,6 +26291,17 @@ export namespace Cell {
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I print only a selected range instead of the whole sheet in a spreadsheet?
+     *
+     * // Define which cells get printed by setting the print area in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetPrintArea("A1:D20");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetPrintArea/
      */
     SetPrintArea(sRange: string): boolean;
@@ -24355,6 +26313,17 @@ export namespace Cell {
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I make gridlines appear on the printout in a spreadsheet?
+     *
+     * // Show the cell gridlines when printing a worksheet in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetPrintGridlines(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetPrintGridlines/
      */
     SetPrintGridlines(bPrint: boolean): boolean;
@@ -24365,6 +26334,17 @@ export namespace Cell {
      * @param bPrint - Specifies whether the row and column headings are printed.
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I include row numbers and column letters on the printout in a spreadsheet?
+     *
+     * // Show the row and column headings when printing a worksheet in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetPrintHeadings(true);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetPrintHeadings/
      */
@@ -24378,6 +26358,17 @@ export namespace Cell {
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I print the first column on every page in a spreadsheet?
+     *
+     * // Keep the left columns visible on each printed page in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetPrintTitleColumns("$A:$A");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetPrintTitleColumns/
      */
     SetPrintTitleColumns(sRange: string): boolean;
@@ -24388,6 +26379,17 @@ export namespace Cell {
      * @param sRange - The rows to repeat (e.g. "$1:$1"). Empty string clears the print title rows.
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I print the header row on every page in a spreadsheet?
+     *
+     * // Keep the top rows visible on each printed page in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetPrintTitleRows("$1:$1");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetPrintTitleRows/
      */
@@ -24400,6 +26402,17 @@ export namespace Cell {
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I put text on the right side of the footer in a spreadsheet?
+     *
+     * // Show a right footer when printing a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetRightFooter("Page &P");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetRightFooter/
      */
     SetRightFooter(sText: string): boolean;
@@ -24410,6 +26423,17 @@ export namespace Cell {
      * @param sText - The right header text (may contain formatting codes such as &P, &D).
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I put text on the right side of the header in a spreadsheet?
+     *
+     * // Show a right header when printing a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetRightHeader("&D &T");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetRightHeader/
      */
@@ -24422,6 +26446,17 @@ export namespace Cell {
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I set the right margin of a worksheet for printing in a spreadsheet?
+     *
+     * // Adjust the spacing on the right side of the printed page in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetRightMargin(20);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetRightMargin/
      */
     SetRightMargin(nMargin: number): boolean;
@@ -24432,6 +26467,17 @@ export namespace Cell {
      * @param bScale - Specifies whether the header and footer are scaled with the document.
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I keep the header/footer font size in sync with the print scaling in a spreadsheet?
+     *
+     * // Make the header and footer shrink or grow with the document scale when printing in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetScaleWithDocHeaderFooter(true);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetScaleWithDocHeaderFooter/
      */
@@ -24444,6 +26490,17 @@ export namespace Cell {
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I set the top margin of a worksheet for printing in a spreadsheet?
+     *
+     * // Adjust the spacing on the top side of the printed page in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetTopMargin(20);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetTopMargin/
      */
     SetTopMargin(nMargin: number): boolean;
@@ -24455,6 +26512,17 @@ export namespace Cell {
      * @param nZoom - The scaling factor measured in percent (10-400).
      * @returns Returns true if the operation is successful.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I shrink or enlarge the printout to a percentage of its size in a spreadsheet?
+     *
+     * // Scale the printed worksheet to a given percentage in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let pageSetup = worksheet.GetPageSetup();
+     * pageSetup.SetZoom(80);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPageSetup/Methods/SetZoom/
      */
@@ -24643,7 +26711,7 @@ export namespace Cell {
      * const worksheet = Api.GetActiveSheet();
      *
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      *
      * const content = shape.GetContent();
@@ -24753,9 +26821,9 @@ export namespace Cell {
      * paragraph.AddText("Paragraph 1. Spacing: 3 times of a common paragraph line spacing.");
      * paragraph.AddLineBreak();
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
-     * let spacingLineValue = paraPr.GetSpacingLineValue();
+     * let spacingLineRule = paraPr.GetSpacingLineRule();
      * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Spacing line value : " + spacingLineValue);
+     * paragraph.AddText("Spacing line rule: " + spacingLineRule);
      * content.Push(paragraph);
      * ```
      *
@@ -24965,7 +27033,7 @@ export namespace Cell {
      * const worksheet = Api.GetActiveSheet();
      *
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      *
      * const content = shape.GetContent();
@@ -25202,7 +27270,10 @@ export namespace Cell {
     AddLineBreak(): ApiRun;
 
     /**
-     * Adds a tab stop to the current paragraph.
+     * Adds a tab character to the end of the current paragraph.
+     * Use the AddText method with the "\t" character instead.
+     *
+     * @deprecated since 10.0.3 version.
      *
      * @example
      * ```js
@@ -25446,9 +27517,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I check how far the first line of a paragraph is indented in a spreadsheet?
+     * // How do I find out how far the first line of a paragraph is pushed in in a spreadsheet?
      *
-     * // Retrieve the leading indent value to confirm the paragraph's opening offset in a spreadsheet.
+     * // Apply a first-line indent to a paragraph and then retrieve the measured value in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -25456,14 +27527,12 @@ export namespace Cell {
      * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      * let content = shape.GetContent();
      * let paragraph = content.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndFirstLine(1440);
-     * paragraph.AddText("This is the first paragraph with the indent of 1 inch set to the first line. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
+     * paragraph.AddText("This is a paragraph with the indent of 1 inch set to the first line. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
-     * let indFirstLine = paraPr.GetIndFirstLine();
+     * paragraph.SetIndFirstLine(1440);
+     * let indFirstLine = paragraph.GetIndFirstLine();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("First line indent: " + indFirstLine);
      * content.Push(paragraph);
@@ -25480,9 +27549,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I check how far a paragraph is pushed in from the left margin in a spreadsheet?
+     * // How do I check how much space is added to the left side of a paragraph in a spreadsheet?
      *
-     * // Inspect the left margin offset of a paragraph to verify its horizontal position in a spreadsheet.
+     * // Set a left indent on a paragraph and then retrieve the stored measurement in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -25490,11 +27559,10 @@ export namespace Cell {
      * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      * let content = shape.GetContent();
      * let paragraph = content.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndLeft(2880);
-     * paragraph.AddText("This is the first paragraph with the indent of 2 inches set to it. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
-     * let indLeft = paraPr.GetIndLeft();
+     * paragraph.AddText("This is a paragraph with the indent of 2 inches set to it. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.SetIndLeft(2880);
+     * let indLeft = paragraph.GetIndLeft();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Left indent: " + indLeft);
      * content.Push(paragraph);
@@ -25512,9 +27580,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I check how far a paragraph is pushed in from the right margin in a spreadsheet?
+     * // How do I check how much space is added to the right side of a paragraph in a spreadsheet?
      *
-     * // Inspect the right margin offset of a paragraph to verify its horizontal boundary in a spreadsheet.
+     * // Set a right indent on a paragraph and then retrieve the stored measurement in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -25522,12 +27590,11 @@ export namespace Cell {
      * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      * let content = shape.GetContent();
      * let paragraph = content.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndRight(2880);
-     * paraPr.SetJc("right");
-     * paragraph.AddText("This is the first paragraph with the right offset of 2 inches set to it. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
-     * let indRight = paraPr.GetIndRight();
+     * paragraph.AddText("This is a paragraph with the right offset of 2 inches set to it. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.SetJc("right");
+     * paragraph.SetIndRight(2880);
+     * let indRight = paragraph.GetIndRight();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Right indent: " + indRight);
      * content.Push(paragraph);
@@ -25539,6 +27606,9 @@ export namespace Cell {
 
     /**
      * Returns an internal ID of the current paragraph.
+     * The internal ID is valid only for the current editing session: it stays the same while the document
+     * is open,
+     * but it is not saved to the file and can be different after the document is reopened.
      *
      * @since 9.2.0
      *
@@ -25574,9 +27644,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out whether a paragraph's text is centered, left-aligned, or right-aligned in a spreadsheet?
+     * // How do I find out how text is aligned within a paragraph in a spreadsheet?
      *
-     * // Confirm the justification applied to a paragraph after changing its alignment in a spreadsheet.
+     * // Verify the justification applied to a paragraph after setting it in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -25584,14 +27654,11 @@ export namespace Cell {
      * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      * let content = shape.GetContent();
      * let paragraph = content.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetJc("center");
      * paragraph.AddText("This is a paragraph with the text in it aligned by the center. ");
-     * paragraph.AddText("The justification is specified in the paragraph style. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
-     * let justification = paraPr.GetJc();
+     * paragraph.SetJc("center");
+     * let justification = paragraph.GetJc();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Justification: " + justification);
      * content.Push(paragraph);
@@ -25677,26 +27744,27 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out which heading depth a paragraph belongs to in a spreadsheet?
+     * // How do I check the heading depth of a paragraph in a spreadsheet?
      *
-     * // Capture a paragraph's outline depth before and after changing it to track the update in a spreadsheet.
+     * // Display each paragraph alongside its outline level to inspect the document structure in a spreadsheet.
      *
      * const worksheet = Api.GetActiveSheet();
      *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
      * const shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      *
      * const content = shape.GetContent();
-     * const paragraph = content.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
+     * const firstParagraph = content.GetElement(0);
+     * firstParagraph.AddText('Outline level of this paragraph is ' + firstParagraph.GetOutlineLvl() + '.');
      *
-     * const levelBefore = paraPr.GetOutlineLvl();
-     * paraPr.SetOutlineLvl(8);
-     * const levelAfter = paraPr.GetOutlineLvl();
-     * let text =  'Outline level (index) for this paragraph is currently set to ' + levelAfter;
-     * text += ',\nbut originally was set to ' + levelBefore;
-     * paragraph.AddText(text);
+     * for (let levelIndex = 0; levelIndex < 9; levelIndex++) {
+     * 	const paragraph = Api.CreateParagraph();
+     * 	paragraph.SetOutlineLvl(levelIndex);
+     * 	const level = paragraph.GetOutlineLvl() + 1;
+     * 	paragraph.AddText('This is a paragraph with outline level ' + level + '.');
+     * 	content.Push(paragraph);
+     * }
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiParaPr/Methods/GetOutlineLvl/
@@ -25771,27 +27839,26 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I check how much space is added below a paragraph in a spreadsheet?
+     * // How do I check how much gap follows a paragraph in a spreadsheet?
      *
-     * // Confirm the bottom spacing value after applying a gap to a paragraph's trailing edge in a spreadsheet.
+     * // Measure the bottom spacing of a paragraph after setting it and display the value in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      * let content = shape.GetContent();
-     * let paragraph = content.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingAfter(1440);
-     * paragraph.AddText("This is an example of setting a space after a paragraph. ");
-     * paragraph.AddText("The second paragraph will have an offset of one inch from the top. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
-     * let spacingAfter = paraPr.GetSpacingAfter();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Spacing after : " + spacingAfter);
-     * content.Push(paragraph);
+     * let paragraph1 = content.GetElement(0);
+     * paragraph1.AddText("This is an example of setting a space after a paragraph. ");
+     * paragraph1.AddText("The second paragraph will have an offset of one inch from the top. ");
+     * paragraph1.AddText("This is due to the fact that the first paragraph has this offset enabled.");
+     * paragraph1.SetSpacingAfter(1440);
+     * let paragraph2 = Api.CreateParagraph();
+     * paragraph2.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
+     * paragraph2.AddLineBreak();
+     * let spacingAfter = paragraph1.GetSpacingAfter();
+     * paragraph2.AddText("Spacing after: " + spacingAfter);
+     * content.Push(paragraph2);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiParaPr/Methods/GetSpacingAfter/
@@ -25806,9 +27873,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I check how much space is added above a paragraph in a spreadsheet?
+     * // How do I check how much gap precedes a paragraph in a spreadsheet?
      *
-     * // Confirm the top spacing value after applying a gap to a paragraph's leading edge in a spreadsheet.
+     * // Measure the top spacing of a paragraph after setting it and display the value in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -25821,10 +27888,9 @@ export namespace Cell {
      * paragraph.AddText("This is due to the fact that the second paragraph has this offset enabled.");
      * let paragraph2 = Api.CreateParagraph();
      * paragraph2.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
+     * paragraph2.SetSpacingBefore(1440);
      * content.Push(paragraph2);
-     * let paraPr = paragraph2.GetParaPr();
-     * paraPr.SetSpacingBefore(1440);
-     * let spacingBefore = paraPr.GetSpacingBefore();
+     * let spacingBefore = paragraph2.GetSpacingBefore();
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("Spacing before: " + spacingBefore);
      * content.Push(paragraph);
@@ -25839,25 +27905,24 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out whether a paragraph's line height is set to auto or a fixed rule in a spreadsheet?
+     * // How do I find out which line spacing mode is applied to a paragraph in a spreadsheet?
      *
-     * // Verify the spacing mode of a paragraph after setting its line height to confirm the rule type in a spreadsheet.
+     * // Confirm the line spacing rule of a paragraph after setting it to a custom value in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 80 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      * let content = shape.GetContent();
      * let paragraph = content.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingLine(3 * 240, "auto");
+     * paragraph.SetSpacingLine(3 * 240, "auto");
      * paragraph.AddText("Paragraph 1. Spacing: 3 times of a common paragraph line spacing.");
      * paragraph.AddLineBreak();
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
-     * let spacingLineValue = paraPr.GetSpacingLineValue();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Spacing line value : " + spacingLineValue);
-     * content.Push(paragraph);
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddLineBreak();
+     * let spacingRule = paragraph.GetSpacingLineRule();
+     * paragraph.AddText("Spacing line rule: " + spacingRule);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiParaPr/Methods/GetSpacingLineRule/
@@ -25871,25 +27936,24 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out the exact line height value used between lines in a paragraph in a spreadsheet?
+     * // How do I check the exact line height set for a paragraph in a spreadsheet?
      *
-     * // Verify the spacing amount after increasing a paragraph's line height to confirm the numeric result in a spreadsheet.
+     * // Confirm the line spacing amount after applying a custom multiplier to a paragraph in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 80 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      * let content = shape.GetContent();
      * let paragraph = content.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingLine(3 * 240, "auto");
+     * paragraph.SetSpacingLine(3 * 240, "auto");
      * paragraph.AddText("Paragraph 1. Spacing: 3 times of a common paragraph line spacing.");
      * paragraph.AddLineBreak();
-     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
-     * let spacingLineValue = paraPr.GetSpacingLineValue();
-     * paragraph = Api.CreateParagraph();
-     * paragraph.AddText("Spacing line value : " + spacingLineValue);
-     * content.Push(paragraph);
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddLineBreak();
+     * let spacingValue = paragraph.GetSpacingLineValue();
+     * paragraph.AddText("Spacing line value: " + spacingValue);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiParaPr/Methods/GetSpacingLineValue/
@@ -25952,27 +28016,71 @@ export namespace Cell {
      * @returns returns null if the specified range is empty.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Positions are counted from the beginning of the paragraph, the end position is excluded.
+     *
+     * // Take the range of the first five characters of the paragraph and underline it.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 150 * 36000, 65 * 36000, fill, stroke, 0, 2 * 36000, 2, 3 * 36000);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = paragraph.GetTextRange(0, 5);
+     * range.SetUnderline(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiParagraph/Methods/GetTextRange/
      */
     GetTextRange(start?: number, end?: number): ApiTextRange | null;
 
     /**
-     * Inserts a paragraph at the specified position.
+     * Inserts a paragraph before or after the current paragraph.
      *
-     * @param paragraph - Text or paragraph.
-     * @param sPosition - The position where the text or paragraph will be inserted ("before" or "after" the paragraph
-     *   specified).
-     * @param beRNewPara - Defines if this method returns a new paragraph (true) or the current paragraph (false).
-     * @returns returns null if param paragraph is invalid.
+     * Throws: Error if the current paragraph is not added to any document content.
+     *
+     * @param paragraph - The text of the new paragraph or the paragraph to insert. A new paragraph created from the text
+     *   continues the current one: it gets the same paragraph and text properties.
+     * @param sPosition - Where to insert the paragraph relative to the current one: "before" or "after". Any other value
+     *   is treated as "after".
+     * @default sPosition = "after"
+     * @returns The inserted paragraph, or null if the paragraph parameter is neither a string nor an
+     *   ApiParagraph.
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiParagraph/Methods/InsertParagraph/
      */
-    InsertParagraph(paragraph: string | ApiParagraph, sPosition: string, beRNewPara: boolean): ApiParagraph | null;
+    InsertParagraph(paragraph: string | ApiParagraph, sPosition?: string): ApiParagraph | null;
 
     /**
      * Returns true if the paragraph has no content elements (only the paragraph end mark).
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Verify that a newly created paragraph reports as empty.
+     *
+     * // Confirm the empty state changes once text is added.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * let content = shape.GetContent();
+     * let paragraph = Api.CreateParagraph();
+     * let emptyBefore = paragraph.IsEmpty();
+     * paragraph.AddText("This is a sample text.");
+     * let emptyAfter = paragraph.IsEmpty();
+     * content.Push(paragraph);
+     * let resultParagraph = Api.CreateParagraph();
+     * resultParagraph.AddText("The paragraph was empty before adding text: " + emptyBefore + ". After adding text: " + emptyAfter + ".");
+     * content.Push(resultParagraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiParagraph/Methods/IsEmpty/
      */
@@ -26016,11 +28124,30 @@ export namespace Cell {
     Last(): ParagraphContent | null;
 
     /**
+     * Moves the cursor to the end of the current paragraph.
+     *
+     * @since 9.4.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiParagraph/Methods/MoveCursorToEnd/
+     */
+    MoveCursorToEnd(): boolean;
+
+    /**
+     * Moves the cursor to the start of the current paragraph.
+     *
+     * @since 9.4.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiParagraph/Methods/MoveCursorToStart/
+     */
+    MoveCursorToStart(): boolean;
+
+    /**
      * Adds an element to the current paragraph.
      *
-     * @param oElement - The document element which will be added at the current position. Returns false if the oElement
-     *   type is not supported by a paragraph.
-     * @returns Returns `false` if the type of `oElement` is not supported by paragraph content.
+     * @param oElement - The document element which will be added at the current position. A string is added as a new run
+     *   with the text properties of the last run with text.
+     * @returns Returns `false` if the type of `oElement` is not supported by paragraph content or the element
+     *   is already in the document.
      *
      * @example
      * ```js
@@ -26052,7 +28179,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiParagraph/Methods/Push/
      */
-    Push(oElement: ParagraphContent): boolean;
+    Push(oElement: ParagraphContent | string): boolean;
 
     /**
      * Removes all the elements from the current paragraph.
@@ -26179,9 +28306,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I prepend a dash or symbol to lines of text in a paragraph in a spreadsheet?
+     * // How do I turn a paragraph into a bulleted list item in a spreadsheet?
      *
-     * // Mark each paragraph entry with a custom bullet character to create a visual list in a spreadsheet.
+     * // Mark a line of text as a list entry by attaching a custom bullet character in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -26189,9 +28316,8 @@ export namespace Cell {
      * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      * let content = shape.GetContent();
      * let paragraph = content.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
      * let bullet = Api.CreateBullet("-");
-     * paraPr.SetBullet(bullet);
+     * paragraph.SetBullet(bullet);
      * paragraph.AddText(" This is an example of the bulleted paragraph.");
      * ```
      *
@@ -26366,9 +28492,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I push in just the opening line of a paragraph in a spreadsheet?
+     * // How do I add a first-line indent to a paragraph in a spreadsheet?
      *
-     * // Control the first-line indent separately from the rest of the paragraph text in a spreadsheet.
+     * // Create a traditional paragraph indent so the opening line starts further right than the rest in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -26376,13 +28502,16 @@ export namespace Cell {
      * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      * let content = shape.GetContent();
      * let paragraph = content.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndFirstLine(1440);
-     * paragraph.AddText("This is the first paragraph with the indent of 1 inch set to the first line. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
+     * paragraph.AddText("This is a paragraph with the indent of 1 inch set to the first line. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetIndFirstLine(1440);
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("This is a paragraph without any indent set to the first line. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * content.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiParaPr/Methods/SetIndFirstLine/
@@ -26396,9 +28525,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I add a left margin to a paragraph in a spreadsheet?
+     * // How do I push paragraph text away from the left edge in a spreadsheet?
      *
-     * // Move the entire paragraph body inward from the left to create a visual offset in a spreadsheet.
+     * // Control how far a block of text starts from the left side of a shape in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -26406,11 +28535,13 @@ export namespace Cell {
      * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      * let content = shape.GetContent();
      * let paragraph = content.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndLeft(2880);
-     * paragraph.AddText("This is the first paragraph with the indent of 2 inches set to it. ");
-     * paragraph.AddText("This indent is set by the paragraph style. No paragraph inline style is applied. ");
+     * paragraph.AddText("This is a paragraph with the indent of 2 inches set to it. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.SetIndLeft(2880);
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("This is a paragraph without any indent set to it. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * content.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiParaPr/Methods/SetIndLeft/
@@ -26425,9 +28556,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I add a right margin to a paragraph in a spreadsheet?
+     * // How do I push paragraph text away from the right edge in a spreadsheet?
      *
-     * // Shrink the paragraph's line width by pulling its right boundary inward in a spreadsheet.
+     * // Narrow the text area from the right so lines wrap before reaching the shape's border in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -26435,11 +28566,15 @@ export namespace Cell {
      * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      * let content = shape.GetContent();
      * let paragraph = content.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetIndRight(2880);
-     * paragraph.AddText("This is the first paragraph with the right offset of 2 inches set to it. ");
-     * paragraph.AddText("This offset is set by the paragraph style. No paragraph inline style is applied. ");
+     * paragraph.AddText("This is a paragraph with the right offset of 2 inches set to it. ");
+     * paragraph.AddText("We also aligned the text in it by the right side. ");
+     * paragraph.AddText("This sentence is used to add lines for demonstrative purposes.");
+     * paragraph.SetJc("right");
+     * paragraph.SetIndRight(2880);
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("This is a paragraph without any offset set to it. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * content.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiParaPr/Methods/SetIndRight/
@@ -26491,7 +28626,7 @@ export namespace Cell {
      * ```js
      * // How do I change the horizontal alignment of a paragraph in a spreadsheet?
      *
-     * // Control whether paragraph text snaps to the left, right, center, or stretches across the full width in a spreadsheet.
+     * // Position text within a paragraph at different alignment points to improve layout in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -26499,12 +28634,22 @@ export namespace Cell {
      * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      * let content = shape.GetContent();
      * let paragraph = content.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetJc("center");
      * paragraph.AddText("This is a paragraph with the text in it aligned by the center. ");
-     * paragraph.AddText("The justification is specified in the paragraph style. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetJc("center");
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("This is a paragraph with the text in it aligned by the right side. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetJc("right");
+     * content.Push(paragraph);
+     * paragraph = Api.CreateParagraph();
+     * paragraph.AddText("This is a paragraph with the text in it aligned by the left side. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes.");
+     * paragraph.SetJc("left");
+     * content.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiParaPr/Methods/SetJc/
@@ -26521,6 +28666,32 @@ export namespace Cell {
      * @returns returns null if the language identifier is not supported.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I tell the editor which language to use when checking the text of a shape in a spreadsheet?
+     *
+     * // Set the language of the paragraph and print it in a spreadsheet.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     * const fill = Api.CreateSolidFill(Api.RGB(160, 100, 110));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = worksheet.AddShape(
+     * 	'roundRect',
+     * 	Api.MillimetersToEmus(90), Api.MillimetersToEmus(40),
+     * 	fill, stroke,
+     * 	0, 0, 2, 0
+     * );
+     *
+     * const content = shape.GetContent();
+     * const paragraph = content.GetElement(0);
+     * paragraph.AddText('This is a paragraph with the spell-check language set.');
+     * paragraph.SetLanguage('en-CA');
+     *
+     * const resultParagraph = Api.CreateParagraph();
+     * resultParagraph.AddText('Paragraph language: ' + shape.GetTextRange().GetTextPr().GetLanguage());
+     * content.Push(resultParagraph);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiParagraph/Methods/SetLanguage/
      */
     SetLanguage(langId: string | null): ApiParagraph | null;
@@ -26534,26 +28705,27 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I mark a paragraph as a heading tier for document structure in a spreadsheet?
+     * // How do I mark paragraphs at different heading depths in a spreadsheet?
      *
-     * // Read the current outline depth, change it, then confirm the new value in a spreadsheet.
+     * // Structure text by giving each paragraph a numbered depth in the outline hierarchy in a spreadsheet.
      *
      * const worksheet = Api.GetActiveSheet();
      *
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
      * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * const fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 111, 61));
      * const shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      *
      * const content = shape.GetContent();
-     * const paragraph = content.GetElement(0);
-     * const paraPr = paragraph.GetParaPr();
+     * const firstParagraph = content.GetElement(0);
+     * firstParagraph.AddText('Outline level of this paragraph is ' + firstParagraph.GetOutlineLvl() + '.');
      *
-     * const levelBefore = paraPr.GetOutlineLvl();
-     * paraPr.SetOutlineLvl(8);
-     * const levelAfter = paraPr.GetOutlineLvl();
-     * let text =  'Outline level (index) for this paragraph is currently set to ' + levelAfter;
-     * text += ',\nbut originally was set to ' + levelBefore;
-     * paragraph.AddText(text);
+     * for (let levelIndex = 0; levelIndex < 9; levelIndex++) {
+     * 	const paragraph = Api.CreateParagraph();
+     * 	paragraph.SetOutlineLvl(levelIndex);
+     * 	const level = paragraph.GetOutlineLvl() + 1;
+     * 	paragraph.AddText('This is a paragraph with outline level ' + level + '.');
+     * 	content.Push(paragraph);
+     * }
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiParaPr/Methods/SetOutlineLvl/
@@ -26651,9 +28823,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I increase the gap between one paragraph and the next in a spreadsheet?
+     * // How do I increase the gap between a paragraph and the one that follows it in a spreadsheet?
      *
-     * // Push the following paragraph down by setting a bottom spacing value on the preceding one in a spreadsheet.
+     * // Push the next paragraph down by setting a bottom margin on the current paragraph in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -26661,11 +28833,10 @@ export namespace Cell {
      * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      * let content = shape.GetContent();
      * let paragraph = content.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingAfter(1440);
      * paragraph.AddText("This is an example of setting a space after a paragraph. ");
      * paragraph.AddText("The second paragraph will have an offset of one inch from the top. ");
      * paragraph.AddText("This is due to the fact that the first paragraph has this offset enabled.");
+     * paragraph.SetSpacingAfter(1440);
      * paragraph = Api.CreateParagraph();
      * paragraph.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
      * content.Push(paragraph);
@@ -26689,9 +28860,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I increase the gap between one paragraph and the one before it in a spreadsheet?
+     * // How do I increase the gap between a paragraph and the one that comes before it in a spreadsheet?
      *
-     * // Separate two paragraphs visually by applying a top spacing value to the second one in a spreadsheet.
+     * // Pull a paragraph away from the preceding text by setting a top margin on it in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -26703,9 +28874,8 @@ export namespace Cell {
      * paragraph.AddText("The second paragraph will have an offset of one inch from the top. ");
      * paragraph.AddText("This is due to the fact that the second paragraph has this offset enabled.");
      * paragraph = Api.CreateParagraph();
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingBefore(1440);
      * paragraph.AddText("This is the second paragraph and it is one inch away from the first paragraph.");
+     * paragraph.SetSpacingBefore(1440);
      * content.Push(paragraph);
      * ```
      *
@@ -26727,9 +28897,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I make a paragraph easier to read by spreading out its lines in a spreadsheet?
+     * // How do I make a paragraph double-spaced or set an exact line height in a spreadsheet?
      *
-     * // Apply a triple line-height multiplier to loosen the vertical rhythm of paragraph text in a spreadsheet.
+     * // Adjust how tightly or loosely lines are stacked within a paragraph inside a shape in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -26737,12 +28907,19 @@ export namespace Cell {
      * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      * let content = shape.GetContent();
      * let paragraph = content.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetSpacingLine(3 * 240, "auto");
-     * paragraph.AddText("Paragraph 1. Spacing: 3 times of a common paragraph line spacing.");
+     * paragraph.SetSpacingLine(2 * 240, "auto");
+     * paragraph.AddText("Paragraph 1. Spacing: 2 times of a common paragraph line spacing.");
      * paragraph.AddLineBreak();
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
      * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph = Api.CreateParagraph();
+     * paragraph.SetSpacingLine(200, "exact");
+     * paragraph.AddText("Paragraph 2. Spacing: exact 10 points.");
+     * paragraph.AddLineBreak();
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * paragraph.AddText("These sentences are used to add lines for demonstrative purposes. ");
+     * content.Push(paragraph);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiParaPr/Methods/SetSpacingLine/
@@ -26800,9 +28977,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I align text columns using tabs at precise distances in a spreadsheet?
+     * // How do I control where text jumps when I press Tab in a paragraph in a spreadsheet?
      *
-     * // Define left, center, and right tab stops so text snaps into tidy columns when a tab character is inserted in a spreadsheet.
+     * // Place left, center, and right tab stops at specific positions to align paragraph text in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -26810,8 +28987,7 @@ export namespace Cell {
      * let shape = worksheet.AddShape("flowChartOnlineStorage", 150 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
      * let content = shape.GetContent();
      * let paragraph = content.GetElement(0);
-     * let paraPr = paragraph.GetParaPr();
-     * paraPr.SetTabs([1440, 2880, 4320], ["left", "center", "right"]);
+     * paragraph.SetTabs([1440, 2880, 4320], ["left", "center", "right"]);
      * paragraph.AddTabStop();
      * paragraph.AddText("Custom tab - 1 inch left");
      * paragraph.AddLineBreak();
@@ -29838,6 +32014,42 @@ export namespace Cell {
      *   would cover other cells, or other users are editing the document.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I show pivot table totals by month and year instead of by day in a spreadsheet?
+     *
+     * // Summarize daily sales by month within each year using date grouping in a pivot table.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange('B1:C1').SetValue([['Date', 'Amount']]);
+     * worksheet.GetRange('B2:C7').SetValue([
+     *     ['2024-01-15', 120],
+     *     ['2024-01-28', 80],
+     *     ['2024-02-10', 150],
+     *     ['2024-12-05', 60],
+     *     ['2025-01-20', 90],
+     *     ['2025-02-14', 110]
+     * ]);
+     *
+     * let dataRef = Api.GetRange("'Sheet1'!$B$1:$C$7");
+     * let pivotTable = Api.InsertPivotNewWorksheet(dataRef);
+     *
+     * pivotTable.AddFields({
+     *     rows: 'Date',
+     * });
+     *
+     * pivotTable.AddDataField('Amount');
+     *
+     * // The periods are seconds, minutes, hours, days, months, quarters and years, as in VBA.
+     * let pivotField = pivotTable.GetPivotFields('Date');
+     * let grouped = pivotField.Group(true, true, undefined, [false, false, false, false, true, false, true]);
+     *
+     * let pivotWorksheet = Api.GetActiveSheet();
+     * pivotWorksheet.GetRange('D1').SetValue('Grouped by months and years');
+     * pivotWorksheet.GetRange('E1').SetValue(grouped);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPivotField/Methods/Group/
      */
     Group(start?: boolean | number | Date, end?: boolean | number | Date, by?: number, periods?: boolean[]): boolean;
@@ -32816,6 +35028,42 @@ export namespace Cell {
      *   would cover other cells, or other users are editing the document.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I show pivot table totals by month and year instead of by day in a spreadsheet?
+     *
+     * // Summarize daily sales by month within each year using date grouping in a pivot table.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange('B1:C1').SetValue([['Date', 'Amount']]);
+     * worksheet.GetRange('B2:C7').SetValue([
+     *     ['2024-01-15', 120],
+     *     ['2024-01-28', 80],
+     *     ['2024-02-10', 150],
+     *     ['2024-12-05', 60],
+     *     ['2025-01-20', 90],
+     *     ['2025-02-14', 110]
+     * ]);
+     *
+     * let dataRef = Api.GetRange("'Sheet1'!$B$1:$C$7");
+     * let pivotTable = Api.InsertPivotNewWorksheet(dataRef);
+     *
+     * pivotTable.AddFields({
+     *     rows: 'Date',
+     * });
+     *
+     * pivotTable.AddDataField('Amount');
+     *
+     * // The periods are seconds, minutes, hours, days, months, quarters and years, as in VBA.
+     * let pivotField = pivotTable.GetPivotFields('Date');
+     * let grouped = pivotField.Group(true, true, undefined, [false, false, false, false, true, false, true]);
+     *
+     * let pivotWorksheet = Api.GetActiveSheet();
+     * pivotWorksheet.GetRange('D1').SetValue('Grouped by months and years');
+     * pivotWorksheet.GetRange('E1').SetValue(grouped);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPivotField/Methods/Group/
      */
     Group(start?: boolean | number | Date, end?: boolean | number | Date, by?: number, periods?: boolean[]): boolean;
@@ -34797,9 +37045,8 @@ export namespace Cell {
     ClearTable(): void;
 
     /**
-     * Returns a collection that is currently displayed as column fields in the pivot table.
+     * Returns all the fields that are currently displayed as column fields in the pivot table.
      *
-     * @param field - The name or index of the field to be returned.
      * @since 8.2.0
      *
      * @example
@@ -34851,7 +37098,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPivotTable/Methods/GetColumnFields/
      */
-    GetColumnFields(field?: number | string): ApiPivotField[];
+    GetColumnFields(): ApiPivotField[];
 
     /**
      * Returns the **Grand Totals** setting of the pivot table columns.
@@ -35056,6 +37303,41 @@ export namespace Cell {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPivotTable/Methods/GetDataBodyRange/
      */
     GetDataBodyRange(): ApiRange;
+
+    /**
+     * Returns the heading displayed for the Values field in the pivot table.
+     *
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Read the heading for the Values field in a pivot table.
+     *
+     * // A pivot table with two data fields shows their shared heading above the field names.
+     *
+     * // Display the current heading in a cell below the report.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let source = worksheet.GetRange('A1:C3');
+     * source.SetValue([
+     *     ['Region', 'Sales', 'Units'],
+     *     ['East', 120, 4],
+     *     ['West', 180, 6]
+     * ]);
+     *
+     * let pivotTable = Api.InsertPivotNewWorksheet(source);
+     * pivotTable.AddFields({ rows: 'Region' });
+     * pivotTable.AddDataField('Sales');
+     * pivotTable.AddDataField('Units');
+     *
+     * let pivotWorksheet = Api.GetActiveSheet();
+     * pivotWorksheet.GetRange('A10').SetValue('Values heading');
+     * pivotWorksheet.GetRange('B10').SetValue(pivotTable.GetDataCaption());
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPivotTable/Methods/GetDataCaption/
+     */
+    GetDataCaption(): string;
 
     /**
      * Returns a collection that represents either a single pivot table data field
@@ -35332,6 +37614,48 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I check if a pivot table resizes its columns whenever it is refreshed in a spreadsheet?
+     *
+     * // Report the autofit column width setting of an existing pivot table in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange('B1').SetValue('Region');
+     * worksheet.GetRange('C1').SetValue('Style');
+     * worksheet.GetRange('D1').SetValue('Price');
+     *
+     * worksheet.GetRange('B2').SetValue('East');
+     * worksheet.GetRange('B3').SetValue('West');
+     * worksheet.GetRange('B4').SetValue('East');
+     * worksheet.GetRange('B5').SetValue('West');
+     *
+     * worksheet.GetRange('C2').SetValue('Fancy');
+     * worksheet.GetRange('C3').SetValue('Fancy');
+     * worksheet.GetRange('C4').SetValue('Tee');
+     * worksheet.GetRange('C5').SetValue('Tee');
+     *
+     * worksheet.GetRange('D2').SetValue(42.5);
+     * worksheet.GetRange('D3').SetValue(35.2);
+     * worksheet.GetRange('D4').SetValue(12.3);
+     * worksheet.GetRange('D5').SetValue(24.8);
+     *
+     * let dataRef = Api.GetRange("'Sheet1'!$B$1:$D$5");
+     * let pivotTable = Api.InsertPivotNewWorksheet(dataRef);
+     *
+     * pivotTable.AddDataField('Price');
+     *
+     * pivotTable.AddFields({
+     *     rows: 'Region',
+     *     columns: 'Style',
+     * });
+     *
+     * let pivotWorksheet = Api.GetActiveSheet();
+     * pivotWorksheet.GetRange('A9').SetValue('Has auto format');
+     * pivotWorksheet.GetRange('B9').SetValue(pivotTable.GetHasAutoFormat());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPivotTable/Methods/GetHasAutoFormat/
      */
     GetHasAutoFormat(): boolean;
@@ -35443,10 +37767,8 @@ export namespace Cell {
     GetName(): string;
 
     /**
-     * Returns a collection that represents either a single pivot table page field
-     * or a collection of all visible page fields.
+     * Returns all the fields that are currently displayed as page fields in the pivot table.
      *
-     * @param field - The name or index of the field to be returned.
      * @since 8.2.0
      *
      * @example
@@ -35498,7 +37820,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPivotTable/Methods/GetPageFields/
      */
-    GetPageFields(field?: number | string): ApiPivotField[];
+    GetPageFields(): ApiPivotField[];
 
     /**
      * Returns the parent object for the current pivot table.
@@ -35665,9 +37987,8 @@ export namespace Cell {
     GetPivotFields(field?: string | number): ApiPivotField[] | ApiPivotField | ApiPivotDataField | null;
 
     /**
-     * Returns a collection that is currently displayed as row fields in the pivot table.
+     * Returns all the fields that are currently displayed as row fields in the pivot table.
      *
-     * @param field - The name or index of the field to be returned.
      * @since 8.2.0
      *
      * @example
@@ -35719,7 +38040,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPivotTable/Methods/GetRowFields/
      */
-    GetRowFields(field?: number | string): ApiPivotField[];
+    GetRowFields(): ApiPivotField[];
 
     /**
      * Returns the **Grand Totals** setting of the pivot table rows.
@@ -35820,6 +38141,15 @@ export namespace Cell {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPivotTable/Methods/GetRowRange/
      */
     GetRowRange(): ApiRange | null;
+
+    /**
+     * Returns whether expand and collapse buttons are displayed in the pivot table.
+     *
+     * @since 10.0.1
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPivotTable/Methods/GetShowDrillIndicators/
+     */
+    GetShowDrillIndicators(): boolean;
 
     /**
      * Returns the source range for the pivot table.
@@ -36644,6 +38974,40 @@ export namespace Cell {
     SetColumnGrand(show: boolean): void;
 
     /**
+     * Sets the heading displayed for the Values field in the pivot table.
+     *
+     * @param caption - The heading for the Values field. An empty string restores the default heading.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Rename the Values field heading in a pivot table.
+     *
+     * // Sales and Units share a heading when both are added as data fields.
+     *
+     * // Use Measures as the heading above the two totals.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let source = worksheet.GetRange('A1:C3');
+     * source.SetValue([
+     *     ['Region', 'Sales', 'Units'],
+     *     ['East', 120, 4],
+     *     ['West', 180, 6]
+     * ]);
+     *
+     * let pivotTable = Api.InsertPivotNewWorksheet(source);
+     * pivotTable.AddFields({ rows: 'Region' });
+     * pivotTable.AddDataField('Sales');
+     * pivotTable.AddDataField('Units');
+     *
+     * pivotTable.SetDataCaption('Measures');
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPivotTable/Methods/SetDataCaption/
+     */
+    SetDataCaption(caption: string): void;
+
+    /**
      * Sets the pivot table description.
      *
      * @param description - The pivot table description.
@@ -36875,6 +39239,53 @@ export namespace Cell {
      * @param hasAutoFormat - Specifies whether to format the pivot table automatically on every update.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I stop a pivot table from resizing its columns every time it is refreshed in a spreadsheet?
+     *
+     * // Turn off the autofit of column widths and set the widths by hand for a pivot table in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange('B1').SetValue('Region');
+     * worksheet.GetRange('C1').SetValue('Style');
+     * worksheet.GetRange('D1').SetValue('Price');
+     *
+     * worksheet.GetRange('B2').SetValue('East');
+     * worksheet.GetRange('B3').SetValue('West');
+     * worksheet.GetRange('B4').SetValue('East');
+     * worksheet.GetRange('B5').SetValue('West');
+     *
+     * worksheet.GetRange('C2').SetValue('Fancy');
+     * worksheet.GetRange('C3').SetValue('Fancy');
+     * worksheet.GetRange('C4').SetValue('Tee');
+     * worksheet.GetRange('C5').SetValue('Tee');
+     *
+     * worksheet.GetRange('D2').SetValue(42.5);
+     * worksheet.GetRange('D3').SetValue(35.2);
+     * worksheet.GetRange('D4').SetValue(12.3);
+     * worksheet.GetRange('D5').SetValue(24.8);
+     *
+     * let dataRef = Api.GetRange("'Sheet1'!$B$1:$D$5");
+     * let pivotTable = Api.InsertPivotNewWorksheet(dataRef);
+     *
+     * pivotTable.AddDataField('Price');
+     *
+     * pivotTable.AddFields({
+     *     rows: 'Region',
+     *     columns: 'Style',
+     * });
+     *
+     * pivotTable.SetHasAutoFormat(false);
+     *
+     * let pivotWorksheet = Api.GetActiveSheet();
+     * pivotWorksheet.GetRange('A1').SetColumnWidth(30);
+     * pivotTable.Update();
+     *
+     * pivotWorksheet.GetRange('A9').SetValue('Has auto format');
+     * pivotWorksheet.GetRange('B9').SetValue(pivotTable.GetHasAutoFormat());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPivotTable/Methods/SetHasAutoFormat/
      */
     SetHasAutoFormat(hasAutoFormat: boolean): void;
@@ -37086,7 +39497,8 @@ export namespace Cell {
      * Sets the way the specified pivot table items appear — in table format or in outline format.
      *
      * @param type - The layout type of the pivot table report.
-     * @param compact - Specifies whether the pivot table items will be displayed in the compact form.
+     * @param compact - Specifies whether the pivot table items will be displayed in the compact form. If omitted, the
+     *   current compact setting is kept.
      * @since 8.2.0
      *
      * @example
@@ -37130,7 +39542,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPivotTable/Methods/SetRowAxisLayout/
      */
-    SetRowAxisLayout(type: PivotLayoutType, compact: boolean): void;
+    SetRowAxisLayout(type: PivotLayoutType, compact?: boolean): void;
 
     /**
      * Sets the **Grand Totals** setting to the pivot table rows.
@@ -37185,6 +39597,16 @@ export namespace Cell {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPivotTable/Methods/SetRowGrand/
      */
     SetRowGrand(show: boolean): void;
+
+    /**
+     * Sets whether expand and collapse buttons are displayed in the pivot table.
+     *
+     * @param show - Specifies whether to display expand and collapse buttons.
+     * @since 10.0.1
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiPivotTable/Methods/SetShowDrillIndicators/
+     */
+    SetShowDrillIndicators(show: boolean): void;
 
     /**
      * Sets the source range for the pivot table.
@@ -37723,14 +40145,6 @@ export namespace Cell {
     Update(): void;
   }
 
-  /** Class representing a placeholder. */
-  export interface ApiPlaceholder {
-  }
-
-  /** Class representing a presentation. */
-  export interface ApiPresentation {
-  }
-
   /**
    * Class representing a Preset Color.
    *
@@ -38137,9 +40551,11 @@ export namespace Cell {
      *
      * let worksheet = Api.GetActiveSheet();
      * worksheet.GetRange("A1:B1").SetValue("Example text");
+     * worksheet.GetRange("A1:B1").SetBold(true);
+     * worksheet.GetRange("A1:B1").SetFillColor(Api.RGB(255, 213, 191));
      * let range = worksheet.GetRange("A1");
      * range.ClearContents();
-     * worksheet.GetRange("A2").SetValue("Result is contents cleared for A1 cell.");
+     * worksheet.GetRange("A2").SetValue("Result is contents cleared for A1 cell, its bold font and fill color kept.");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/ClearContents/
@@ -38181,7 +40597,7 @@ export namespace Cell {
      * // Turn linked cells back into plain text by stripping away their URLs in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
-     * worksheet.GetRange("A1:B1").SetValue("http://example.com");
+     * worksheet.GetRange("A1:B1").SetValue("https://api.onlyoffice.com");
      * let range = worksheet.GetRange("A1");
      * range.ClearHyperlinks();
      * worksheet.GetRange("A2").SetValue("Result is hyperlinks cleared for A1 cell.");
@@ -38280,7 +40696,7 @@ export namespace Cell {
      *
      * let worksheet = Api.GetActiveSheet();
      * let range = worksheet.GetRange("C4:D5");
-     * range.End("xlToLeft").SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * range.End("xlToLeft").SetFillColor(Api.RGB(255, 213, 191));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/End/
@@ -38413,7 +40829,7 @@ export namespace Cell {
      * ```js
      * // How do I locate a cell that contains a particular value using detailed search options in a spreadsheet?
      *
-     * // Scan a data range for matching content and highlight the first cell found in a spreadsheet.
+     * // Scan a data range and highlight cells found by an exact value, a wildcard pattern and a regular expression in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * worksheet.GetRange("B1").SetValue(2014);
@@ -38442,7 +40858,20 @@ export namespace Cell {
      *     MatchCase: true
      * };
      * let searchRange = range.Find(searchData);
-     * searchRange.SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * searchRange.SetFillColor(Api.RGB(255, 213, 191));
+     * let wildcardRange = range.Find({
+     *     What: "Cost*",
+     *     LookIn: "xlValues",
+     *     LookAt: "xlPart",
+     *     Wildcards: true
+     * });
+     * wildcardRange.SetFillColor(Api.RGB(255, 244, 191));
+     * let regExpRange = range.Find({
+     *     What: /price/i,
+     *     LookIn: "xlValues",
+     *     LookAt: "xlPart"
+     * });
+     * regExpRange.SetFillColor(Api.RGB(213, 255, 191));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/Find/
@@ -38483,9 +40912,9 @@ export namespace Cell {
      * worksheet.GetRange("D4").SetValue(160);
      * let range = worksheet.GetRange("A2:D4");
      * let searchRange = range.Find("200", "B1", "xlValues", "xlWhole", "xlByColumns", "xlNext", true);
-     * searchRange.SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * searchRange.SetFillColor(Api.RGB(255, 213, 191));
      * let nextSearchRange = range.FindNext(searchRange);
-     * nextSearchRange.SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * nextSearchRange.SetFillColor(Api.RGB(255, 213, 191));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/FindNext/
@@ -38526,9 +40955,9 @@ export namespace Cell {
      * worksheet.GetRange("D4").SetValue(160);
      * let range = worksheet.GetRange("A2:D4");
      * let searchRange = range.Find("200", "B1", "xlValues", "xlWhole", "xlByColumns", "xlNext", true);
-     * searchRange.SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * searchRange.SetFillColor(Api.RGB(255, 213, 191));
      * let nextSearchRange = range.FindNext(searchRange);
-     * nextSearchRange.SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * nextSearchRange.SetFillColor(Api.RGB(255, 213, 191));
      * let prevSearchRange = range.FindPrevious(nextSearchRange);
      * prevSearchRange.SetValue(0);
      * ```
@@ -38574,6 +41003,10 @@ export namespace Cell {
      * @param RefStyle - The reference style.
      * @param External - Defines if the range is in the current file or not.
      * @param RelativeTo - The range which the current range is relative to.
+     * @default RowAbs = false
+     * @default ColAbs = false
+     * @default RefStyle = "xlA1"
+     * @default External = false
      * @returns returns address of range as string.
      *
      * @example
@@ -38592,7 +41025,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/GetAddress/
      */
-    GetAddress(RowAbs: boolean, ColAbs: boolean, RefStyle: string, External: boolean, RelativeTo?: ApiRange): string | null;
+    GetAddress(RowAbs?: boolean, ColAbs?: boolean, RefStyle?: ReferenceStyle, External?: boolean, RelativeTo?: ApiRange): string;
 
     /**
      * Returns a collection of the ranges.
@@ -38633,7 +41066,7 @@ export namespace Cell {
      *
      * let worksheet = Api.GetActiveSheet();
      * let range = worksheet.GetRange("A1:C3");
-     * range.GetCells(2, 1).SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * range.GetCells(2, 1).SetFillColor(Api.RGB(255, 213, 191));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/GetCells/
@@ -38741,7 +41174,7 @@ export namespace Cell {
      *
      * let worksheet = Api.GetActiveSheet();
      * let range = worksheet.GetRange("A1:C3");
-     * range.GetCols(2).SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * range.GetCols(2).SetFillColor(Api.RGB(255, 213, 191));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/GetCols/
@@ -38898,10 +41331,10 @@ export namespace Cell {
      * let worksheet = Api.GetActiveSheet();
      * let range = worksheet.GetRange("C3:E5");
      * range.SetValue("Range");
-     * range.SetFillColor(Api.CreateColorFromRGB(173, 216, 230));
+     * range.SetFillColor(Api.RGB(173, 216, 230));
      *
-     * let entireColumns = range.EntireColumn;
-     * entireColumns.SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * let entireColumns = range.GetEntireColumn();
+     * entireColumns.SetFillColor(Api.RGB(255, 213, 191));
      *
      * worksheet.GetRange("A1").SetValue("Entire columns of C3:E5 are highlighted");
      * worksheet.GetRange("A1").AutoFit(false, true);
@@ -38926,10 +41359,10 @@ export namespace Cell {
      * let worksheet = Api.GetActiveSheet();
      * let range = worksheet.GetRange("C3:E5");
      * range.SetValue("Range");
-     * range.SetFillColor(Api.CreateColorFromRGB(173, 216, 230));
+     * range.SetFillColor(Api.RGB(173, 216, 230));
      *
-     * let entireRows = range.EntireRow;
-     * entireRows.SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * let entireRows = range.GetEntireRow();
+     * entireRows.SetFillColor(Api.RGB(255, 213, 191));
      *
      * worksheet.GetRange("A1").SetValue("Entire rows of C3:E5 are highlighted");
      * worksheet.GetRange("A1").AutoFit(false, true);
@@ -38955,7 +41388,7 @@ export namespace Cell {
      * let worksheet = Api.GetActiveSheet();
      * worksheet.SetColumnWidth(0, 60);
      * let range = worksheet.GetRange("A1");
-     * range.SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * range.SetFillColor(Api.RGB(255, 213, 191));
      * range.SetValue("This is the cell with a color set to its background.");
      * let fillColor = range.GetFillColor();
      * worksheet.GetRange("A3").SetValue("This is another cell with the same color set to its background");
@@ -39074,11 +41507,27 @@ export namespace Cell {
     GetHidden(): boolean;
 
     /**
-     * Returns a collection of all the hyperlinks in the range.
+     * Returns an array of all the hyperlinks in the range.
+     *
+     * @example
+     * ```js
+     * // Useful for retrieving hyperlinks within a specific cell range.
+     *
+     * // Get all hyperlinks from the range.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.SetHyperlink("A1", "https://onlyoffice.com", null, "ONLYOFFICE", "Visit ONLYOFFICE");
+     * worksheet.SetHyperlink("C1", "https://helpcenter.onlyoffice.com", null, "Help Center", "ONLYOFFICE Help");
+     *
+     * let hyperlinks = worksheet.GetRange("A1").GetHyperlinks();
+     *
+     * worksheet.GetRange("A3").SetValue("Hyperlinks in A1: " + hyperlinks.length);
+     * worksheet.GetRange("A4").SetValue("Address: " + hyperlinks[0].GetAddress());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/GetHyperlinks/
      */
-    GetHyperlinks(): ApiHyperlinks;
+    GetHyperlinks(): ApiHyperlink[];
 
     /**
      * Returns a value that represents the format code for the current range.
@@ -39106,6 +41555,9 @@ export namespace Cell {
     /**
      * Returns the current range angle.
      *
+     * @returns The text angle in degrees: from -90 to 90, or 255 for vertical text ("xlDownward" is -90,
+     *   "xlHorizontal" is 0, "xlUpward" is 90, "xlVertical" is 255).
+     *
      * @example
      * ```js
      * // How do I find out the current text orientation of a range in a spreadsheet?
@@ -39123,7 +41575,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/GetOrientation/
      */
-    GetOrientation(): Angle;
+    GetOrientation(): number;
 
     /**
      * Returns the ApiPivotTable object that represents the pivot table report containing the upper-left
@@ -39194,20 +41646,20 @@ export namespace Cell {
      * let worksheet = Api.GetActiveSheet();
      * let parentRange = worksheet.GetRange("B2:F6");
      * parentRange.SetValue("Parent Range");
-     * parentRange.SetBorders("xlEdgeTop", "xlThick", Api.CreateColorFromRGB(255, 111, 61));
+     * parentRange.SetBorders("xlEdgeTop", "xlThick", Api.RGB(255, 111, 61));
      *
      * let subRange1 = parentRange.GetRange("A1:B2");
      * subRange1.SetValue("Sub 1");
-     * subRange1.SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * subRange1.SetFillColor(Api.RGB(255, 213, 191));
      *
      * let subRange2 = parentRange.GetRange("C3:D4");
      * subRange2.SetValue("Sub 2");
-     * subRange2.SetFillColor(Api.CreateColorFromRGB(173, 216, 230));
+     * subRange2.SetFillColor(Api.RGB(173, 216, 230));
      *
      * // Test two-parameter syntax: define range by specifying two corners
      * let subRange3 = parentRange.GetRange("B1", "D2");
      * subRange3.SetValue("Sub 3");
-     * subRange3.SetFillColor(Api.CreateColorFromRGB(255, 255, 0));
+     * subRange3.SetFillColor(Api.RGB(255, 255, 0));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/GetRange/
@@ -39504,11 +41956,11 @@ export namespace Cell {
      * let worksheet = Api.GetActiveSheet();
      * let originalRange = worksheet.GetRange("C3:D4");
      * originalRange.SetValue("Original");
-     * originalRange.SetFillColor(Api.CreateColorFromRGB(173, 216, 230));
+     * originalRange.SetFillColor(Api.RGB(173, 216, 230));
      *
      * let offsetRange = originalRange.Offset(2, 1);
      * offsetRange.SetValue("Offset");
-     * offsetRange.SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * offsetRange.SetFillColor(Api.RGB(255, 213, 191));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/Offset/
@@ -39592,6 +42044,25 @@ export namespace Cell {
      *   other users are editing the document.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I delete duplicate rows from a list and keep the first of each in a spreadsheet?
+     *
+     * // Clean up an order list by removing the repeated customer and product pairs in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange("A1:C6").SetValue([
+     *     ["Customer", "Product", "Qty"],
+     *     ["Anna", "Tea", 2],
+     *     ["Boris", "Coffee", 1],
+     *     ["Anna", "Tea", 5],
+     *     ["Clara", "Tea", 3],
+     *     ["Boris", "Coffee", 4]
+     * ]);
+     * let removed = worksheet.GetRange("A1:C6").RemoveDuplicates([1, 2], "xlYes");
+     * worksheet.GetRange("E1").SetValue("Removed rows: " + removed);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/RemoveDuplicates/
      */
     RemoveDuplicates(aColumns?: number | number[], sHeader?: XlYesNoGuess): number | null;
@@ -39658,11 +42129,11 @@ export namespace Cell {
      * let worksheet = Api.GetActiveSheet();
      * let originalRange = worksheet.GetRange("B2:C3");
      * originalRange.SetValue("Original");
-     * originalRange.SetFillColor(Api.CreateColorFromRGB(173, 216, 230));
+     * originalRange.SetFillColor(Api.RGB(173, 216, 230));
      *
      * let resizedRange = originalRange.Resize(originalRange.Rows.Count + 2, originalRange.Columns.Count + 1);
-     * resizedRange.SetBorders("InsideHorizontal", "Thick", Api.CreateColorFromRGB(255, 111, 61));
-     * resizedRange.SetBorders("InsideVertical", "Thick", Api.CreateColorFromRGB(255, 111, 61));
+     * resizedRange.SetBorders("InsideHorizontal", "Thick", Api.RGB(255, 111, 61));
+     * resizedRange.SetBorders("InsideVertical", "Thick", Api.RGB(255, 111, 61));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/Resize/
@@ -39808,7 +42279,7 @@ export namespace Cell {
      *
      * let worksheet = Api.GetActiveSheet();
      * worksheet.SetColumnWidth(0, 50);
-     * worksheet.GetRange("A2").SetBorders("Bottom", "Thick", Api.CreateColorFromRGB(255, 111, 61));
+     * worksheet.GetRange("A2").SetBorders("Bottom", "Thick", Api.RGB(255, 111, 61));
      * worksheet.GetRange("A2").SetValue("This is a cell with a bottom border");
      * ```
      *
@@ -39855,7 +42326,7 @@ export namespace Cell {
      *
      * let worksheet = Api.GetActiveSheet();
      * worksheet.SetColumnWidth(0, 50);
-     * worksheet.GetRange("A2").SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * worksheet.GetRange("A2").SetFillColor(Api.RGB(255, 213, 191));
      * worksheet.GetRange("A2").SetValue("This is the cell with a color set to its background");
      * worksheet.GetRange("A4").SetValue("This is the cell with a default background color");
      * ```
@@ -39877,7 +42348,7 @@ export namespace Cell {
      * // Give cell text a specific color to highlight or differentiate it in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
-     * worksheet.GetRange("A2").SetFontColor(Api.CreateColorFromRGB(255, 111, 61));
+     * worksheet.GetRange("A2").SetFontColor(Api.RGB(255, 111, 61));
      * worksheet.GetRange("A2").SetValue("This is the text with a color set to it");
      * worksheet.GetRange("A4").SetValue("This is the text with a default color");
      * ```
@@ -39939,7 +42410,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How to set a formula to a cell.
+     * // How do I set a formula to a cell?
      *
      * // Set a formula to a cell and get it back to display in the worksheet.
      *
@@ -40182,7 +42653,12 @@ export namespace Cell {
      * @param key3 - Third sort field.
      * @param sSortOrder3 - The sort order for the values specified in Key3.
      * @param sHeader - Specifies whether the first row contains header information.
-     * @param sOrientation - Specifies if the sort should be by row (default) or column.
+     * @param sOrientation - Specifies if the sort should be by column (default) or by row.
+     * @default sSortOrder1 = "xlAscending"
+     * @default sSortOrder2 = "xlAscending"
+     * @default sSortOrder3 = "xlAscending"
+     * @default sHeader = "xlNo"
+     * @default sOrientation = "xlSortColumns"
      *
      * @example
      * ```js
@@ -40211,7 +42687,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRange/Methods/SetSort/
      */
-    SetSort(key1: ApiRange | string, sSortOrder1: SortOrder, key2: ApiRange | string, sSortOrder2: SortOrder, key3: ApiRange | string, sSortOrder3: SortOrder, sHeader: SortHeader, sOrientation: SortOrientation): void;
+    SetSort(key1: ApiRange | string, sSortOrder1?: SortOrder, key2?: ApiRange | string, sSortOrder2?: SortOrder, key3?: ApiRange | string, sSortOrder3?: SortOrder, sHeader?: SortHeader, sOrientation?: SortOrientation): void;
 
     /**
      * Specifies that the contents of the cell / cell range are displayed with a single horizontal line
@@ -40269,7 +42745,7 @@ export namespace Cell {
      *
      * @param data - The general value for the cell or cell range.
      * @returns returns false if such a range does not exist or a formula was not accepted (the cell keeps its
-     *   content).
+     *   content). NaN and Infinity are written as the #NUM! error.
      *
      * @example
      * ```js
@@ -40382,11 +42858,13 @@ export namespace Cell {
      *
      * The method automatically calculates the font from the theme if the font was set via the theme.
      *
+     * @param fontSlot - The font slot. If this parameter is not specified, the "ascii" value is used.
+     * @default fontSlot = "ascii"
      * @since 8.1.0
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/GetFontFamily/
      */
-    GetFontFamily(): string | null;
+    GetFontFamily(fontSlot?: "ascii" | "eastAsia" | "hAnsi" | "cs"): string | null;
 
     /**
      * Gets the font size from the current text properties.
@@ -40405,6 +42883,15 @@ export namespace Cell {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/GetItalic/
      */
     GetItalic(): boolean | null;
+
+    /**
+     * Gets the language from the current text properties.
+     *
+     * @since 8.1.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/GetLanguage/
+     */
+    GetLanguage(): string | null;
 
     /**
      * Gets the text outline from the current text properties.
@@ -40444,15 +42931,6 @@ export namespace Cell {
     GetStrikeout(): boolean | null;
 
     /**
-     * Gets the text fill from the current text properties.
-     *
-     * @since 8.1.0
-     *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/GetTextFill/
-     */
-    GetTextFill(): ApiFill;
-
-    /**
      * Gets the underline property from the current text properties.
      *
      * @since 8.1.0
@@ -40481,6 +42959,17 @@ export namespace Cell {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/SetCaps/
      */
     SetCaps(isCaps: boolean): ApiTextPr;
+
+    /**
+     * Sets the text color to the current text run.
+     *
+     * @param color - The text color. Pass _null_ to remove the text color.
+     * @returns this text properties.
+     * @since 9.1.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/SetColor/
+     */
+    SetColor(color: ApiColor | null): ApiTextPr;
 
     /**
      * Specifies that the contents of the run are displayed with two horizontal lines through each
@@ -40536,6 +43025,19 @@ export namespace Cell {
     SetItalic(isItalic: boolean): ApiTextPr;
 
     /**
+     * Specifies the languages which will be used to check spelling and grammar (if requested) when
+     * processing
+     * the contents of the text run.
+     *
+     * @param langId - The possible value for this parameter is a language identifier as defined by RFC 4646/BCP 47.
+     *   Example: "en-CA". Pass _null_ to remove the language.
+     * @returns this text properties.
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/SetLanguage/
+     */
+    SetLanguage(langId: string | null): ApiTextPr;
+
+    /**
      * Sets the text outline to the current text run.
      *
      * @param oStroke - The stroke used to create the text outline.
@@ -40580,16 +43082,6 @@ export namespace Cell {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/SetStrikeout/
      */
     SetStrikeout(isStrikeout: boolean): ApiTextPr;
-
-    /**
-     * Sets the text fill to the current text run.
-     *
-     * @param oApiFill - The color or pattern used to fill the text color.
-     * @returns this text properties.
-     *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/SetTextFill/
-     */
-    SetTextFill(oApiFill: ApiFill): ApiTextPr;
 
     /**
      * Specifies that the contents of the run are displayed along with a line appearing directly below the
@@ -40657,7 +43149,10 @@ export namespace Cell {
     AddLineBreak(): boolean;
 
     /**
-     * Adds a tab stop to the current run.
+     * Adds a tab character to the end of the current run.
+     * Use the AddText method with the "\t" character instead.
+     *
+     * @deprecated since 10.0.3 version.
      *
      * @example
      * ```js
@@ -40969,6 +43464,8 @@ export namespace Cell {
      *
      * The method automatically calculates the font from the theme if the font was set via the theme.
      *
+     * @param fontSlot - The font slot. If this parameter is not specified, the "ascii" value is used.
+     * @default fontSlot = "ascii"
      * @since 8.1.0
      *
      * @example
@@ -40998,7 +43495,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/GetFontFamily/
      */
-    GetFontFamily(): string | null;
+    GetFontFamily(fontSlot?: "ascii" | "eastAsia" | "hAnsi" | "cs"): string | null;
 
     /**
      * Returns all font names from all elements inside the current run.
@@ -41107,6 +43604,15 @@ export namespace Cell {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/GetItalic/
      */
     GetItalic(): boolean | null;
+
+    /**
+     * Gets the language from the current text properties.
+     *
+     * @since 8.1.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/GetLanguage/
+     */
+    GetLanguage(): string | null;
 
     /**
      * Gets the text outline from the current text properties.
@@ -41248,40 +43754,19 @@ export namespace Cell {
     GetStrikeout(): boolean | null;
 
     /**
-     * Gets the text fill from the current text properties.
+     * Returns a text from the text run.
      *
-     * @since 8.1.0
+     * @param options - Options for formatting the returned text.
+     * @param options.NewLineSeparator - Defines how the line separator will be specified in the resulting string. Any symbol can be
+     *   used. The default separator is "\r".
+     * @param options.TabSymbol - Defines how the tab will be specified in the resulting string. Any symbol can be used. The
+     *   default symbol is "\t".
+     * @default options.NewLineSeparator = '\r'
+     * @default options.TabSymbol = '\t'
      *
-     * @example
-     * ```js
-     * // How do I find out what kind of fill is used to color text in a spreadsheet?
-     *
-     * // Retrieve the text fill object and identify whether it is a solid, gradient, or other fill in a spreadsheet.
-     *
-     * let worksheet = Api.GetActiveSheet();
-     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
-     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
-     * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
-     * let content = shape.GetContent();
-     * let paragraph = content.GetElement(0);
-     * let run = Api.CreateRun();
-     * run.AddText("This is just a sample text. ");
-     * run.AddText("The text properties are changed and the style is added to the paragraph. ");
-     * run.AddLineBreak();
-     * paragraph.AddElement(run);
-     * let textProps = run.GetTextPr();
-     * fill = Api.CreateSolidFill(Api.RGB(128, 128, 128));
-     * run.SetTextFill(fill);
-     * paragraph = Api.CreateParagraph();
-     * fill = textProps.GetTextFill();
-     * let type = fill.GetClassType();
-     * paragraph.AddText("Text fill type: " + type);
-     * content.Push(paragraph);
-     * ```
-     *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/GetTextFill/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRun/Methods/GetText/
      */
-    GetTextFill(): ApiFill;
+    GetText(options?: { NewLineSeparator?: string; TabSymbol?: string }): string;
 
     /**
      * Returns the text properties of the current run.
@@ -41319,6 +43804,27 @@ export namespace Cell {
      * @default start = 0
      * @returns returns null if the specified range is empty.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Positions are counted from the beginning of the run, so the rest of the paragraph is untouched.
+     *
+     * // Take the range of the first word of the run and paint it red.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 150 * 36000, 65 * 36000, fill, stroke, 0, 2 * 36000, 2, 3 * 36000);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * let run = Api.CreateRun();
+     * run.AddText("Hello World");
+     * paragraph.AddElement(run);
+     *
+     * let range = run.GetTextRange(0, 5);
+     * range.SetColor(Api.RGB(255, 0, 0));
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRun/Methods/GetTextRange/
      */
@@ -41446,6 +43952,40 @@ export namespace Cell {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/SetCaps/
      */
     SetCaps(isCaps: boolean): ApiTextPr;
+
+    /**
+     * Sets the text color to the current text run.
+     *
+     * @param color - The text color. Pass _null_ to remove the text color.
+     * @returns this text properties.
+     * @since 9.1.0
+     *
+     * @example
+     * ```js
+     * // How do I set a specific color for text inside a shape in a spreadsheet?
+     *
+     * // Apply a custom hex color to a run to visually distinguish it from surrounding text in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape(
+     * 	'flowChartOnlineStorage',
+     * 	Api.MillimetersToEmus(120), Api.MillimetersToEmus(70),
+     * 	fill, stroke,
+     * 	0, Api.MillimetersToEmus(2), 0, Api.MillimetersToEmus(3)
+     * );
+     * let content = shape.GetContent();
+     * let paragraph = content.GetElement(0);
+     * let run = Api.CreateRun();
+     * run.AddText('This is a text run with the font color set to gray.');
+     * paragraph.AddElement(run);
+     * run.SetColor(Api.HexColor('#808080'));
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/SetColor/
+     */
+    SetColor(color: ApiColor | null): ApiTextPr;
 
     /**
      * Specifies that the contents of the run are displayed with two horizontal lines through each
@@ -41607,16 +44147,19 @@ export namespace Cell {
     SetItalic(isItalic: boolean): ApiTextPr;
 
     /**
-     * Sets the text outline to the current text run.
+     * Specifies the languages which will be used to check spelling and grammar (if requested) when
+     * processing
+     * the contents of the text run.
      *
-     * @param oStroke - The stroke used to create the text outline.
+     * @param langId - The possible value for this parameter is a language identifier as defined by RFC 4646/BCP 47.
+     *   Example: "en-CA". Pass _null_ to remove the language.
      * @returns this text properties.
      *
      * @example
      * ```js
-     * // How do I add a visible border around text characters in a spreadsheet?
+     * // How do I set the proofreading language for a piece of text in a spreadsheet?
      *
-     * // Give text a distinct look by surrounding each letter with a stroke in a spreadsheet.
+     * // Mark text with a specific locale so the editor checks it against the right dictionary in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -41625,12 +44168,40 @@ export namespace Cell {
      * let content = shape.GetContent();
      * let paragraph = content.GetElement(0);
      * let run = Api.CreateRun();
-     * let textProps = run.GetTextPr();
-     * textProps.SetFontSize(30);
+     * run.AddText("This is a text run with the text language set to English (Canada).");
+     * run.SetLanguage("en-CA");
+     * paragraph.AddElement(run);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/SetLanguage/
+     */
+    SetLanguage(langId: string | null): ApiTextPr;
+
+    /**
+     * Sets the text outline to the current text run.
+     *
+     * @param oStroke - The stroke used to create the text outline.
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I add an outline stroke to text in a spreadsheet?
+     *
+     * // Give text a visible edge by drawing a colored line around each character in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * let content = shape.GetContent();
+     * let paragraph = content.GetElement(0);
+     * let run = Api.CreateRun();
+     * run.AddText("This is just a sample text. ");
+     * paragraph.AddElement(run);
+     * run = Api.CreateRun();
      * stroke = Api.CreateStroke(0.2 * 36000, Api.CreateSolidFill(Api.RGB(128, 128, 128)));
-     * textProps.SetOutLine(stroke);
-     * paragraph.SetJc("left");
-     * run.AddText("This is a text run with the gray text outline set using the text properties.");
+     * run.SetOutLine(stroke);
+     * run.AddText("This is a text run with the gray text outline.");
      * paragraph.AddElement(run);
      * ```
      *
@@ -41744,21 +44315,11 @@ export namespace Cell {
      * @returns The current run.
      * @since 10.0.0
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRun/Methods/SetText/
-     */
-    SetText(text: string | number[]): ApiRun;
-
-    /**
-     * Sets the text fill to the current text run.
-     *
-     * @param oApiFill - The color or pattern used to fill the text color.
-     * @returns this text properties.
-     *
      * @example
      * ```js
-     * // How do I change the color of text using a solid fill in a spreadsheet?
+     * // How do I replace the text of a run without losing its formatting in a spreadsheet?
      *
-     * // Paint the interior of letters with a chosen color to style text in a spreadsheet.
+     * // Swap the wording of a run inside a shape while its formatting stays in place in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -41767,18 +44328,16 @@ export namespace Cell {
      * let content = shape.GetContent();
      * let paragraph = content.GetElement(0);
      * let run = Api.CreateRun();
-     * let textProps = run.GetTextPr();
-     * textProps.SetFontSize(30);
-     * fill = Api.CreateSolidFill(Api.RGB(128, 128, 128));
-     * run.SetTextFill(fill);
-     * paragraph.SetJc("left");
-     * run.AddText("This is a text run with the gray text set using the text properties.");
+     * run.SetBold(true);
+     * run.SetFontSize(30);
+     * run.AddText("Draft wording.");
      * paragraph.AddElement(run);
+     * run.SetText("Final wording, still bold.");
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/SetTextFill/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiRun/Methods/SetText/
      */
-    SetTextFill(oApiFill: ApiFill): ApiTextPr;
+    SetText(text: string | number[]): ApiRun;
 
     /**
      * Sets the text properties to the current run.
@@ -41924,14 +44483,6 @@ export namespace Cell {
     GetClassType(): "schemeColor";
   }
 
-  /** Class representing a document section. */
-  export interface ApiSection {
-  }
-
-  /** Class representing the selection in the presentation. */
-  export interface ApiSelection {
-  }
-
   /**
    * Class representing a shadow.
    *
@@ -41941,6 +44492,22 @@ export namespace Cell {
     /**
      * Returns a type of the ApiShadow class.
      *
+     * @example
+     * ```js
+     * // Confirm that an object created by Api.CreateShadow reports itself as a shadow.
+     *
+     * // Create a shadow, apply it to a shape, and print the shadow class type inside the shape.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = worksheet.AddShape("rect", 120 * 36000, 60 * 36000, fill, stroke, 2, 0, 2, 0);
+     * const shadow = Api.CreateShadow({ color: Api.RGB(0, 0, 0), offsetX: 3, offsetY: 3 });
+     * shape.SetShadow(shadow);
+     * const classType = shadow.GetClassType();
+     * shape.GetContent().GetElement(0).AddText("Shadow class type: " + classType);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiShadow/Methods/GetClassType/
      */
     GetClassType(): "shadow";
@@ -41949,6 +44516,21 @@ export namespace Cell {
      * Returns the settings of the current shadow.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Retrieve the shadow object and inspect its transparency, offset and size.
+     *
+     * // Set a shadow, read its settings with GetSettings, and print the values inside the shape.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 213, 191));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = worksheet.AddShape("rect", 160 * 36000, 80 * 36000, fill, stroke, 2, 0, 2, 0);
+     * shape.SetShadow(Api.CreateShadow({ color: Api.RGB(0, 0, 0), transparency: 0.5, offsetX: 3, offsetY: 3 }));
+     * const settings = shape.GetShadow().GetSettings();
+     * shape.GetContent().GetElement(0).AddText("Shadow transparency " + settings.transparency + ", offset " + Math.round(settings.offsetX) + " x " + Math.round(settings.offsetY) + ", size " + settings.size + "%");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiShadow/Methods/GetSettings/
      */
@@ -41960,7 +44542,74 @@ export namespace Cell {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiShape/
    */
-  export interface ApiShape extends Omit<ApiDrawing, "GetClassType"> {
+  export interface ApiShape extends Omit<ApiDrawing, "GetClassType" | "Copy"> {
+    /**
+     * Creates a copy of the current shape.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @since 9.4.0
+     *
+     * @example
+     * ```js
+     * // How do I make a copy of a shape in a spreadsheet?
+     *
+     * // Clone a shape and add the copy to the sheet at a different cell anchor in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("flowChartOnlineStorage", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 2, 3 * 36000);
+     *
+     * let copyShape = shape.Copy();
+     * worksheet.AddDrawing(copyShape, 4, 2 * 36000, 2, 3 * 36000);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiShape/Methods/Copy/
+     */
+    Copy(): ApiShape;
+
+    /**
+     * Changes the font size of the shape text so that the text fits the shape height.
+     * The text is reduced if it does not fit the shape. If canEnlarge is true, the text is also enlarged
+     * to fill the free space of the shape.
+     * All the font sizes, the character spacing and the paragraph spacing are changed in the same
+     * proportion.
+     * The text is never enlarged if it is not wrapped or the shape is resized to fit the text.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @param canEnlarge - Specifies whether the text can be enlarged to fill the shape height.
+     * @default canEnlarge = false
+     * @returns Returns true if the text fits the shape.
+     * @since 10.0.3
+     *
+     * @example
+     * ```js
+     * // Fit the text of shapes on a worksheet by changing its font size.
+     *
+     * // Reduce a long text that overflows a small shape and enlarge a short text in the same shape.
+     *
+     * // The long text fits the first shape, the short text fills the second shape, and the results are written to the cells.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     * const fill = Api.CreateSolidFill(Api.RGB(61, 74, 107));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     *
+     * const longShape = worksheet.AddShape("rect", Api.MillimetersToEmus(60), Api.MillimetersToEmus(30), fill, stroke, 0, 0, 2, 0);
+     * const longRun = longShape.GetDocContent().GetElement(0).AddText("The quarterly report shows steady growth in every region, with new customers in the north and a strong return rate in the south.");
+     * longRun.SetFontSize(48);
+     *
+     * const shortShape = worksheet.AddShape("rect", Api.MillimetersToEmus(60), Api.MillimetersToEmus(30), fill, stroke, 5, 0, 2, 0);
+     * const shortRun = shortShape.GetDocContent().GetElement(0).AddText("Quarterly report");
+     * shortRun.SetFontSize(20);
+     *
+     * worksheet.GetRange("A1").SetValue("The long text fits the shape: " + longShape.FitText());
+     * worksheet.GetRange("F1").SetValue("The short text fits the shape: " + shortShape.FitText(true));
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiShape/Methods/FitText/
+     */
+    FitText(canEnlarge?: boolean): boolean;
+
     /**
      * Returns a type of the ApiShape class.
      *
@@ -42069,8 +44718,8 @@ export namespace Cell {
      * // Pull the outline details from a shape and write each property into a separate cell in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
-     * let stroke = Api.CreateStroke(2.5 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(200, 100, 0)));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(2.5 * 12700, Api.CreateSolidFill(Api.RGB(200, 100, 0)));
      * let shape = worksheet.AddShape("rect", 60 * 36000, 40 * 36000, fill, stroke, 3, 0, 2, 2);
      * let retrievedStroke = shape.GetLine();
      * if (retrievedStroke) {
@@ -42122,12 +44771,48 @@ export namespace Cell {
      * @returns returns null for an absolutely positioned drawing.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I check where a shape was placed after SetPosition in a spreadsheet?
+     *
+     * // Get the anchor column, row and offsets of a shape and display them in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = worksheet.AddShape("flowChartOnlineStorage", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * drawing.SetPosition(2, 5 * 36000, 3, 2 * 36000);
+     * let position = drawing.GetPosition();
+     * worksheet.GetRange("A1").SetValue("Column: " + position.fromCol + ", offset: " + position.colOffset);
+     * worksheet.GetRange("A2").SetValue("Row: " + position.fromRow + ", offset: " + position.rowOffset);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/GetPosition/
      */
     GetPosition(): DrawingCellAnchor | null;
 
     /**
      * Gets the vertical alignment from the shape content where a paragraph or text runs can be inserted.
+     *
+     * @example
+     * ```js
+     * // Useful for verifying vertical text placement before adjusting shape layout in a spreadsheet.
+     *
+     * // Retrieve the current vertical alignment of a shape's inner content in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("flowChartOnlineStorage", 60 * 36000, 50 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * let content = shape.GetContent();
+     * content.RemoveAllElements();
+     * shape.SetVerticalTextAlign("center");
+     * let verticalAlign = shape.GetVerticalTextAlign();
+     * let paragraph = Api.CreateParagraph();
+     * paragraph.SetJc("left");
+     * paragraph.AddText("The shape vertical text alignment is: " + verticalAlign);
+     * content.Push(paragraph);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiShape/Methods/GetVerticalTextAlign/
      */
@@ -42181,11 +44866,11 @@ export namespace Cell {
      * // Swap out a shape's existing border for a new stroke with a different thickness and color in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let shape = worksheet.AddShape("rect", 60 * 36000, 40 * 36000, fill, stroke, 3, 0, 2, 2);
      * worksheet.GetRange("A1").SetValue("Original shape with no border");
-     * let newStroke = Api.CreateStroke(3 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(0, 0, 255)));
+     * let newStroke = Api.CreateStroke(3 * 12700, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
      * shape.SetLine(newStroke);
      * worksheet.GetRange("A2").SetValue("Border changed to 3pt blue line");
      * ```
@@ -42259,53 +44944,11 @@ export namespace Cell {
   }
 
   /**
-   * Class representing the shading of text, a paragraph, a table or a table cell.
-   *
-   * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiShd/
-   */
-  export interface ApiShd {
-    /**
-     * Returns a type of the ApiShd class.
-     *
-     * @since 10.0.0
-     *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiShd/Methods/GetClassType/
-     */
-    GetClassType(): "shd";
-
-    /**
-     * Returns the shading color.
-     *
-     * @since 10.0.0
-     *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiShd/Methods/GetColor/
-     */
-    GetColor(): ApiColor | null;
-
-    /**
-     * Returns the shading type.
-     *
-     * @since 10.0.0
-     *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiShd/Methods/GetType/
-     */
-    GetType(): ShdType;
-  }
-
-  /**
    * Class representing a document picture form.
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiSignatureForm/
    */
   export interface ApiSignatureForm extends ApiFormBase {
-  }
-
-  /** Class representing a slide. */
-  export interface ApiSlide {
-  }
-
-  /** Class representing a slide show transition. */
-  export interface ApiSlideShowTransition {
   }
 
   /**
@@ -42351,6 +44994,22 @@ export namespace Cell {
      *
      * @returns returns null for an absolutely positioned drawing.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I check where a shape was placed after SetPosition in a spreadsheet?
+     *
+     * // Get the anchor column, row and offsets of a shape and display them in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let drawing = worksheet.AddShape("flowChartOnlineStorage", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * drawing.SetPosition(2, 5 * 36000, 3, 2 * 36000);
+     * let position = drawing.GetPosition();
+     * worksheet.GetRange("A1").SetValue("Column: " + position.fromCol + ", offset: " + position.colOffset);
+     * worksheet.GetRange("A2").SetValue("Row: " + position.fromRow + ", offset: " + position.rowOffset);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiDrawing/Methods/GetPosition/
      */
@@ -42510,7 +45169,8 @@ export namespace Cell {
     GetParent(): ApiListObject;
 
     /**
-     * Returns the data body range that the sort applies to.
+     * Returns the table range that the sort applies to, including the header row and excluding the totals
+     * row.
      *
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      *
@@ -42661,6 +45321,7 @@ export namespace Cell {
 
     /**
      * Sets the sort method.
+     * The value is stored in the sort settings, but it is not applied when sorting yet.
      *
      * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
      * @param sortMethod - The sort method.
@@ -42900,14 +45561,14 @@ export namespace Cell {
      * worksheet.GetRange("A3").SetValue("Oranges");
      * let table = worksheet.AddListObject("xlSrcRange", "A1:A3");
      *
-     * let yellowColor = Api.CreateColorFromRGB(255, 255, 0);
+     * let yellowColor = Api.RGB(255, 255, 0);
      * let sort = table.GetSort();
      * let field = sort.GetSortFields().Add(worksheet.GetRange("A1"), "xlSortOnCellColor", "xlAscending");
      * field.SetSortOnColor(yellowColor, "xlSortOnCellColor");
      *
      * let rgb = field.GetSortOnValue().GetRGB();
      * worksheet.GetRange("C1").SetValue("Sort color RGB:");
-     * worksheet.GetRange("D1").SetValue(rgb);
+     * worksheet.GetRange("D1").SetValue(rgb.r + ", " + rgb.g + ", " + rgb.b);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiSortField/Methods/GetSortOnValue/
@@ -43073,8 +45734,8 @@ export namespace Cell {
      * worksheet.GetRange("A4").SetValue("Bananas");
      * worksheet.GetRange("A5").SetValue("Grapes");
      *
-     * let redColor    = Api.CreateColorFromRGB(255, 0,   0);
-     * let yellowColor = Api.CreateColorFromRGB(255, 255, 0);
+     * let redColor    = Api.RGB(255, 0,   0);
+     * let yellowColor = Api.RGB(255, 255, 0);
      *
      * worksheet.GetRange("A3").FillColor = redColor;
      * worksheet.GetRange("A4").FillColor = yellowColor;
@@ -43120,7 +45781,7 @@ export namespace Cell {
      * @param SortOn - The value used as the sort criteria.
      * @param Order - The sort order.
      * @param CustomOrder - Reserved. Custom order sorting is not yet supported by the engine.
-     * @param DataOption - The data sort option.
+     * @param DataOption - Reserved. The data sort option is stored but not applied when sorting yet.
      * @default SortOn = "xlSortOnValues"
      * @default Order = "xlAscending"
      * @default CustomOrder = 0
@@ -43161,8 +45822,9 @@ export namespace Cell {
      * @param SortOn - The value used as the sort criteria.
      * @param Order - The sort order.
      * @param CustomOrder - Reserved. Custom order sorting is not yet supported by the engine.
-     * @param DataOption - The data sort option.
-     * @param SubField - Subfield name for linked data types (e.g. "Population", "Volume").
+     * @param DataOption - Reserved. The data sort option is stored but not applied when sorting yet.
+     * @param SubField - Reserved. Subfield name for linked data types (e.g. "Population", "Volume"); stored but not
+     *   applied when sorting yet.
      * @default SortOn = "xlSortOnValues"
      * @default Order = "xlAscending"
      * @default CustomOrder = 0
@@ -43341,6 +46003,22 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out which arrow is applied to the start of a shape's outline in a spreadsheet?
+     *
+     * // Apply a beginning arrow to a shape's stroke, then read back its type, width, and length in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
+     * let shape = worksheet.AddShape("line", 60 * 36000, 40 * 36000, fill, stroke, 3, 0, 2, 2);
+     * let retrievedStroke = shape.GetLine();
+     * retrievedStroke.SetBeginArrow("triangle", "medium", "large");
+     * let arrow = retrievedStroke.GetBeginArrow();
+     * worksheet.GetRange("A1").SetValue("Begin arrow type: " + (arrow ? arrow.Type : "not set"));
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiStroke/Methods/GetBeginArrow/
      */
     GetBeginArrow(): { Type: LineEndType; Width: LineEndSize; Length: LineEndSize } | null;
@@ -43349,6 +46027,22 @@ export namespace Cell {
      * Returns the cap type of the stroke.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Get the cap type to find out how the stroke ends are drawn.
+     *
+     * // Apply a round cap to a line's stroke, then read back its cap type in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(8 * 12700, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
+     * let line = worksheet.AddShape("line", 60 * 36000, 40 * 36000, fill, stroke, 3, 0, 2, 2);
+     * let retrievedStroke = line.GetLine();
+     * retrievedStroke.SetCapType("round");
+     * let capType = retrievedStroke.GetCapType();
+     * worksheet.GetRange("A1").SetValue("Cap type: " + capType);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiStroke/Methods/GetCapType/
      */
@@ -43392,8 +46086,8 @@ export namespace Cell {
      * // Inspect the border line style of a shape so you can verify or display the pattern name in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
-     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.CreateRGBColor(0, 0, 255)));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
      * let shape = worksheet.AddShape("rect", 60 * 36000, 40 * 36000, fill, stroke, 3, 0, 2, 2);
      * let retrievedStroke = shape.GetLine();
      * let dashType = retrievedStroke.GetDashType();
@@ -43409,6 +46103,22 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find out which arrow is applied to the end of a shape's outline in a spreadsheet?
+     *
+     * // Apply an ending arrow to a shape's stroke, then read back its type, width, and length in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
+     * let shape = worksheet.AddShape("line", 60 * 36000, 40 * 36000, fill, stroke, 3, 0, 2, 2);
+     * let retrievedStroke = shape.GetLine();
+     * retrievedStroke.SetEndArrow("stealth", "medium", "large");
+     * let arrow = retrievedStroke.GetEndArrow();
+     * worksheet.GetRange("A1").SetValue("End arrow type: " + (arrow ? arrow.Type : "not set"));
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiStroke/Methods/GetEndArrow/
      */
     GetEndArrow(): { Type: LineEndType; Width: LineEndSize; Length: LineEndSize } | null;
@@ -43423,8 +46133,8 @@ export namespace Cell {
      * // Inspect the color stored inside a border object in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
-     * let stroke = Api.CreateStroke(2 * 36000, Api.CreateSolidFill(Api.CreateRGBColor(0, 0, 255)));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(2 * 36000, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
      * let shape = worksheet.AddShape("rect", 60 * 36000, 40 * 36000, fill, stroke, 3, 0, 2, 2);
      * let strokeObj = shape.GetLine();
      * if (strokeObj) {
@@ -43444,6 +46154,22 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Get the join type to find out how the stroke corners are drawn.
+     *
+     * // Apply a miter join to a rectangle's stroke, then read back its join type in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(8 * 12700, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
+     * let shape = worksheet.AddShape("rect", 60 * 36000, 40 * 36000, fill, stroke, 3, 0, 2, 2);
+     * let retrievedStroke = shape.GetLine();
+     * retrievedStroke.SetJoinType("miter");
+     * let joinType = retrievedStroke.GetJoinType();
+     * worksheet.GetRange("A1").SetValue("Join type: " + joinType);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiStroke/Methods/GetJoinType/
      */
     GetJoinType(): LineJoinType | null;
@@ -43458,22 +46184,22 @@ export namespace Cell {
      * // Measure the exact border width and display it as a readable value in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
-     * let fill = Api.CreateSolidFill(Api.CreateRGBColor(255, 200, 100));
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
      *
      * // Shape with 1pt border
-     * let stroke1 = Api.CreateStroke(1 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(0, 0, 255)));
+     * let stroke1 = Api.CreateStroke(1 * 12700, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
      * let shape1 = worksheet.AddShape("rect", 40 * 36000, 25 * 36000, fill, stroke1, 3, 0, 0, 0);
      * let width1 = shape1.GetLine().GetWidth();
      * worksheet.GetRange("A1").SetValue("Border 1: " + width1 + " EMU (" + (width1 / 12700).toFixed(2) + " pt)");
      *
      * // Shape with 2.5pt border
-     * let stroke2 = Api.CreateStroke(2.5 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(255, 0, 0)));
+     * let stroke2 = Api.CreateStroke(2.5 * 12700, Api.CreateSolidFill(Api.RGB(255, 0, 0)));
      * let shape2 = worksheet.AddShape("rect", 40 * 36000, 25 * 36000, fill, stroke2, 3, 0, 1, 1);
      * let width2 = shape2.GetLine().GetWidth();
      * worksheet.GetRange("A2").SetValue("Border 2: " + width2 + " EMU (" + (width2 / 12700).toFixed(2) + " pt)");
      *
      * // Shape with 5pt border
-     * let stroke3 = Api.CreateStroke(5 * 12700, Api.CreateSolidFill(Api.CreateRGBColor(0, 255, 0)));
+     * let stroke3 = Api.CreateStroke(5 * 12700, Api.CreateSolidFill(Api.RGB(0, 255, 0)));
      * let shape3 = worksheet.AddShape("rect", 40 * 36000, 25 * 36000, fill, stroke3, 3, 0, 2, 2);
      * let width3 = shape3.GetLine().GetWidth();
      * worksheet.GetRange("A3").SetValue("Border 3: " + width3 + " EMU (" + (width3 / 12700).toFixed(2) + " pt)");
@@ -43493,6 +46219,21 @@ export namespace Cell {
      * @default length = "medium"
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I set the beginning arrow of a shape's outline in a spreadsheet?
+     *
+     * // Create a shape, retrieve its stroke, and apply a triangle arrow to the start of the border line in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
+     * let shape = worksheet.AddShape("line", 60 * 36000, 40 * 36000, fill, stroke, 3, 0, 2, 2);
+     * let retrievedStroke = shape.GetLine();
+     * let result = retrievedStroke.SetBeginArrow("triangle", "medium", "large");
+     * worksheet.GetRange("A1").SetValue("Begin arrow set: " + result);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiStroke/Methods/SetBeginArrow/
      */
     SetBeginArrow(type: LineEndType, width?: LineEndSize, length?: LineEndSize): boolean;
@@ -43502,6 +46243,21 @@ export namespace Cell {
      *
      * @param type - The cap type of the stroke.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Change the cap type to control how the stroke ends are drawn.
+     *
+     * // Create a line, retrieve its stroke, apply the square cap type, and display the result in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(8 * 12700, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
+     * let line = worksheet.AddShape("line", 60 * 36000, 40 * 36000, fill, stroke, 3, 0, 2, 2);
+     * let retrievedStroke = line.GetLine();
+     * let result = retrievedStroke.SetCapType("square");
+     * worksheet.GetRange("A1").SetValue("Cap type set: " + result);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiStroke/Methods/SetCapType/
      */
@@ -43517,6 +46273,21 @@ export namespace Cell {
      * @default length = "medium"
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I set the ending arrow of a shape's outline in a spreadsheet?
+     *
+     * // Create a shape, retrieve its stroke, and apply a stealth arrow to the end of the border line in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(36000, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
+     * let shape = worksheet.AddShape("line", 60 * 36000, 40 * 36000, fill, stroke, 3, 0, 2, 2);
+     * let retrievedStroke = shape.GetLine();
+     * let result = retrievedStroke.SetEndArrow("stealth", "medium", "large");
+     * worksheet.GetRange("A1").SetValue("End arrow set: " + result);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiStroke/Methods/SetEndArrow/
      */
     SetEndArrow(type: LineEndType, width?: LineEndSize, length?: LineEndSize): boolean;
@@ -43527,13 +46298,24 @@ export namespace Cell {
      * @param type - The join type of the stroke.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Change the join type to control how the stroke corners are drawn.
+     *
+     * // Create a rectangle, retrieve its stroke, apply the bevel join type, and display the result in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 200, 100));
+     * let stroke = Api.CreateStroke(8 * 12700, Api.CreateSolidFill(Api.RGB(0, 0, 255)));
+     * let shape = worksheet.AddShape("rect", 60 * 36000, 40 * 36000, fill, stroke, 3, 0, 2, 2);
+     * let retrievedStroke = shape.GetLine();
+     * let result = retrievedStroke.SetJoinType("bevel");
+     * worksheet.GetRange("A1").SetValue("Join type set: " + result);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiStroke/Methods/SetJoinType/
      */
     SetJoinType(type: LineJoinType): boolean;
-  }
-
-  /** Class representing a style. */
-  export interface ApiStyle {
   }
 
   /**
@@ -43562,18 +46344,6 @@ export namespace Cell {
     GetPosition(): DrawingCellAnchor | null;
   }
 
-  /** Class representing a table cell. */
-  export interface ApiTableCell {
-  }
-
-  /** Class representing the table cell properties. */
-  export interface ApiTableCellPr {
-  }
-
-  /** Class representing the table properties. */
-  export interface ApiTablePr {
-  }
-
   /** Class representing a table row. */
   export interface ApiTableRow extends ApiTableRowPr {
   }
@@ -43596,6 +46366,34 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Delete a custom table style from a workbook in a spreadsheet.
+     *
+     * // A formatted table that used the deleted style switches to the default table style of the workbook.
+     *
+     * // Apply a custom style to a table, delete the style and show the style the table uses afterwards in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('Temporary Style');
+     * customStyle.GetTableStyleElements('xlHeaderRow').SetFillColor(Api.RGB(192, 0, 0));
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Product');
+     * worksheet.GetRange('B1').SetValue('Price');
+     * worksheet.GetRange('A2').SetValue('Apples');
+     * worksheet.GetRange('B2').SetValue(100);
+     * let table = worksheet.AddListObject('xlSrcRange', 'A1:B2');
+     * table.SetTableStyle(customStyle.GetName());
+     *
+     * customStyle.Delete();
+     * worksheet.GetRange('D1').SetValue('Style found after delete:');
+     * worksheet.GetRange('E1').SetValue(tableStyles.GetItem('Temporary Style') !== null);
+     * worksheet.GetRange('D2').SetValue('Table style now:');
+     * worksheet.GetRange('E2').SetValue(table.GetTableStyle());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyle/Methods/Delete/
      */
     Delete(): void;
@@ -43607,6 +46405,31 @@ export namespace Cell {
      *   (case-insensitive).
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Create a custom copy of a built-in table style in a spreadsheet.
+     *
+     * // The copy keeps all the formatting and gallery settings of the original and can be changed without affecting it.
+     *
+     * // Copy TableStyleMedium2, give the copy a dark red header and apply it to a formatted table in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let copy = tableStyles.GetItem('TableStyleMedium2').Duplicate('Medium2 Red Header');
+     * copy.GetTableStyleElements('xlHeaderRow').SetFillColor(Api.RGB(128, 0, 0));
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Product');
+     * worksheet.GetRange('B1').SetValue('Price');
+     * worksheet.GetRange('A2').SetValue('Apples');
+     * worksheet.GetRange('B2').SetValue(100);
+     * worksheet.GetRange('A3').SetValue('Oranges');
+     * worksheet.GetRange('B3').SetValue(150);
+     *
+     * let table = worksheet.AddListObject('xlSrcRange', 'A1:B3');
+     * table.SetTableStyle(copy.GetName());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyle/Methods/Duplicate/
      */
     Duplicate(name: string): ApiTableStyle;
@@ -43615,6 +46438,26 @@ export namespace Cell {
      * Returns whether the table style is a built-in style.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Check whether a table style ships with the application or was created by the user in a spreadsheet.
+     *
+     * // A style added through the table styles collection is never built-in, while a preset style such as TableStyleMedium2 always is.
+     *
+     * // Compare the built-in flag of a custom style and a preset style in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('HeaderBlue');
+     * let builtInStyle = tableStyles.GetItem('TableStyleMedium2');
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Custom style is built-in:');
+     * worksheet.GetRange('B1').SetValue(customStyle.GetBuiltIn());
+     * worksheet.GetRange('A2').SetValue('Preset style is built-in:');
+     * worksheet.GetRange('B2').SetValue(builtInStyle.GetBuiltIn());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyle/Methods/GetBuiltIn/
      */
@@ -43625,6 +46468,23 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Read the name of a custom table style in a spreadsheet.
+     *
+     * // The name is set once when the style is created and identifies it in the table styles collection.
+     *
+     * // Display the name of a newly created style in a cell in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('HeaderBlue');
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Style name:');
+     * worksheet.GetRange('B1').SetValue(customStyle.GetName());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyle/Methods/GetName/
      */
     GetName(): string;
@@ -43634,6 +46494,23 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Read whether a custom table style is offered when formatting a pivot table in a spreadsheet.
+     *
+     * // A newly added style starts hidden from the pivot table style gallery until it is explicitly shown.
+     *
+     * // Report the initial pivot table style visibility of a new custom style in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('HeaderBlue');
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Available for pivot tables:');
+     * worksheet.GetRange('B1').SetValue(customStyle.GetShowAsAvailablePivotTableStyle());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyle/Methods/GetShowAsAvailablePivotTableStyle/
      */
     GetShowAsAvailablePivotTableStyle(): boolean;
@@ -43642,6 +46519,23 @@ export namespace Cell {
      * Returns whether the table style is shown in the table style gallery.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Read whether a custom table style is offered when formatting a table in a spreadsheet.
+     *
+     * // A newly added style starts hidden from the table style gallery until it is explicitly shown.
+     *
+     * // Report the initial table style visibility of a new custom style in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('HeaderBlue');
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Available for tables:');
+     * worksheet.GetRange('B1').SetValue(customStyle.GetShowAsAvailableTableStyle());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyle/Methods/GetShowAsAvailableTableStyle/
      */
@@ -43654,6 +46548,26 @@ export namespace Cell {
      * @param type - The table style element type to return instead of the whole collection.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Get the collection of formatting elements that make up a custom table style in a spreadsheet.
+     *
+     * // Each element controls one part of the table, such as the header row, the total row, or a banded stripe.
+     *
+     * // Look up the header row element of a new custom style in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('HeaderBlue');
+     *
+     * let styleElements = customStyle.GetTableStyleElements();
+     * let headerRow = styleElements.GetItem('xlHeaderRow');
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Header row element found:');
+     * worksheet.GetRange('B1').SetValue(headerRow !== null);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyle/Methods/GetTableStyleElements/
      */
     GetTableStyleElements(type?: XlTableStyleElementType): ApiTableStyleElements | ApiTableStyleElement | null;
@@ -43664,6 +46578,53 @@ export namespace Cell {
      * @param show - Specifies whether the style is shown in the pivot table style gallery.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Show a custom table style in the pivot table style gallery in a spreadsheet.
+     *
+     * // Gallery visibility does not affect whether the style can be applied by name.
+     *
+     * // Turn on pivot table style visibility for a custom style and apply it to a pivot table in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('HeaderBlue');
+     * customStyle.SetShowAsAvailablePivotTableStyle(true);
+     *
+     * let worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange('B1').SetValue('Region');
+     * worksheet.GetRange('C1').SetValue('Style');
+     * worksheet.GetRange('D1').SetValue('Price');
+     *
+     * worksheet.GetRange('B2').SetValue('East');
+     * worksheet.GetRange('B3').SetValue('West');
+     * worksheet.GetRange('B4').SetValue('East');
+     * worksheet.GetRange('B5').SetValue('West');
+     *
+     * worksheet.GetRange('C2').SetValue('Fancy');
+     * worksheet.GetRange('C3').SetValue('Fancy');
+     * worksheet.GetRange('C4').SetValue('Tee');
+     * worksheet.GetRange('C5').SetValue('Tee');
+     *
+     * worksheet.GetRange('D2').SetValue(42.5);
+     * worksheet.GetRange('D3').SetValue(35.2);
+     * worksheet.GetRange('D4').SetValue(12.3);
+     * worksheet.GetRange('D5').SetValue(24.8);
+     *
+     * let dataRef = Api.GetRange("'Sheet1'!$B$1:$D$5");
+     * let pivotTable = Api.InsertPivotNewWorksheet(dataRef);
+     *
+     * pivotTable.AddFields({
+     *     rows: 'Region',
+     *     columns: 'Style',
+     * });
+     *
+     * pivotTable.AddDataField('Price');
+     *
+     * pivotTable.SetStyleName(customStyle.GetName());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyle/Methods/SetShowAsAvailablePivotTableStyle/
      */
     SetShowAsAvailablePivotTableStyle(show: boolean): void;
@@ -43673,6 +46634,25 @@ export namespace Cell {
      *
      * @param show - Specifies whether the style is shown in the table style gallery.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Show a custom table style in the table style gallery in a spreadsheet.
+     *
+     * // Making a style available lets users pick it from the gallery when formatting a table.
+     *
+     * // Turn on table style visibility for a custom style and confirm the change in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('HeaderBlue');
+     *
+     * customStyle.SetShowAsAvailableTableStyle(true);
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Available for tables:');
+     * worksheet.GetRange('B1').SetValue(customStyle.GetShowAsAvailableTableStyle());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyle/Methods/SetShowAsAvailableTableStyle/
      */
@@ -43690,6 +46670,29 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Remove all formatting from a table style element in a spreadsheet.
+     *
+     * // Clearing removes explicit fill, border, and font formatting while preserving the stripe size.
+     *
+     * // Strip the header row formatting from a custom style and confirm it in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('HeaderBlue');
+     * let styleElements = customStyle.GetTableStyleElements();
+     * let headerRow = styleElements.GetItem('xlHeaderRow');
+     *
+     * headerRow.SetFillColor(Api.RGB(31, 78, 121));
+     * headerRow.GetFont().SetBold(true);
+     * headerRow.Clear();
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Header row has format after clear:');
+     * worksheet.GetRange('B1').SetValue(headerRow.GetHasFormat());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyleElement/Methods/Clear/
      */
     Clear(): void;
@@ -43698,6 +46701,29 @@ export namespace Cell {
      * Returns the background color of the table style element. Returns 'No Fill' when no fill is set.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Read the background color of a table style element in a spreadsheet.
+     *
+     * // A style element with no fill assigned reports No Fill instead of a color.
+     *
+     * // Compare the header row fill before and after a color is assigned in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('HeaderBlue');
+     * let styleElements = customStyle.GetTableStyleElements();
+     * let headerRow = styleElements.GetItem('xlHeaderRow');
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Header row fill before:');
+     * worksheet.GetRange('B1').SetValue(headerRow.GetFillColor());
+     *
+     * headerRow.SetFillColor(Api.RGB(68, 114, 196));
+     * worksheet.GetRange('A2').SetValue('Header row fill after:');
+     * worksheet.GetRange('B2').SetValue(headerRow.GetFillColor().GetHex());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyleElement/Methods/GetFillColor/
      */
@@ -43709,6 +46735,36 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Access the font of the header row element of a custom table style in a spreadsheet.
+     *
+     * // The font controls bold, italic, underline, strikethrough, and color; font size and family cannot be changed.
+     *
+     * // Make the header row text bold and white, then apply the style to a formatted table in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('HeaderBlue');
+     * let styleElements = customStyle.GetTableStyleElements();
+     *
+     * let headerRow = styleElements.GetItem('xlHeaderRow');
+     * let headerFont = headerRow.GetFont();
+     * headerFont.SetBold(true);
+     * headerFont.SetColor(Api.RGB(255, 255, 255));
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Product');
+     * worksheet.GetRange('B1').SetValue('Price');
+     * worksheet.GetRange('A2').SetValue('Apples');
+     * worksheet.GetRange('B2').SetValue(100);
+     * worksheet.GetRange('A3').SetValue('Oranges');
+     * worksheet.GetRange('B3').SetValue(150);
+     *
+     * let table = worksheet.AddListObject('xlSrcRange', 'A1:B3');
+     * table.SetTableStyle(customStyle.GetName());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyleElement/Methods/GetFont/
      */
     GetFont(): ApiFont;
@@ -43718,6 +46774,30 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Check whether a table style element carries any formatting in a spreadsheet.
+     *
+     * // An element reports formatting when it carries an explicitly defined format; a new untouched element does not.
+     *
+     * // Compare a filled header row element against an untouched total row element in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('HeaderBlue');
+     * let styleElements = customStyle.GetTableStyleElements();
+     *
+     * let headerRow = styleElements.GetItem('xlHeaderRow');
+     * let totalRow = styleElements.GetItem('xlTotalRow');
+     * headerRow.SetFillColor(Api.RGB(31, 78, 121));
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Header row has format:');
+     * worksheet.GetRange('B1').SetValue(headerRow.GetHasFormat());
+     * worksheet.GetRange('A2').SetValue('Total row has format:');
+     * worksheet.GetRange('B2').SetValue(totalRow.GetHasFormat());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyleElement/Methods/GetHasFormat/
      */
     GetHasFormat(): boolean;
@@ -43726,6 +46806,28 @@ export namespace Cell {
      * Returns the number of rows or columns in one stripe of the table style element.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Read how many rows one stripe of a table style covers in a spreadsheet.
+     *
+     * // A stripe element that has never been sized covers one row or column.
+     *
+     * // Compare the first row stripe size before and after it is changed in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('Wide Stripes');
+     * let rowStripe = customStyle.GetTableStyleElements('xlRowStripe1');
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Stripe size before:');
+     * worksheet.GetRange('B1').SetValue(rowStripe.GetStripeSize());
+     *
+     * rowStripe.SetStripeSize(3);
+     * worksheet.GetRange('A2').SetValue('Stripe size after:');
+     * worksheet.GetRange('B2').SetValue(rowStripe.GetStripeSize());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyleElement/Methods/GetStripeSize/
      */
@@ -43740,6 +46842,31 @@ export namespace Cell {
      * @param color - The color object which specifies the color to be set to the cell border.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Add grid borders to the whole table element of a custom table style in a spreadsheet.
+     *
+     * // Each side of the element takes its own line style and color, so outer edges and inner gridlines can differ.
+     *
+     * // Draw thin gray borders around and inside the table body in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('HeaderBlue');
+     * let styleElements = customStyle.GetTableStyleElements();
+     * let wholeTable = styleElements.GetItem('xlWholeTable');
+     *
+     * let borderColor = Api.RGB(191, 191, 191);
+     * wholeTable.SetBorders('Top', 'Thin', borderColor);
+     * wholeTable.SetBorders('Bottom', 'Thin', borderColor);
+     * wholeTable.SetBorders('InsideHorizontal', 'Thin', borderColor);
+     * wholeTable.SetBorders('InsideVertical', 'Thin', borderColor);
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Whole table borders set:');
+     * worksheet.GetRange('B1').SetValue(wholeTable.GetHasFormat());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyleElement/Methods/SetBorders/
      */
     SetBorders(bordersIndex: BordersIndex, lineStyle: LineStyle, color: ApiColor): void;
@@ -43749,6 +46876,34 @@ export namespace Cell {
      *
      * @param color - The fill color, or null / 'No Fill' to remove the fill.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Set the background color of the header row element of a custom table style in a spreadsheet.
+     *
+     * // Passing null instead of a color clears the fill back to No Fill.
+     *
+     * // Paint the header row dark blue and apply the style to a formatted table in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('HeaderBlue');
+     * let styleElements = customStyle.GetTableStyleElements();
+     * let headerRow = styleElements.GetItem('xlHeaderRow');
+     *
+     * headerRow.SetFillColor(Api.RGB(31, 78, 121));
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Product');
+     * worksheet.GetRange('B1').SetValue('Price');
+     * worksheet.GetRange('A2').SetValue('Apples');
+     * worksheet.GetRange('B2').SetValue(100);
+     * worksheet.GetRange('A3').SetValue('Oranges');
+     * worksheet.GetRange('B3').SetValue(150);
+     *
+     * let table = worksheet.AddListObject('xlSrcRange', 'A1:B3');
+     * table.SetTableStyle(customStyle.GetName());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyleElement/Methods/SetFillColor/
      */
@@ -43760,6 +46915,32 @@ export namespace Cell {
      *
      * @param size - An integer from 1 to 9.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Make each stripe of a custom table style cover several rows in a spreadsheet.
+     *
+     * // The size is an integer from 1 to 9; the first and second stripes alternate with their own sizes.
+     *
+     * // Band a formatted table as two plain rows followed by one shaded row in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('Two Plus One');
+     * let elements = customStyle.GetTableStyleElements();
+     * elements.GetItem('xlRowStripe1').SetStripeSize(2);
+     * elements.GetItem('xlRowStripe2').SetFillColor(Api.RGB(221, 235, 247));
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Month');
+     * let months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+     * for (let i = 0; i < months.length; i++) {
+     *     worksheet.GetRange('A' + (i + 2)).SetValue(months[i]);
+     * }
+     *
+     * let table = worksheet.AddListObject('xlSrcRange', 'A1:A7');
+     * table.SetTableStyle(customStyle.GetName());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyleElement/Methods/SetStripeSize/
      */
@@ -43779,17 +46960,32 @@ export namespace Cell {
      * @param type - The table style element type.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Fetch one formatting element from a table style by its type in a spreadsheet.
+     *
+     * // The type is one of the table style element names, such as xlWholeTable, xlHeaderRow, or xlFirstColumn.
+     *
+     * // Retrieve the whole table element and the first column element of a custom style in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('HeaderBlue');
+     * let styleElements = customStyle.GetTableStyleElements();
+     *
+     * let wholeTable = styleElements.GetItem('xlWholeTable');
+     * let firstColumn = styleElements.GetItem('xlFirstColumn');
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Whole table element found:');
+     * worksheet.GetRange('B1').SetValue(wholeTable !== null);
+     * worksheet.GetRange('A2').SetValue('First column element found:');
+     * worksheet.GetRange('B2').SetValue(firstColumn !== null);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyleElements/Methods/GetItem/
      */
     GetItem(type: XlTableStyleElementType): ApiTableStyleElement | null;
-  }
-
-  /**
-   * Class representing a set of formatting properties which shall be conditionally applied to the parts
-   * of a table
-   * which match the requirement specified on the `Type`.
-   */
-  export interface ApiTableStylePr {
   }
 
   /**
@@ -43805,6 +47001,30 @@ export namespace Cell {
      *   (case-insensitive).
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Create a new custom table style in a workbook in a spreadsheet.
+     *
+     * // A custom style starts blank, with no fill or border formatting on any of its elements, and is not marked as a built-in style.
+     *
+     * // Apply the new style to a formatted table by name in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('ReportStyle');
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Product');
+     * worksheet.GetRange('B1').SetValue('Price');
+     * worksheet.GetRange('A2').SetValue('Apples');
+     * worksheet.GetRange('B2').SetValue(100);
+     * worksheet.GetRange('A3').SetValue('Oranges');
+     * worksheet.GetRange('B3').SetValue(150);
+     *
+     * let table = worksheet.AddListObject('xlSrcRange', 'A1:B3');
+     * table.SetTableStyle(customStyle.GetName());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyles/Methods/Add/
      */
     Add(name: string): ApiTableStyle;
@@ -43813,6 +47033,33 @@ export namespace Cell {
      * Returns the number of table styles in the workbook, built-in and custom.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Count the table styles available in a workbook in a spreadsheet.
+     *
+     * // The count includes the built-in table, pivot table and slicer styles and every custom style; custom styles come last in name order.
+     *
+     * // List the custom table styles of a workbook by their index in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * tableStyles.Add('Report Blue');
+     * tableStyles.Add('Report Green');
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Table styles:');
+     * worksheet.GetRange('B1').SetValue(tableStyles.GetCount());
+     *
+     * let row = 2;
+     * for (let i = 1; i <= tableStyles.GetCount(); i++) {
+     *     let style = tableStyles.GetItem(i);
+     *     if (!style.GetBuiltIn()) {
+     *         worksheet.GetRange('A' + row).SetValue(style.GetName());
+     *         row++;
+     *     }
+     * }
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyles/Methods/GetCount/
      */
@@ -43825,6 +47072,28 @@ export namespace Cell {
      * @param nameOrIndex - The table style name (case-insensitive; custom styles are searched before built-in ones) or its
      *   1-based index.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Look up a table style by name in a workbook in a spreadsheet.
+     *
+     * // The lookup matches the name regardless of case and finds both custom and built-in styles.
+     *
+     * // Search for a custom style and a built-in style, then report the name each lookup found in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * tableStyles.Add('ReportStyle');
+     *
+     * let customStyle = tableStyles.GetItem('reportstyle');
+     * let builtInStyle = tableStyles.GetItem('TableStyleMedium2');
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('Custom style name:');
+     * worksheet.GetRange('B1').SetValue(customStyle.GetName());
+     * worksheet.GetRange('A2').SetValue('Built-in style name:');
+     * worksheet.GetRange('B2').SetValue(builtInStyle.GetName());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTableStyles/Methods/GetItem/
      */
@@ -44016,6 +47285,8 @@ export namespace Cell {
      *
      * The method automatically calculates the font from the theme if the font was set via the theme.
      *
+     * @param fontSlot - The font slot. If this parameter is not specified, the "ascii" value is used.
+     * @default fontSlot = "ascii"
      * @since 8.1.0
      *
      * @example
@@ -44045,7 +47316,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/GetFontFamily/
      */
-    GetFontFamily(): string | null;
+    GetFontFamily(fontSlot?: "ascii" | "eastAsia" | "hAnsi" | "cs"): string | null;
 
     /**
      * Gets the font size from the current text properties.
@@ -44114,6 +47385,15 @@ export namespace Cell {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/GetItalic/
      */
     GetItalic(): boolean | null;
+
+    /**
+     * Gets the language from the current text properties.
+     *
+     * @since 8.1.0
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/GetLanguage/
+     */
+    GetLanguage(): string | null;
 
     /**
      * Gets the text outline from the current text properties.
@@ -44256,6 +47536,7 @@ export namespace Cell {
 
     /**
      * Gets the text fill from the current text properties.
+     * This method is the same as {@link ApiTextPr#GetFill}.
      *
      * @since 8.1.0
      *
@@ -44386,6 +47667,38 @@ export namespace Cell {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/SetCaps/
      */
     SetCaps(isCaps: boolean): ApiTextPr;
+
+    /**
+     * Sets the text color to the current text run.
+     *
+     * @param color - The text color. Pass _null_ to remove the text color.
+     * @returns this text properties.
+     * @since 9.1.0
+     *
+     * @example
+     * ```js
+     * // How do I change the text color with text properties in a spreadsheet?
+     *
+     * // Get the text properties of a run inside a shape and apply a dark blue color to its characters in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * let content = shape.GetContent();
+     * let paragraph = content.GetElement(0);
+     * let run = Api.CreateRun();
+     * let textProps = run.GetTextPr();
+     * textProps.SetFontSize(30);
+     * textProps.SetColor(Api.RGB(31, 56, 100));
+     * paragraph.SetJc("left");
+     * run.AddText("This is a sample text inside the shape with the font color set to dark blue using the text properties.");
+     * paragraph.AddElement(run);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/SetColor/
+     */
+    SetColor(color: ApiColor | null): ApiTextPr;
 
     /**
      * Specifies that the contents of the run are displayed with two horizontal lines through each
@@ -44544,6 +47857,40 @@ export namespace Cell {
     SetItalic(isItalic: boolean): ApiTextPr;
 
     /**
+     * Specifies the languages which will be used to check spelling and grammar (if requested) when
+     * processing
+     * the contents of the text run.
+     *
+     * @param langId - The possible value for this parameter is a language identifier as defined by RFC 4646/BCP 47.
+     *   Example: "en-CA". Pass _null_ to remove the language.
+     * @returns this text properties.
+     *
+     * @example
+     * ```js
+     * // How do I choose the proofing language with text properties in a spreadsheet?
+     *
+     * // Get the text properties of a run inside a shape and assign a language code so the text is checked against the matching dictionary in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
+     * let content = shape.GetContent();
+     * let paragraph = content.GetElement(0);
+     * let run = Api.CreateRun();
+     * let textProps = run.GetTextPr();
+     * textProps.SetFontSize(30);
+     * textProps.SetLanguage("en-CA");
+     * paragraph.SetJc("left");
+     * run.AddText("This is a sample text.");
+     * paragraph.AddElement(run);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/SetLanguage/
+     */
+    SetLanguage(langId: string | null): ApiTextPr;
+
+    /**
      * Sets the text outline to the current text run.
      *
      * @param oStroke - The stroke used to create the text outline.
@@ -44676,8 +48023,9 @@ export namespace Cell {
 
     /**
      * Sets the text fill to the current text run.
+     * This method is the same as {@link ApiTextPr#SetFill}.
      *
-     * @param oApiFill - The color or pattern used to fill the text color.
+     * @param fill - The color or pattern used to fill the text color.
      * @returns this text properties.
      *
      * @example
@@ -44704,7 +48052,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextPr/Methods/SetTextFill/
      */
-    SetTextFill(oApiFill: ApiFill): ApiTextPr;
+    SetTextFill(fill: ApiFill): ApiTextPr;
 
     /**
      * Specifies that the contents of the run are displayed along with a line appearing directly below the
@@ -44800,6 +48148,27 @@ export namespace Cell {
      * @returns returns null if the range spans more than one paragraph or the link is invalid.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The range must stay within a single paragraph, and besides a web address the link can point to a cell range in the workbook, for example, "#Sheet1!A1".
+     *
+     * // Turn the word "here" into a link to the ONLYOFFICE website.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Click here to learn more");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * let link = range.GetRange(6, 10);
+     * link.AddHyperlink("https://www.onlyoffice.com", "ONLYOFFICE");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/AddHyperlink/
      */
     AddHyperlink(link: string, screenTipText: string): ApiHyperlink | null;
@@ -44813,6 +48182,28 @@ export namespace Cell {
      * @returns returns true if the text was successfully added.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The range grows to include the added text.
+     *
+     * // Append a word after the range.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.AddText(" World", "after");
+     *
+     * worksheet.GetRange("A1").SetValue("AddText: " + shape.GetTextRange().GetText());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/AddText/
      */
     AddText(text: string, position?: "after" | "before"): boolean;
@@ -44823,6 +48214,28 @@ export namespace Cell {
      * @returns returns false if the range is empty.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Only the covered fragment is removed, the rest of the text stays.
+     *
+     * // Delete the middle word.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello cruel World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.GetRange(5, 11).Delete();
+     *
+     * worksheet.GetRange("A1").SetValue("Delete: " + shape.GetTextRange().GetText());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/Delete/
      */
     Delete(): boolean;
@@ -44832,6 +48245,31 @@ export namespace Cell {
      * changed.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The union covers everything from the first start to the last end, including the text between them.
+     *
+     * // Join the first and the last word and make the whole fragment italic.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello brave World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * let first = range.GetRange(0, 5);
+     * let second = range.GetRange(12, 17);
+     * let united = first.ExpandTo(second);
+     * united.SetItalic(true);
+     *
+     * worksheet.GetRange("A1").SetValue("ExpandTo: " + united.GetText());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/ExpandTo/
      */
@@ -44850,6 +48288,29 @@ export namespace Cell {
      * @default wholeWords = false
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The result is a range that covers exactly the match.
+     *
+     * // Paint the match red and report where it starts.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("alpha TARGET omega");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * let found = range.Find("TARGET");
+     * found.SetColor(Api.RGB(255, 0, 0));
+     *
+     * worksheet.GetRange("A1").SetValue("Find: " + found.GetStartPos());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/Find/
      */
     Find(findWhat: string, after?: number, matchCase?: boolean, wholeWords?: boolean): ApiTextRange | null;
@@ -44858,6 +48319,34 @@ export namespace Cell {
      * Returns all Paragraph objects within this range.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Lets a single range be processed paragraph by paragraph.
+     *
+     * // Make the first of the covered paragraphs bold.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * docContent.GetElement(0).AddText("First paragraph");
+     * let secondPara = Api.CreateParagraph();
+     * secondPara.AddText("Second paragraph");
+     * docContent.Push(secondPara);
+     * let thirdPara = Api.CreateParagraph();
+     * thirdPara.AddText("Third paragraph");
+     * docContent.Push(thirdPara);
+     *
+     * let range = shape.GetTextRange();
+     *
+     * let paragraphs = range.GetAllParagraphs();
+     * paragraphs[0].SetBold(true);
+     *
+     * worksheet.GetRange("A1").SetValue("GetAllParagraphs: " + paragraphs.length);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/GetAllParagraphs/
      */
@@ -44868,6 +48357,28 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Confirms the object type before calling the range methods on it.
+     *
+     * // Read the class type of a range covering the whole text.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * let classType = range.GetClassType();
+     *
+     * worksheet.GetRange("A1").SetValue("GetClassType: " + classType);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/GetClassType/
      */
     GetClassType(): "textRange";
@@ -44876,6 +48387,29 @@ export namespace Cell {
      * Returns the end position of the current range.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The end position points right after the last character of the range.
+     *
+     * // Read where a sub-range covering the second word ends.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * let word = range.GetRange(6, 11);
+     * let end = word.GetEndPos();
+     *
+     * worksheet.GetRange("A1").SetValue("GetEndPos: " + end);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/GetEndPos/
      */
@@ -44887,6 +48421,33 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // A range may span several paragraphs, which are addressed by index.
+     *
+     * // Append text to the second paragraph of the range and make it bold.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * docContent.GetElement(0).AddText("First paragraph");
+     * let secondPara = Api.CreateParagraph();
+     * secondPara.AddText("Second paragraph");
+     * docContent.Push(secondPara);
+     * let thirdPara = Api.CreateParagraph();
+     * thirdPara.AddText("Third paragraph");
+     * docContent.Push(thirdPara);
+     *
+     * let range = shape.GetTextRange();
+     *
+     * let secondParagraph = range.GetParagraph(1);
+     * secondParagraph.AddText(" (edited)");
+     * secondParagraph.SetBold(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/GetParagraph/
      */
     GetParagraph(index: number): ApiParagraph | null;
@@ -44895,19 +48456,65 @@ export namespace Cell {
      * Returns a new ApiTextRange that represents a sub-range of the current range.
      *
      * @param start - Start offset (0-based) relative to the beginning of this range.
-     * @param rangeEnd - End offset relative to the beginning of this range. -1 means the end of this range.
+     * @param end - End offset relative to the beginning of this range. -1 means the end of this range.
      * @default start = 0
-     * @default rangeEnd = -1
+     * @default end = -1
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Positions are counted from the beginning of the text body, not of the parent range.
+     *
+     * // Take the second word as a sub-range and make it bold.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * let part = range.GetRange(6, 11);
+     * part.SetBold(true);
+     *
+     * worksheet.GetRange("A1").SetValue("GetRange: " + part.GetText());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/GetRange/
      */
-    GetRange(start?: number, rangeEnd?: number): ApiTextRange | null;
+    GetRange(start?: number, end?: number): ApiTextRange | null;
 
     /**
      * Returns the start position of the current range.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Positions are counted in characters from the beginning of the text body.
+     *
+     * // Read where a sub-range covering the second word starts.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * let word = range.GetRange(6, 11);
+     * let start = word.GetStartPos();
+     *
+     * worksheet.GetRange("A1").SetValue("GetStartPos: " + start);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/GetStartPos/
      */
@@ -44936,6 +48543,28 @@ export namespace Cell {
      * @default options.TabSymbol = '\t'
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The range of a whole text body returns every character it holds.
+     *
+     * // Read the text of the range.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * let text = range.GetText();
+     *
+     * worksheet.GetRange("A1").SetValue("GetText: " + text);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/GetText/
      */
     GetText(options?: { Math?: boolean; NewLineSeparator?: string; TableCellSeparator?: string; TableRowSeparator?: string; ParaSeparator?: string; TabSymbol?: string }): string;
@@ -44944,6 +48573,29 @@ export namespace Cell {
      * Returns the merged text properties of the entire range.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The properties describe the formatting of the text the range covers.
+     *
+     * // Read back the bold flag applied to the first word.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetBold(true);
+     * let textPr = range.GetRange(0, 5).GetTextPr();
+     *
+     * worksheet.GetRange("A1").SetValue("GetTextPr: " + textPr.GetBold());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/GetTextPr/
      */
@@ -44955,6 +48607,31 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The result is null when the two ranges do not overlap.
+     *
+     * // Underline the fragment that belongs to both ranges.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * let first = range.GetRange(0, 8);
+     * let second = range.GetRange(4, 11);
+     * let common = first.IntersectWith(second);
+     * common.SetUnderline(true);
+     *
+     * worksheet.GetRange("A1").SetValue("IntersectWith: " + common.GetText());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/IntersectWith/
      */
     IntersectWith(range: ApiTextRange): ApiTextRange | null;
@@ -44965,6 +48642,26 @@ export namespace Cell {
      * @param pos - The desired cursor position.
      * @default pos = 0
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // Places the cursor precisely before further editing.
+     *
+     * // Move the cursor between the two words.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.MoveCursorToPos(6);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/MoveCursorToPos/
      */
@@ -44982,6 +48679,28 @@ export namespace Cell {
      * @returns this
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The replacement keeps the formatting of the text it replaces.
+     *
+     * // Replace every occurrence of "foo" with "bar".
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("foo bar foo");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.Replace("foo", "bar");
+     *
+     * worksheet.GetRange("A1").SetValue("Replace: " + shape.GetTextRange().GetText());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/Replace/
      */
     Replace(findWhat: string, replaceWith: string, matchCase?: boolean, wholeWords?: boolean): ApiTextRange;
@@ -44990,6 +48709,26 @@ export namespace Cell {
      * Selects the text range in the editor.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The selection is made in the editor, as if the user had made it.
+     *
+     * // Select the second word.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.GetRange(6, 11).Select();
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/Select/
      */
@@ -45000,6 +48739,26 @@ export namespace Cell {
      *
      * @param isBold - Pass _null_ to remove the bold formatting.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The formatting applies to the covered fragment only.
+     *
+     * // Make the first word bold.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetBold(true);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/SetBold/
      */
@@ -45013,6 +48772,26 @@ export namespace Cell {
      *   capitalization.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The formatting applies to the covered fragment only.
+     *
+     * // Show the first word in capitals.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetCaps(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/SetCaps/
      */
     SetCaps(isCaps: boolean | null): ApiTextRange;
@@ -45022,6 +48801,26 @@ export namespace Cell {
      *
      * @param color - Pass _null_ to remove the text color.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The colour is passed as an ApiColor object and applies to the covered fragment only.
+     *
+     * // Paint the first word red.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetColor(Api.RGB(255, 0, 0));
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/SetColor/
      */
@@ -45034,6 +48833,26 @@ export namespace Cell {
      * @param isDoubleStrikeout - Pass _null_ to remove the double strikeout.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The formatting applies to the covered fragment only.
+     *
+     * // Double strike out the first word.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetDoubleStrikeout(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/SetDoubleStrikeout/
      */
     SetDoubleStrikeout(isDoubleStrikeout: boolean | null): ApiTextRange;
@@ -45043,6 +48862,29 @@ export namespace Cell {
      *
      * @param pos - End position.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The range keeps its start and stops at the new position.
+     *
+     * // Cut the range down to the first word.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * let part = range.GetRange(0, 11);
+     * part.SetEndPos(5);
+     *
+     * worksheet.GetRange("A1").SetValue("SetEndPos: " + part.GetText());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/SetEndPos/
      */
@@ -45055,6 +48897,26 @@ export namespace Cell {
      *   the font family.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The font applies to the covered fragment only.
+     *
+     * // Set a monospaced font on the first word.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetFontFamily("Courier New");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/SetFontFamily/
      */
     SetFontFamily(fontFamily?: string | null): ApiTextRange | null;
@@ -45066,6 +48928,26 @@ export namespace Cell {
      *   size.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The size is measured in half-points, so 40 means 20pt.
+     *
+     * // Enlarge the first word.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetFontSize(40);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/SetFontSize/
      */
     SetFontSize(fontSize: hps | null): ApiTextRange | null;
@@ -45076,6 +48958,26 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The highlight applies to the covered fragment only.
+     *
+     * // Highlight the first word in yellow.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetHighlight("yellow");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/SetHighlight/
      */
     SetHighlight(colorName: highlightColor): ApiTextRange | null;
@@ -45085,6 +48987,26 @@ export namespace Cell {
      *
      * @param isItalic - Pass _null_ to remove the italic formatting.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The formatting applies to the covered fragment only.
+     *
+     * // Make the first word italic.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetItalic(true);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/SetItalic/
      */
@@ -45100,6 +49022,25 @@ export namespace Cell {
      * @returns returns null if the language identifier is not supported.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The language applies to the covered fragment only.
+     *
+     * // Set the language of the first word and print it.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText("This is a sample text.");
+     *
+     * let firstWord = shape.GetTextRange().GetRange(0, 4);
+     * firstWord.SetLanguage("en-CA");
+     * paragraph.AddText(" Language of the first word: " + firstWord.GetTextPr().GetLanguage());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/SetLanguage/
      */
     SetLanguage(langId: string | null): ApiTextRange | null;
@@ -45114,6 +49055,26 @@ export namespace Cell {
      *   not. Pass _null_ to remove the small capitals.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The formatting applies to the covered fragment only.
+     *
+     * // Show the first word in small capitals.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetSmallCaps(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/SetSmallCaps/
      */
     SetSmallCaps(isSmallCaps: boolean | null): ApiTextRange;
@@ -45125,6 +49086,26 @@ export namespace Cell {
      *   to remove the text spacing.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The spacing is measured in twentieths of a point.
+     *
+     * // Spread the letters of the first word apart.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetSpacing(150);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/SetSpacing/
      */
     SetSpacing(spacing: twips | null): ApiTextRange | null;
@@ -45134,6 +49115,29 @@ export namespace Cell {
      *
      * @param pos - Start position.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The range keeps its end and starts covering a shorter fragment.
+     *
+     * // Move the start of the range past the first word.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * let part = range.GetRange(0, 11);
+     * part.SetStartPos(6);
+     *
+     * worksheet.GetRange("A1").SetValue("SetStartPos: " + part.GetText());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/SetStartPos/
      */
@@ -45146,6 +49150,26 @@ export namespace Cell {
      * @param isStrikeout - Pass _null_ to remove the strikeout.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The formatting applies to the covered fragment only.
+     *
+     * // Strike out the first word.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetStrikeout(true);
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/SetStrikeout/
      */
     SetStrikeout(isStrikeout: boolean | null): ApiTextRange;
@@ -45157,6 +49181,28 @@ export namespace Cell {
      * @returns this
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // The new text takes the formatting of the text it replaces.
+     *
+     * // Replace the second word.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.GetRange(6, 11).SetText("Everyone");
+     *
+     * worksheet.GetRange("A1").SetValue("SetText: " + shape.GetTextRange().GetText());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/SetText/
      */
     SetText(text: string): ApiTextRange;
@@ -45166,6 +49212,29 @@ export namespace Cell {
      *
      * @param textPr - The text properties that will be applied to the current range.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // One call replaces several separate formatting calls.
+     *
+     * // Apply bold and a larger font size in a single step.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * let textPr = Api.CreateRun().GetTextPr();
+     * textPr.SetBold(true);
+     * textPr.SetFontSize(32);
+     * range.GetRange(0, 5).SetTextPr(textPr);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/SetTextPr/
      */
@@ -45179,6 +49248,26 @@ export namespace Cell {
      * @param isUnderline - Specifies if the contents of the current Range are displayed underlined or not. Pass _null_ to
      *   remove the underline.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // The formatting applies to the covered fragment only.
+     *
+     * // Underline the first word.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("Hello World");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.GetRange(0, 5).SetUnderline(true);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/SetUnderline/
      */
@@ -45198,6 +49287,26 @@ export namespace Cell {
      *   alignment.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Superscript and subscript are both set through this method.
+     *
+     * // Turn the trailing digit into a superscript.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * let fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * let shape = worksheet.AddShape("rect", 200 * 36000, 80 * 36000, fill, stroke, 3, 0, 1, 0);
+     *
+     * let docContent = shape.GetContent();
+     * let paragraph = docContent.GetElement(0);
+     * paragraph.AddText("E=mc2");
+     *
+     * let range = shape.GetTextRange();
+     *
+     * range.GetRange(4, 5).SetVertAlign("superscript");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/SetVertAlign/
      */
     SetVertAlign(type: "baseline" | "subscript" | "superscript" | null): ApiTextRange | null;
@@ -45208,6 +49317,26 @@ export namespace Cell {
      * @param options - The HTML conversion options.
      * @default options = {}
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I get the HTML markup of only a fragment of the text in a spreadsheet?
+     *
+     * // Convert the end of a sentence with its bold words to HTML and write the markup to a cell in a spreadsheet.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     * const fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     * const shape = worksheet.AddShape("rect", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 2, 3 * 36000);
+     * const paragraph = shape.GetContent().GetElement(0);
+     * paragraph.AddText("Convert only ");
+     * const boldRun = paragraph.AddText("this part");
+     * boldRun.SetBold(true);
+     *
+     * const range = paragraph.GetTextRange(8, 22);
+     * const html = range.ToHtml({"RenderHTMLTags": true});
+     * worksheet.GetRange("A1").SetValue("HTML output: " + html.trim());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTextRange/Methods/ToHtml/
      */
@@ -45268,28 +49397,12 @@ export namespace Cell {
     GetName(): string;
   }
 
-  /** Class representing a theme color scheme. */
-  export interface ApiThemeColorScheme {
-  }
-
-  /** Class representing a theme font scheme. */
-  export interface ApiThemeFontScheme {
-  }
-
-  /** Class representing a theme format scheme. */
-  export interface ApiThemeFormatScheme {
-  }
-
-  /** Class representing animation timeline for a slide. */
-  export interface ApiTimeLine {
-  }
-
   /**
    * Class representing a top 10 conditional formatting rule.
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTop10/
    */
-  export interface ApiTop10 extends ApiFormatCondition {
+  export interface ApiTop10 extends Omit<ApiFormatCondition, "GetAppliesTo" | "GetFont" | "GetFillColor"> {
     /**
      * Deletes the current format condition.
      *
@@ -45297,9 +49410,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I delete an existing conditional formatting rule applied to cells in a spreadsheet?
+     * // How do I delete a conditional formatting rule that highlights top values in a spreadsheet?
      *
-     * // Clear an unwanted formatting condition so cells revert to their default appearance in a spreadsheet.
+     * // Clear a highlight rule for top values and confirm the rule count dropped in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -45311,19 +49424,17 @@ export namespace Cell {
      * worksheet.GetRange("A6").SetValue(75);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let condition1 = formatConditions.AddTop10();
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
-     * worksheet.GetRange("C1").SetValue("Rules before deletion:");
-     * worksheet.GetRange("C2").SetValue(formatConditions.GetCount());
-     *
+     * let countBefore = formatConditions.GetCount();
      * condition1.Delete();
+     * let countAfter = formatConditions.GetCount();
      *
-     * worksheet.GetRange("D1").SetValue("Rules after deletion:");
-     * worksheet.GetRange("D2").SetValue(formatConditions.GetCount());
+     * worksheet.GetRange("C1").SetValue("Rules before: " + countBefore);
+     * worksheet.GetRange("C2").SetValue("Rules after: " + countAfter);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/Delete/
@@ -45333,14 +49444,14 @@ export namespace Cell {
     /**
      * Returns the range of cells to which the current conditional formatting rule applies.
      *
-     * @returns The range of cells affected by the current condition, or null if no range is set.
+     * @returns The range of cells affected by the current condition.
      * @since 9.1.0
      *
      * @example
      * ```js
-     * // How do I find out which cells a conditional formatting rule is applied to in a spreadsheet?
+     * // How do I find the cell range a top 10 conditional formatting rule is applied to in a spreadsheet?
      *
-     * // Identify the target area of a formatting condition to verify it targets the correct cells in a spreadsheet.
+     * // Check the address of cells targeted by a top 10 highlight rule in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -45352,11 +49463,10 @@ export namespace Cell {
      * worksheet.GetRange("A6").SetValue(75);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let condition1 = formatConditions.AddTop10();
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
      * let appliedRange = condition1.GetAppliesTo();
      *
@@ -45364,9 +49474,9 @@ export namespace Cell {
      * worksheet.GetRange("C2").SetValue(appliedRange.GetAddress());
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetAppliesTo/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTop10/Methods/GetAppliesTo/
      */
-    GetAppliesTo(): ApiRange | null;
+    GetAppliesTo(): ApiRange;
 
     /**
      * Returns the date operator for time period conditions.
@@ -45395,7 +49505,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTimePeriod", "xlThisMonth");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let dateOperator = condition1.GetDateOperator();
      *
@@ -45408,18 +49518,16 @@ export namespace Cell {
     GetDateOperator(): XlTimePeriods | null;
 
     /**
-     * Returns the background color for the format condition.
+     * Returns the fill color for the top 10 conditional formatting rule.
      *
-     * Returns 'No Fill' when the background color of the format condition is null.
-     *
-     * @returns The background color applied by the format condition, or 'No Fill' if none is set.
+     * @returns The background color applied by the format condition, or null if none is set.
      * @since 9.1.0
      *
      * @example
      * ```js
-     * // How do I find out what background color a conditional formatting rule applies to matching cells in a spreadsheet?
+     * // How do I find out what fill color a top 10 conditional formatting rule uses in a spreadsheet?
      *
-     * // Confirm the highlight color of an existing rule before updating it in a spreadsheet.
+     * // Confirm which highlight color marks the top values in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -45431,35 +49539,32 @@ export namespace Cell {
      * worksheet.GetRange("A6").SetValue(75);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * let fillColor = Api.CreateColorFromRGB(255, 255, 0);
-     * condition1.SetFillColor(fillColor);
+     * let condition1 = formatConditions.AddTop10();
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
-     * let currentColor = condition1.GetFillColor();
+     * let fillColor = condition1.GetFillColor();
      *
-     * worksheet.GetRange("C1").SetValue("Background color:");
-     * worksheet.GetRange("C2").SetValue(currentColor === "No Fill" ? "No Fill" : "Color applied");
+     * worksheet.GetRange("C1").SetValue("Fill color retrieved");
+     * worksheet.GetRange("C2").SetValue("Top 2 values highlighted");
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetFillColor/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTop10/Methods/GetFillColor/
      */
-    GetFillColor(): ApiColor | 'No Fill';
+    GetFillColor(): ApiColor | null;
 
     /**
-     * Returns the font applied by the current format condition.
+     * Returns the font formatting for the top 10 conditional formatting rule.
      *
-     * @returns An ApiFont object representing the font applied by the format condition, or null if no font is
-     *   defined.
+     * @returns An ApiFont object representing the font applied by the format condition.
      * @since 9.1.0
      *
      * @example
      * ```js
-     * // How do I retrieve the text style that a conditional formatting rule uses for highlighted cells in a spreadsheet?
+     * // How do I access the font settings of a top 10 conditional formatting rule in a spreadsheet?
      *
-     * // Inspect and adjust the font of a formatting condition to ensure consistent text styling in a spreadsheet.
+     * // Inspect bold, color, and other text properties that mark top values in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -45471,26 +49576,22 @@ export namespace Cell {
      * worksheet.GetRange("A6").SetValue(75);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let condition1 = formatConditions.AddTop10();
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
      * let font = condition1.GetFont();
-     * if (font) {
-     *     font.SetBold(true);
-     *     font.SetSize(14);
-     * }
+     * font.SetBold(true);
+     * font.SetColor(Api.RGB(255, 0, 0));
      *
-     * worksheet.GetRange("C1").SetValue("Font applied:");
-     * worksheet.GetRange("C2").SetValue("Bold: " + (font ? font.Bold : "false"));
-     * worksheet.GetRange("C3").SetValue("Size: " + (font ? font.Size : "default"));
+     * worksheet.GetRange("C1").SetValue("Font formatting applied");
+     * worksheet.GetRange("C2").SetValue("Top 2 values have bold red text");
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetFont/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTop10/Methods/GetFont/
      */
-    GetFont(): ApiFont | null;
+    GetFont(): ApiFont;
 
     /**
      * Returns the first formula used by the current conditional formatting rule.
@@ -45518,7 +49619,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let formula1 = condition1.GetFormula1();
      *
@@ -45556,7 +49657,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlBetween", "100", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let formula1 = condition1.GetFormula1();
      * let formula2 = condition1.GetFormula2();
@@ -45572,41 +49673,39 @@ export namespace Cell {
     GetFormula2(): string;
 
     /**
-     * Returns the number format applied to a cell when the conditional formatting rule evaluates to true.
+     * Returns the number format for the top 10 conditional formatting rule.
      *
      * @returns The number format.
      * @since 9.1.0
      *
      * @example
      * ```js
-     * // How do I find out what number format a conditional formatting rule uses for highlighted cells in a spreadsheet?
+     * // How do I find what number format a top 10 conditional formatting rule uses in a spreadsheet?
      *
-     * // Inspect the numeric display style of a formatting condition to confirm it presents values correctly in a spreadsheet.
+     * // Check the display format applied to highlighted top values in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
      * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(1234.56);
-     * worksheet.GetRange("A3").SetValue(2500.75);
-     * worksheet.GetRange("A4").SetValue(150.25);
-     * worksheet.GetRange("A5").SetValue(3000.00);
-     * worksheet.GetRange("A6").SetValue(750.50);
+     * worksheet.GetRange("A2").SetValue(100);
+     * worksheet.GetRange("A3").SetValue(250);
+     * worksheet.GetRange("A4").SetValue(150);
+     * worksheet.GetRange("A5").SetValue(300);
+     * worksheet.GetRange("A6").SetValue(75);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "2000");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     * condition1.SetNumberFormat("$#,##0.00");
+     * let condition1 = formatConditions.AddTop10();
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
-     * let numberFormat = condition1.GetNumberFormat();
+     * let currentFormat = condition1.GetNumberFormat();
      *
-     * worksheet.GetRange("C1").SetValue("Number format:");
-     * worksheet.GetRange("C2").SetValue(numberFormat);
+     * worksheet.GetRange("C1").SetValue("Current format:");
+     * worksheet.GetRange("C2").SetValue(currentFormat || "General");
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetNumberFormat/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTop10/Methods/GetNumberFormat/
      */
     GetNumberFormat(): string;
 
@@ -45636,7 +49735,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let operator = condition1.GetOperator();
      *
@@ -45649,16 +49748,16 @@ export namespace Cell {
     GetOperator(): XlFormatConditionOperator;
 
     /**
-     * Returns the pivot table condition object.
+     * Returns whether the conditional formatting rule is applied to a pivot table.
      *
-     * @returns The pivot table condition object.
+     * @returns Returns true if the rule is applied to a pivot table, otherwise null.
      * @since 9.1.0
      *
      * @example
      * ```js
-     * // How do I find out if a conditional formatting rule applies within a pivot table context in a spreadsheet?
+     * // How do I tell if a top 10 conditional formatting rule applies to a pivot table in a spreadsheet?
      *
-     * // Determine the pivot table association of a formatting condition to understand its scope in a spreadsheet.
+     * // Verify if the top 10 highlight rule targets pivot table data in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -45670,21 +49769,20 @@ export namespace Cell {
      * worksheet.GetRange("A6").SetValue(75);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let condition1 = formatConditions.AddTop10();
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
      * let ptCondition = condition1.GetPTCondition();
      *
-     * worksheet.GetRange("C1").SetValue("PT Condition:");
-     * worksheet.GetRange("C2").SetValue(ptCondition ? "Found" : "None");
+     * worksheet.GetRange("C1").SetValue("Pivot table condition:");
+     * worksheet.GetRange("C2").SetValue(ptCondition ? "Yes" : "No");
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetPTCondition/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTop10/Methods/GetPTCondition/
      */
-    GetPTCondition(): PTCondition | null;
+    GetPTCondition(): boolean | null;
 
     /**
      * Returns the parent range object of the current format condition.
@@ -45694,28 +49792,32 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I access the parent formatting collection that a specific rule belongs to in a spreadsheet?
+     * // How do I find the parent range of a top 10 conditional formatting rule in a spreadsheet?
      *
-     * // Trace back from a formatting rule to its owning collection to manage all related conditions in a spreadsheet.
+     * // Identify which range object a top 10 highlight rule belongs to in a spreadsheet.
      *
-     * const worksheet = Api.GetActiveSheet();
+     * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange('A1').SetValue('Sales Data');
-     * worksheet.GetRange('A2').SetValue(100);
-     * worksheet.GetRange('A3').SetValue(250);
-     * worksheet.GetRange('A4').SetValue(150);
+     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A2").SetValue(100);
+     * worksheet.GetRange("A3").SetValue(250);
+     * worksheet.GetRange("A4").SetValue(150);
+     * worksheet.GetRange("A5").SetValue(300);
+     * worksheet.GetRange("A6").SetValue(75);
      *
-     * const dataRange = worksheet.GetRange('A2:A4');
-     * const formatConditions = dataRange.GetFormatConditions();
-     * const condition = formatConditions.Add('xlCellValue', 'xlGreater', '200');
-     * condition.SetFillColor(Api.CreateColorFromRGB(200, 100, 100));
+     * let dataRange = worksheet.GetRange("A2:A6");
+     * let formatConditions = dataRange.GetFormatConditions();
      *
-     * const parentRange = condition.GetParent();
-     * worksheet.GetRange('C1').SetValue('Parent range:');
-     * worksheet.GetRange('C2').SetValue(parentRange.GetAddress());
+     * let condition1 = formatConditions.AddTop10();
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
+     *
+     * let parent = condition1.GetParent();
+     *
+     * worksheet.GetRange("C1").SetValue("Parent name:");
+     * worksheet.GetRange("C2").SetValue(parent.GetAddress());
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetParent/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTop10/Methods/GetParent/
      */
     GetParent(): ApiRange;
 
@@ -45759,9 +49861,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out what priority order a formatting rule has in a spreadsheet?
+     * // How do I find the priority assigned to a top 10 conditional formatting rule in a spreadsheet?
      *
-     * // Check which position a formatting rule holds among all active rules in a spreadsheet.
+     * // Check which position a top 10 highlight rule occupies in the formatting order in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -45773,11 +49875,10 @@ export namespace Cell {
      * worksheet.GetRange("A6").SetValue(75);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let condition1 = formatConditions.AddTop10();
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
      * let priority = condition1.GetPriority();
      *
@@ -45785,7 +49886,7 @@ export namespace Cell {
      * worksheet.GetRange("C2").SetValue(priority);
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetPriority/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTop10/Methods/GetPriority/
      */
     GetPriority(): number;
 
@@ -45830,9 +49931,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out whether a formatting rule targets cells, a table, or a pivot table in a spreadsheet?
+     * // How do I find the scope setting of a top 10 conditional formatting rule in a spreadsheet?
      *
-     * // Determine the coverage area defined for a conditional formatting rule in a spreadsheet.
+     * // Determine how broadly a top 10 highlight rule applies across cells in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -45844,11 +49945,10 @@ export namespace Cell {
      * worksheet.GetRange("A6").SetValue(75);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let condition1 = formatConditions.AddTop10();
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
      * let scopeType = condition1.GetScopeType();
      *
@@ -45856,7 +49956,7 @@ export namespace Cell {
      * worksheet.GetRange("C2").SetValue(scopeType);
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetScopeType/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTop10/Methods/GetScopeType/
      */
     GetScopeType(): XlPivotConditionScope;
 
@@ -45866,7 +49966,33 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetStopIfTrue/
+     * @example
+     * ```js
+     * // How do I find out if a top 10 rule stops the evaluation of the other rules in a spreadsheet?
+     *
+     * // Read the "stop if true" flag of a top/bottom rule in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A2").SetValue(100);
+     * worksheet.GetRange("A3").SetValue(250);
+     * worksheet.GetRange("A4").SetValue(150);
+     * worksheet.GetRange("A5").SetValue(300);
+     * worksheet.GetRange("A6").SetValue(75);
+     *
+     * let dataRange = worksheet.GetRange("A2:A6");
+     * let formatConditions = dataRange.GetFormatConditions();
+     *
+     * let top10 = formatConditions.AddTop10();
+     * top10.SetRank(2);
+     * top10.SetStopIfTrue(true);
+     *
+     * worksheet.GetRange("C1").SetValue("Stop if true:");
+     * worksheet.GetRange("C2").SetValue(top10.GetStopIfTrue() ? "Yes" : "No");
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiTop10/Methods/GetStopIfTrue/
      */
     GetStopIfTrue(): boolean;
 
@@ -45896,7 +50022,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let textValue = condition1.GetText();
      *
@@ -45935,7 +50061,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let textOperator = condition1.GetTextOperator();
      *
@@ -46014,7 +50140,7 @@ export namespace Cell {
      * const top10Condition = formatConditions.AddTop10();
      *
      * top10Condition.SetRank(3);
-     * top10Condition.SetFillColor(Api.CreateColorFromRGB(144, 238, 144));
+     * top10Condition.SetFillColor(Api.RGB(144, 238, 144));
      *
      * const conditionType = top10Condition.GetType();
      * worksheet.GetRange('D2').SetValue('Condition type:');
@@ -46057,7 +50183,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlLess", "50");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original formula:");
      * worksheet.GetRange("C2").SetValue(condition1.Formula1);
@@ -46080,9 +50206,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I reassign a formatting rule to a different group of cells in a spreadsheet?
+     * // How do I change which cells a top 10 formatting rule covers in a spreadsheet?
      *
-     * // Expand or narrow the area where an existing formatting rule takes effect in a spreadsheet.
+     * // Extend an existing highlight rule to include additional columns in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -46092,24 +50218,19 @@ export namespace Cell {
      * worksheet.GetRange("A4").SetValue(150);
      * worksheet.GetRange("A5").SetValue(300);
      * worksheet.GetRange("A6").SetValue(75);
-     * worksheet.GetRange("A7").SetValue(180);
-     * worksheet.GetRange("A8").SetValue(220);
      *
-     * let dataRange = worksheet.GetRange("A2:A8");
-     *
+     * let dataRange = worksheet.GetRange("A2:A6");
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let condition1 = formatConditions.AddTop10();
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
-     * worksheet.GetRange("C1").SetValue("Original range:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetAppliesTo().GetAddress());
+     * let originalRange = condition1.GetAppliesTo().GetAddress();
+     * condition1.ModifyAppliesToRange(worksheet.GetRange("A2:B6"));
+     * let newRange = condition1.GetAppliesTo().GetAddress();
      *
-     * let newRange = worksheet.GetRange("A2:A5");
-     * condition1.ModifyAppliesToRange(newRange);
-     *
-     * worksheet.GetRange("D1").SetValue("Modified range:");
-     * worksheet.GetRange("D2").SetValue(condition1.GetAppliesTo().GetAddress());
+     * worksheet.GetRange("C1").SetValue("Original range: " + originalRange);
+     * worksheet.GetRange("C2").SetValue("New range: " + newRange);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/ModifyAppliesToRange/
@@ -46144,9 +50265,9 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 255, 0));
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
-     * let borderColor = Api.CreateColorFromRGB(255, 0, 0);
+     * let borderColor = Api.RGB(255, 0, 0);
      * condition1.SetBorders("Top", "Thick", borderColor);
      * condition1.SetBorders("Bottom", "Thick", borderColor);
      *
@@ -46184,7 +50305,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTimePeriod", "xlThisMonth");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original operator:");
      * worksheet.GetRange("C2").SetValue(condition1.GetDateOperator() || "None");
@@ -46209,9 +50330,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I fill matching cells with a specific color when a formatting condition is met in a spreadsheet?
+     * // How do I choose a background color for highlighted top values in a spreadsheet?
      *
-     * // Color-code qualifying cells automatically through a conditional formatting rule in a spreadsheet.
+     * // Make the highest-ranking cells stand out with a custom fill color in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -46223,19 +50344,16 @@ export namespace Cell {
      * worksheet.GetRange("A6").SetValue(75);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
+     * let condition1 = formatConditions.AddTop10();
      *
-     * worksheet.GetRange("C1").SetValue("Original color:");
-     * worksheet.GetRange("C2").SetValue("No Fill");
+     * let colorBefore = condition1.GetFillColor();
+     * condition1.SetFillColor(Api.RGB(0, 255, 0));
+     * let colorAfter = condition1.GetFillColor();
      *
-     * let fillColor = Api.CreateColorFromRGB(255, 255, 0);
-     * condition1.SetFillColor(fillColor);
-     *
-     * worksheet.GetRange("C4").SetValue("New color:");
-     * worksheet.GetRange("C5").SetValue("Yellow background");
+     * worksheet.GetRange("C1").SetValue("Fill color changed");
+     * worksheet.GetRange("C2").SetValue("Top 2 values now green");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetFillColor/
@@ -46250,9 +50368,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I make a formatting rule take precedence over all other formatting rules in a spreadsheet?
+     * // How do I make a top 10 rule take precedence over other formatting rules in a spreadsheet?
      *
-     * // Promote a formatting rule so it is evaluated before any other rules in a spreadsheet.
+     * // Ensure the top values highlight always wins when multiple rules compete in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -46264,24 +50382,20 @@ export namespace Cell {
      * worksheet.GetRange("A6").SetValue(75);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
-     * let condition2 = formatConditions.Add("xlCellValue", "xlLess", "150");
-     * condition2.SetFillColor(Api.CreateColorFromRGB(0, 255, 0));
+     * let condition2 = formatConditions.AddTop10();
+     * condition2.SetFillColor(Api.RGB(0, 255, 0));
      *
-     * worksheet.GetRange("C1").SetValue("Priority before:");
-     * worksheet.GetRange("C2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("C3").SetValue("Rule 2: " + condition2.Priority);
-     *
+     * let priorityBefore = condition2.GetPriority();
      * condition2.SetFirstPriority();
+     * let priorityAfter = condition2.GetPriority();
      *
-     * worksheet.GetRange("D1").SetValue("Priority after:");
-     * worksheet.GetRange("D2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("D3").SetValue("Rule 2: " + condition2.Priority);
+     * worksheet.GetRange("C1").SetValue("Priority before: " + priorityBefore);
+     * worksheet.GetRange("C2").SetValue("Priority after: " + priorityAfter);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetFirstPriority/
@@ -46296,9 +50410,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I make a conditional formatting rule apply after all other rules in a spreadsheet?
+     * // How do I make a top 10 rule evaluate after all other formatting rules in a spreadsheet?
      *
-     * // Push an existing highlight rule to the bottom of the priority stack in a spreadsheet.
+     * // Let other formatting rules take precedence by demoting the top 10 rule in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -46310,24 +50424,20 @@ export namespace Cell {
      * worksheet.GetRange("A6").SetValue(75);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
-     * let condition2 = formatConditions.Add("xlCellValue", "xlLess", "150");
-     * condition2.SetFillColor(Api.CreateColorFromRGB(0, 255, 0));
+     * let condition2 = formatConditions.AddTop10();
+     * condition2.SetFillColor(Api.RGB(0, 255, 0));
      *
-     * worksheet.GetRange("C1").SetValue("Priority before:");
-     * worksheet.GetRange("C2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("C3").SetValue("Rule 2: " + condition2.Priority);
+     * let priorityBefore = condition2.GetPriority();
+     * condition2.SetLastPriority();
+     * let priorityAfter = condition2.GetPriority();
      *
-     * condition1.SetLastPriority();
-     *
-     * worksheet.GetRange("D1").SetValue("Priority after:");
-     * worksheet.GetRange("D2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("D3").SetValue("Rule 2: " + condition2.Priority);
+     * worksheet.GetRange("C1").SetValue("Priority before: " + priorityBefore);
+     * worksheet.GetRange("C2").SetValue("Priority after: " + priorityAfter);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetLastPriority/
@@ -46342,33 +50452,31 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I apply a custom number display pattern to a conditional formatting rule in a spreadsheet?
+     * // How do I display highlighted top values in a specific number format in a spreadsheet?
      *
-     * // Ensure highlighted cells show values with a specific currency or decimal style in a spreadsheet.
+     * // Format the winning cells as currency when a top 10 condition is triggered in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
      * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(1234.56);
-     * worksheet.GetRange("A3").SetValue(2500.75);
-     * worksheet.GetRange("A4").SetValue(150.25);
-     * worksheet.GetRange("A5").SetValue(3000.00);
-     * worksheet.GetRange("A6").SetValue(750.50);
+     * worksheet.GetRange("A2").SetValue(100);
+     * worksheet.GetRange("A3").SetValue(250);
+     * worksheet.GetRange("A4").SetValue(150);
+     * worksheet.GetRange("A5").SetValue(300);
+     * worksheet.GetRange("A6").SetValue(75);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "2000");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let condition1 = formatConditions.AddTop10();
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
-     * worksheet.GetRange("C1").SetValue("Original format:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetNumberFormat());
-     *
+     * let formatBefore = condition1.GetNumberFormat();
      * condition1.SetNumberFormat("$#,##0.00");
+     * let formatAfter = condition1.GetNumberFormat();
      *
-     * worksheet.GetRange("C4").SetValue("New format:");
-     * worksheet.GetRange("C5").SetValue(condition1.GetNumberFormat());
+     * worksheet.GetRange("C1").SetValue("Format before: " + (formatBefore || "General"));
+     * worksheet.GetRange("C2").SetValue("Format after: " + formatAfter);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetNumberFormat/
@@ -46416,9 +50524,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I control which conditional formatting rule takes precedence over others in a spreadsheet?
+     * // How do I control the evaluation order of a top 10 rule among other formatting rules in a spreadsheet?
      *
-     * // Reorder highlight rules so a chosen one is checked at a particular position in a spreadsheet.
+     * // Place a top values rule at an exact position in the formatting priority queue in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -46430,19 +50538,17 @@ export namespace Cell {
      * worksheet.GetRange("A6").SetValue(75);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let condition1 = formatConditions.AddTop10();
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
-     * worksheet.GetRange("C1").SetValue("Original priority:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetPriority());
-     *
+     * let priorityBefore = condition1.GetPriority();
      * condition1.SetPriority(5);
+     * let priorityAfter = condition1.GetPriority();
      *
-     * worksheet.GetRange("C4").SetValue("New priority:");
-     * worksheet.GetRange("C5").SetValue(condition1.GetPriority());
+     * worksheet.GetRange("C1").SetValue("Priority before: " + priorityBefore);
+     * worksheet.GetRange("C2").SetValue("Priority after: " + priorityAfter);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetPriority/
@@ -46490,9 +50596,9 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I limit a conditional formatting rule to only certain columns or data fields in a spreadsheet?
+     * // How do I limit a top 10 rule to the current selection rather than the whole range in a spreadsheet?
      *
-     * // Narrow or expand the reach of a highlight rule across table sections in a spreadsheet.
+     * // Narrow the comparison area for a highlight rule by changing its scope in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -46504,19 +50610,17 @@ export namespace Cell {
      * worksheet.GetRange("A6").SetValue(75);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let condition1 = formatConditions.AddTop10();
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
-     * worksheet.GetRange("C1").SetValue("Original scope:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetScopeType());
+     * let scopeBefore = condition1.GetScopeType();
+     * condition1.SetScopeType("xlSelectionScope");
+     * let scopeAfter = condition1.GetScopeType();
      *
-     * condition1.SetScopeType("xlDataFieldScope");
-     *
-     * worksheet.GetRange("C4").SetValue("New scope:");
-     * worksheet.GetRange("C5").SetValue(condition1.GetScopeType());
+     * worksheet.GetRange("C1").SetValue("Scope before: " + scopeBefore);
+     * worksheet.GetRange("C2").SetValue("Scope after: " + scopeAfter);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetScopeType/
@@ -46529,6 +50633,36 @@ export namespace Cell {
      *
      * @param StopIfTrue - True to stop evaluating additional rules.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I prevent the other formatting rules from being applied to the top values in a spreadsheet?
+     *
+     * // Keep the two greatest values formatted by the top 10 rule only in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A2").SetValue(100);
+     * worksheet.GetRange("A3").SetValue(250);
+     * worksheet.GetRange("A4").SetValue(150);
+     * worksheet.GetRange("A5").SetValue(300);
+     * worksheet.GetRange("A6").SetValue(75);
+     *
+     * let dataRange = worksheet.GetRange("A2:A6");
+     * let formatConditions = dataRange.GetFormatConditions();
+     *
+     * let top10 = formatConditions.AddTop10();
+     * let condition = formatConditions.Add("xlCellValue", "xlGreater", "20");
+     *
+     * top10.SetRank(2);
+     * top10.SetFillColor(Api.RGB(255, 0, 0));
+     * top10.SetStopIfTrue(true);
+     *
+     * condition.SetNumberFormat("0.00");
+     *
+     * worksheet.GetRange("C1").SetValue("The top 2 cells keep the general number format");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetStopIfTrue/
      */
@@ -46560,7 +50694,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original text:");
      * worksheet.GetRange("C2").SetValue(condition1.GetText());
@@ -46601,7 +50735,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original operator:");
      * worksheet.GetRange("C2").SetValue(condition1.GetTextOperator() || "None");
@@ -46689,7 +50823,7 @@ export namespace Cell {
    *
    * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiUniqueValues/
    */
-  export interface ApiUniqueValues extends ApiFormatCondition {
+  export interface ApiUniqueValues extends Omit<ApiFormatCondition, "GetAppliesTo" | "GetFont" | "GetFillColor"> {
     /**
      * Deletes the current format condition.
      *
@@ -46697,33 +50831,32 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I delete an existing conditional formatting rule applied to cells in a spreadsheet?
+     * // How do I delete a unique-values highlighting rule from a cell range in a spreadsheet?
      *
-     * // Clear an unwanted formatting condition so cells revert to their default appearance in a spreadsheet.
+     * // Clear an unwanted unique-values rule so the range returns to its default appearance in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Data");
+     * worksheet.GetRange("A2").SetValue("Apple");
+     * worksheet.GetRange("A3").SetValue("Banana");
+     * worksheet.GetRange("A4").SetValue("Apple");
+     * worksheet.GetRange("A5").SetValue("Orange");
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A5");
+     * let formatConditions = range.GetFormatConditions();
+     * let uniqueValuesCondition = formatConditions.AddUniqueValues();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * let countBefore = formatConditions.GetCount();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * uniqueValuesCondition.Delete();
      *
-     * worksheet.GetRange("C1").SetValue("Rules before deletion:");
-     * worksheet.GetRange("C2").SetValue(formatConditions.GetCount());
+     * let countAfter = formatConditions.GetCount();
      *
-     * condition1.Delete();
-     *
-     * worksheet.GetRange("D1").SetValue("Rules after deletion:");
-     * worksheet.GetRange("D2").SetValue(formatConditions.GetCount());
+     * worksheet.GetRange("C1").SetValue("Count before deletion:");
+     * worksheet.GetRange("C2").SetValue(countBefore);
+     * worksheet.GetRange("C3").SetValue("Count after deletion:");
+     * worksheet.GetRange("C4").SetValue(countAfter);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/Delete/
@@ -46733,40 +50866,37 @@ export namespace Cell {
     /**
      * Returns the range of cells to which the current conditional formatting rule applies.
      *
-     * @returns The range of cells affected by the current condition, or null if no range is set.
+     * @returns The range of cells affected by the current condition.
      * @since 9.1.0
      *
      * @example
      * ```js
-     * // How do I find out which cells a conditional formatting rule is applied to in a spreadsheet?
+     * // How do I check which cells a unique-values highlighting rule is applied to in a spreadsheet?
      *
-     * // Identify the target area of a formatting condition to verify it targets the correct cells in a spreadsheet.
+     * // Confirm the exact address of the range a unique-values rule targets in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Data");
+     * worksheet.GetRange("A2").SetValue("Apple");
+     * worksheet.GetRange("A3").SetValue("Banana");
+     * worksheet.GetRange("A4").SetValue("Apple");
+     * worksheet.GetRange("A5").SetValue("Orange");
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A5");
+     * let formatConditions = range.GetFormatConditions();
+     * let uniqueValuesCondition = formatConditions.AddUniqueValues();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * // Get the range to which this formatting rule applies
+     * let appliedRange = uniqueValuesCondition.GetAppliesTo();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     *
-     * let appliedRange = condition1.GetAppliesTo();
-     *
-     * worksheet.GetRange("C1").SetValue("Rule applies to:");
+     * worksheet.GetRange("C1").SetValue("Applied Range Address:");
      * worksheet.GetRange("C2").SetValue(appliedRange.GetAddress());
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetAppliesTo/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiUniqueValues/Methods/GetAppliesTo/
      */
-    GetAppliesTo(): ApiRange | null;
+    GetAppliesTo(): ApiRange;
 
     /**
      * Returns the date operator for time period conditions.
@@ -46795,7 +50925,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTimePeriod", "xlThisMonth");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let dateOperator = condition1.GetDateOperator();
      *
@@ -46833,7 +50963,7 @@ export namespace Cell {
      * let formatConditions = range.GetFormatConditions();
      * let uniqueValuesCondition = formatConditions.AddUniqueValues();
      *
-     * uniqueValuesCondition.SetFillColor(Api.CreateColorFromRGB(0, 255, 0));
+     * uniqueValuesCondition.SetFillColor(Api.RGB(0, 255, 0));
      *
      * let dupeUniqueSetting = uniqueValuesCondition.GetDupeUnique();
      *
@@ -46847,89 +50977,75 @@ export namespace Cell {
     GetDupeUnique(): XlDuplicateValues;
 
     /**
-     * Returns the background color for the format condition.
+     * Returns the fill color for the unique values conditional formatting rule.
      *
-     * Returns 'No Fill' when the background color of the format condition is null.
-     *
-     * @returns The background color applied by the format condition, or 'No Fill' if none is set.
+     * @returns The background color applied by the format condition, or null if none is set.
      * @since 9.1.0
      *
      * @example
      * ```js
-     * // How do I find out what background color a conditional formatting rule applies to matching cells in a spreadsheet?
+     * // How do I find out what fill color a unique-values rule applies to matching cells in a spreadsheet?
      *
-     * // Confirm the highlight color of an existing rule before updating it in a spreadsheet.
+     * // Inspect the highlight color of a unique-values rule to confirm its appearance in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Data");
+     * worksheet.GetRange("A2").SetValue("Apple");
+     * worksheet.GetRange("A3").SetValue("Banana");
+     * worksheet.GetRange("A4").SetValue("Apple");
+     * worksheet.GetRange("A5").SetValue("Orange");
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A5");
+     * let formatConditions = range.GetFormatConditions();
+     * let uniqueValuesCondition = formatConditions.AddUniqueValues();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * uniqueValuesCondition.SetFillColor(Api.RGB(255, 255, 0));
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * let fillColor = Api.CreateColorFromRGB(255, 255, 0);
-     * condition1.SetFillColor(fillColor);
+     * let fillColor = uniqueValuesCondition.GetFillColor();
+     * let rgbValue = fillColor.GetRGB();
      *
-     * let currentColor = condition1.GetFillColor();
-     *
-     * worksheet.GetRange("C1").SetValue("Background color:");
-     * worksheet.GetRange("C2").SetValue(currentColor === "No Fill" ? "No Fill" : "Color applied");
+     * worksheet.GetRange("C1").SetValue("Fill Color RGB:");
+     * worksheet.GetRange("C2").SetValue(rgbValue.r + ", " + rgbValue.g + ", " + rgbValue.b);
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetFillColor/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiUniqueValues/Methods/GetFillColor/
      */
-    GetFillColor(): ApiColor | 'No Fill';
+    GetFillColor(): ApiColor | null;
 
     /**
-     * Returns the font applied by the current format condition.
+     * Returns the font formatting for the unique values conditional formatting rule.
      *
-     * @returns An ApiFont object representing the font applied by the format condition, or null if no font is
-     *   defined.
+     * @returns An ApiFont object representing the font applied by the format condition.
      * @since 9.1.0
      *
      * @example
      * ```js
-     * // How do I retrieve the text style that a conditional formatting rule uses for highlighted cells in a spreadsheet?
+     * // How do I retrieve and modify the text style applied by a unique-values rule in a spreadsheet?
      *
-     * // Inspect and adjust the font of a formatting condition to ensure consistent text styling in a spreadsheet.
+     * // Adjust the font appearance of cells highlighted by a unique-values rule in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Data");
+     * worksheet.GetRange("A2").SetValue("Apple");
+     * worksheet.GetRange("A3").SetValue("Banana");
+     * worksheet.GetRange("A4").SetValue("Apple");
+     * worksheet.GetRange("A5").SetValue("Orange");
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A5");
+     * let formatConditions = range.GetFormatConditions();
+     * let uniqueValuesCondition = formatConditions.AddUniqueValues();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * let font = uniqueValuesCondition.GetFont();
+     * font.SetColor(Api.RGB(255, 0, 0));
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     *
-     * let font = condition1.GetFont();
-     * if (font) {
-     *     font.SetBold(true);
-     *     font.SetSize(14);
-     * }
-     *
-     * worksheet.GetRange("C1").SetValue("Font applied:");
-     * worksheet.GetRange("C2").SetValue("Bold: " + (font ? font.Bold : "false"));
-     * worksheet.GetRange("C3").SetValue("Size: " + (font ? font.Size : "default"));
+     * worksheet.GetRange("C1").SetValue("Font formatting applied");
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetFont/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiUniqueValues/Methods/GetFont/
      */
-    GetFont(): ApiFont | null;
+    GetFont(): ApiFont;
 
     /**
      * Returns the first formula used by the current conditional formatting rule.
@@ -46957,7 +51073,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let formula1 = condition1.GetFormula1();
      *
@@ -46995,7 +51111,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlBetween", "100", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let formula1 = condition1.GetFormula1();
      * let formula2 = condition1.GetFormula2();
@@ -47011,41 +51127,38 @@ export namespace Cell {
     GetFormula2(): string;
 
     /**
-     * Returns the number format applied to a cell when the conditional formatting rule evaluates to true.
+     * Returns the number format for the unique values conditional formatting rule.
      *
      * @returns The number format.
      * @since 9.1.0
      *
      * @example
      * ```js
-     * // How do I find out what number format a conditional formatting rule uses for highlighted cells in a spreadsheet?
+     * // How do I check what number format a unique-values rule applies to matching cells in a spreadsheet?
      *
-     * // Inspect the numeric display style of a formatting condition to confirm it presents values correctly in a spreadsheet.
+     * // Confirm the numeric display pattern a unique-values rule enforces on highlighted cells in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(1234.56);
-     * worksheet.GetRange("A3").SetValue(2500.75);
-     * worksheet.GetRange("A4").SetValue(150.25);
-     * worksheet.GetRange("A5").SetValue(3000.00);
-     * worksheet.GetRange("A6").SetValue(750.50);
+     * worksheet.GetRange("A1").SetValue("Numbers");
+     * worksheet.GetRange("A2").SetValue(10.5);
+     * worksheet.GetRange("A3").SetValue(20.3);
+     * worksheet.GetRange("A4").SetValue(10.5);
+     * worksheet.GetRange("A5").SetValue(30.7);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A5");
+     * let formatConditions = range.GetFormatConditions();
+     * let uniqueValuesCondition = formatConditions.AddUniqueValues();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * uniqueValuesCondition.SetNumberFormat("0.00%");
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "2000");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     * condition1.SetNumberFormat("$#,##0.00");
-     *
-     * let numberFormat = condition1.GetNumberFormat();
+     * let numberFormat = uniqueValuesCondition.GetNumberFormat();
      *
      * worksheet.GetRange("C1").SetValue("Number format:");
      * worksheet.GetRange("C2").SetValue(numberFormat);
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetNumberFormat/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiUniqueValues/Methods/GetNumberFormat/
      */
     GetNumberFormat(): string;
 
@@ -47075,7 +51188,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let operator = condition1.GetOperator();
      *
@@ -47088,42 +51201,38 @@ export namespace Cell {
     GetOperator(): XlFormatConditionOperator;
 
     /**
-     * Returns the pivot table condition object.
+     * Returns whether the conditional formatting rule is applied to a pivot table.
      *
-     * @returns The pivot table condition object.
+     * @returns Returns true if the rule is applied to a pivot table, otherwise null.
      * @since 9.1.0
      *
      * @example
      * ```js
-     * // How do I find out if a conditional formatting rule applies within a pivot table context in a spreadsheet?
+     * // How do I find out if a unique-values rule is linked to a pivot table scope in a spreadsheet?
      *
-     * // Determine the pivot table association of a formatting condition to understand its scope in a spreadsheet.
+     * // Detect the pivot table association of a unique-values formatting rule in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Data");
+     * worksheet.GetRange("A2").SetValue("Apple");
+     * worksheet.GetRange("A3").SetValue("Banana");
+     * worksheet.GetRange("A4").SetValue("Apple");
+     * worksheet.GetRange("A5").SetValue("Orange");
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A5");
+     * let formatConditions = range.GetFormatConditions();
+     * let uniqueValuesCondition = formatConditions.AddUniqueValues();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
-     *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     *
-     * let ptCondition = condition1.GetPTCondition();
+     * let ptCondition = uniqueValuesCondition.GetPTCondition();
      *
      * worksheet.GetRange("C1").SetValue("PT Condition:");
-     * worksheet.GetRange("C2").SetValue(ptCondition ? "Found" : "None");
+     * worksheet.GetRange("C2").SetValue(ptCondition ? "Available" : "Not available");
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetPTCondition/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiUniqueValues/Methods/GetPTCondition/
      */
-    GetPTCondition(): PTCondition | null;
+    GetPTCondition(): boolean | null;
 
     /**
      * Returns the parent range object of the current format condition.
@@ -47133,28 +51242,30 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I access the parent formatting collection that a specific rule belongs to in a spreadsheet?
+     * // How do I find the parent range of a unique-values formatting rule in a spreadsheet?
      *
-     * // Trace back from a formatting rule to its owning collection to manage all related conditions in a spreadsheet.
+     * // Trace a unique-values rule back to the range it belongs to in a spreadsheet.
      *
-     * const worksheet = Api.GetActiveSheet();
+     * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange('A1').SetValue('Sales Data');
-     * worksheet.GetRange('A2').SetValue(100);
-     * worksheet.GetRange('A3').SetValue(250);
-     * worksheet.GetRange('A4').SetValue(150);
+     * worksheet.GetRange("A1").SetValue("Data");
+     * worksheet.GetRange("A2").SetValue("Apple");
+     * worksheet.GetRange("A3").SetValue("Banana");
+     * worksheet.GetRange("A4").SetValue("Apple");
+     * worksheet.GetRange("A5").SetValue("Orange");
      *
-     * const dataRange = worksheet.GetRange('A2:A4');
-     * const formatConditions = dataRange.GetFormatConditions();
-     * const condition = formatConditions.Add('xlCellValue', 'xlGreater', '200');
-     * condition.SetFillColor(Api.CreateColorFromRGB(200, 100, 100));
+     * let range = worksheet.GetRange("A2:A5");
+     * let formatConditions = range.GetFormatConditions();
+     * let uniqueValuesCondition = formatConditions.AddUniqueValues();
      *
-     * const parentRange = condition.GetParent();
-     * worksheet.GetRange('C1').SetValue('Parent range:');
-     * worksheet.GetRange('C2').SetValue(parentRange.GetAddress());
+     * let parent = uniqueValuesCondition.GetParent();
+     * let parentAddress = parent.GetAddress();
+     *
+     * worksheet.GetRange("C1").SetValue("Parent range:");
+     * worksheet.GetRange("C2").SetValue(parentAddress);
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetParent/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiUniqueValues/Methods/GetParent/
      */
     GetParent(): ApiRange;
 
@@ -47166,33 +51277,29 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out what priority order a formatting rule has in a spreadsheet?
+     * // How do I check the order in which a unique-values rule is evaluated against other rules in a spreadsheet?
      *
-     * // Check which position a formatting rule holds among all active rules in a spreadsheet.
+     * // Confirm the precedence number of a unique-values rule to understand its position in the formatting queue in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Data");
+     * worksheet.GetRange("A2").SetValue("Apple");
+     * worksheet.GetRange("A3").SetValue("Banana");
+     * worksheet.GetRange("A4").SetValue("Apple");
+     * worksheet.GetRange("A5").SetValue("Orange");
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A5");
+     * let formatConditions = range.GetFormatConditions();
+     * let uniqueValuesCondition = formatConditions.AddUniqueValues();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * let priority = uniqueValuesCondition.GetPriority();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     *
-     * let priority = condition1.GetPriority();
-     *
-     * worksheet.GetRange("C1").SetValue("Rule priority:");
+     * worksheet.GetRange("C1").SetValue("Priority:");
      * worksheet.GetRange("C2").SetValue(priority);
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetPriority/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiUniqueValues/Methods/GetPriority/
      */
     GetPriority(): number;
 
@@ -47205,9 +51312,43 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I find out whether a formatting rule targets cells, a table, or a pivot table in a spreadsheet?
+     * // How do I find out the scope setting of a unique-values conditional formatting rule in a spreadsheet?
      *
-     * // Determine the coverage area defined for a conditional formatting rule in a spreadsheet.
+     * // Verify whether a unique-values rule is scoped to the whole sheet or a specific selection in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange("A1").SetValue("Data");
+     * worksheet.GetRange("A2").SetValue("Apple");
+     * worksheet.GetRange("A3").SetValue("Banana");
+     * worksheet.GetRange("A4").SetValue("Apple");
+     * worksheet.GetRange("A5").SetValue("Orange");
+     *
+     * let range = worksheet.GetRange("A2:A5");
+     * let formatConditions = range.GetFormatConditions();
+     * let uniqueValuesCondition = formatConditions.AddUniqueValues();
+     *
+     * let scopeType = uniqueValuesCondition.GetScopeType();
+     *
+     * worksheet.GetRange("C1").SetValue("Scope type:");
+     * worksheet.GetRange("C2").SetValue(scopeType);
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiUniqueValues/Methods/GetScopeType/
+     */
+    GetScopeType(): XlPivotConditionScope;
+
+    /**
+     * Returns whether the editor will stop evaluating additional formatting rules if this rule evaluates
+     * to true.
+     *
+     * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I find out if a unique values rule stops the evaluation of the other rules in a spreadsheet?
+     *
+     * // Read the "stop if true" flag of a unique values rule in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
@@ -47219,29 +51360,17 @@ export namespace Cell {
      * worksheet.GetRange("A6").SetValue(75);
      *
      * let dataRange = worksheet.GetRange("A2:A6");
-     *
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let uniqueValues = formatConditions.AddUniqueValues();
+     * uniqueValues.SetFillColor(Api.RGB(255, 0, 0));
+     * uniqueValues.SetStopIfTrue(true);
      *
-     * let scopeType = condition1.GetScopeType();
-     *
-     * worksheet.GetRange("C1").SetValue("Scope type:");
-     * worksheet.GetRange("C2").SetValue(scopeType);
+     * worksheet.GetRange("C1").SetValue("Stop if true:");
+     * worksheet.GetRange("C2").SetValue(uniqueValues.GetStopIfTrue() ? "Yes" : "No");
      * ```
      *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetScopeType/
-     */
-    GetScopeType(): XlPivotConditionScope;
-
-    /**
-     * Returns whether the editor will stop evaluating additional formatting rules if this rule evaluates
-     * to true.
-     *
-     * @since 10.0.0
-     *
-     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/GetStopIfTrue/
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiUniqueValues/Methods/GetStopIfTrue/
      */
     GetStopIfTrue(): boolean;
 
@@ -47271,7 +51400,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let textValue = condition1.GetText();
      *
@@ -47310,7 +51439,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * let textOperator = condition1.GetTextOperator();
      *
@@ -47384,7 +51513,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlLess", "50");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original formula:");
      * worksheet.GetRange("C2").SetValue(condition1.Formula1);
@@ -47407,36 +51536,35 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I reassign a formatting rule to a different group of cells in a spreadsheet?
+     * // How do I update which cells a unique values formatting rule applies to in a spreadsheet?
      *
-     * // Expand or narrow the area where an existing formatting rule takes effect in a spreadsheet.
+     * // Expand or narrow the area a unique values rule highlights in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
-     * worksheet.GetRange("A7").SetValue(180);
-     * worksheet.GetRange("A8").SetValue(220);
+     * worksheet.GetRange("A1").SetValue("Data");
+     * worksheet.GetRange("A2").SetValue("Apple");
+     * worksheet.GetRange("A3").SetValue("Banana");
+     * worksheet.GetRange("A4").SetValue("Apple");
+     * worksheet.GetRange("A5").SetValue("Orange");
      *
-     * let dataRange = worksheet.GetRange("A2:A8");
+     * let range = worksheet.GetRange("A2:A5");
+     * let formatConditions = range.GetFormatConditions();
+     * let uniqueValuesCondition = formatConditions.AddUniqueValues();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * let originalRange = uniqueValuesCondition.GetAppliesTo();
+     * let originalAddress = originalRange.GetAddress();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let newRange = worksheet.GetRange("A2:B5");
+     * uniqueValuesCondition.ModifyAppliesToRange(newRange);
      *
-     * worksheet.GetRange("C1").SetValue("Original range:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetAppliesTo().GetAddress());
+     * let modifiedRange = uniqueValuesCondition.GetAppliesTo();
+     * let modifiedAddress = modifiedRange.GetAddress();
      *
-     * let newRange = worksheet.GetRange("A2:A5");
-     * condition1.ModifyAppliesToRange(newRange);
-     *
-     * worksheet.GetRange("D1").SetValue("Modified range:");
-     * worksheet.GetRange("D2").SetValue(condition1.GetAppliesTo().GetAddress());
+     * worksheet.GetRange("D1").SetValue("Original range:");
+     * worksheet.GetRange("D2").SetValue(originalAddress);
+     * worksheet.GetRange("D3").SetValue("Modified range:");
+     * worksheet.GetRange("D4").SetValue(modifiedAddress);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/ModifyAppliesToRange/
@@ -47471,9 +51599,9 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 255, 0));
+     * condition1.SetFillColor(Api.RGB(255, 255, 0));
      *
-     * let borderColor = Api.CreateColorFromRGB(255, 0, 0);
+     * let borderColor = Api.RGB(255, 0, 0);
      * condition1.SetBorders("Top", "Thick", borderColor);
      * condition1.SetBorders("Bottom", "Thick", borderColor);
      *
@@ -47511,7 +51639,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTimePeriod", "xlThisMonth");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original operator:");
      * worksheet.GetRange("C2").SetValue(condition1.GetDateOperator() || "None");
@@ -47556,7 +51684,7 @@ export namespace Cell {
      * uniqueValuesCondition.SetDupeUnique("xlDuplicate");
      * let settingAfter = uniqueValuesCondition.GetDupeUnique();
      *
-     * uniqueValuesCondition.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * uniqueValuesCondition.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Setting before: " + settingBefore);
      * worksheet.GetRange("C2").SetValue("Setting after: " + settingAfter);
@@ -47577,33 +51705,25 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I fill matching cells with a specific color when a formatting condition is met in a spreadsheet?
+     * // How do I color the background of unique values highlighted by a formatting rule in a spreadsheet?
      *
-     * // Color-code qualifying cells automatically through a conditional formatting rule in a spreadsheet.
+     * // Visually mark unique entries by giving their cells a colored fill in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Data");
+     * worksheet.GetRange("A2").SetValue("Apple");
+     * worksheet.GetRange("A3").SetValue("Banana");
+     * worksheet.GetRange("A4").SetValue("Apple");
+     * worksheet.GetRange("A5").SetValue("Orange");
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A5");
+     * let formatConditions = range.GetFormatConditions();
+     * let uniqueValuesCondition = formatConditions.AddUniqueValues();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * uniqueValuesCondition.SetFillColor(Api.RGB(0, 255, 0));
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     *
-     * worksheet.GetRange("C1").SetValue("Original color:");
-     * worksheet.GetRange("C2").SetValue("No Fill");
-     *
-     * let fillColor = Api.CreateColorFromRGB(255, 255, 0);
-     * condition1.SetFillColor(fillColor);
-     *
-     * worksheet.GetRange("C4").SetValue("New color:");
-     * worksheet.GetRange("C5").SetValue("Yellow background");
+     * worksheet.GetRange("C1").SetValue("Fill color set to green");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetFillColor/
@@ -47618,38 +51738,33 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I make a formatting rule take precedence over all other formatting rules in a spreadsheet?
+     * // How do I make a unique values formatting rule evaluate before all others in a spreadsheet?
      *
-     * // Promote a formatting rule so it is evaluated before any other rules in a spreadsheet.
+     * // Ensure a unique values rule takes precedence over competing formatting rules in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Data");
+     * worksheet.GetRange("A2").SetValue("Apple");
+     * worksheet.GetRange("A3").SetValue("Banana");
+     * worksheet.GetRange("A4").SetValue("Apple");
+     * worksheet.GetRange("A5").SetValue("Orange");
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
+     * let dataRange = worksheet.GetRange("A2:A5");
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "B");
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
-     * let condition2 = formatConditions.Add("xlCellValue", "xlLess", "150");
-     * condition2.SetFillColor(Api.CreateColorFromRGB(0, 255, 0));
+     * let condition2 = formatConditions.AddUniqueValues();
+     * condition2.SetFillColor(Api.RGB(0, 255, 0));
      *
-     * worksheet.GetRange("C1").SetValue("Priority before:");
-     * worksheet.GetRange("C2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("C3").SetValue("Rule 2: " + condition2.Priority);
-     *
+     * let priorityBefore = condition2.GetPriority();
      * condition2.SetFirstPriority();
+     * let priorityAfter = condition2.GetPriority();
      *
-     * worksheet.GetRange("D1").SetValue("Priority after:");
-     * worksheet.GetRange("D2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("D3").SetValue("Rule 2: " + condition2.Priority);
+     * worksheet.GetRange("C1").SetValue("Priority before: " + priorityBefore);
+     * worksheet.GetRange("C2").SetValue("Priority after: " + priorityAfter);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetFirstPriority/
@@ -47664,38 +51779,33 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I make a conditional formatting rule apply after all other rules in a spreadsheet?
+     * // How do I make a unique values formatting rule evaluate after all others in a spreadsheet?
      *
-     * // Push an existing highlight rule to the bottom of the priority stack in a spreadsheet.
+     * // Push a unique values rule so it yields to every other formatting rule in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Data");
+     * worksheet.GetRange("A2").SetValue("Apple");
+     * worksheet.GetRange("A3").SetValue("Banana");
+     * worksheet.GetRange("A4").SetValue("Apple");
+     * worksheet.GetRange("A5").SetValue("Orange");
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
-     *
+     * let dataRange = worksheet.GetRange("A2:A5");
      * let formatConditions = dataRange.GetFormatConditions();
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "B");
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
-     * let condition2 = formatConditions.Add("xlCellValue", "xlLess", "150");
-     * condition2.SetFillColor(Api.CreateColorFromRGB(0, 255, 0));
+     * let condition2 = formatConditions.AddUniqueValues();
+     * condition2.SetFillColor(Api.RGB(0, 255, 0));
      *
-     * worksheet.GetRange("C1").SetValue("Priority before:");
-     * worksheet.GetRange("C2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("C3").SetValue("Rule 2: " + condition2.Priority);
+     * let priorityBefore = condition2.GetPriority();
+     * condition2.SetLastPriority();
+     * let priorityAfter = condition2.GetPriority();
      *
-     * condition1.SetLastPriority();
-     *
-     * worksheet.GetRange("D1").SetValue("Priority after:");
-     * worksheet.GetRange("D2").SetValue("Rule 1: " + condition1.Priority);
-     * worksheet.GetRange("D3").SetValue("Rule 2: " + condition2.Priority);
+     * worksheet.GetRange("C1").SetValue("Priority before: " + priorityBefore);
+     * worksheet.GetRange("C2").SetValue("Priority after: " + priorityAfter);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetLastPriority/
@@ -47710,33 +51820,25 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I apply a custom number display pattern to a conditional formatting rule in a spreadsheet?
+     * // How do I control how numbers appear in cells highlighted by a unique values rule in a spreadsheet?
      *
-     * // Ensure highlighted cells show values with a specific currency or decimal style in a spreadsheet.
+     * // Format the numeric output of uniquely matched cells using a custom pattern in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(1234.56);
-     * worksheet.GetRange("A3").SetValue(2500.75);
-     * worksheet.GetRange("A4").SetValue(150.25);
-     * worksheet.GetRange("A5").SetValue(3000.00);
-     * worksheet.GetRange("A6").SetValue(750.50);
+     * worksheet.GetRange("A1").SetValue("Numbers");
+     * worksheet.GetRange("A2").SetValue(10.5);
+     * worksheet.GetRange("A3").SetValue(20.3);
+     * worksheet.GetRange("A4").SetValue(10.5);
+     * worksheet.GetRange("A5").SetValue(30.7);
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A5");
+     * let formatConditions = range.GetFormatConditions();
+     * let uniqueValuesCondition = formatConditions.AddUniqueValues();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * uniqueValuesCondition.SetNumberFormat("0.00%");
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "2000");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     *
-     * worksheet.GetRange("C1").SetValue("Original format:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetNumberFormat());
-     *
-     * condition1.SetNumberFormat("$#,##0.00");
-     *
-     * worksheet.GetRange("C4").SetValue("New format:");
-     * worksheet.GetRange("C5").SetValue(condition1.GetNumberFormat());
+     * worksheet.GetRange("C1").SetValue("Number format set to percentage");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetNumberFormat/
@@ -47751,33 +51853,28 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I control which conditional formatting rule takes precedence over others in a spreadsheet?
+     * // How do I set the exact priority number of a unique values formatting rule in a spreadsheet?
      *
-     * // Reorder highlight rules so a chosen one is checked at a particular position in a spreadsheet.
+     * // Control the order in which a unique values rule is applied relative to others in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Data");
+     * worksheet.GetRange("A2").SetValue("Apple");
+     * worksheet.GetRange("A3").SetValue("Banana");
+     * worksheet.GetRange("A4").SetValue("Apple");
+     * worksheet.GetRange("A5").SetValue("Orange");
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A5");
+     * let formatConditions = range.GetFormatConditions();
+     * let uniqueValuesCondition = formatConditions.AddUniqueValues();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * uniqueValuesCondition.SetPriority(5);
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * let priority = uniqueValuesCondition.GetPriority();
      *
-     * worksheet.GetRange("C1").SetValue("Original priority:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetPriority());
-     *
-     * condition1.SetPriority(5);
-     *
-     * worksheet.GetRange("C4").SetValue("New priority:");
-     * worksheet.GetRange("C5").SetValue(condition1.GetPriority());
+     * worksheet.GetRange("C1").SetValue("New priority:");
+     * worksheet.GetRange("C2").SetValue(priority);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetPriority/
@@ -47792,33 +51889,25 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I limit a conditional formatting rule to only certain columns or data fields in a spreadsheet?
+     * // How do I specify what area a unique values formatting rule covers in a spreadsheet?
      *
-     * // Narrow or expand the reach of a highlight rule across table sections in a spreadsheet.
+     * // Narrow or widen the scope a unique values rule uses when detecting entries in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
      *
-     * worksheet.GetRange("A1").SetValue("Sales Data");
-     * worksheet.GetRange("A2").SetValue(100);
-     * worksheet.GetRange("A3").SetValue(250);
-     * worksheet.GetRange("A4").SetValue(150);
-     * worksheet.GetRange("A5").SetValue(300);
-     * worksheet.GetRange("A6").SetValue(75);
+     * worksheet.GetRange("A1").SetValue("Data");
+     * worksheet.GetRange("A2").SetValue("Apple");
+     * worksheet.GetRange("A3").SetValue("Banana");
+     * worksheet.GetRange("A4").SetValue("Apple");
+     * worksheet.GetRange("A5").SetValue("Orange");
      *
-     * let dataRange = worksheet.GetRange("A2:A6");
+     * let range = worksheet.GetRange("A2:A5");
+     * let formatConditions = range.GetFormatConditions();
+     * let uniqueValuesCondition = formatConditions.AddUniqueValues();
      *
-     * let formatConditions = dataRange.GetFormatConditions();
+     * uniqueValuesCondition.SetScopeType(0);
      *
-     * let condition1 = formatConditions.Add("xlCellValue", "xlGreater", "200");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
-     *
-     * worksheet.GetRange("C1").SetValue("Original scope:");
-     * worksheet.GetRange("C2").SetValue(condition1.GetScopeType());
-     *
-     * condition1.SetScopeType("xlDataFieldScope");
-     *
-     * worksheet.GetRange("C4").SetValue("New scope:");
-     * worksheet.GetRange("C5").SetValue(condition1.GetScopeType());
+     * worksheet.GetRange("C1").SetValue("Scope type set to 0");
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetScopeType/
@@ -47831,6 +51920,35 @@ export namespace Cell {
      *
      * @param StopIfTrue - True to stop evaluating additional rules.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I prevent the other formatting rules from being applied to the unique cells in a spreadsheet?
+     *
+     * // Keep the unique cells formatted by the first rule only in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     *
+     * worksheet.GetRange("A1").SetValue("Sales Data");
+     * worksheet.GetRange("A2").SetValue(100);
+     * worksheet.GetRange("A3").SetValue(250);
+     * worksheet.GetRange("A4").SetValue(150);
+     * worksheet.GetRange("A5").SetValue(300);
+     * worksheet.GetRange("A6").SetValue(75);
+     *
+     * let dataRange = worksheet.GetRange("A2:A6");
+     * let formatConditions = dataRange.GetFormatConditions();
+     *
+     * let uniqueValues = formatConditions.AddUniqueValues();
+     * let condition = formatConditions.Add("xlCellValue", "xlGreater", "20");
+     *
+     * uniqueValues.SetFillColor(Api.RGB(255, 0, 0));
+     * uniqueValues.SetStopIfTrue(true);
+     *
+     * condition.SetNumberFormat("0.00");
+     *
+     * worksheet.GetRange("C1").SetValue("The unique cells keep the general number format");
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiFormatCondition/Methods/SetStopIfTrue/
      */
@@ -47862,7 +51980,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original text:");
      * worksheet.GetRange("C2").SetValue(condition1.GetText());
@@ -47903,7 +52021,7 @@ export namespace Cell {
      * let formatConditions = dataRange.GetFormatConditions();
      *
      * let condition1 = formatConditions.Add("xlTextString", "xlContains", "Apple");
-     * condition1.SetFillColor(Api.CreateColorFromRGB(255, 0, 0));
+     * condition1.SetFillColor(Api.RGB(255, 0, 0));
      *
      * worksheet.GetRange("C1").SetValue("Original operator:");
      * worksheet.GetRange("C2").SetValue(condition1.GetTextOperator() || "None");
@@ -48515,10 +52633,6 @@ export namespace Cell {
     SetShowInput(ShowInput: boolean): void;
   }
 
-  /** Class representing the settings which are used to create a watermark. */
-  export interface ApiWatermarkSettings {
-  }
-
   /**
    * Class representing the currently active workbook
    *
@@ -48526,17 +52640,38 @@ export namespace Cell {
    */
   export interface ApiWorkbook {
     /**
-     * Breaks the link to the specified workbook: the formulas that refer to it are replaced with their
-     * current values, and the link is removed from the workbook.
+     * Breaks the link to the specified workbook: the formulas that refer to it, also through defined
+     * names, are replaced with their current values,
+     * the defined names that refer to it become #REF!, and the link is removed from the workbook.
      *
-     * @param sName - The path of the linked workbook as returned by the {@link ApiWorkbook#GetLinkSources} method.
-     * @returns Returns false if the workbook has no link with the specified path, or if a defined name refers
-     *   to that workbook; such a name has to be changed or deleted first.
+     * @param name - The path of the linked workbook as returned by the {@link ApiWorkbook#GetLinkSources} method, or
+     *   its file name.
+     * @returns Returns false if the workbook has no such link, or if the link is used outside cells and defined
+     *   names.
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I remove external workbook links before sending a spreadsheet?
+     *
+     * // Break every link and report the ones a defined name still uses.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let worksheet = Api.GetActiveSheet();
+     * let sources = workbook.GetLinkSources();
+     * let kept = [];
+     * for (let i = 0; i < sources.length; i++) {
+     *     if (!workbook.BreakLink(sources[i])) {
+     *         kept.push(sources[i]);
+     *     }
+     * }
+     * worksheet.GetRange("A1").SetValue("Links broken: " + (sources.length - kept.length));
+     * worksheet.GetRange("A2").SetValue("Links kept: " + kept.join(", "));
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorkbook/Methods/BreakLink/
      */
-    BreakLink(sName: string): boolean;
+    BreakLink(name: string): boolean;
 
     /**
      * Recalculates the cells that need recalculation (changed, added or volatile) across the workbook.
@@ -48544,6 +52679,22 @@ export namespace Cell {
      * can be read within the same macro.
      *
      * @since 10.0.0
+     *
+     * @example
+     * ```js
+     * // How do I read an up-to-date formula result inside a macro?
+     *
+     * // Force the recalculation and show the result in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange("A1").SetValue(10);
+     * worksheet.GetRange("B1").SetValue("=A1*2");
+     * workbook.Calculate();
+     * let value = worksheet.GetRange("B1").GetValue();
+     * worksheet.GetRange("A3").SetValue("Recalculated value of B1: ");
+     * worksheet.GetRange("B3").SetValue(value);
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorkbook/Methods/Calculate/
      */
@@ -48574,7 +52725,7 @@ export namespace Cell {
      * 	Api.MillimetersToEmus(100), Api.MillimetersToEmus(70),
      * 	0, 0, 3, Api.MillimetersToEmus(1)
      * );
-     * chart.SetTitle('Full Names Length', 15);
+     * chart.SetTitle('Full Names Length', 30);
      * chart.Select();
      *
      * const activeChart = workbook.GetActiveChart();
@@ -48729,6 +52880,21 @@ export namespace Cell {
      * @returns An empty array if the workbook has no links to other workbooks.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I find which external workbooks a spreadsheet depends on?
+     *
+     * // Write the path of every linked workbook to the sheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let worksheet = Api.GetActiveSheet();
+     * let sources = workbook.GetLinkSources();
+     * worksheet.GetRange("A1").SetValue("Linked workbooks: " + sources.length);
+     * for (let i = 0; i < sources.length; i++) {
+     *     worksheet.GetRange("A" + (i + 2)).SetValue(sources[i]);
+     * }
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorkbook/Methods/GetLinkSources/
      */
     GetLinkSources(): string[];
@@ -48797,6 +52963,23 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Get the collection of table styles stored in a workbook in a spreadsheet.
+     *
+     * // The collection holds every built-in and custom table style available for tables and pivot tables in the workbook.
+     *
+     * // Add a new custom style to the collection and confirm its name in a spreadsheet.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let tableStyles = workbook.GetTableStyles();
+     * let customStyle = tableStyles.Add('ReportStyle');
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange('A1').SetValue('New style name:');
+     * worksheet.GetRange('B1').SetValue(customStyle.GetName());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorkbook/Methods/GetTableStyles/
      */
     GetTableStyles(): ApiTableStyles;
@@ -48844,6 +53027,22 @@ export namespace Cell {
      *
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // How do I show intermediate results while a macro is still running?
+     *
+     * // Write the data, force the recalculation and repaint the canvas.
+     *
+     * let workbook = Api.GetActiveWorkbook();
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange("A1").SetValue(10);
+     * worksheet.GetRange("B1").SetValue("=A1*2");
+     * workbook.Calculate();
+     * workbook.Redraw();
+     * worksheet.GetRange("A3").SetValue("The value of B1 is already on the screen: ");
+     * worksheet.GetRange("B3").SetValue(worksheet.GetRange("B1").GetValue());
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorkbook/Methods/Redraw/
      */
     Redraw(): boolean;
@@ -48887,8 +53086,8 @@ export namespace Cell {
      * **Note:**
      * Values of _nStyleIndex_ outside **1 - 48** are interpreted as a chart style id from the
      * _cs:chartStyle_ element (e.g. 201, 215, 284) and are available only for [ONLYOFFICE Docs
-     * Enterprise](https://www.onlyoffice.com/docs-enterprise-prices?from=api) and [ONLYOFFICE Docs
-     * Developer](https://www.onlyoffice.com/developer-edition-prices?from=api).
+     * Enterprise](https://www.onlyoffice.com/pricing?from=api) and [ONLYOFFICE Docs
+     * Developer](https://www.onlyoffice.com/pricing?from=api).
      *
      * @param sDataRange - The selected cell range which will be used to get the data for the chart, formed specifically
      *   and including the sheet name.
@@ -48924,8 +53123,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -48943,6 +53142,7 @@ export namespace Cell {
      * @param sRef - Must contain the sheet name, followed by sign ! and a range of cells. Example:
      *   "Sheet1!$A$1:$B$2".
      * @param isHidden - Defines if the range name is hidden or not.
+     * @default isHidden = false
      * @returns returns false if sName or sRef are invalid.
      *
      * @example
@@ -49112,8 +53312,9 @@ export namespace Cell {
      * only. If this value exceeds the cell width or height, another vertical/horizontal position will be
      * set.
      *
-     * @param sType - The shape type which specifies the preset shape geometry. The "textRect" type creates a text box
-     *   as the editor inserts it: a light fill and a thin black outline.
+     * @param sType - The shape type which specifies the preset shape geometry. An unknown type is replaced with
+     *   "rect". The "textRect" type creates a text box with the "rect" geometry, as the editor inserts
+     *   it: a light fill and a thin black outline.
      * @param nWidth - The shape width in English measure units.
      * @param nHeight - The shape height in English measure units.
      * @param oFill - The color or pattern used to fill the shape. If not specified, the default shape style fill
@@ -49197,6 +53398,48 @@ export namespace Cell {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/AddWordArt/
      */
     AddWordArt(oTextPr?: ApiTextPr, sText?: string, sTransform?: TextTransform, oFill?: ApiFill, oStroke?: ApiStroke, nRotAngle?: number, nWidth?: EMU, nHeight?: EMU, nFromCol?: number, nFromRow?: number, nColOffset?: EMU, nRowOffset?: EMU): ApiDrawing | null;
+
+    /**
+     * Copies the current sheet to another location in the workbook. The copy becomes active unless the
+     * current sheet is hidden.
+     * The copy is named after the current sheet with the next free number in parentheses, for example
+     * "Sheet1 (2)".
+     * If neither the "before" nor the "after" parameter is specified, the copy is placed after the current
+     * sheet.
+     *
+     * @param before - The sheet before which the copy will be placed. You cannot specify "before" if you specify
+     *   "after".
+     * @param after - The sheet after which the copy will be placed. You cannot specify "after" if you specify
+     *   "before".
+     * @returns The copy, or null if the sheet cannot be copied.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Copy a sheet with its data and formatting to another position in a spreadsheet.
+     *
+     * // How do I duplicate a sheet in a spreadsheet?
+     *
+     * // Create a sheet for each month from a template sheet in a spreadsheet.
+     *
+     * let template = Api.GetActiveSheet();
+     * template.SetName("Template");
+     * template.GetRange("A1").SetValue("Month");
+     * template.GetRange("B1").SetValue("Revenue");
+     * template.GetRange("A1:B1").SetBold(true);
+     * let january = template.Copy();
+     * january.SetName("January");
+     * january.GetRange("A2").SetValue("January");
+     * let february = template.Copy(undefined, january);
+     * february.SetName("February");
+     * february.GetRange("A2").SetValue("February");
+     * let copyBefore = template.Copy(template);
+     * copyBefore.GetRange("A2").SetValue("The copy before the template is named " + copyBefore.GetName());
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/Copy/
+     */
+    Copy(before?: ApiWorksheet, after?: ApiWorksheet): ApiWorksheet | null;
 
     /**
      * Deletes the current worksheet.
@@ -49286,8 +53529,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * chart.SetTitle("Financial Overview", 13);
+     * let chart = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * chart.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * chart.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -49324,8 +53567,8 @@ export namespace Cell {
      * worksheet.GetRange("C3").SetValue(260);
      * worksheet.GetRange("D2").SetValue(280);
      * worksheet.GetRange("D3").SetValue(280);
-     * let drawing = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "bar3D", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
-     * drawing.SetTitle("Financial Overview", 13);
+     * let drawing = worksheet.AddChart("'Sheet1'!$A$1:$D$3", true, "3DColumnClustered", 2, 100 * 36000, 70 * 36000, 0, 2 * 36000, 7, 3 * 36000);
+     * drawing.SetTitle("Financial Overview", 26);
      * let fill = Api.CreateSolidFill(Api.RGB(51, 51, 51));
      * drawing.SetSeriesFill(fill, 0, false);
      * fill = Api.CreateSolidFill(Api.RGB(255, 111, 61));
@@ -49507,7 +53750,7 @@ export namespace Cell {
     /**
      * Returns the bottom margin of the sheet.
      *
-     * @returns The bottom margin size measured in points.
+     * @returns The bottom margin size measured in millimeters.
      *
      * @example
      * ```js
@@ -49539,7 +53782,7 @@ export namespace Cell {
      *
      * let worksheet = Api.GetActiveSheet();
      * let cells = worksheet.GetCells();
-     * cells.SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * cells.SetFillColor(Api.RGB(255, 213, 191));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/GetCells/
@@ -49559,12 +53802,42 @@ export namespace Cell {
      *
      * let worksheet = Api.GetActiveSheet();
      * let cols = worksheet.GetCols("A1:C1");
-     * cols.SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * cols.SetFillColor(Api.RGB(255, 213, 191));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/GetCols/
      */
     GetCols(sRange: string): ApiRange;
+
+    /**
+     * Returns the cells to which the comments of the current worksheet are attached, in the order of the
+     * GetComments method.
+     *
+     * @requires ONLYOFFICE Docs Developer Edition. This member is not present in Community Edition builds.
+     * @since 10.0.5
+     *
+     * @example
+     * ```js
+     * // Get the cells of all comments on a sheet in a spreadsheet.
+     *
+     * // How do I find all commented cells on a sheet in a spreadsheet?
+     *
+     * // List the address and the text of each comment on a sheet in a spreadsheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.GetRange("B2").SetValue("Revenue");
+     * worksheet.GetRange("B2").AddComment("Check the figures.");
+     * worksheet.GetRange("C4").AddComment("Updated monthly.");
+     * let comments = worksheet.GetComments();
+     * let ranges = worksheet.GetCommentRanges();
+     * for (let i = 0; i < ranges.length; i++) {
+     * 	worksheet.GetRange("E" + (i + 1)).SetValue(ranges[i].GetAddress(false, false) + ": " + comments[i].GetText());
+     * }
+     * ```
+     *
+     * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/GetCommentRanges/
+     */
+    GetCommentRanges(): ApiRange[];
 
     /**
      * Returns all comments from the current worksheet.
@@ -49598,7 +53871,7 @@ export namespace Cell {
      *
      * @example
      * ```js
-     * // How do I store and retrieve custom XML data on a sheet in a spreadsheet?
+     * // Store and retrieve custom XML data on a sheet in a spreadsheet.
      *
      * // Manage structured XML content attached to a worksheet by adding a part and fetching it by ID in a spreadsheet.
      *
@@ -49689,11 +53962,28 @@ export namespace Cell {
     GetFreezePanes(): ApiFreezePanes;
 
     /**
-     * Returns a collection of all the hyperlinks on the worksheet.
+     * Returns an array of all the hyperlinks on the worksheet.
+     *
+     * @example
+     * ```js
+     * // Useful for retrieving all hyperlinks on a worksheet as an array.
+     *
+     * // Get all hyperlinks from the worksheet.
+     *
+     * let worksheet = Api.GetActiveSheet();
+     * worksheet.SetHyperlink("A1", "https://onlyoffice.com", null, "ONLYOFFICE", "Visit ONLYOFFICE");
+     * worksheet.SetHyperlink("A2", "https://helpcenter.onlyoffice.com", null, "Help Center", "ONLYOFFICE Help");
+     *
+     * let hyperlinks = worksheet.GetHyperlinks();
+     *
+     * worksheet.GetRange("A4").SetValue("Hyperlinks count: " + hyperlinks.length);
+     * worksheet.GetRange("A5").SetValue("First hyperlink address: " + hyperlinks[0].GetAddress());
+     * worksheet.GetRange("A6").SetValue("Second hyperlink address: " + hyperlinks[1].GetAddress());
+     * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/GetHyperlinks/
      */
-    GetHyperlinks(): ApiHyperlinks;
+    GetHyperlinks(): ApiHyperlink[];
 
     /**
      * Returns a sheet index.
@@ -49705,8 +53995,8 @@ export namespace Cell {
      * // Identify the sheet order index and display it in a cell in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
-     * let leftMargin = worksheet.GetLeftMargin();
-     * worksheet.GetRange("A1").SetValue("Left margin: " + leftMargin + " mm");
+     * let index = worksheet.GetIndex();
+     * worksheet.GetRange("A1").SetValue("Sheet index: " + index);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/GetIndex/
@@ -49716,7 +54006,7 @@ export namespace Cell {
     /**
      * Returns the left margin of the sheet.
      *
-     * @returns The left margin size measured in points.
+     * @returns The left margin size measured in millimeters.
      *
      * @example
      * ```js
@@ -49937,7 +54227,7 @@ export namespace Cell {
     /**
      * Returns the right margin of the sheet.
      *
-     * @returns The right margin size measured in points.
+     * @returns The right margin size measured in millimeters.
      *
      * @example
      * ```js
@@ -49966,7 +54256,7 @@ export namespace Cell {
      * // Color a row range uniformly by treating it as a single collection in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
-     * worksheet.GetRows("1:4").SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * worksheet.GetRows("1:4").SetFillColor(Api.RGB(255, 213, 191));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/GetRows/
@@ -49985,13 +54275,13 @@ export namespace Cell {
      * // Modify properties of every highlighted drawing by looping through them in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
-     * let gradientStop1 = Api.CreateGradientStop(Api.CreateRGBColor(255, 213, 191), 0);
-     * let gradientStop2 = Api.CreateGradientStop(Api.CreateRGBColor(255, 111, 61), 100000);
+     * let gradientStop1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
+     * let gradientStop2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
      * let fill = Api.CreateLinearGradientFill([gradientStop1, gradientStop2], 5400000);
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let shape = worksheet.AddShape("flowChartOnlineStorage", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
-     * gradientStop1 = Api.CreateGradientStop(Api.CreateRGBColor(255, 0, 0), 0);
-     * gradientStop2 = Api.CreateGradientStop(Api.CreateRGBColor(255, 0, 255), 100000);
+     * gradientStop1 = Api.CreateGradientStop(Api.RGB(255, 0, 0), 0);
+     * gradientStop2 = Api.CreateGradientStop(Api.RGB(255, 0, 255), 100000);
      * fill = Api.CreateLinearGradientFill([gradientStop1, gradientStop2], 5400000);
      * stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let image = worksheet.AddImage("https://static.onlyoffice.com/assets/docs/samples/img/presentation_sky.png", 60 * 36000, 35 * 36000, 10, 2 * 36000, 5, 3 * 36000);
@@ -50019,13 +54309,13 @@ export namespace Cell {
      * // Update text and positioning for every selected shape simultaneously in a spreadsheet.
      *
      * let worksheet = Api.GetActiveSheet();
-     * let gradientStop1 = Api.CreateGradientStop(Api.CreateRGBColor(255, 213, 191), 0);
-     * let gradientStop2 = Api.CreateGradientStop(Api.CreateRGBColor(255, 111, 61), 100000);
+     * let gradientStop1 = Api.CreateGradientStop(Api.RGB(255, 213, 191), 0);
+     * let gradientStop2 = Api.CreateGradientStop(Api.RGB(255, 111, 61), 100000);
      * let fill = Api.CreateLinearGradientFill([gradientStop1, gradientStop2], 5400000);
      * let stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * worksheet.AddShape("flowChartOnlineStorage", 60 * 36000, 35 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
-     * gradientStop1 = Api.CreateGradientStop(Api.CreateRGBColor(255, 0, 0), 0);
-     * gradientStop2 = Api.CreateGradientStop(Api.CreateRGBColor(255, 0, 255), 100000);
+     * gradientStop1 = Api.CreateGradientStop(Api.RGB(255, 0, 0), 0);
+     * gradientStop2 = Api.CreateGradientStop(Api.RGB(255, 0, 255), 100000);
      * fill = Api.CreateLinearGradientFill([gradientStop1, gradientStop2], 5400000);
      * stroke = Api.CreateStroke(0, Api.CreateNoFill());
      * let shape = worksheet.AddShape("flowChartOnlineStorage", 120 * 36000, 70 * 36000, fill, stroke, 0, 2 * 36000, 0, 3 * 36000);
@@ -50067,7 +54357,7 @@ export namespace Cell {
     /**
      * Returns the top margin of the sheet.
      *
-     * @returns The top margin size measured in points.
+     * @returns The top margin size measured in millimeters.
      *
      * @example
      * ```js
@@ -50095,7 +54385,7 @@ export namespace Cell {
      *
      * let worksheet = Api.GetActiveSheet();
      * let usedRange = worksheet.GetUsedRange();
-     * usedRange.SetFillColor(Api.CreateColorFromRGB(255, 213, 191));
+     * usedRange.SetFillColor(Api.RGB(255, 213, 191));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/GetUsedRange/
@@ -50132,12 +54422,32 @@ export namespace Cell {
      * @returns Returns null if the drawings cannot be grouped or when called in the document builder.
      * @since 10.0.0
      *
+     * @example
+     * ```js
+     * // Add two shapes and merge them so they can be moved and formatted as one object.
+     *
+     * // Group the shapes and report on the sheet whether the group was created.
+     *
+     * const worksheet = Api.GetActiveSheet();
+     *
+     * const fill1 = Api.CreateSolidFill(Api.RGB(255, 111, 61));
+     * const fill2 = Api.CreateSolidFill(Api.RGB(61, 155, 255));
+     * const stroke = Api.CreateStroke(0, Api.CreateNoFill());
+     *
+     * const shape1 = worksheet.AddShape("rect", 50 * 36000, 30 * 36000, fill1, stroke, 0, 0, 0, 0);
+     * const shape2 = worksheet.AddShape("ellipse", 50 * 36000, 30 * 36000, fill2, stroke, 3, 0, 3, 0);
+     *
+     * const group = worksheet.GroupDrawings([shape1, shape2]);
+     * worksheet.GetRange("A10").SetValue(group ? "Group created" : "Group not created");
+     * ```
+     *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/GroupDrawings/
      */
     GroupDrawings(aDrawings: ApiDrawing[]): ApiGroup | null;
 
     /**
      * Moves the current sheet to another location in the workbook.
+     * Exactly one of the "before" or "after" parameters must be specified.
      *
      * @param before - The sheet before which the current sheet will be placed. You cannot specify "before" if you
      *   specify "after".
@@ -50158,7 +54468,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/Move/
      */
-    Move(before: ApiWorksheet, after?: ApiWorksheet): void;
+    Move(before?: ApiWorksheet, after?: ApiWorksheet): void;
 
     /**
      * Pastes the contents of the clipboard to the current sheet.
@@ -50275,7 +54585,7 @@ export namespace Cell {
     /**
      * Sets the bottom margin of the sheet.
      *
-     * @param nPoints - The bottom margin size measured in points.
+     * @param margin - The bottom margin size measured in millimeters.
      * @returns returns true if the bottom margin was set successfully.
      *
      * @example
@@ -50292,7 +54602,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/SetBottomMargin/
      */
-    SetBottomMargin(nPoints: number): boolean;
+    SetBottomMargin(margin: number): boolean;
 
     /**
      * Sets the width of the specified column.
@@ -50300,7 +54610,7 @@ export namespace Cell {
      * One unit of column width is equal to the width of one character in the Normal style.
      * For proportional fonts, the width of the character 0 (zero) is used.
      *
-     * @param nColumn - The number of the column to set the width to.
+     * @param column - The number of the column to set the width to, or the column letter(s), e.g. "B" or "B:D".
      * @param nWidth - The width of the column divided by 7 pixels.
      * @param bWithotPaddings - Specifies whether nWidth will be set without standard paddings.
      * @default bWithotPaddings = false
@@ -50319,7 +54629,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/SetColumnWidth/
      */
-    SetColumnWidth(nColumn: number, nWidth: number, bWithotPaddings?: boolean): boolean;
+    SetColumnWidth(column: number | string, nWidth: number, bWithotPaddings?: boolean): boolean;
 
     /**
      * Specifies whether the current sheet gridlines must be displayed or not.
@@ -50393,7 +54703,7 @@ export namespace Cell {
     /**
      * Sets the left margin of the sheet.
      *
-     * @param nPoints - The left margin size measured in points.
+     * @param margin - The left margin size measured in millimeters.
      * @returns returns true if the left margin was set successfully.
      *
      * @example
@@ -50410,7 +54720,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/SetLeftMargin/
      */
-    SetLeftMargin(nPoints: number): boolean;
+    SetLeftMargin(margin: number): boolean;
 
     /**
      * Sets a name to the current sheet.
@@ -50503,7 +54813,7 @@ export namespace Cell {
     /**
      * Sets the right margin of the sheet.
      *
-     * @param nPoints - The right margin size measured in points.
+     * @param margin - The right margin size measured in millimeters.
      * @returns returns true if the right margin was set successfully.
      *
      * @example
@@ -50520,7 +54830,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/SetRightMargin/
      */
-    SetRightMargin(nPoints: number): boolean;
+    SetRightMargin(margin: number): boolean;
 
     /**
      * Sets the height of the specified row measured in points.
@@ -50548,7 +54858,7 @@ export namespace Cell {
     /**
      * Sets the top margin of the sheet.
      *
-     * @param nPoints - The top margin size measured in points.
+     * @param margin - The top margin size measured in millimeters.
      * @returns returns true if the top margin was set successfully.
      *
      * @example
@@ -50565,7 +54875,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheet/Methods/SetTopMargin/
      */
-    SetTopMargin(nPoints: number): boolean;
+    SetTopMargin(margin: number): boolean;
 
     /**
      * Sets the state of sheet visibility.
@@ -51108,14 +55418,14 @@ export namespace Cell {
      * Finds the average (arithmetic mean) for the cells specified by a given set of conditions or
      * criteria.
      *
-     * @param arg1 - The range of cells which will be evaluated.
-     * @param arg2 - The first condition or criteria in the form of a number, expression, or text that defines which
+     * @param arg1 - The actual cells to be used to find the average.
+     * @param arg2 - The first range of cells which will be evaluated for the specific condition.
+     * @param arg3 - The first condition or criteria in the form of a number, expression, or text that defines which
      *   cells will be used to find the average.
-     * @param arg3 - The actual cells to be used to find the average. If omitted, the cells in the range are used.
-     * @param arg4 - Up to 127 additional conditions or criteria in the form of a number, expression, or text that
-     *   defines which cells will be used to find the average. These arguments are optional.
-     * @param arg5 - Up to 127 actual ranges to be used to find the average. If omitted, the cells in the range are
-     *   used. These arguments are optional.
+     * @param arg4 - Up to 126 additional ranges which will be evaluated for the specific conditions. These arguments
+     *   are optional.
+     * @param arg5 - Up to 126 additional conditions or criteria for the corresponding ranges. These arguments are
+     *   optional.
      *
      * @example
      * ```js
@@ -51147,7 +55457,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/AVERAGEIFS/
      */
-    AVERAGEIFS(arg1: ApiRange | ApiName, arg2: ApiRange | ApiName | number | string, arg3?: ApiRange | ApiName, arg4?: ApiRange | ApiName | number | string, arg5?: ApiRange | ApiName): number;
+    AVERAGEIFS(arg1: ApiRange | ApiName, arg2: ApiRange | ApiName, arg3: ApiRange | ApiName | number | string, arg4?: ApiRange | ApiName, arg5?: ApiRange | ApiName | number | string): number;
 
     /**
      * Converts a number into a text representation with the given radix (base).
@@ -51171,7 +55481,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/BASE/
      */
-    BASE(arg1: ApiRange | ApiName | number, arg2: ApiRange | ApiName | number, arg3?: ApiRange | ApiName | number): number;
+    BASE(arg1: ApiRange | ApiName | number, arg2: ApiRange | ApiName | number, arg3?: ApiRange | ApiName | number): string;
 
     /**
      * Returns the modified Bessel function In(x).
@@ -51398,7 +55708,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/BIN2HEX/
      */
-    BIN2HEX(arg1: ApiRange | ApiName | number, arg2?: ApiRange | ApiName | number): number;
+    BIN2HEX(arg1: ApiRange | ApiName | number, arg2?: ApiRange | ApiName | number): string;
 
     /**
      * Converts a binary number to octal.
@@ -51419,7 +55729,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/BIN2OCT/
      */
-    BIN2OCT(arg1: ApiRange | ApiName | number, arg2?: ApiRange | ApiName | number): number;
+    BIN2OCT(arg1: ApiRange | ApiName | number, arg2?: ApiRange | ApiName | number): string;
 
     /**
      * Returns the individual term binomial distribution probability.
@@ -51747,7 +56057,7 @@ export namespace Cell {
      *
      * let worksheet = Api.GetActiveSheet();
      * let func = Api.WorksheetFunction;
-     * let ans = func.CHIDIST(0.4, 10);
+     * let ans = func.CHIINV(0.4, 10);
      * worksheet.GetRange("B2").SetValue(ans);
      * ```
      *
@@ -52047,7 +56357,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/COMPLEX/
      */
-    COMPLEX(arg1: ApiRange | ApiName | number, arg2: ApiRange | ApiName | number, arg3?: ApiRange | ApiName | string): number;
+    COMPLEX(arg1: ApiRange | ApiName | number, arg2: ApiRange | ApiName | number, arg3?: ApiRange | ApiName | string): string;
 
     /**
      * Combines multiple text strings into one text string.
@@ -53004,7 +57314,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/DEC2BIN/
      */
-    DEC2BIN(arg1: ApiRange | ApiName | number, arg2?: ApiRange | ApiName | number): number;
+    DEC2BIN(arg1: ApiRange | ApiName | number, arg2?: ApiRange | ApiName | number): string;
 
     /**
      * Converts a decimal number to hexadecimal.
@@ -53025,7 +57335,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/DEC2HEX/
      */
-    DEC2HEX(arg1: ApiRange | ApiName | number, arg2?: ApiRange | ApiName | number): number;
+    DEC2HEX(arg1: ApiRange | ApiName | number, arg2?: ApiRange | ApiName | number): string;
 
     /**
      * Converts a decimal number to octal.
@@ -53046,7 +57356,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/DEC2OCT/
      */
-    DEC2OCT(arg1: ApiRange | ApiName | number, arg2?: ApiRange | ApiName | number): number;
+    DEC2OCT(arg1: ApiRange | ApiName | number, arg2?: ApiRange | ApiName | number): string;
 
     /**
      * Converts a text representation of a number in a given base into a decimal number.
@@ -53931,7 +58241,7 @@ export namespace Cell {
      *
      * let worksheet = Api.GetActiveSheet();
      * let func = Api.WorksheetFunction;
-     * let ans = func.F_DIST(10, 6, 4, false);
+     * let ans = func.EXPONDIST(0.5, 3, false);
      * worksheet.GetRange("B2").SetValue(ans);
      * ```
      *
@@ -54427,8 +58737,10 @@ export namespace Cell {
     FORECAST_ETS_STAT(arg1: ApiRange | ApiName | number[], arg2: ApiRange | ApiName, arg3: ApiRange | ApiName | number, arg4?: ApiRange | ApiName | number, arg5?: ApiRange | ApiName | number, arg6?: ApiRange | ApiName | number): number;
 
     /**
-     * Calculates how often values occur within a range of values and then returns the first value of the
-     * returned vertical array of numbers.
+     * Calculates how often values occur within a range of values and then returns a vertical array of
+     * numbers.
+     * The returned array contains one more element than the array of intervals: the last element is the
+     * number of values above the highest interval.
      *
      * @param arg1 - An array of values or the selected range for which the frequencies will be counted (blanks and
      *   text are ignored).
@@ -54469,7 +58781,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/FREQUENCY/
      */
-    FREQUENCY(arg1: ApiRange | ApiName | number[], arg2: ApiRange | ApiName | number[]): number;
+    FREQUENCY(arg1: ApiRange | ApiName | number[], arg2: ApiRange | ApiName | number[]): number[][];
 
     /**
      * Returns the future value of an investment based on periodic, constant payments and a constant
@@ -54929,7 +59241,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/GROWTH/
      */
-    GROWTH(arg1: ApiRange | ApiName | number[], arg2?: ApiRange | ApiName | number[], arg3?: ApiRange | ApiName | number[], arg4?: ApiRange | ApiName | boolean): number;
+    GROWTH(arg1: ApiRange | ApiName | number[], arg2?: ApiRange | ApiName | number[], arg3?: ApiRange | ApiName | number[], arg4?: ApiRange | ApiName | boolean): number[][];
 
     /**
      * Returns the harmonic mean of a data set of positive numbers: the reciprocal of the arithmetic mean
@@ -54973,7 +59285,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/HEX2BIN/
      */
-    HEX2BIN(arg1: ApiRange | ApiName | number, arg2?: ApiRange | ApiName | number): number;
+    HEX2BIN(arg1: ApiRange | ApiName | number | string, arg2?: ApiRange | ApiName | number): string;
 
     /**
      * Converts a hexadecimal number to decimal.
@@ -54993,7 +59305,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/HEX2DEC/
      */
-    HEX2DEC(arg1: ApiRange | ApiName | number): number;
+    HEX2DEC(arg1: ApiRange | ApiName | number | string): number;
 
     /**
      * Converts a hexadecimal number to octal.
@@ -55014,7 +59326,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/HEX2OCT/
      */
-    HEX2OCT(arg1: ApiRange | ApiName | number, arg2?: ApiRange | ApiName | number): number;
+    HEX2OCT(arg1: ApiRange | ApiName | number | string, arg2?: ApiRange | ApiName | number): string;
 
     /**
      * Looks for a value in the top row of a table or array of values and returns the value in the same
@@ -55275,7 +59587,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMABS/
      */
-    IMABS(arg1: ApiRange | ApiName | number): number;
+    IMABS(arg1: ApiRange | ApiName | number | string): number;
 
     /**
      * Returns the imaginary coefficient of a complex number.
@@ -55295,7 +59607,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMAGINARY/
      */
-    IMAGINARY(arg1: ApiRange | ApiName | number): number;
+    IMAGINARY(arg1: ApiRange | ApiName | number | string): number;
 
     /**
      * Returns the argument Theta, an angle expressed in radians.
@@ -55315,7 +59627,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMARGUMENT/
      */
-    IMARGUMENT(arg1: ApiRange | ApiName | number): number;
+    IMARGUMENT(arg1: ApiRange | ApiName | number | string): number;
 
     /**
      * Returns the complex conjugate of a complex number.
@@ -55335,7 +59647,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMCONJUGATE/
      */
-    IMCONJUGATE(arg1: ApiRange | ApiName | number): number;
+    IMCONJUGATE(arg1: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns the cosine of a complex number.
@@ -55355,7 +59667,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMCOS/
      */
-    IMCOS(arg1: ApiRange | ApiName | number): number;
+    IMCOS(arg1: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns the hyperbolic cosine of a complex number.
@@ -55375,7 +59687,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMCOSH/
      */
-    IMCOSH(arg1: ApiRange | ApiName | number): number;
+    IMCOSH(arg1: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns the cotangent of a complex number.
@@ -55395,7 +59707,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMCOT/
      */
-    IMCOT(arg1: ApiRange | ApiName | number): number;
+    IMCOT(arg1: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns the cosecant of a complex number.
@@ -55415,7 +59727,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMCSC/
      */
-    IMCSC(arg1: ApiRange | ApiName | number): number;
+    IMCSC(arg1: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns the hyperbolic cosecant of a complex number.
@@ -55435,7 +59747,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMCSCH/
      */
-    IMCSCH(arg1: ApiRange | ApiName | number): number;
+    IMCSCH(arg1: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns the quotient of two complex numbers.
@@ -55456,7 +59768,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMDIV/
      */
-    IMDIV(arg1: ApiRange | ApiName | number, arg2: ApiRange | ApiName | number): number;
+    IMDIV(arg1: ApiRange | ApiName | number | string, arg2: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns the exponential of a complex number.
@@ -55476,7 +59788,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMEXP/
      */
-    IMEXP(arg1: ApiRange | ApiName | number): number;
+    IMEXP(arg1: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns the natural logarithm of a complex number.
@@ -55496,7 +59808,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMLN/
      */
-    IMLN(arg1: ApiRange | ApiName | number): number;
+    IMLN(arg1: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns the base-10 logarithm of a complex number.
@@ -55516,7 +59828,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMLOG10/
      */
-    IMLOG10(arg1: ApiRange | ApiName | number): number;
+    IMLOG10(arg1: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns the base-2 logarithm of a complex number.
@@ -55536,7 +59848,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMLOG2/
      */
-    IMLOG2(arg1: ApiRange | ApiName | number): number;
+    IMLOG2(arg1: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns a complex number raised to an integer power.
@@ -55557,7 +59869,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMPOWER/
      */
-    IMPOWER(arg1: ApiRange | ApiName | number, arg2: ApiRange | ApiName | number): number;
+    IMPOWER(arg1: ApiRange | ApiName | number | string, arg2: ApiRange | ApiName | number): string;
 
     /**
      * Returns the product of the specified complex numbers.
@@ -55577,7 +59889,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMPRODUCT/
      */
-    IMPRODUCT(args: ApiRange | ApiName | string): number;
+    IMPRODUCT(args: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns the real coefficient of a complex number.
@@ -55597,7 +59909,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMREAL/
      */
-    IMREAL(arg1: ApiRange | ApiName | number): number;
+    IMREAL(arg1: ApiRange | ApiName | number | string): number;
 
     /**
      * Returns the secant of a complex number.
@@ -55617,7 +59929,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMSEC/
      */
-    IMSEC(arg1: ApiRange | ApiName | number): number;
+    IMSEC(arg1: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns the hyperbolic secant of a complex number.
@@ -55637,7 +59949,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMSECH/
      */
-    IMSECH(arg1: ApiRange | ApiName | number): number;
+    IMSECH(arg1: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns the sine of a complex number.
@@ -55657,7 +59969,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMSIN/
      */
-    IMSIN(arg1: ApiRange | ApiName | number): number;
+    IMSIN(arg1: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns the hyperbolic sine of a complex number.
@@ -55677,7 +59989,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMSINH/
      */
-    IMSINH(arg1: ApiRange | ApiName | number): number;
+    IMSINH(arg1: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns the square root of a complex number.
@@ -55697,7 +60009,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMSQRT/
      */
-    IMSQRT(arg1: ApiRange | ApiName | number): number;
+    IMSQRT(arg1: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns the difference of two complex numbers expressed in the *x + yi* or *x + yj* form.
@@ -55718,7 +60030,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMSUB/
      */
-    IMSUB(arg1: ApiRange | ApiName | number, arg2: ApiRange | ApiName | number): number;
+    IMSUB(arg1: ApiRange | ApiName | number | string, arg2: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns the sum of the specified complex numbers.
@@ -55738,7 +60050,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMSUM/
      */
-    IMSUM(args: ApiRange | ApiName | string): number;
+    IMSUM(args: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns the tangent of a complex number.
@@ -55758,7 +60070,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/IMTAN/
      */
-    IMTAN(arg1: ApiRange | ApiName | number): number;
+    IMTAN(arg1: ApiRange | ApiName | number | string): string;
 
     /**
      * Returns a value or reference of the cell at the intersection of a particular row and column, in a
@@ -55918,9 +60230,9 @@ export namespace Cell {
      *
      * const worksheet = Api.GetActiveSheet();
      * let func = Api.WorksheetFunction;
-     * worksheet.GetRange("B3").SetValue("45")
-     * let result = func.ISERROR("B3");
-     * worksheet.GetRange("C3").SetValue(result)
+     * worksheet.GetRange("A1").SetValue(func.ISERR("#N/A"));
+     * worksheet.GetRange("A2").SetValue(func.ISERR("#DIV/0!"));
+     * worksheet.GetRange("A3").SetValue(func.ISERR(255));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/ISERR/
@@ -55941,9 +60253,9 @@ export namespace Cell {
      *
      * const worksheet = Api.GetActiveSheet();
      * let func = Api.WorksheetFunction;
-     * worksheet.GetRange("B3").SetValue("#N/A")
-     * let result = func.ISERR("B3");
-     * worksheet.GetRange("C3").SetValue(result)
+     * worksheet.GetRange("A1").SetValue(func.ISERROR("#N/A"));
+     * worksheet.GetRange("A2").SetValue(func.ISERROR("#DIV/0!"));
+     * worksheet.GetRange("A3").SetValue(func.ISERROR(255));
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/ISERROR/
@@ -56439,7 +60751,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/LINEST/
      */
-    LINEST(arg1: ApiRange | ApiName, arg2?: ApiRange | ApiName, arg3?: ApiRange | ApiName | boolean, arg4?: ApiRange | ApiName | boolean): number;
+    LINEST(arg1: ApiRange | ApiName | number[], arg2?: ApiRange | ApiName | number[], arg3?: ApiRange | ApiName | boolean, arg4?: ApiRange | ApiName | boolean): number[][];
 
     /**
      * Returns the natural logarithm of a number.
@@ -56548,7 +60860,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/LOGEST/
      */
-    LOGEST(arg1: ApiRange | ApiName | ApiRange, arg2?: ApiRange | ApiName | ApiRange, arg3?: ApiRange | ApiName | boolean, arg4?: ApiRange | ApiName | boolean): number;
+    LOGEST(arg1: ApiRange | ApiName | number[], arg2?: ApiRange | ApiName | number[], arg3?: ApiRange | ApiName | boolean, arg4?: ApiRange | ApiName | boolean): number[][];
 
     /**
      * Returns the inverse of the lognormal cumulative distribution function of x, where ln(x) is normally
@@ -56841,9 +61153,8 @@ export namespace Cell {
      * // Get the highest value from a collection of mixed data in a spreadsheet.
      *
      * const worksheet = Api.GetActiveSheet();
-     * let range = worksheet.GetRange("A1:A5").GetValue();
      * let func = Api.WorksheetFunction;
-     * let maxA = func.MAX(23, 45, true, "text", 0.89);
+     * let maxA = func.MAXA(23, 45, true, "text", 0.89);
      * worksheet.GetRange("C1").SetValue(maxA);
      * ```
      *
@@ -57156,7 +61467,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/MUNIT/
      */
-    MUNIT(arg1: ApiRange | ApiName | number): number;
+    MUNIT(arg1: ApiRange | ApiName | number): number[][];
 
     /**
      * Converts a value to a number, dates to serial numbers, **true** to 1, error to
@@ -57406,21 +61717,11 @@ export namespace Cell {
      * // Determine statistical likelihood for standardized values in a spreadsheet.
      *
      * const worksheet = Api.GetActiveSheet();
-     * let valueArr = [0.34, 7, 3];
-     *
-     * // Place the numbers in cells
-     * for (let i = 0; i < valueArr.length; i++) {
-     *   worksheet.GetRange("A" + (i + 1)).SetValue(valueArr[i]);
-     * }
-     *
-     * //method params
-     * let probability = worksheet.GetRange("A1").GetValue();
-     * let mean = worksheet.GetRange("A2").GetValue();
-     * let standardDeviation = worksheet.GetRange("A3").GetValue();
-     *
+     * worksheet.GetRange("A1").SetValue(0.6);
+     * let value = worksheet.GetRange("A1").GetValue();
      * let func = Api.WorksheetFunction;
-     * let inv = func.NORM_INV(probability, mean, standardDeviation);
-     * worksheet.GetRange("C1").SetValue(inv);
+     * let ans = func.NORMSDIST(value);
+     * worksheet.GetRange("C1").SetValue(ans);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/NORMSDIST/
@@ -57509,16 +61810,16 @@ export namespace Cell {
      * // Get the quantile value for a specific probability with custom mean and standard deviation in a spreadsheet.
      *
      * const worksheet = Api.GetActiveSheet();
-     *
-     * worksheet.GetRange("A1").SetValue(0.6);
-     *
-     * //method params
-     * let value = worksheet.GetRange("A1").GetValue();
-     *
+     * let valueArr = [0.34, 7, 3];
+     * for (let i = 0; i < valueArr.length; i++) {
+     *   worksheet.GetRange("A" + (i + 1)).SetValue(valueArr[i]);
+     * }
+     * let probability = worksheet.GetRange("A1").GetValue();
+     * let mean = worksheet.GetRange("A2").GetValue();
+     * let standardDeviation = worksheet.GetRange("A3").GetValue();
      * let func = Api.WorksheetFunction;
-     * let ans = func.NORMSDIST(value);
-     *
-     * worksheet.GetRange("C1").SetValue(ans);
+     * let inv = func.NORM_INV(probability, mean, standardDeviation);
+     * worksheet.GetRange("C1").SetValue(inv);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/NORM_INV/
@@ -57715,7 +62016,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/OCT2BIN/
      */
-    OCT2BIN(arg1: ApiRange | ApiName | number, arg2?: ApiRange | ApiName | number): number;
+    OCT2BIN(arg1: ApiRange | ApiName | number, arg2?: ApiRange | ApiName | number): string;
 
     /**
      * Converts an octal number to decimal.
@@ -57756,7 +62057,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/OCT2HEX/
      */
-    OCT2HEX(arg1: ApiRange | ApiName | number, arg2?: ApiRange | ApiName | number): number;
+    OCT2HEX(arg1: ApiRange | ApiName | number, arg2?: ApiRange | ApiName | number): string;
 
     /**
      * Rounds a positive number up and negative number down to the nearest odd integer.
@@ -57844,12 +62145,12 @@ export namespace Cell {
      * @param arg1 - The security settlement date, expressed as a serial date number.
      * @param arg2 - The maturity date of the security, expressed as a serial date number.
      * @param arg3 - The last coupon date of the security, expressed as a serial date number.
-     * @param arg5 - The interest rate of the security.
-     * @param arg5_2 - The annual yield of the security.
+     * @param arg4 - The interest rate of the security.
+     * @param arg5 - The annual yield of the security.
      * @param arg6 - The redemption value of the security, per $100 par value.
-     * @param arg8 - The number of interest payments per year. The possible values are: 1 for annual payments, 2 for
+     * @param arg7 - The number of interest payments per year. The possible values are: 1 for annual payments, 2 for
      *   semiannual payments, 4 for quarterly payments.
-     * @param arg9 - The day count basis to use: **0** or omitted - US (NASD) 30/360; **1** - Actual/actual; **2** -
+     * @param arg8 - The day count basis to use: **0** or omitted - US (NASD) 30/360; **1** - Actual/actual; **2** -
      *   Actual/360; **3** - Actual/365; **4** - European 30/360.
      *
      * @example
@@ -57865,7 +62166,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/ODDLPRICE/
      */
-    ODDLPRICE(arg1: ApiRange | ApiName | number, arg2: ApiRange | ApiName | number, arg3: ApiRange | ApiName | number, arg5: ApiRange | ApiName | number, arg5_2: ApiRange | ApiName | number, arg6: ApiRange | ApiName | number, arg8: ApiRange | ApiName | number, arg9?: ApiRange | ApiName | number): number;
+    ODDLPRICE(arg1: ApiRange | ApiName | number, arg2: ApiRange | ApiName | number, arg3: ApiRange | ApiName | number, arg4: ApiRange | ApiName | number, arg5: ApiRange | ApiName | number, arg6: ApiRange | ApiName | number, arg7: ApiRange | ApiName | number, arg8?: ApiRange | ApiName | number): number;
 
     /**
      * Returns the yield of a security with an odd last period.
@@ -57873,12 +62174,12 @@ export namespace Cell {
      * @param arg1 - The security settlement date, expressed as a serial date number.
      * @param arg2 - The maturity date of the security, expressed as a serial date number.
      * @param arg3 - The last coupon date of the security, expressed as a serial date number.
-     * @param arg5 - The interest rate of the security.
-     * @param arg6 - The purchase price of the security, per $100 par value.
-     * @param arg6_2 - The redemption value of the security, per $100 par value.
-     * @param arg8 - The number of interest payments per year. The possible values are: 1 for annual payments, 2 for
+     * @param arg4 - The interest rate of the security.
+     * @param arg5 - The purchase price of the security, per $100 par value.
+     * @param arg6 - The redemption value of the security, per $100 par value.
+     * @param arg7 - The number of interest payments per year. The possible values are: 1 for annual payments, 2 for
      *   semiannual payments, 4 for quarterly payments.
-     * @param arg9 - The day count basis to use: **0** or omitted - US (NASD) 30/360; **1** - Actual/actual; **2** -
+     * @param arg8 - The day count basis to use: **0** or omitted - US (NASD) 30/360; **1** - Actual/actual; **2** -
      *   Actual/360; **3** - Actual/365; **4** - European 30/360.
      *
      * @example
@@ -57894,7 +62195,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/ODDLYIELD/
      */
-    ODDLYIELD(arg1: ApiRange | ApiName | number, arg2: ApiRange | ApiName | number, arg3: ApiRange | ApiName | number, arg5: ApiRange | ApiName | number, arg6: ApiRange | ApiName | number, arg6_2: ApiRange | ApiName | number, arg8: ApiRange | ApiName | number, arg9?: ApiRange | ApiName | number): number;
+    ODDLYIELD(arg1: ApiRange | ApiName | number, arg2: ApiRange | ApiName | number, arg3: ApiRange | ApiName | number, arg4: ApiRange | ApiName | number, arg5: ApiRange | ApiName | number, arg6: ApiRange | ApiName | number, arg7: ApiRange | ApiName | number, arg8?: ApiRange | ApiName | number): number;
 
     /**
      * Checks whether any of the arguments are **true**.
@@ -59671,7 +63972,6 @@ export namespace Cell {
      *
      * let valueArr = [3, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0, 1, 13, 14];
      *
-     * // Place the numbers in cells
      * for (let i = 0; i < valueArr.length; i++) {
      *   worksheet.GetRange("A" + (i + 1)).SetValue(valueArr[i]);
      * }
@@ -59755,7 +64055,6 @@ export namespace Cell {
      *
      * let valueArr = [1, 0, 0, 0, 4, 1, 0, 0, 2, 3, 6, 7, 6, 8, 10, 12];
      *
-     * // Place the numbers in cells
      * for (let i = 0; i < valueArr.length; i++) {
      *   worksheet.GetRange("A" + (i + 1)).SetValue(valueArr[i]);
      * }
@@ -59824,7 +64123,6 @@ export namespace Cell {
      *   3, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0, 1, 13, 14, 3, 5, 17, 18,
      * ];
      *
-     * // Place the numbers in cells
      * for (let i = 0; i < valueArr.length; i++) {
      *   worksheet.GetRange("A" + (i + 1)).SetValue(valueArr[i]);
      * }
@@ -59856,13 +64154,12 @@ export namespace Cell {
      *
      * let valueArr = [3, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0, 1, 13, 14];
      *
-     * // Place the numbers in cells
      * for (let i = 0; i < valueArr.length; i++) {
      *   worksheet.GetRange("A" + (i + 1)).SetValue(valueArr[i]);
      * }
      *
      * let func = Api.WorksheetFunction;
-     * let ans = func.STDEV_S(3, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0, 1, 13, 14); //ignores logical values and text
+     * let ans = func.STDEV_S(3, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0, 1, 13, 14);
      *
      * worksheet.GetRange("C1").SetValue(ans);
      * ```
@@ -59981,14 +64278,14 @@ export namespace Cell {
     /**
      * Adds the cells specified by a given set of conditions or criteria.
      *
-     * @param arg1 - The range of cells to be evaluated.
-     * @param arg2 - The first condition or criteria in the form of a number, expression, or text that defines which
+     * @param arg1 - The actual cells to sum.
+     * @param arg2 - The first range of cells which will be evaluated for the specific condition.
+     * @param arg3 - The first condition or criteria in the form of a number, expression, or text that defines which
      *   cells will be added.
-     * @param arg3 - The first range to sum. If omitted, the cells in range are used.
-     * @param arg4 - Up to 127 additional conditions or criteria in the form of a number, expression, or text that
-     *   defines which cells will be added. These arguments are optional.
-     * @param arg5 - Up to 127 actual ranges to be used to be added. If omitted, the cells in the range are used.
-     *   These arguments are optional.
+     * @param arg4 - Up to 126 additional ranges which will be evaluated for the specific conditions. These arguments
+     *   are optional.
+     * @param arg5 - Up to 126 additional conditions or criteria for the corresponding ranges. These arguments are
+     *   optional.
      *
      * @example
      * ```js
@@ -60020,8 +64317,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/SUMIFS/
      */
-    SUMIFS(arg1: ApiRange | ApiName, arg2: ApiRange | ApiName | number | string, arg4: ApiRange | ApiName | number | string): number;
-    SUMIFS(arg1: ApiRange | ApiName, arg2: ApiRange | ApiName | number | string, arg3: ApiRange | ApiName, arg4: ApiRange | ApiName | number | string, arg5?: ApiRange | ApiName): number;
+    SUMIFS(arg1: ApiRange | ApiName, arg2: ApiRange | ApiName, arg3: ApiRange | ApiName | number | string, arg4?: ApiRange | ApiName, arg5?: ApiRange | ApiName | number | string): number;
 
     /**
      * Returns the sum of the squares of the arguments.
@@ -60358,7 +64654,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/TRANSPOSE/
      */
-    TRANSPOSE(arg1: ApiRange | ApiName | (number | string | boolean)[]): ApiRange;
+    TRANSPOSE(arg1: ApiRange | ApiName | (number | string | boolean)[]): (number | string | boolean)[][];
 
     /**
      * Returns numbers in a linear trend matching known data points, using the least squares method.
@@ -60396,7 +64692,7 @@ export namespace Cell {
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/TREND/
      */
-    TREND(arg1: ApiRange | ApiName | number[], arg2?: ApiRange | ApiName | number[], arg3?: ApiRange | ApiName | number[], arg4?: ApiRange | ApiName | boolean): number;
+    TREND(arg1: ApiRange | ApiName | number[], arg2?: ApiRange | ApiName | number[], arg3?: ApiRange | ApiName | number[], arg4?: ApiRange | ApiName | boolean): number[][];
 
     /**
      * Removes all spaces from a text string except for single spaces between words.
@@ -60461,14 +64757,9 @@ export namespace Cell {
      * // Set a cell to the boolean true value in a spreadsheet.
      *
      * const worksheet = Api.GetActiveSheet();
-     *
-     * let logical1 = 1 > 0;
-     * let logical2 = 2 > 0;
-     *
      * let func = Api.WorksheetFunction;
-     * let ans = func.XOR(logical1, logical2); //Works on XOR gate logic
-     *
-     * worksheet.GetRange("C1").SetValue(ans);
+     * let ans = func.TRUE();
+     * worksheet.GetRange("A1").SetValue(ans);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/TRUE/
@@ -61217,11 +65508,11 @@ export namespace Cell {
      * // Determine if exactly one or an odd number of values are true in a spreadsheet.
      *
      * const worksheet = Api.GetActiveSheet();
-     *
+     * let logical1 = 1 > 0;
+     * let logical2 = 2 < 0;
      * let func = Api.WorksheetFunction;
-     * let ans = func.TRUE(); //returns TRUE, doesnt require arguments
-     *
-     * worksheet.GetRange("A1").SetValue(ans);
+     * let ans = func.XOR(logical1, logical2);
+     * worksheet.GetRange("C1").SetValue(ans);
      * ```
      *
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/XOR/
@@ -61374,15 +65665,12 @@ export namespace Cell {
      * let worksheet = Api.GetActiveSheet();
      * let argumentsArr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
      *
-     * // Place the numbers in cells
      * for (let i = 0; i < argumentsArr.length; i++) {
      *     worksheet.GetRange("A" + (i + 1)).SetValue(argumentsArr[i]);
      * }
      *
-     * // Get values from the range
      * let data = worksheet.GetRange("A1:A16");
      *
-     * // Calculate the TRIMMEAN of the range A1:A16
      * let func = Api.WorksheetFunction;
      * let result = func.ZTEST(data, 0.4);
      * worksheet.GetRange("B1").SetValue(result);
@@ -61408,15 +65696,12 @@ export namespace Cell {
      * let worksheet = Api.GetActiveSheet();
      * let argumentsArr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
      *
-     * // Place the numbers in cells
      * for (let i = 0; i < argumentsArr.length; i++) {
      *     worksheet.GetRange("A" + (i + 1)).SetValue(argumentsArr[i]);
      * }
      *
-     * // Get values from the range
      * let data = worksheet.GetRange("A1:A16");
      *
-     * // Calculate the TRIMMEAN of the range A1:A16
      * let func = Api.WorksheetFunction;
      * let result = func.Z_TEST(data, 4);
      * worksheet.GetRange("B1").SetValue(result);
@@ -61425,10 +65710,6 @@ export namespace Cell {
      * @see https://api.onlyoffice.com/docs/office-api/usage-api/spreadsheet-api/ApiWorksheetFunction/Methods/Z_TEST/
      */
     Z_TEST(arg1: number[] | ApiRange, arg2: ApiRange | ApiName | number, arg3?: ApiRange | ApiName | number): number;
-  }
-
-  /** Class representing an animation effect. */
-  export interface g_nApiEffectIdCounter {
   }
 
   /**
@@ -61482,7 +65763,6 @@ export namespace Cell {
     "schemeColor": ApiSchemeColor;
     "shadow": ApiShadow;
     "shape": ApiShape;
-    "shd": ApiShd;
     "smartArt": ApiSmartArt;
     "stroke": ApiStroke;
     "textPr": ApiRangeTextPr | ApiTextPr;

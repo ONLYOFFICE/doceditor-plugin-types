@@ -64,7 +64,17 @@ const EXTRA_EXPORTS = {
   word: [
     'ContentControlProperties', 'AddinFieldData', 'ContentControl', 'comment', 'TextAnnotation', 'TextAnnotationRange',
     'ContextMenuItem', 'ToolbarMenuMainItem', 'ToolbarMenuTab', 'ToolbarMenuItem', 'ToolbarMenuItemType',
+    'ReviewOutlineUpdate',
   ],
+};
+
+// Event payload shapes declared only in `<editor>/plugin-events.js`, which the method sources above
+// do not read. `PluginEventMap` takes its Word payloads from this file, so a payload with no copy in
+// `api_plugins.js` has to be brought in by name. Not the whole file: it also declares its own
+// `ContentControl` and `comment`, which would overwrite the shapes verified for executeMethod.
+// Kept out of `executeMethodTypedefs.json`, which lists the typedefs executeMethod names.
+const EVENT_PAYLOAD_TYPEDEFS = {
+  word: ['ReviewOutlineUpdate', 'ReviewOutlineItem', 'ReviewOutlineItemType'],
 };
 
 // Typedef properties sdkjs's own JSDoc marks required with no optional/nullable/defaultvalue signal
@@ -77,6 +87,10 @@ const OPTIONAL_PROPERTY_OVERRIDES = {
   OLEProperties: '*',
   OLEObjectData: '*',
   ContentControlProperties: ['Id', 'Alias', 'Appearance', 'Border', 'Color', 'InternalId', 'Lock', 'PlaceHolderText', 'Shd', 'FormKey', 'RadioGroup', 'FormValue'],
+  // `items` is the submenu, and most entries have none: web-apps builds one only when it is there
+  // (DocumentHolderExt.js: `menu: item.items ? getMenu(item.items, guid) : false`), and both the
+  // plugins.js button helper and real plugins (insertQR) send leaf items as just `{ id, text }`.
+  ContextMenuItem: ['items'],
 };
 
 // A handful of typedef properties need their *type* corrected too, not just optionality - sdkjs's
@@ -91,13 +105,49 @@ const TYPE_OVERRIDES = {
   // loose-equality artifact in the example itself, not a real alternate wire type. Widened just
   // enough for that comparison to type-check without losing the rest of ContentControl's shape.
   ContentControl: { Tag: 'string | number' },
+  // A caption can also be a map of translations: web-apps reads
+  // `typeof item.text == 'object' ? item.text[lang] || item.text['en'] : item.text`.
+  ContextMenuItem: { text: 'string | Record<string, string>' },
 };
 
-// A plain (non-object) typedef whose own union is missing a value real code checks for -
+// Typedef properties sdkjs's JSDoc leaves out entirely, though the code that consumes the object
+// reads them. Appended after the documented ones, in the same shape mergeNestedProperties produces.
+const ADDED_PROPERTIES = {
+  // web-apps draws a divider above an entry that sets it (DocumentHolderExt.js:
+  // `item.separator && toMenu.addItem(new Common.UI.MenuItemCustom({ caption: '--' }))`), and
+  // the ToolbarMenuItem typedef next to it already documents the same flag.
+  ContextMenuItem: [
+    { name: 'separator', type: 'boolean', optional: true, description: 'Specifies if a separator is drawn above the current item.' },
+  ],
+  // EditOleObject finds the object to change by it - `asc_editOleObject` does
+  // `g_oTableId.Get_ById(oPluginData["objectId"])` and does nothing when that finds no object - so
+  // an edit without it silently fails. A plugin opened on its object reads the id from
+  // `Asc.plugin.info.objectId` (insertQR does exactly that).
+  OLEProperties: [
+    {
+      name: 'objectId',
+      type: 'string',
+      optional: true,
+      description: 'The internal ID of the OLE object to change. Required by EditOleObject, which does nothing without it; when the plugin was opened on the object, it is `Asc.plugin.info.objectId`.',
+    },
+  ],
+};
+
+// A plain (non-object) typedef whose own union is wrong against what the host really does -
 // `SelectionType` is documented as `"none" | "text" | "drawing" | "slide"`, but GetSelectionType
-// can also return `"image"` in practice.
+// can also return `"image"` in practice. `ToolbarMenuItemType` is documented as `"button" | "..."`,
+// which TypeScript reads as the literal string "..."; web-apps' LayoutManager (AddToolbarMenuItem)
+// builds a button only for `"button"` and `"big-button"` and silently skips every other type -
+// the `"small-button"` its own comment mentions has no code behind it, so it is left out here.
 const TYPEDEF_TYPE_OVERRIDES = {
   SelectionType: '"none" | "text" | "drawing" | "slide" | "image"',
+  ToolbarMenuItemType: '"button" | "big-button"',
+};
+
+// A typedef whose sdkjs description belongs to some other type - `ToolbarMenuItemType` carries a
+// copy of a positioning enum's text ("the base which the relative vertical position ...").
+const TYPEDEF_DESCRIPTION_OVERRIDES = {
+  ToolbarMenuItemType: 'The toolbar menu item type. `"button"` and `"big-button"` both add the same large toolbar button; any other value adds nothing.',
 };
 
 // Same idea as the two tables above, but for methods rather than typedefs: a param's own
@@ -161,6 +211,16 @@ const METHOD_OVERRIDES = {
   // rejects; that mismatch is what causes TS to misreport the error against the last intersected
   // overload (FormsMethodArgs) instead of AddContentControlList's own signature.
   AddContentControlList: { paramTypes: { 0: '0 | 1' } },
+  // `@returns {AddinFieldData}`, while the same tag's prose says "or null if no addin field was
+  // added" and the implementation agrees: `return null` when there is no logic document, and
+  // `return field ? AscWord.CAddinFieldData.FromField(field).ToJson() : null`.
+  AddAddinField: { returnType: 'AddinFieldData | null' },
+  // `@param {string} backup`, but the value only matters to the desktop editors, whose native
+  // `PluginUninstall` reads it as a boolean and nothing else: `arguments[1]->IsBool() ?
+  // arguments[1]->GetBoolValue() : false` (desktop-sdk client_renderer_wrapper.cpp), so a string
+  // silently means "no backup". The web editors ignore it, and the Plugin Manager passes
+  // `[guid, true/false]`.
+  RemovePlugin: { paramTypes: { 1: 'boolean' }, paramOptional: [1] },
 };
 
 function applyMethodOverrides(name, method) {
@@ -368,6 +428,24 @@ function extractMethods(doclets, editorCode, extRoot) {
   return methods;
 }
 
+function readEventPayloadTypedefs(paths, editor, methodTypedefs) {
+  const names = EVENT_PAYLOAD_TYPEDEFS[editor] || [];
+  if (names.length === 0) return {};
+  const file = path.join(paths.sdkjs, editor, 'plugin-events.js');
+  const declared = extractTypedefs(runJsdoc([file]));
+  const picked = {};
+  for (const name of names) {
+    if (!declared[name]) {
+      throw new Error(`${name} is no longer declared in ${editor}/plugin-events.js - update EVENT_PAYLOAD_TYPEDEFS.`);
+    }
+    if (methodTypedefs[name]) {
+      throw new Error(`${name} is now declared by the ${editor} plugin-method sources - remove it from EVENT_PAYLOAD_TYPEDEFS.`);
+    }
+    picked[name] = declared[name];
+  }
+  return picked;
+}
+
 function extractTypedefs(doclets) {
   const typedefs = {};
   for (const item of doclets) {
@@ -379,9 +457,15 @@ function extractTypedefs(doclets) {
     else if (override) merged.forEach((p) => { if (override.includes(p.name)) p.optional = true; });
     const typeOverride = TYPE_OVERRIDES[item.name];
     if (typeOverride) merged.forEach((p) => { if (typeOverride[p.name]) p.type = typeOverride[p.name]; });
+    for (const added of ADDED_PROPERTIES[item.name] || []) {
+      if (merged.some((p) => p.name === added.name)) {
+        throw new Error(`${item.name}.${added.name} is documented by sdkjs now - remove it from ADDED_PROPERTIES.`);
+      }
+      merged.push({ ...added });
+    }
 
     typedefs[item.name] = {
-      description: item.description || '',
+      description: TYPEDEF_DESCRIPTION_OVERRIDES[item.name] || item.description || '',
       type: hasProps ? null : (TYPEDEF_TYPE_OVERRIDES[item.name] || parseType(item.type)),
       properties: merged,
     };
@@ -555,6 +639,30 @@ function generateMethodFile(editor, methods, typedefs) {
 // Same shape of prose the object-model index carries (description vs examples kept apart), keyed by
 // the executeMethod name a caller passes as a string - that string is what an agent or a search tool
 // actually looks up, so it leads the entry rather than being buried in a signature.
+// The typedefs the executeMethod signatures name, in the shape generate-types.js gives the object
+// model's typedefs.json: `type` for an alias, `properties` keyed by name for an object. Without this
+// file a signature such as `[oCommentData: CommentData]` pointed at a name the tree never defined.
+function buildTypedefIndex(typedefs) {
+  const index = {};
+  for (const [name, data] of Object.entries(typedefs)) {
+    const properties = {};
+    for (const prop of data.properties) {
+      properties[prop.name] = {
+        type: prop.type,
+        ...(prop.optional ? { optional: true } : {}),
+        ...(prop.description ? { description: htmlToMarkdown(cleanProse(prop.description)) } : {}),
+      };
+    }
+    const { summary } = splitDescription(data.description);
+    index[name] = {
+      ...(summary ? { description: htmlToMarkdown(cleanProse(summary)) } : {}),
+      ...(data.type ? { type: data.type } : {}),
+      ...(Object.keys(properties).length > 0 ? { properties } : {}),
+    };
+  }
+  return index;
+}
+
 function buildExecuteMethodIndex(methods) {
   const index = {};
   for (const [name, method] of Object.entries(methods)) {
@@ -647,10 +755,14 @@ function main() {
     for (const [name, method] of Object.entries(methods)) methods[name] = applyMethodOverrides(name, method);
     const docsApplied = applyDocsExamples(methods, editor, docsRoot);
     const typedefs = extractTypedefs(doclets);
-    const content = generateMethodFile(editor, methods, typedefs);
+    const eventTypedefs = readEventPayloadTypedefs(paths, editor, typedefs);
+    const content = generateMethodFile(editor, methods, { ...typedefs, ...eventTypedefs });
     const outPath = path.join(OUTPUT_DIR, `${editor}-methods.ts`);
     fs.writeFileSync(outPath, content);
-    mergeApiIndex(editor, { executeMethods: buildExecuteMethodIndex(methods) });
+    mergeApiIndex(editor, {
+      executeMethods: buildExecuteMethodIndex(methods),
+      executeMethodTypedefs: buildTypedefIndex(typedefs),
+    });
     console.log(`Generated ${path.relative(PACKAGE_ROOT, outPath)} with ${Object.keys(methods).length} methods, ${Object.keys(typedefs).length} typedefs, ${docsApplied.examples} examples, ${docsApplied.licensed} licence-gated`);
   }
 

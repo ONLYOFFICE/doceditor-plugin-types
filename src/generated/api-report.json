@@ -1,31 +1,153 @@
 {
   "word": {
-    "classes": 73,
-    "typedefs": 108,
+    "classes": 71,
+    "orphanedClasses": [
+      "ApiBullet",
+      "ApiTextRange"
+    ],
+    "typedefs": 111,
+    "examples": {
+      "docs": 2121,
+      "officeJsApi": 80
+    },
     "unresolvedTypes": [],
     "anyOccurrences": 0
   },
   "cell": {
-    "classes": 125,
-    "typedefs": 177,
+    "classes": 95,
+    "orphanedClasses": [
+      "ApiAnimationEffect",
+      "ApiAnimationSequence",
+      "ApiBlockLvlSdt",
+      "ApiBookmark",
+      "ApiContentControlList",
+      "ApiContentControlListEntry",
+      "ApiDropCap",
+      "ApiLayout",
+      "ApiMaster",
+      "ApiNotesPage",
+      "ApiNumbering",
+      "ApiNumberingLevel",
+      "ApiPlaceholder",
+      "ApiPresentation",
+      "ApiSection",
+      "ApiSelection",
+      "ApiShd",
+      "ApiSlide",
+      "ApiSlideShowTransition",
+      "ApiStyle",
+      "ApiTableCell",
+      "ApiTableCellPr",
+      "ApiTablePr",
+      "ApiTableStylePr",
+      "ApiThemeColorScheme",
+      "ApiThemeFontScheme",
+      "ApiThemeFormatScheme",
+      "ApiTimeLine",
+      "ApiWatermarkSettings",
+      "g_nApiEffectIdCounter"
+    ],
+    "typedefs": 178,
+    "examples": {
+      "docs": 1911,
+      "officeJsApi": 32
+    },
     "unresolvedTypes": [],
     "anyOccurrences": 0
   },
   "slide": {
-    "classes": 85,
-    "typedefs": 112,
+    "classes": 73,
+    "orphanedClasses": [
+      "ApiBlockLvlSdt",
+      "ApiBookmark",
+      "ApiContentControlList",
+      "ApiContentControlListEntry",
+      "ApiDropCap",
+      "ApiNumbering",
+      "ApiNumberingLevel",
+      "ApiRange",
+      "ApiSection",
+      "ApiTableCellPr",
+      "ApiWatermarkSettings",
+      "g_nApiEffectIdCounter"
+    ],
+    "typedefs": 113,
+    "examples": {
+      "docs": 1053,
+      "officeJsApi": 34
+    },
     "unresolvedTypes": [],
     "anyOccurrences": 0
   },
   "forms": {
-    "classes": 69,
-    "typedefs": 116,
+    "classes": 40,
+    "orphanedClasses": [
+      "ApiBookmark",
+      "ApiBullet",
+      "ApiChartSeries",
+      "ApiComment",
+      "ApiCommentReply",
+      "ApiContentControlList",
+      "ApiContentControlListEntry",
+      "ApiCore",
+      "ApiCustomProperties",
+      "ApiCustomXmlNode",
+      "ApiCustomXmlPart",
+      "ApiCustomXmlParts",
+      "ApiDropCap",
+      "ApiFill",
+      "ApiGeometry",
+      "ApiGradientStop",
+      "ApiNumbering",
+      "ApiNumberingLevel",
+      "ApiPath",
+      "ApiPathCommand",
+      "ApiRange",
+      "ApiSection",
+      "ApiShadow",
+      "ApiShd",
+      "ApiStroke",
+      "ApiStyle",
+      "ApiTableStylePr",
+      "ApiTextRange",
+      "ApiWatermarkSettings"
+    ],
+    "typedefs": 117,
+    "examples": {
+      "docs": 374,
+      "officeJsApi": 5
+    },
     "unresolvedTypes": [],
     "anyOccurrences": 0
   },
   "pdf": {
-    "classes": 112,
-    "typedefs": 148,
+    "classes": 94,
+    "orphanedClasses": [
+      "ApiBookmark",
+      "ApiComment",
+      "ApiCommentReply",
+      "ApiContentControlList",
+      "ApiContentControlListEntry",
+      "ApiCore",
+      "ApiCustomProperties",
+      "ApiCustomXmlNode",
+      "ApiCustomXmlPart",
+      "ApiCustomXmlParts",
+      "ApiDropCap",
+      "ApiNumbering",
+      "ApiNumberingLevel",
+      "ApiRange",
+      "ApiSection",
+      "ApiTableCellPr",
+      "ApiTablePr",
+      "ApiTableStylePr",
+      "ApiWatermarkSettings"
+    ],
+    "typedefs": 152,
+    "examples": {
+      "docs": 1529,
+      "officeJsApi": 21
+    },
     "unresolvedTypes": [],
     "anyOccurrences": 0
   }

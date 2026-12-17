@@ -262,14 +262,14 @@
         "type": "boolean"
       },
       "checkedSymbol": {
-        "description": "A custom symbol to display when the checkbox is checked (e.g., \"☒\").",
+        "description": "A custom symbol to display when the checkbox is checked. It can be specified as a character code (e.g., 9746) or as a string (e.g., \"☒\"). If a string is specified, only its first character is used.",
         "optional": true,
-        "type": "string"
+        "type": "number | string"
       },
       "uncheckedSymbol": {
-        "description": "A custom symbol to display when the checkbox is unchecked (e.g., \"☐\").",
+        "description": "A custom symbol to display when the checkbox is unchecked. It can be specified as a character code (e.g., 9744) or as a string (e.g., \"☐\"). If a string is specified, only its first character is used.",
         "optional": true,
-        "type": "string"
+        "type": "number | string"
       }
     }
   },
@@ -479,6 +479,77 @@
     "description": "The possible values for the base which the relative vertical positioning of an object will be calculated from.",
     "type": "\"bottomMargin\" | \"insideMargin\" | \"topMargin\" | \"margin\" | \"outsideMargin\" | \"page\" | \"line\" | \"paragraph\""
   },
+  "ReviewOutlineItem": {
+    "description": "The item of the common list of review changes and comments.",
+    "properties": {
+      "Data": {
+        "description": "An object which contains the comment data. Present only for comments.",
+        "optional": true,
+        "type": "CommentData"
+      },
+      "Date": {
+        "description": "The timestamp of the review change. Present only for review changes.",
+        "optional": true,
+        "type": "number"
+      },
+      "Id": {
+        "description": "The comment ID or the review change ID. The review change ID is valid until the next update of its element and is used in the MoveToReviewChange, AcceptReviewChange and RejectReviewChange methods.",
+        "type": "string"
+      },
+      "MoveType": {
+        "description": "Specifies that the review change is a part of the moved content. Present only for such review changes.",
+        "optional": true,
+        "type": "\"MoveTo\" | \"MoveFrom\""
+      },
+      "Type": {
+        "description": "The item type.",
+        "type": "ReviewOutlineItemType"
+      },
+      "UserId": {
+        "description": "The ID of the review change author. Present only for review changes.",
+        "optional": true,
+        "type": "string"
+      },
+      "UserName": {
+        "description": "The author of the review change. Present only for review changes.",
+        "optional": true,
+        "type": "string"
+      },
+      "Value": {
+        "description": "The added or removed text. Present only for the \"TextAdd\" and \"TextRem\" types.",
+        "optional": true,
+        "type": "string"
+      }
+    }
+  },
+  "ReviewOutlineItemType": {
+    "description": "The type of the item in the common list of review changes and comments: a comment or a review change of the specified type.",
+    "type": "\"Comment\" | \"TextAdd\" | \"TextRem\" | \"ParaAdd\" | \"ParaRem\" | \"TextPr\" | \"ParaPr\" | \"TablePr\" | \"RowsAdd\" | \"RowsRem\" | \"TableRowPr\" | \"Unknown\""
+  },
+  "ReviewOutlineUpdate": {
+    "description": "The update of the common list of review changes and comments. The list consists of the paragraphs and tables which contain review changes or comments and keeps them in the document order.",
+    "properties": {
+      "ElementId": {
+        "description": "The internal ID of the paragraph or table. Absent for the \"Clear\" type.",
+        "optional": true,
+        "type": "string"
+      },
+      "Index": {
+        "description": "The index of the element in the list at the moment when the update is applied. It is equal to **-1** for the \"Change\" type. Absent for the \"Clear\" type.",
+        "optional": true,
+        "type": "number"
+      },
+      "Items": {
+        "description": "The review changes and comments of the element in the document order. Present only for the \"Add\" and \"Change\" types.",
+        "optional": true,
+        "type": "ReviewOutlineItem[]"
+      },
+      "Type": {
+        "description": "The update type: the whole list is cleared, the element is added to the list, removed from the list, or the items of the element are changed.",
+        "type": "\"Clear\" | \"Add\" | \"Remove\" | \"Change\""
+      }
+    }
+  },
   "ReviewReport": {
     "description": "A dictionary of users and their review changes.",
     "properties": {
@@ -567,8 +638,8 @@
     }
   },
   "ShapeType": {
-    "description": "This type specifies the preset shape geometry that will be used for a shape.",
-    "type": "\"accentBorderCallout1\" | \"accentBorderCallout2\" | \"accentBorderCallout3\" | \"accentCallout1\" | \"accentCallout2\" | \"accentCallout3\" | \"actionButtonBackPrevious\" | \"actionButtonBeginning\" | \"actionButtonBlank\" | \"actionButtonDocument\" | \"actionButtonEnd\" | \"actionButtonForwardNext\" | \"actionButtonHelp\" | \"actionButtonHome\" | \"actionButtonInformation\" | \"actionButtonMovie\" | \"actionButtonReturn\" | \"actionButtonSound\" | \"arc\" | \"bentArrow\" | \"bentConnector2\" | \"bentConnector3\" | \"bentConnector4\" | \"bentConnector5\" | \"bentUpArrow\" | \"bevel\" | \"blockArc\" | \"borderCallout1\" | \"borderCallout2\" | \"borderCallout3\" | \"bracePair\" | \"bracketPair\" | \"callout1\" | \"callout2\" | \"callout3\" | \"can\" | \"chartPlus\" | \"chartStar\" | \"chartX\" | \"chevron\" | \"chord\" | \"circularArrow\" | \"cloud\" | \"cloudCallout\" | \"corner\" | \"cornerTabs\" | \"cube\" | \"curvedConnector2\" | \"curvedConnector3\" | \"curvedConnector4\" | \"curvedConnector5\" | \"curvedDownArrow\" | \"curvedLeftArrow\" | \"curvedRightArrow\" | \"curvedUpArrow\" | \"decagon\" | \"diagStripe\" | \"diamond\" | \"dodecagon\" | \"donut\" | \"doubleWave\" | \"downArrow\" | \"downArrowCallout\" | \"ellipse\" | \"ellipseRibbon\" | \"ellipseRibbon2\" | \"flowChartAlternateProcess\" | \"flowChartCollate\" | \"flowChartConnector\" | \"flowChartDecision\" | \"flowChartDelay\" | \"flowChartDisplay\" | \"flowChartDocument\" | \"flowChartExtract\" | \"flowChartInputOutput\" | \"flowChartInternalStorage\" | \"flowChartMagneticDisk\" | \"flowChartMagneticDrum\" | \"flowChartMagneticTape\" | \"flowChartManualInput\" | \"flowChartManualOperation\" | \"flowChartMerge\" | \"flowChartMultidocument\" | \"flowChartOfflineStorage\" | \"flowChartOffpageConnector\" | \"flowChartOnlineStorage\" | \"flowChartOr\" | \"flowChartPredefinedProcess\" | \"flowChartPreparation\" | \"flowChartProcess\" | \"flowChartPunchedCard\" | \"flowChartPunchedTape\" | \"flowChartSort\" | \"flowChartSummingJunction\" | \"flowChartTerminator\" | \"foldedCorner\" | \"frame\" | \"funnel\" | \"gear6\" | \"gear9\" | \"halfFrame\" | \"heart\" | \"heptagon\" | \"hexagon\" | \"homePlate\" | \"horizontalScroll\" | \"irregularSeal1\" | \"irregularSeal2\" | \"leftArrow\" | \"leftArrowCallout\" | \"leftBrace\" | \"leftBracket\" | \"leftCircularArrow\" | \"leftRightArrow\" | \"leftRightArrowCallout\" | \"leftRightCircularArrow\" | \"leftRightRibbon\" | \"leftRightUpArrow\" | \"leftUpArrow\" | \"lightningBolt\" | \"line\" | \"lineInv\" | \"mathDivide\" | \"mathEqual\" | \"mathMinus\" | \"mathMultiply\" | \"mathNotEqual\" | \"mathPlus\" | \"moon\" | \"nonIsoscelesTrapezoid\" | \"noSmoking\" | \"notchedRightArrow\" | \"octagon\" | \"parallelogram\" | \"pentagon\" | \"pie\" | \"pieWedge\" | \"plaque\" | \"plaqueTabs\" | \"plus\" | \"quadArrow\" | \"quadArrowCallout\" | \"rect\" | \"ribbon\" | \"ribbon2\" | \"rightArrow\" | \"rightArrowCallout\" | \"rightBrace\" | \"rightBracket\" | \"round1Rect\" | \"round2DiagRect\" | \"round2SameRect\" | \"roundRect\" | \"rtTriangle\" | \"smileyFace\" | \"snip1Rect\" | \"snip2DiagRect\" | \"snip2SameRect\" | \"snipRoundRect\" | \"squareTabs\" | \"star10\" | \"star12\" | \"star16\" | \"star24\" | \"star32\" | \"star4\" | \"star5\" | \"star6\" | \"star7\" | \"star8\" | \"straightConnector1\" | \"stripedRightArrow\" | \"sun\" | \"swooshArrow\" | \"teardrop\" | \"textRect\" | \"trapezoid\" | \"triangle\" | \"upArrowCallout\" | \"upDownArrow\" | \"upDownArrow\" | \"upDownArrowCallout\" | \"uturnArrow\" | \"verticalScroll\" | \"wave\" | \"wedgeEllipseCallout\" | \"wedgeRectCallout\" | \"wedgeRoundRectCallout\""
+    "description": "This type specifies the preset shape geometry that will be used for a shape. Unknown values are replaced with \"rect\". The \"textRect\" value means a text box with the \"rect\" geometry.",
+    "type": "\"accentBorderCallout1\" | \"accentBorderCallout2\" | \"accentBorderCallout3\" | \"accentCallout1\" | \"accentCallout2\" | \"accentCallout3\" | \"actionButtonBackPrevious\" | \"actionButtonBeginning\" | \"actionButtonBlank\" | \"actionButtonDocument\" | \"actionButtonEnd\" | \"actionButtonForwardNext\" | \"actionButtonHelp\" | \"actionButtonHome\" | \"actionButtonInformation\" | \"actionButtonMovie\" | \"actionButtonReturn\" | \"actionButtonSound\" | \"arc\" | \"bentArrow\" | \"bentConnector2\" | \"bentConnector3\" | \"bentConnector4\" | \"bentConnector5\" | \"bentUpArrow\" | \"bevel\" | \"blockArc\" | \"borderCallout1\" | \"borderCallout2\" | \"borderCallout3\" | \"bracePair\" | \"bracketPair\" | \"callout1\" | \"callout2\" | \"callout3\" | \"can\" | \"chartPlus\" | \"chartStar\" | \"chartX\" | \"chevron\" | \"chord\" | \"circularArrow\" | \"cloud\" | \"cloudCallout\" | \"corner\" | \"cornerTabs\" | \"cube\" | \"curvedConnector2\" | \"curvedConnector3\" | \"curvedConnector4\" | \"curvedConnector5\" | \"curvedDownArrow\" | \"curvedLeftArrow\" | \"curvedRightArrow\" | \"curvedUpArrow\" | \"decagon\" | \"diagStripe\" | \"diamond\" | \"dodecagon\" | \"donut\" | \"doubleWave\" | \"downArrow\" | \"downArrowCallout\" | \"ellipse\" | \"ellipseRibbon\" | \"ellipseRibbon2\" | \"flowChartAlternateProcess\" | \"flowChartCollate\" | \"flowChartConnector\" | \"flowChartDecision\" | \"flowChartDelay\" | \"flowChartDisplay\" | \"flowChartDocument\" | \"flowChartExtract\" | \"flowChartInputOutput\" | \"flowChartInternalStorage\" | \"flowChartMagneticDisk\" | \"flowChartMagneticDrum\" | \"flowChartMagneticTape\" | \"flowChartManualInput\" | \"flowChartManualOperation\" | \"flowChartMerge\" | \"flowChartMultidocument\" | \"flowChartOfflineStorage\" | \"flowChartOffpageConnector\" | \"flowChartOnlineStorage\" | \"flowChartOr\" | \"flowChartPredefinedProcess\" | \"flowChartPreparation\" | \"flowChartProcess\" | \"flowChartPunchedCard\" | \"flowChartPunchedTape\" | \"flowChartSort\" | \"flowChartSummingJunction\" | \"flowChartTerminator\" | \"foldedCorner\" | \"frame\" | \"funnel\" | \"gear6\" | \"gear9\" | \"halfFrame\" | \"heart\" | \"heptagon\" | \"hexagon\" | \"homePlate\" | \"horizontalScroll\" | \"irregularSeal1\" | \"irregularSeal2\" | \"leftArrow\" | \"leftArrowCallout\" | \"leftBrace\" | \"leftBracket\" | \"leftCircularArrow\" | \"leftRightArrow\" | \"leftRightArrowCallout\" | \"leftRightCircularArrow\" | \"leftRightRibbon\" | \"leftRightUpArrow\" | \"leftUpArrow\" | \"lightningBolt\" | \"line\" | \"lineInv\" | \"mathDivide\" | \"mathEqual\" | \"mathMinus\" | \"mathMultiply\" | \"mathNotEqual\" | \"mathPlus\" | \"moon\" | \"nonIsoscelesTrapezoid\" | \"noSmoking\" | \"notchedRightArrow\" | \"octagon\" | \"parallelogram\" | \"pentagon\" | \"pie\" | \"pieWedge\" | \"plaque\" | \"plaqueTabs\" | \"plus\" | \"quadArrow\" | \"quadArrowCallout\" | \"rect\" | \"ribbon\" | \"ribbon2\" | \"rightArrow\" | \"rightArrowCallout\" | \"rightBrace\" | \"rightBracket\" | \"round1Rect\" | \"round2DiagRect\" | \"round2SameRect\" | \"roundRect\" | \"rtTriangle\" | \"smileyFace\" | \"snip1Rect\" | \"snip2DiagRect\" | \"snip2SameRect\" | \"snipRoundRect\" | \"squareTabs\" | \"star10\" | \"star12\" | \"star16\" | \"star24\" | \"star32\" | \"star4\" | \"star5\" | \"star6\" | \"star7\" | \"star8\" | \"straightConnector1\" | \"stripedRightArrow\" | \"sun\" | \"swooshArrow\" | \"teardrop\" | \"textRect\" | \"trapezoid\" | \"triangle\" | \"upArrow\" | \"upArrowCallout\" | \"upDownArrow\" | \"upDownArrowCallout\" | \"uturnArrow\" | \"verticalScroll\" | \"wave\" | \"wedgeEllipseCallout\" | \"wedgeRectCallout\" | \"wedgeRoundRectCallout\""
   },
   "ShapesMergeOperation": {
     "description": "The operation used to merge shapes.\n\n- **\"union\"** - unites the shapes into one shape.\n- **\"combine\"** - unites the shapes and removes their overlapping areas.\n- **\"fragment\"** - splits the shapes into separate shapes along their intersecting lines.\n- **\"intersect\"** - keeps only the overlapping area of the shapes.\n- **\"subtract\"** - subtracts the other shapes from the first one.",
@@ -640,7 +711,7 @@
     }
   },
   "TableStyleOverrideType": {
-    "description": "This simple type specifies possible values for the table sections to which the current conditional formatting properties will be applied when this selected table style is used.\n\n- **\"topLeftCell\"** - specifies that the table formatting is applied to the top left cell.\n- **\"topRightCell\"** - specifies that the table formatting is applied to the top right cell.\n- **\"bottomLeftCell\"** - specifies that the table formatting is applied to the bottom left cell.\n- **\"bottomRightCell\"** - specifies that the table formatting is applied to the bottom right cell.\n- **\"firstRow\"** - specifies that the table formatting is applied to the first row.\n- **\"lastRow\"** - specifies that the table formatting is applied to the last row.\n- **\"firstColumn\"** - specifies that the table formatting is applied to the first column. Any subsequent row which is in *table header* ({@link ApiTableRowPr#SetTableHeader}) will also use this conditional format.\n- **\"lastColumn\"** - specifies that the table formatting is applied to the last column.\n- **\"bandedColumn\"** - specifies that the table formatting is applied to odd numbered groupings of rows.\n- **\"bandedColumnEven\"** - specifies that the table formatting is applied to even numbered groupings of rows.\n- **\"bandedRow\"** - specifies that the table formatting is applied to odd numbered groupings of columns.\n- **\"bandedRowEven\"** - specifies that the table formatting is applied to even numbered groupings of columns.\n- **\"wholeTable\"** - specifies that the conditional formatting is applied to the whole table.",
+    "description": "This simple type specifies possible values for the table sections to which the current conditional formatting properties will be applied when this selected table style is used.\n\n- **\"topLeftCell\"** - specifies that the table formatting is applied to the top left cell.\n- **\"topRightCell\"** - specifies that the table formatting is applied to the top right cell.\n- **\"bottomLeftCell\"** - specifies that the table formatting is applied to the bottom left cell.\n- **\"bottomRightCell\"** - specifies that the table formatting is applied to the bottom right cell.\n- **\"firstRow\"** - specifies that the table formatting is applied to the first row. Any subsequent row which is in *table header* will also use this conditional format.\n- **\"lastRow\"** - specifies that the table formatting is applied to the last row.\n- **\"firstColumn\"** - specifies that the table formatting is applied to the first column.\n- **\"lastColumn\"** - specifies that the table formatting is applied to the last column.\n- **\"bandedColumn\"** - specifies that the table formatting is applied to odd numbered groupings of columns.\n- **\"bandedColumnEven\"** - specifies that the table formatting is applied to even numbered groupings of columns.\n- **\"bandedRow\"** - specifies that the table formatting is applied to odd numbered groupings of rows.\n- **\"bandedRowEven\"** - specifies that the table formatting is applied to even numbered groupings of rows.\n- **\"wholeTable\"** - specifies that the conditional formatting is applied to the whole table.",
     "type": "\"topLeftCell\" | \"topRightCell\" | \"bottomLeftCell\" | \"bottomRightCell\" | \"firstRow\" | \"lastRow\" | \"firstColumn\" | \"lastColumn\" | \"bandedColumn\" | \"bandedColumnEven\" | \"bandedRow\" | \"bandedRowEven\" | \"wholeTable\""
   },
   "TableWidth": {

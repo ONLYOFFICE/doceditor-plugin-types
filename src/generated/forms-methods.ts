@@ -117,11 +117,17 @@ interface ContentControlCheckBoxProperties {
   /** Defines if the content control checkbox is checked or not. */
   Checked: boolean;
 
-  /** A symbol in the HTML code format that is used when the checkbox is checked. */
-  CheckedSymbol: number;
+  /**
+   * A symbol that is used when the checkbox is checked. It can be specified as a character code (e.g.,
+   * 9746) or as a string (e.g., "☒"). If a string is specified, only its first character is used.
+   */
+  CheckedSymbol: number | string;
 
-  /** A symbol in the HTML code format that is used when the checkbox is not checked. */
-  UncheckedSymbol: number;
+  /**
+   * A symbol that is used when the checkbox is not checked. It can be specified as a character code
+   * (e.g., 9744) or as a string (e.g., "☐"). If a string is specified, only its first character is used.
+   */
+  UncheckedSymbol: number | string;
 }
 
 /** The content control datepicker properties. */
@@ -239,7 +245,7 @@ interface ContextMenuItem {
   id: string;
 
   /** The item text. */
-  text: string;
+  text: string | Record<string, string>;
 
   /** The item data (this data will be sent to the click event callback). */
   data?: string;
@@ -254,7 +260,10 @@ interface ContextMenuItem {
   icons?: string;
 
   /** An array containing the context menu items for the current item. */
-  items: ContextMenuItem[];
+  items?: ContextMenuItem[];
+
+  /** Specifies if a separator is drawn above the current item. */
+  separator?: boolean;
 }
 
 /**
@@ -492,6 +501,12 @@ interface OLEProperties {
 
   /** The OLE object image height in pixels. */
   heightPix?: number;
+
+  /**
+   * The internal ID of the OLE object to change. Required by EditOleObject, which does nothing without
+   * it; when the plugin was opened on the object, it is `Asc.plugin.info.objectId`.
+   */
+  objectId?: string;
 }
 
 /** The plugin object. */
@@ -527,6 +542,33 @@ interface PluginOptions {
 
 /** Specifies how to adjust the image object in case of replacing the selected image. */
 type ReplaceImageMode = "fill" | "fit" | "original" | "stretch";
+
+/** A drawing in the selection description. */
+interface SelectionDrawingInfo {
+  /** The drawing type: "shape", "image", "chart", "group", "table", "oleObject", "slicer" or "smartArt". */
+  type: string;
+
+  /** The internal ID of the drawing. Api.GetByInternalId in callCommand returns the drawing by it. */
+  id: string;
+
+  /** The drawing name. */
+  name: string;
+
+  /** The shape text, if the shape has text. */
+  text?: string;
+
+  /** The chart title, if the chart has a title. */
+  title?: string;
+
+  /** The number of drawings in the group. */
+  count?: number;
+
+  /** The number of table columns. */
+  cols?: number;
+
+  /** The number of table rows. */
+  rows?: number;
+}
 
 /** The current selection type ("none", "text", "drawing", or "slide"). */
 type SelectionType = "none" | "text" | "drawing" | "slide" | "image";
@@ -583,10 +625,10 @@ interface ToolbarMenuItem {
 }
 
 /**
- * The possible values of the base which the relative vertical position of the toolbar menu item will
- * be calculated from.
+ * The toolbar menu item type. `"button"` and `"big-button"` both add the same large toolbar button;
+ * any other value adds nothing.
  */
-type ToolbarMenuItemType = "button" | "...";
+type ToolbarMenuItemType = "button" | "big-button";
 
 /** The main toolbar menu item. */
 interface ToolbarMenuMainItem {
@@ -704,10 +746,13 @@ type initDataType = "text" | "html" | "ole" | "desktop" | "desktop-external" | "
 
 /** An object containing the watermark properties. */
 interface watermark_on_draw {
-  /** The watermark transparency degree. */
+  /** The watermark opacity, from **0** (invisible) to **1** (opaque). The default value is **0.3**. */
   transparent: number;
 
-  /** The type which specifies the preset shape geometry for the current watermark. */
+  /**
+   * The type which specifies the preset shape geometry for the current watermark. The default value is
+   * **rect**.
+   */
   type: ShapeType;
 
   /** The watermark width measured in millimeters. */
@@ -719,7 +764,10 @@ interface watermark_on_draw {
   /** The watermark rotation angle measured in degrees. */
   rotate: number;
 
-  /** The text margins measured in millimeters in the watermark shape. */
+  /**
+   * The text margins measured in millimeters in the watermark shape, in the order: left, top, right,
+   * bottom. Applies only when all four values are specified.
+   */
   margins: number[];
 
   /**
@@ -728,20 +776,34 @@ interface watermark_on_draw {
    */
   fill: number[] | string;
 
-  /** The watermark stroke width measured in millimeters. */
+  /**
+   * The watermark stroke width measured in millimeters. If only **stroke** is specified, the width is
+   * **0.35** mm (1 pt).
+   */
   "stroke-width": number;
 
   /**
-   * The watermark stroke color in the RGB format. The empty array [] means that the watermark stroke has
-   * no fill.
+   * The watermark stroke color in the RGB format. The empty array [] means that the watermark has no
+   * stroke. If only **stroke-width** is specified, the stroke is black.
    */
   stroke: number[];
 
-  /** The vertical text align in the watermark shape: **0** - bottom, **1** - center, **4** - top. */
+  /**
+   * The vertical text align in the watermark shape: **0** - bottom, **1** - center, **4** - top. The
+   * default value is **1**.
+   */
   align: number;
 
   /** The array with paragraphs from the current watermark with their properties. */
   paragraphs: { align: number; fill: number[]; linespacing: number; runs: object[] };
+
+  /**
+   * Where the watermark is drawn: **screen** - in the editor, **print** - when the document is printed,
+   * **download** - in the downloaded file. A single string is the same as an array of one value. The
+   * empty array [] means that the watermark is not drawn. The default value is **["screen", "print",
+   * "download"]**.
+   */
+  "draw-on": string | string[];
 }
 
 // Cross-file type stubs
@@ -757,7 +819,7 @@ type FormsMethodArgs = {
    * ```js
    * var _param = {
    *     "data": "{data}",
-   *     "imgSrc": "https://link-to-the-image.jpg",
+   *     "imgSrc": "https://example.com/image.png",
    *     "guid": "asc.{38E022EA-AD92-45FC-B22B-49DF39746DB4}",
    *     "width": 70,
    *     "height": 70,
@@ -818,7 +880,7 @@ type FormsMethodArgs = {
    * ```js
    * var _param = {
    *     "data": "{data}",
-   *     "imgSrc": "https://link-to-the-image.jpg",
+   *     "imgSrc": "https://example.com/image.png",
    *     "objectId": "5_556",
    *     "width": 70,
    *     "height": 70,
@@ -833,9 +895,6 @@ type FormsMethodArgs = {
   EditOleObject: [data: OLEProperties];
   /**
    * Specifies the end action for long operations.
-   *
-   * **Note:**
-   * GroupActions are available only for ONLYOFFICE Docs Enterprise and ONLYOFFICE Docs Developer.
    *
    * @param type - The action type: **"Information"** - ends a non-blocking informational action, **"Block"** -
    *   ends a blocking interaction action.
@@ -1067,6 +1126,14 @@ type FormsMethodArgs = {
    *
    * @returns The current restrictions.
    * @since 10.0.0
+   *
+   * @example
+   * ```js
+   * window.Asc.plugin.executeMethod("GetRestrictions", [], function(restrictions) {
+   * 	if (restrictions & 0x80)
+   * 		console.log("The document cannot be changed");
+   * });
+   * ```
    */
   GetRestrictions: [];
   /**
@@ -1169,6 +1236,14 @@ type FormsMethodArgs = {
    * ```
    */
   GetSelectionType: [];
+  /**
+   * Returns the reasons why the editor toolbar is disabled, the same as the
+   * onChangeToolbarDisableReasons event passes.
+   *
+   * @returns The current reasons. An empty array means that the editor toolbar is not disabled.
+   * @since 10.0.3
+   */
+  GetToolbarDisableReasons: [];
   /**
    * Returns all VBA macros from the document.
    *
@@ -1285,6 +1360,11 @@ type FormsMethodArgs = {
    *
    * @returns Returns **true** if the document is in the editing PDF form mode.
    * @since 9.3.0
+   *
+   * @example
+   * ```js
+   * Asc.plugin.executeMethod('IsEditingPdfForm', [], result => console.log('Is editing PDF form mode: ' + result));
+   * ```
    */
   IsEditingPdfForm: [];
   /**
@@ -1292,6 +1372,11 @@ type FormsMethodArgs = {
    *
    * @returns Returns **true** if the document is in the filling form mode.
    * @since 9.3.0
+   *
+   * @example
+   * ```js
+   * Asc.plugin.executeMethod('IsFillingForm', [], result => console.log('Is filling form mode: ' + result));
+   * ```
    */
   IsFillingForm: [];
   /**
@@ -1299,6 +1384,11 @@ type FormsMethodArgs = {
    *
    * @returns Returns **true** if the document is in the filling PDF form mode.
    * @since 9.3.0
+   *
+   * @example
+   * ```js
+   * Asc.plugin.executeMethod('IsFillingPdfForm', [], result => console.log('Is filling PDF form mode: ' + result));
+   * ```
    */
   IsFillingPdfForm: [];
   /**
@@ -1454,7 +1544,7 @@ type FormsMethodArgs = {
    * };
    * ```
    */
-  RemovePlugin: [guid: string, backup: string];
+  RemovePlugin: [guid: string, backup?: boolean];
   /**
    * Replaces each paragraph (or text in cell) in the select with the corresponding text from an array of
    * strings.
@@ -1568,7 +1658,7 @@ type FormsMethodArgs = {
    *             "111" : {
    *                 "text" : "Text in form with tag 111",
    *                 "checkBox" : "true",
-   *                 "picture" : "https://upload.wikimedia.org/wikipedia/commons/9/91/ONLYOFFICE_logo.png",
+   *                 "picture" : "https://static.onlyoffice.com/assets/docs/samples/img/onlyoffice_logo.png",
    *                 "comboBox" : "item1"
    *             },
    *             "222" : {
@@ -1577,7 +1667,7 @@ type FormsMethodArgs = {
    *                 "comboBox" : "item2"
    *             },
    *             "333" : {
-   *                 "text" : "OnlyOffice"
+   *                 "text" : "ONLYOFFICE"
    *             }
    *         }
    *     })
@@ -1635,9 +1725,6 @@ type FormsMethodArgs = {
   /**
    * Specifies the start action for long operations.
    *
-   * **Note:**
-   * GroupActions are available only for ONLYOFFICE Docs Enterprise and ONLYOFFICE Docs Developer.
-   *
    * @param type - The action type: **"Information"** - a non-blocking informational action, **"Block"** - a
    *   blocking interaction action.
    * @param description - A string description displayed during the action.
@@ -1661,7 +1748,7 @@ type FormsMethodArgs = {
    * @param pr - Optional parameters.
    * @since 10.0.0
    */
-  StartGroupActions: [pr?: { lockScroll?: boolean; keepSelection?: boolean }];
+  StartGroupActions: [pr?: { lockScroll?: boolean; keepSelection?: boolean; changesHighlightColor?: string | object }];
   /**
    * Unshows the input helper.
    *
@@ -1716,6 +1803,7 @@ type FormsMethodReturnMap = {
   GetSelectedOleObjects: OLEProperties[];
   GetSelectedText: string;
   GetSelectionType: SelectionType;
+  GetToolbarDisableReasons: string[];
   GetVBAMacros: string | null;
   GetVersion: string;
   InputText: unknown;
@@ -1749,7 +1837,7 @@ type FormsMethodReturnMap = {
 type FormsMethodReturn<T extends FormsMethodName> = FormsMethodReturnMap[T];
 
 /**
- * Forms `executeMethod` names that need a paid ONLYOFFICE edition (2 of 50).
+ * Forms `executeMethod` names that need a paid ONLYOFFICE edition (2 of 51).
  * Each one's own `@requires` tag names the edition it needs.
  *
  * Nothing restricts these by default - use this to opt into enforcement, e.g.

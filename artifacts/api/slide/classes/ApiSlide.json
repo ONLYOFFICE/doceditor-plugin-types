@@ -180,6 +180,16 @@
       },
       "signature": "GetAllCharts(): ApiChart[]"
     },
+    "GetAllComments": {
+      "description": "Returns all comments from the current slide.",
+      "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiSlide/Methods/GetAllComments/",
+      "params": [],
+      "returns": {
+        "type": "ApiComment[]"
+      },
+      "signature": "GetAllComments(): ApiComment[]",
+      "since": "10.0.5"
+    },
     "GetAllDrawings": {
       "description": "Returns an array with all the drawing objects from the slide.",
       "docsUrl": "https://api.onlyoffice.com/docs/office-api/usage-api/presentation-api/ApiSlide/Methods/GetAllDrawings/",
