@@ -58,6 +58,15 @@ interface PluginConfig {
     help?: string;
     /** On desktop editors, serves the plugin through the `onlyoffice://` custom scheme instead of `file://`, so it gets a real origin with working CORS and a secure context. */
     onlyofficeScheme?: boolean;
+    /**
+     * Media the plugin's frames may use: `"camera"`, `"microphone"`, `"display-capture"` (screen
+     * sharing). The editor delegates only these to the plugin's iframe and the windows it opens, so
+     * without them `getUserMedia`, `getDisplayMedia` and speech recognition fail with
+     * `NotAllowedError`, and a frame the plugin nests gets none of them either. List only what the
+     * plugin uses: the browser's prompt names the editor's site, not the plugin, and an earlier grant
+     * to that site reaches the plugin without a prompt. An editor that does not read the field ignores it.
+     */
+    mediaAccess?: ('camera' | 'microphone' | 'display-capture')[];
     minVersion?: string;
     name: string;
     nameLocale?: Record<string, string>;
