@@ -55,6 +55,9 @@ New in this release:
   `onChangeToolbarDisableReasons` event and the `GetToolbarDisableReasons` method (the new
   `ToolbarDisableReason` type) - plugin button state while the editor toolbar is disabled.
 - `attachEditorEvent` types the events shared by all editors, as `attachEvent` does.
+- The `/methods` entry: every editor's `executeMethod` names, arguments and results without the
+  plugin globals the root declares. With `/plugin` it is what a page driving the editor through the
+  Automation API (`docEditor.createConnector()`) imports, where `window.Asc` does not exist.
 
 Fixed:
 

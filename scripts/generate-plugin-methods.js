@@ -51,11 +51,10 @@ const DEVELOPER_EDITION_REQUIREMENT = developerEditionRequirement('method');
 // `src/plugin/events.d.ts`, whose `PluginEventMap` reuses these canonical shapes for Word's
 // content-control/comment/annotation event payloads instead of duplicating them by hand.
 //
-// The menu types are exported for callers outside this package: the Automation API's `Connector`
-// (`docEditor.createConnector()`) takes them in `addToolbarMenuItem`/`addContextMenuItem`/
-// `updateContextMenuItem`, and its `executeMethod`/`callCommand`/`attachEvent` are the same surface a
-// plugin uses. See test/connector-contract.d.ts for the full list and why no dependency runs between
-// this package and @onlyoffice/doceditor-types.
+// The menu types are the arguments of a plugin's `AddToolbarMenuItem`/`AddContextMenuItem`/
+// `UpdateContextMenuItem`, exported so plugin code can build them ahead of the call. The Automation
+// API's `Connector` takes differently shaped items - `onClick` callbacks, no required `guid` - which
+// @onlyoffice/doceditor-types declares; what it does take from here is in test/connector-contract.ts.
 //
 // Listed under `word` only, though all five editors declare them identically: index.d.ts does
 // `export type *` from every generated file, so exporting the same name from more than one would

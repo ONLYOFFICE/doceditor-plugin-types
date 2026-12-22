@@ -37,6 +37,7 @@ const ALLOWED_PREFIXES = [
   'src/config/',
   'src/editors/',
   'src/generated/',
+  'src/methods/',
   'src/plugin/',
   'src/services/',
   'src/theme/',

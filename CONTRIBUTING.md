@@ -191,12 +191,16 @@ the output is exactly the Community Edition surface.
 requires ONLYOFFICE Docs Developer, but it is not a separate API - the docs say outright that its
 method list "is the same as for the plugins", and its `executeMethod`/`callCommand`/`attachEvent`
 take the names and payloads this package already declares. It belongs to `DocsAPI`, so it is typed in
-`@onlyoffice/doceditor-types` - generically, with no dependency on this package: a project that wants
-precise names supplies the type parameters itself, `function exec<N extends WordMethodName>(name: N,
-args: WordMethodArgs[N])`. The two packages do not move together (9.4.2 against 10.0.0) and that one
-has no dependencies at all, so coupling them by version would break on the first release; copying the
-surface across would drift the moment sdkjs adds a method. `test/connector-contract.d.ts` pins the
-names such a caller reaches for and fails the build if one stops being exported.
+`@onlyoffice/doceditor-types`, with no dependency on this package and loosely: `executeMethod(name:
+string, args?: any[] | null, ...)`, with no type parameters to fill in. A project that wants precise
+names wraps the call itself, `function exec<N extends WordMethodName>(connector: Connector, name: N,
+args: WordMethodArgs[N]) { connector.executeMethod(name, args); }`. The connector's menu items are
+not ours to supply - they take an `onClick` and no `guid`, and doceditor-types declares them. The two
+packages do not move together (one follows Docs Server, this one the editors) and that one has no
+dependencies at all, so coupling them by version would break on the first release; copying the
+surface across would drift the moment sdkjs adds a method. `test/connector-contract.ts` pins the
+names such a wrapper reaches for, compiles the wrapper itself, and fails the build if either breaks.
+Those names come from `/methods` and `/plugin`, which unlike the root declare no plugin globals.
 
 sdkjs is the source of truth for structure (classes, methods, params - it can't drift from the
 actual runtime), for prose, and for the `@see` links. The documentation checkout contributes exactly
@@ -290,7 +294,7 @@ npm test                    # five programs: shared + one per editor (see below)
 npm run test:word           # a single editor's program, for a faster edit/check loop
 ```
 
-`npm test` compiles **six** TypeScript programs, not one. The four editor entry points each declare
+`npm test` compiles **seven** TypeScript programs, not one. The four editor entry points each declare
 the same global `Api` with a different type, so putting two of them in one program is an immediate
 `TS2403` collision - which is why a shared `declare var Api: any` stub used to sit in `test/`,
 silently reducing every `Api.*` call in the copied documentation examples to `any`. Now
@@ -305,6 +309,11 @@ reached through `executeMethod` and there is no global `Api: Forms.Api` - but it
 still call `Api.GetDocument()` and `Api.ReplaceTextSmart()` inside `callCommand` bodies, both Word's,
 so that is the global it compiles against. It is a program of its own rather than a slot in the word
 one because the copied snippets declare top-level variables that collide across files.
+
+`tsconfig.test.connector.json` is the seventh, and the only one without `index.d.ts`. It compiles
+`test/connector-contract.ts` alone, which reaches the package through `src/methods` and `src/plugin`
+the way an Automation API project does, and holds a `@ts-expect-error` on `window.Asc` - so a global
+creeping into either entry fails the build.
 
 The examples in `test/{pdf,forms}-methods-original-examples.js` are the same text, taken from the
 `@example` blocks of the generated `*-methods.ts` rather than re-copied from the site. Two liberties,
@@ -542,6 +551,8 @@ onlyoffice-types/
 │   ├── config/
 │   │   ├── plugin-config.d.ts # PluginConfig, VariationConfig, ButtonConfig, IconConfig, ...
 │   │   └── index.d.ts         # re-exports plugin-config.d.ts - the /config entry point
+│   ├── methods/
+│   │   └── index.d.ts      # re-exports the five *-methods.ts - the /methods entry point, no globals
 │   ├── plugin/
 │   │   ├── plugin.d.ts     # Asc, AscPlugin, PluginWindow, PluginScope, PluginInfo (the hub module)
 │   │   ├── events.d.ts     # PluginEventMap and plugin-window-level event types
@@ -584,6 +595,7 @@ onlyoffice-types/
 ├── tsconfig.test.slide.json
 ├── tsconfig.test.pdf.json
 ├── tsconfig.test.forms.json # Forms has no Api global of its own - borrows word's, see the file
+├── tsconfig.test.connector.json # the Automation API contract, compiled without the plugin globals
 ├── example.js             # Usage examples
 ├── test/                  # Call-shape smoke tests copied from the official docs
 ├── README.md              # for someone consuming the package from npm

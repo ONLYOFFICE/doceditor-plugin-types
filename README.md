@@ -228,8 +228,31 @@ accepted whichever entry point you include, so a Cell-only name type-checks in a
 
 The root package remains the compatibility entry point. The same runtime types are also available by
 layer for smaller imports: `@onlyoffice/doceditor-plugin-types/plugin` (`AscPlugin`, events, buttons),
-`/plugin/events`, `/plugin/buttons`, `/config`, `/services` - type-only re-exports of the same
-declarations the root package uses, so existing root imports remain compatible.
+`/plugin/events`, `/plugin/buttons`, `/methods` (`WordMethodName`, `WordMethodArgs`,
+`WordMethodReturn` and the other editors' counterparts), `/config`, `/services` - type-only
+re-exports of the same declarations the root package uses, so existing root imports remain
+compatible.
+
+The root also declares the plugin globals (`window.Asc`, `Asc`); `/methods` and `/plugin` do not.
+That is the pair to import on a page that embeds the editor and drives it through the Automation
+API, where no `Asc` exists. `docEditor.createConnector()` is typed in
+[`@onlyoffice/doceditor-types`](https://www.npmjs.com/package/@onlyoffice/doceditor-types) with plain
+`string` names, so precise names come from a thin wrapper over it:
+
+```ts
+import type { Connector } from "@onlyoffice/doceditor-types";
+import type { WordMethodName, WordMethodArgs, WordMethodReturn } from "@onlyoffice/doceditor-plugin-types/methods";
+import type { PluginEventMap, PluginEventHandler } from "@onlyoffice/doceditor-plugin-types/plugin";
+
+function executeMethod<N extends WordMethodName>(connector: Connector, name: N, args: WordMethodArgs[N],
+                                                 callback?: (result: WordMethodReturn<N>) => void) {
+  connector.executeMethod(name, args, callback);
+}
+
+function attachEvent<E extends keyof PluginEventMap>(connector: Connector, name: E, handler: PluginEventHandler<E>) {
+  connector.attachEvent(name, handler);
+}
+```
 
 ## Without npm: one `.d.ts` per editor
 

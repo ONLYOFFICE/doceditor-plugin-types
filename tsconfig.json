@@ -17,6 +17,6 @@
     "sourceMap": true,
     "lib": ["ES2020", "DOM"]
   },
-  "include": ["index.d.ts", "src/generated/*.ts", "src/*.d.ts", "src/plugin/**/*.d.ts", "src/config/**/*.d.ts", "src/services/**/*.d.ts", "src/theme/**/*.d.ts"],
+  "include": ["index.d.ts", "src/generated/*.ts", "src/*.d.ts", "src/plugin/**/*.d.ts", "src/methods/**/*.d.ts", "src/config/**/*.d.ts", "src/services/**/*.d.ts", "src/theme/**/*.d.ts"],
   "exclude": ["node_modules", "dist", "artifacts", "src/editors"]
 }

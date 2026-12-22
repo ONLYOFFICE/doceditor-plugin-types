@@ -24,7 +24,6 @@
     "src/**/*.d.ts",
     "example.js",
     "test/plugin-runtime-typing.js",
-    "test/connector-contract.d.ts",
     "test/paid-methods.js"
   ]
 }

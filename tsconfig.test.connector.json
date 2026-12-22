@@ -1,0 +1,15 @@
+{
+  // The Automation API contract: test/connector-contract.ts alone, reaching the package only through
+  // the `/methods` and `/plugin` entries a project embedding the editor imports. Its own program
+  // because every other one includes index.d.ts, which declares the plugin globals - and the point
+  // of this one is that those globals are absent.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false
+  },
+  "files": ["test/connector-contract.ts"],
+  "include": []
+}
